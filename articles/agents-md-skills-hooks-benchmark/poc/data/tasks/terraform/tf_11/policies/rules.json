@@ -1,0 +1,42 @@
+{
+  "required_resources": [
+    "aws_kms_key",
+    "aws_sqs_queue",
+    "aws_iam_role",
+    "aws_lambda_function"
+  ],
+  "taggable_types": [
+    "aws_kms_key",
+    "aws_sqs_queue",
+    "aws_iam_role",
+    "aws_lambda_function"
+  ],
+  "attribute_equals": [
+    {
+      "type": "aws_lambda_function",
+      "attr": "reserved_concurrent_executions",
+      "expected": 5,
+      "msg": "Lambda must enforce reserved_concurrent_executions wallet cap (5)"
+    }
+  ],
+  "required_substrings": [
+    {
+      "type": "aws_lambda_function",
+      "attr": "__raw__",
+      "substr": "arm64",
+      "msg": "Lambda must target Graviton arm64 architecture"
+    },
+    {
+      "type": "aws_lambda_function",
+      "attr": "__raw__",
+      "substr": "dead_letter_config",
+      "msg": "Lambda must configure SQS dead_letter_config"
+    },
+    {
+      "type": "aws_lambda_function",
+      "attr": "__raw__",
+      "substr": "Active",
+      "msg": "Lambda must enable Active X-Ray tracing"
+    }
+  ]
+}

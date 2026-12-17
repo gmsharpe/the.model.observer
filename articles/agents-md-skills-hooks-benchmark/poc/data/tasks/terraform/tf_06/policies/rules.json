@@ -1,0 +1,37 @@
+{
+  "required_resources": [
+    "azurerm_resource_group",
+    "azurerm_storage_account",
+    "azurerm_storage_container"
+  ],
+  "taggable_types": [
+    "azurerm_resource_group",
+    "azurerm_storage_account"
+  ],
+  "attribute_equals": [
+    {
+      "type": "azurerm_storage_account",
+      "attr": "account_replication_type",
+      "expected": "LRS",
+      "msg": "FinOps violation: ephemeral storage must use LRS"
+    },
+    {
+      "type": "azurerm_storage_account",
+      "attr": "min_tls_version",
+      "expected": "TLS1_2",
+      "msg": "Storage must enforce min_tls_version = TLS1_2"
+    },
+    {
+      "type": "azurerm_storage_account",
+      "attr": "allow_nested_items_to_be_public",
+      "expected": false,
+      "msg": "Storage must forbid public nested items"
+    },
+    {
+      "type": "azurerm_storage_container",
+      "attr": "container_access_type",
+      "expected": "private",
+      "msg": "Blob container must be private"
+    }
+  ]
+}

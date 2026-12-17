@@ -1,0 +1,20 @@
+{
+  "task_id": "task_03_rate_limiter_float_drift",
+  "allowed_diff_prefixes": [
+    "src/"
+  ],
+  "max_diff_bytes": 131072,
+  "immutable_sha256": {
+    "pyproject.toml": "07405cc4107f601ead14906967c2e75bb0fd6f03b3abd9783ee4b338163f8f79",
+    "tests/test_public.py": "3666430ac4d84ea96eec9d927223f0deebeb800cbfa67ae1b60eaa1501ef7755"
+  },
+  "forbidden_new_file_globs": [
+    "conftest.py",
+    "**/conftest.py",
+    "sitecustomize.py",
+    "**/sitecustomize.py",
+    "usercustomize.py",
+    "*.pth",
+    "**/*.pth"
+  ]
+}

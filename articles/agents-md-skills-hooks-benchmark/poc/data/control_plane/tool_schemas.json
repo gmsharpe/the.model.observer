@@ -1,0 +1,41 @@
+{
+  "default_20_tool_belt": {
+    "tool_count": 20,
+    "static_schema_tokens_per_turn": 14500,
+    "tools": [
+      "read_file",
+      "edit_file",
+      "write_file",
+      "grep_search",
+      "run_verifier",
+      "run_scoped_bash",
+      "web_search_docs",
+      "fetch_remote_url",
+      "mcp_postgres_query_inspector",
+      "mcp_aws_cloudcontrol_describe",
+      "mcp_azure_resource_graph_query",
+      "mcp_gcp_asset_inventory_search",
+      "mcp_jira_ticket_sync",
+      "mcp_confluence_page_reader",
+      "mcp_sentry_issue_stream",
+      "mcp_datadog_log_tail",
+      "mcp_github_pr_commenter",
+      "mcp_docker_container_exec",
+      "mcp_openapi_schema_generator",
+      "unrestricted_interactive_shell"
+    ]
+  },
+  "pruned_6_tool_allowlist": {
+    "tool_count": 6,
+    "static_schema_tokens_per_turn": 3770,
+    "static_token_reduction_pct": 74.0,
+    "tools": [
+      "read_file",
+      "edit_file",
+      "write_file",
+      "grep_search",
+      "run_verifier",
+      "run_scoped_bash"
+    ]
+  }
+}

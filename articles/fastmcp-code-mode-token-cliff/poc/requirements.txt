@@ -1,0 +1,26 @@
+# Core MCP & Stateless Streamable-HTTP Stack
+fastmcp>=3.1.0
+mcp>=1.9.0
+pydantic>=2.9.0
+fastapi>=0.115.0
+httpx>=0.28.0
+
+# Optional Constrained Micro-Sandbox (auto-delegated when installed; falls back to AST + isolated worker cap)
+# pydantic-monty>=0.2.0
+
+# Observability, Trajectory Spans & Evaluation Grading
+opentelemetry-api>=1.28.0
+opentelemetry-sdk>=1.28.0
+deepeval>=2.6.0
+pytest>=8.3.0
+
+# Live LLM Provider SDKs (used only in --mode live)
+anthropic>=0.42.0
+openai>=1.58.0
+google-genai>=1.2.0
+
+# Statistical Calibration (Rogan-Gladen Joint Bootstrap CIs) & Asset Rendering
+numpy>=2.1.0
+scipy>=1.14.0
+matplotlib>=3.9.0
+Pillow>=11.0.0

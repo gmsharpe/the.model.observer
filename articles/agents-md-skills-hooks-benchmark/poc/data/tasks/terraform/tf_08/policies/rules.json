@@ -1,0 +1,44 @@
+{
+  "required_resources": [
+    "google_kms_crypto_key",
+    "google_storage_bucket"
+  ],
+  "labelable_types": [
+    "google_kms_crypto_key",
+    "google_storage_bucket"
+  ],
+  "attribute_equals": [
+    {
+      "type": "google_storage_bucket",
+      "attr": "force_destroy",
+      "expected": true,
+      "msg": "GCS bucket must set force_destroy = true"
+    },
+    {
+      "type": "google_storage_bucket",
+      "attr": "uniform_bucket_level_access",
+      "expected": true,
+      "msg": "GCS must enforce uniform_bucket_level_access = true"
+    },
+    {
+      "type": "google_storage_bucket",
+      "attr": "public_access_prevention",
+      "expected": "enforced",
+      "msg": "GCS public_access_prevention must be enforced"
+    }
+  ],
+  "required_substrings": [
+    {
+      "type": "google_storage_bucket",
+      "attr": "__raw__",
+      "substr": "default_kms_key_name",
+      "msg": "GCS bucket must bind CMEK default_kms_key_name"
+    },
+    {
+      "type": "google_storage_bucket",
+      "attr": "__raw__",
+      "substr": "lifecycle_rule",
+      "msg": "GCS bucket must include 7-day lifecycle_rule"
+    }
+  ]
+}

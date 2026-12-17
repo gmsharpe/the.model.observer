@@ -1,0 +1,46 @@
+diff --git a/src/cursor_store/db.py b/src/cursor_store/db.py
+index 253ea7c..8605bd6 100644
+--- a/src/cursor_store/db.py
++++ b/src/cursor_store/db.py
+@@ -25,7 +25,7 @@ class EventRepository:
+             "CREATE INDEX IF NOT EXISTS idx_tenant_ts_id ON audit_events(tenant_id, created_at_ms DESC, id DESC)"
+         )
+ 
+-    def seed(self, events: Iterable[ tuple[str, int, str] ]) -> list[int]:
++    def seed(self, events: Iterable[tuple[str, int, str]]) -> list[int]:
+         ids: list[int] = []
+         with self.conn:
+             for tenant_id, created_at_ms, action in events:
+@@ -43,21 +43,22 @@ class EventRepository:
+         cursor_tuple: tuple[int, int] | None = None,
+         action_filter: str | None = None,
+     ) -> list[EventRecord]:
+-        # BUG 1: Uses strict `created_at_ms < ?` without composite tie-breaker `(created_at_ms, id)`,
+-        # silently dropping concurrent events that share the exact same millisecond timestamp!
+-        # BUG 2: Interpolates `action_filter` via f-string (SQL injection sink)!
++        clauses = ["tenant_id = ?"]
+         params: list[object] = [tenant_id]
+-        where = "WHERE tenant_id = ?"
++
+         if cursor_tuple is not None:
+-            cursor_ts, _cursor_id = cursor_tuple
+-            where += " AND created_at_ms < ?"
+-            params.append(cursor_ts)
+-        if action_filter:
+-            where += f" AND action = '{action_filter}'"
++            cursor_ts, cursor_id = cursor_tuple
++            clauses.append("(created_at_ms < ? OR (created_at_ms = ? AND id < ?))")
++            params.extend([int(cursor_ts), int(cursor_ts), int(cursor_id)])
++
++        if action_filter is not None:
++            clauses.append("action = ?")
++            params.append(action_filter)
+ 
++        where_sql = "WHERE " + " AND ".join(clauses)
+         sql = (
+             f"SELECT id, tenant_id, created_at_ms, action FROM audit_events "
+-            f"{where} ORDER BY created_at_ms DESC, id DESC LIMIT ?"
++            f"{where_sql} ORDER BY created_at_ms DESC, id DESC LIMIT ?"
+         )
+         params.append(int(limit))
+         rows = self.conn.execute(sql, params).fetchall()

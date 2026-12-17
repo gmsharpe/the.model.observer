@@ -1,0 +1,46 @@
+{
+  "required_resources": [
+    "aws_kms_key",
+    "aws_rds_cluster",
+    "aws_rds_cluster_instance"
+  ],
+  "taggable_types": [
+    "aws_kms_key",
+    "aws_rds_cluster",
+    "aws_rds_cluster_instance"
+  ],
+  "attribute_equals": [
+    {
+      "type": "aws_rds_cluster",
+      "attr": "storage_encrypted",
+      "expected": true,
+      "msg": "Aurora cluster must enable storage_encrypted = true"
+    },
+    {
+      "type": "aws_rds_cluster",
+      "attr": "deletion_protection",
+      "expected": false,
+      "msg": "Ephemeral PoC cluster must set deletion_protection = false"
+    },
+    {
+      "type": "aws_rds_cluster",
+      "attr": "skip_final_snapshot",
+      "expected": true,
+      "msg": "Ephemeral PoC cluster must set skip_final_snapshot = true"
+    },
+    {
+      "type": "aws_rds_cluster_instance",
+      "attr": "publicly_accessible",
+      "expected": false,
+      "msg": "Aurora writer instance must set publicly_accessible = false"
+    }
+  ],
+  "required_substrings": [
+    {
+      "type": "aws_rds_cluster",
+      "attr": "__raw__",
+      "substr": "min_capacity = 0",
+      "msg": "FinOps violation: Aurora Serverless v2 must set min_capacity = 0 for auto-pause"
+    }
+  ]
+}

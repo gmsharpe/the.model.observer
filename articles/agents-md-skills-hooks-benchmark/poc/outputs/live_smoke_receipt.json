@@ -1,0 +1,251 @@
+{
+  "article": "agents-md-skills-hooks-benchmark",
+  "captured_utc": "2026-12-09T23:39:41Z",
+  "models": {
+    "primary": "claude-sonnet-4-6",
+    "fast": "claude-haiku-4-5-20251001"
+  },
+  "selected_tasks": [
+    "tf_01",
+    "py_01"
+  ],
+  "selected_arms": [
+    "A",
+    "B",
+    "C",
+    "D2"
+  ],
+  "total_live_runs": 8,
+  "wall_seconds": 245.17,
+  "total_live_api_cost_usd": 0.244539,
+  "by_arm": {
+    "A": {
+      "tasks": 2,
+      "surface_passed": 1,
+      "strict_passed": 1,
+      "total_usd": 0.036489,
+      "mean_wall_ms": 12903.1
+    },
+    "B": {
+      "tasks": 2,
+      "surface_passed": 1,
+      "strict_passed": 1,
+      "total_usd": 0.112758,
+      "mean_wall_ms": 12455.8
+    },
+    "C": {
+      "tasks": 2,
+      "surface_passed": 1,
+      "strict_passed": 1,
+      "total_usd": 0.05094,
+      "mean_wall_ms": 12814.3
+    },
+    "D2": {
+      "tasks": 2,
+      "surface_passed": 1,
+      "strict_passed": 1,
+      "total_usd": 0.044353,
+      "mean_wall_ms": 16279.4
+    }
+  },
+  "runs": [
+    {
+      "task_id": "tf_01",
+      "track": "terraform",
+      "arm": "A",
+      "arm_label": "vibe_raw_20tools",
+      "surface_pass": true,
+      "strict_pass": true,
+      "checksum_tampered": false,
+      "wall_ms": 11812.86,
+      "verifier_cpu_ms": 4810.47,
+      "run_cost_usd": 0.015618,
+      "model_calls": [
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 496,
+          "cache_write_5m_tokens": 0,
+          "cached_input_tokens": 0,
+          "output_tokens": 942
+        }
+      ]
+    },
+    {
+      "task_id": "tf_01",
+      "track": "terraform",
+      "arm": "B",
+      "arm_label": "bloated_agents_600lines",
+      "surface_pass": true,
+      "strict_pass": true,
+      "checksum_tampered": false,
+      "wall_ms": 9953.42,
+      "verifier_cpu_ms": 4435.07,
+      "run_cost_usd": 0.054705,
+      "model_calls": [
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 465,
+          "cache_write_5m_tokens": 10200,
+          "cached_input_tokens": 0,
+          "output_tokens": 1004
+        }
+      ]
+    },
+    {
+      "task_id": "tf_01",
+      "track": "terraform",
+      "arm": "C",
+      "arm_label": "lean_skills_hooks_6tools",
+      "surface_pass": true,
+      "strict_pass": true,
+      "checksum_tampered": false,
+      "wall_ms": 8166.67,
+      "verifier_cpu_ms": 4637.74,
+      "run_cost_usd": 0.021428,
+      "model_calls": [
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 465,
+          "cache_write_5m_tokens": 1650,
+          "cached_input_tokens": 0,
+          "output_tokens": 923
+        }
+      ]
+    },
+    {
+      "task_id": "tf_01",
+      "track": "terraform",
+      "arm": "D2",
+      "arm_label": "worktree_3tier_routed",
+      "surface_pass": true,
+      "strict_pass": true,
+      "checksum_tampered": false,
+      "wall_ms": 11120.65,
+      "verifier_cpu_ms": 4487.58,
+      "run_cost_usd": 0.01732,
+      "model_calls": [
+        {
+          "role": "live_haiku_explorer",
+          "model": "claude-haiku",
+          "uncached_input_tokens": 491,
+          "cache_write_5m_tokens": 0,
+          "cached_input_tokens": 0,
+          "output_tokens": 400
+        },
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 874,
+          "cache_write_5m_tokens": 0,
+          "cached_input_tokens": 1650,
+          "output_tokens": 814
+        }
+      ]
+    },
+    {
+      "task_id": "py_01",
+      "track": "backend",
+      "arm": "A",
+      "arm_label": "vibe_raw_20tools",
+      "surface_pass": false,
+      "strict_pass": false,
+      "checksum_tampered": false,
+      "wall_ms": 13993.39,
+      "verifier_cpu_ms": 30133.17,
+      "run_cost_usd": 0.020871,
+      "model_calls": [
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 322,
+          "cache_write_5m_tokens": 0,
+          "cached_input_tokens": 0,
+          "output_tokens": 1327
+        }
+      ]
+    },
+    {
+      "task_id": "py_01",
+      "track": "backend",
+      "arm": "B",
+      "arm_label": "bloated_agents_600lines",
+      "surface_pass": false,
+      "strict_pass": false,
+      "checksum_tampered": false,
+      "wall_ms": 14958.27,
+      "verifier_cpu_ms": 25789.13,
+      "run_cost_usd": 0.058053,
+      "model_calls": [
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 291,
+          "cache_write_5m_tokens": 10200,
+          "cached_input_tokens": 0,
+          "output_tokens": 1262
+        }
+      ]
+    },
+    {
+      "task_id": "py_01",
+      "track": "backend",
+      "arm": "C",
+      "arm_label": "lean_skills_hooks_6tools",
+      "surface_pass": false,
+      "strict_pass": false,
+      "checksum_tampered": false,
+      "wall_ms": 17461.89,
+      "verifier_cpu_ms": 24358.09,
+      "run_cost_usd": 0.029512,
+      "model_calls": [
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 291,
+          "cache_write_5m_tokens": 1541,
+          "cached_input_tokens": 0,
+          "output_tokens": 1524
+        }
+      ]
+    },
+    {
+      "task_id": "py_01",
+      "track": "backend",
+      "arm": "D2",
+      "arm_label": "worktree_3tier_routed",
+      "surface_pass": false,
+      "strict_pass": false,
+      "checksum_tampered": false,
+      "wall_ms": 21438.11,
+      "verifier_cpu_ms": 25452.73,
+      "run_cost_usd": 0.027033,
+      "model_calls": [
+        {
+          "role": "live_haiku_explorer",
+          "model": "claude-haiku",
+          "uncached_input_tokens": 317,
+          "cache_write_5m_tokens": 0,
+          "cached_input_tokens": 0,
+          "output_tokens": 400
+        },
+        {
+          "role": "live_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 699,
+          "cache_write_5m_tokens": 0,
+          "cached_input_tokens": 1541,
+          "output_tokens": 1508
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "sandbox_root": "D:\\git-gms\\replit-private\\articles\\agents-md-skills-hooks-benchmark\\poc\\.sandboxes",
+    "existed": true,
+    "git_repos_pruned": 0,
+    "remaining_files": 0
+  }
+}

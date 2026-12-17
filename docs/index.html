@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Model Observer — Interactive Companion Study Decks</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+    }
+    header { margin-bottom: 32px; }
+    h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -0.02em; }
+    .lead { margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .lead a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tag {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .card h2 { margin: 0; font-size: 1.1rem; line-height: 1.35; }
+    .card h2 a { color: inherit; text-decoration: none; }
+    .card h2 a:hover { color: var(--accent); }
+    .slug { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .actions { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #fff;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>The Model Observer — Interactive Companion Labs</h1>
+      <p class="lead">
+        Interactive calculators, architecture walkthroughs, flashcards, and break-and-fix labs accompanying
+        <a href="https://medium.com/the-model-observer">The Model Observer</a> &middot;
+        <a href="https://github.com/gmsharpe/the.model.observer">GitHub Repository</a>
+      </p>
+    </header>
+    <section class="grid">
+      <article class="card">
+        <span class="tag">empirical-benchmark</span>
+        <h2><a href="./agents-md-skills-hooks-benchmark/">Do AGENTS.md, SKILL.md, and Deterministic Hooks Actually Beat Vibe Coding? A Cost and Accuracy Benchmark</a></h2>
+        <p class="slug"><code>articles/agents-md-skills-hooks-benchmark/poc/</code></p>
+        <div class="actions">
+          <a class="btn primary" href="./agents-md-skills-hooks-benchmark/">Open Interactive Study Deck</a>
+          <a class="btn" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/agents-md-skills-hooks-benchmark/poc">View PoC Code</a>
+        </div>
+      </article>
+      <article class="card">
+        <span class="tag">build-tutorial</span>
+        <h2><a href="./coding-agent-sandbox-cost-cliff/">The 75% LLM Idle-Wait Cost Cliff: Building and Benchmarking a Privilege-Separated Coding Agent Sandbox</a></h2>
+        <p class="slug"><code>articles/coding-agent-sandbox-cost-cliff/poc/</code></p>
+        <div class="actions">
+          <a class="btn primary" href="./coding-agent-sandbox-cost-cliff/">Open Interactive Study Deck</a>
+          <a class="btn" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/coding-agent-sandbox-cost-cliff/poc">View PoC Code</a>
+        </div>
+      </article>
+      <article class="card">
+        <span class="tag">empirical-benchmark</span>
+        <h2><a href="./fastmcp-code-mode-token-cliff/">The MCP Token Cliff: Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?</a></h2>
+        <p class="slug"><code>articles/fastmcp-code-mode-token-cliff/poc/</code></p>
+        <div class="actions">
+          <a class="btn primary" href="./fastmcp-code-mode-token-cliff/">Open Interactive Study Deck</a>
+          <a class="btn" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/fastmcp-code-mode-token-cliff/poc">View PoC Code</a>
+        </div>
+      </article>
+      <article class="card">
+        <span class="tag">empirical-benchmark</span>
+        <h2><a href="./freehand-mcpfs-vs-batched-mcp/">Mounting MCP as Bash Cuts LLM Costs 92.9%—But Read-Only FUSE Isn’t Enough</a></h2>
+        <p class="slug"><code>articles/freehand-mcpfs-vs-batched-mcp/poc/</code></p>
+        <div class="actions">
+          <a class="btn primary" href="./freehand-mcpfs-vs-batched-mcp/">Open Interactive Study Deck</a>
+          <a class="btn" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/freehand-mcpfs-vs-batched-mcp/poc">View PoC Code</a>
+        </div>
+      </article>
+    </section>
+    <footer>
+      Study decks &amp; diagrams licensed under <a href="./LICENSE">CC BY 4.0</a>.
+      Companion PoC code licensed under <a href="https://github.com/gmsharpe/the.model.observer/blob/main/LICENSE">MIT</a>.
+    </footer>
+  </main>
+</body>
+</html>

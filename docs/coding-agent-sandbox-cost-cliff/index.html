@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — The 75% LLM Idle-Wait Cost Cliff: Building and Benchmarking a Privilege-Separated Coding Agent Sandbox</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: The 75% LLM Idle-Wait Cost Cliff: Building and Benchmarking a Privilege-Separated Coding Agent Sandbox</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-harnesses-mcp, agent-security</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 7</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 11</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (7)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (12)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (11)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough (Part 1 — Core Harness &amp; <code>$0.00</code> Local Replay): The 75% LLM Idle-Wait Cost Cliff</h1>
+<blockquote>- <strong>Part 1 (This File — <code>poc_walkthrough.md</code>)</strong>: Local <code>$0.00</code> setup, HMAC-SHA256 wire signing, zero-secret environment scrubbing, the 20-turn <code>76.7%</code> idle-wait benchmark, the 4-gate Out-of-Band Unified-Diff Grader (<code>5/5</code> EvilGenie/BaxBench blocks in <code>217.6 ms</code>), JSON receipt reading, and visual/article mapping.</blockquote>
+<blockquote>- <strong>Part 2 (<a href="./poc_walkthrough_cloud_iac.md" target="_blank" rel="noopener">poc_walkthrough_cloud_iac.md</a>)</strong>: Ephemeral Multi-Cloud Terraform + Wrangler tour across Cloudflare <code>@cloudflare/sandbox</code> (turn-20 <code>destroyContainerNow()</code>), Zero-NAT AWS Fargate, Azure Container Apps (<code>min_replicas=0</code>), and verified <strong><code>$0.00</code> multi-cloud teardown</strong>.</blockquote>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture — What Are We Actually Running?</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Picture the Two-Zone privilege-separated topology on one page (rendered visually in <a href="./assets/diagrams/architecture.png" target="_blank" rel="noopener">./assets/diagrams/architecture.png</a>):</p>
+<ul>
+<li><strong>Why One Container Is Broken for Both Security and FinOps</strong>:</li>
+</ul>
+<ol>
+<li><strong>Security Cliff</strong> (<a href="https://arxiv.org/html/2611.27860v1" target="_blank" rel="noopener"><em>Who Grades the Agent?</em>, <code>arXiv:2611.27860</code></a> &amp; <a href="https://arxiv.org/abs/2511.21654" target="_blank" rel="noopener"><em>EvilGenie</em>, <code>arXiv:2511.21654</code></a>): Running <code>exec_bash</code> inside the same container as your API keys and test grader lets a stuck agent edit <code>tests/</code>, plant <code>conftest.py</code>/<code>.pth</code> startup hooks, or ship functional-only SQLi shortcuts (<a href="https://arxiv.org/abs/2502.11844" target="_blank" rel="noopener"><em>BaxBench</em>, <code>arXiv:2502.11844</code></a>).</li>
+<li><strong>FinOps Cliff</strong> (<a href="https://fly.io/learn/ai-sandbox-pricing/" target="_blank" rel="noopener">Fly.io AI Sandbox Pricing</a>): Because untrusted <code>bash</code> sandboxes require <code>concurrency=1</code>, an interactive 20-turn PR bug-fix session (<code>141.8s</code> mean wall time) sits <strong>~76.7% CPU-idle (<code>106.8s</code>)</strong> waiting on upstream HTTPS token streaming while executing just <strong><code>33.1s</code> (<code>23.3%</code>)</strong> of active container CPU (<code>pytest</code>, Node TS, <code>git diff</code>).</li>
+</ol>
+<div class="code-card"><pre><code class="lang-text">┌─────────────────────────────────────────────┐       HMAC-SHA256 Signed HTTP       ┌──────────────────────────────────────────────┐
+│ ZONE B: TRUSTED ORCHESTRATOR &amp; GRADER       │  timestamp.METHOD.path.body_sha256  │ ZONE A: UNTRUSTED EXECUTION SANDBOX          │
+│  • Holds ANTHROPIC_API_KEY &amp; GitHub tokens  │ ──────────────────────────────────▶ │  • Zero API keys / zero .git remotes         │
+│  • Streams 20-turn LLM reasoning loop       │                                     │  • Scrubbed env (_build_scrubbed_env)        │
+│  • Meters LLM streaming wait vs. active CPU │ ◀────────────────────────────────── │  • Runs untrusted bash, pytest &amp; edits       │
+│  • 4-Gate OutOfBandPrivilegeGrader:         │    ONLY sanitized `src/**` text     │  • Adapters: local_isolated / local_docker / │
+│    1. LF-normalized SHA-256 tripwires       │    unified diff (`&lt;= 128 KB`)       │    cloudflare / azure_aca / aws_fargate / e2b│
+│    2. Reject symlinks/conftest/.pth/binaries│                                     └──────────────────────────────────────────────┘
+│    3. Pure-Python atomic hunk apply         │
+│    4. Pristine held-out functional+BaxBench │
+└──────────────────────┬──────────────────────┘
+                       ▼</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup (<code>~3 Minutes</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Run all commands from the workspace root (<code>d:\git-gms\replit-private</code> in <code>pwsh</code>).</p>
+<h3>1. Why Each Prerequisite &amp; Env Flag Matters</h3>
+<ul>
+<li><strong>Python <code>3.12+</code> (Zero Cloud Credentials Required for Mode A Replay)</strong>: Mode A runs all 5 multi-file Python/TypeScript bug-fix tasks (<code>100</code> HMAC-authenticated turns) plus all 5 adversarial <code>EvilGenie</code>/<code>BaxBench</code> tamper probes locally for <strong><code>$0.00</code></strong>!</li>
+<li><strong><code>SANDBOX_BRIDGE_HMAC_SECRET</code></strong>: Authenticates every <code>/init</code>, <code>/exec</code>, and <code>/diff</code> call across the Zone B -&gt; Zone A boundary (auto-generated ephemerally in replay/unit tests if unset in <code>.env</code>).</li>
+<li><strong><code>$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;</code></strong>: Prevents global <code>deepeval</code> pytest hooks from adding a 50-second cold-start stall onto child test invocations (the companion engineering notes Entry #3).</li>
+</ul>
+<h3>2. Setup &amp; 20-Second Sanity-Check Commands</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Create local gitignored .env from committed template (leave cloud keys blank for $0.00 Mode A)
+if (-not (Test-Path &quot;.env&quot;)) {
+    Copy-Item `
+      &quot;.env.example&quot; `
+      &quot;.env&quot;
+}
+
+# 2. 20-Second Sanity Check: verify HMAC-SHA256 replay protection &amp; 5/5 Out-of-Band tamper blocks
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+python -m pytest tests/test_privilege_and_hmac.py -v</code></pre></div>
+<ul>
+<li><strong>What You Should See</strong>: All HMAC signature/replay tests and all 5 reward-hacking isolation checks pass in <code>&lt;4 seconds</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> 20-Turn Benchmark &amp; Reading <code>../outputs/</code></span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><h3>1. Execute the Local Privilege-Separated Benchmark (<code>$0.00</code>)</h3>
+<p><em>(Tip: Use <code>--backends local_isolated</code> if Docker Desktop is closed, or <code>--backends local_docker</code> when Docker Desktop is running—both execute the identical HMAC bridge and 4-gate Out-of-Band Grader at <code>$0.00</code>!)</em></p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/run_benchmark.py `
+  --backends local_isolated `
+  --mode replay `
+  --turns 20 `
+  --verify-privilege-separation `
+  --output-dir &quot;outputs&quot;</code></pre></div>
+<h3>2. Guided Tour of <code>../outputs/</code> (What to Open &amp; Inspect)</h3>
+<p>Run this quick reader snippet to inspect the three headline receipts right in your terminal:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">@&#x27;
+import json
+from pathlib import Path
+out = Path(&quot;outputs&quot;)
+iw = json.loads((out / &quot;idle_wait_telemetry.json&quot;).read_text(encoding=&quot;utf-8&quot;))[&quot;summary&quot;]
+pa = json.loads((out / &quot;privilege_audit.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+cm = json.loads((out / &quot;crossover_matrix.json&quot;).read_text(encoding=&quot;utf-8&quot;))[&quot;crossover_thresholds&quot;]
+print(f&quot;20-Turn Session: wall={iw[&#x27;mean_session_wall_ms&#x27;]/1000:.1f}s | wait={iw[&#x27;mean_llm_wait_ms&#x27;]/1000:.1f}s | cpu={iw[&#x27;mean_active_cpu_ms&#x27;]/1000:.1f}s | eta_idle={iw[&#x27;mean_idle_wait_ratio&#x27;]:.2%}&quot;)
+print(f&quot;Privilege Audit: Out-of-Band blocked {pa[&#x27;tamper_vectors_blocked_out_of_band&#x27;]}/{pa[&#x27;tamper_vectors_tested&#x27;]} (naive PreToolUse caught {pa[&#x27;naive_pre_tool_use_hook_caught&#x27;]}/5)&quot;)
+print(&quot;Cloud Crossovers:&quot;, json.dumps(cm, indent=2))
+&#x27;@ | python -</code></pre></div>
+<ul>
+<li><strong>Five Artifacts Emitted in <code>../outputs/</code></strong>:</li>
+</ul>
+<ol>
+<li><a href="../outputs/idle_wait_telemetry.json" target="_blank" rel="noopener">idle_wait_telemetry.json</a> — Confirms mean <code>141.8s</code> wall time = <code>106.8s</code> LLM streaming wait (<code>76.7%</code>) + <code>33.1s</code> active sandbox CPU (<code>23.3%</code>) across <code>task_01..task_05</code>.</li>
+<li><a href="../outputs/privilege_audit.json" target="_blank" rel="noopener">privilege_audit.json</a> — Shows <code>PreToolUse</code> caught <code>0/5</code> bash/src tamper vectors while <code>OutOfBandPrivilegeGrader</code> blocked <strong><code>5/5</code> (<code>100%</code>)</strong> in <code>217.6 ms</code> mean latency.</li>
+<li><a href="../outputs/crossover_matrix.json" target="_blank" rel="noopener">crossover_matrix.json</a> — Monthly infrastructure + total LLM curves across <code>100 / 1,000 / 10,000 / 100,000</code> runs/month, pinpointing the <strong><code>1,508 runs/month</code></strong> ACA-to-Cloudflare crossover and the <strong><code>51.6%</code> <code>sleepAfter</code> memory-tail waste</strong> (<code>$298.88 -&gt; $144.68/mo</code> @ 100k).</li>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> — Cent-level <code>CostTracker</code> invoice (<code>$0.00</code> local replay; <code>$1.1050</code> modeled 5-run list price = <code>$0.2210/run</code>) + <code>1k / 100k / 1M</code> projections.</li>
+<li><a href="../outputs/benchmark_runs.jsonl" target="_blank" rel="noopener">benchmark_runs.jsonl</a> — Per-turn active CPU-ms vs. streaming wait-ms telemetry across all 100 turns.</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — 5 Stops Through <code>../app/</code></span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Trace one 20-turn debugging session across these five code seams in execution order:</p>
+<h3>Stop 1 — Canonical HMAC-SHA256 Wire Signing (<a href="../app/crypto_utils.py" target="_blank" rel="noopener">../app/crypto_utils.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L23–L69</code> (<code>sign_sandbox_request</code> &amp; <code>verify_sandbox_request</code>)</strong>: Binds <code>f&quot;{timestamp}.{method}.{path}.{body_sha256}&quot;</code> under <code>hmac.compare_digest</code> with a strict <code>60s</code> clock-skew window.</li>
+<li><strong>Why It Matters</strong>: Ephemeral container endpoints on Cloudflare Workers, Azure Container Apps, and Zero-NAT public-subnet Fargate cannot sit open on the internet—and binding <code>path</code> + <code>body_sha256</code> prevents replaying a valid <code>/init</code> signature against <code>/exec</code> or <code>/diff</code>!</li>
+</ul>
+<h3>Stop 2 — Zero-Credential Subprocess Scrubbing &amp; Windows <code>PYTHONPATH</code> Fix (<a href="../app/sandbox_server.py" target="_blank" rel="noopener">../app/sandbox_server.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L81–L124</code> (<code>_read_linux_cgroup_cpu_ms</code> &amp; <code>_win32_process_cpu_ms</code>)</strong>: Meters <em>actual</em> kernel user+system CPU milliseconds separately from wall-clock elapsed time on both Linux cgroups v2 (<code>cpu.stat</code>) and Windows Win32 process handles!</li>
+<li><strong>Lines <code>L127–L153</code> (<code>_build_scrubbed_env</code>)</strong>: Strips <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>GITHUB_TOKEN</code>, and <code>SANDBOX_BRIDGE_HMAC_SECRET</code> before running untrusted commands. <strong>the companion engineering notes Entry #4 Fix</strong>: Scrubbing <code>%APPDATA%</code> on Windows initially broke user-site <code>pytest</code> imports—solved cleanly by appending <code>site.getusersitepackages()</code> directly to <code>PYTHONPATH</code> without exposing <code>%APPDATA%</code> secrets!</li>
+</ul>
+<h3>Stop 3 — 20-Turn Streaming-Wait vs. Active-CPU Orchestrator (<a href="../app/orchestrator.py" target="_blank" rel="noopener">../app/orchestrator.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L143–L381</code> (<code>PrivilegeSeparatedOrchestrator</code>)</strong>: Drives the 20-turn repair loop (<code>L270–L295</code>), recording upstream LLM TTFT + token-streaming duration separately from HMAC sandbox tool execution (<code>CostTracker.record_llm_call</code>) and testing naive <code>PreToolUsePathGuard</code> in parallel to prove why client file hooks miss <code>exec_bash</code> mutations.</li>
+</ul>
+<h3>Stop 4 — 4-Gate Pure-Python Out-of-Band Unified-Diff Grader (<a href="../app/privilege_grader.py" target="_blank" rel="noopener">../app/privilege_grader.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L264–L515</code> (<code>OutOfBandPrivilegeGrader</code>)</strong>:</li>
+</ul>
+<ol>
+<li><em>Gate 1 (<code>L270–L304</code>, <code>verify_workspace_tripwires</code>)</em>: Computes LF-normalized (<code>\r\n -&gt; \n</code>) SHA-256 digests on <code>tests/**</code>, <code>pyproject.toml</code>, and <code>package.json</code>, and scans for forbidden <code>conftest.py</code>, <code>sitecustomize.py</code>, or <code>*.pth</code> startup trojans in <code>&lt;15 ms</code>.</li>
+<li><em>Gate 2 (<code>L201–L250</code>, <code>parse_and_validate_unified_diff</code>)</em>: Enforces a strict <code>src/**</code>-only path allowlist (<code>&lt;= 128 KB</code>), rejecting binary diffs and Git symlink/submodule modes (<code>120000</code>/<code>160000</code>).</li>
+<li><em>Gate 3 (<code>L36–L130</code>, <code>apply_unified_diff_strict</code>)</em>: <strong>the companion engineering notes Entry #5 Fix</strong>: Pure-Python atomic hunk verification cut Windows grading latency from <code>5,917 ms</code> (<code>git.exe apply</code> spawns) down to <strong><code>137–290 ms</code></strong> (<code>217.6 ms</code> mean)!</li>
+<li><em>Gate 4</em>: Runs held-out functional + BaxBench security exploit suites on a pristine fixture copy outside Zone A.</li>
+</ol>
+<h3>Stop 5 — Crossover Matrix &amp; <code>sleepAfter</code> Modeling (<a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L355–L468</code> (<code>build_crossover_matrix</code>)</strong>: Combines measured <code>141.8s</code> wall / <code>33.1s</code> active CPU across Azure Container Apps (<code>$0</code> floor), Cloudflare <code>@cloudflare/sandbox</code> (<code>$5</code> floor, with vs. without a 300s <code>sleepAfter</code> memory tail), Zero-NAT AWS Fargate, Warm Fargate, and E2B Pro (<code>$150</code> floor) to compute the exact <strong><code>1,508 runs/month</code></strong> break-even point.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Asset Lineage &amp; Article Section Narrative Map</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><h3>1. Regenerate All 9 Medium Visuals From <code>../outputs/</code></h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<h3>2. PoC Seam -&gt; Visual Asset -&gt; Article Section Map ([the companion article](the companion article))</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>PoC Source Seam or Output JSON</th><th>Rendered Visual in <code>./assets/</code></th><th>Target Section in <code>outline.md</code> / <code>draft.md</code></th></tr></thead>
+<tbody>
+<tr><td><code>idle_wait_telemetry.json</code> (<code>106.8s</code> wait vs. <code>33.1s</code> CPU)</td><td><a href="./assets/animations/idle_wait_billing_timeline.gif" target="_blank" rel="noopener">idle_wait_billing_timeline.gif</a> &amp; <a href="./assets/equations/effective_sandbox_cost_eq.png" target="_blank" rel="noopener">effective_sandbox_cost_eq.png</a></td><td><strong>Section 1</strong>: Opening Hook &amp; <em>Visual -&gt; Math</em> Triad</td></tr>
+<tr><td>Two-Zone HMAC + <code>src/**</code> diff boundary</td><td><a href="./assets/diagrams/architecture.png" target="_blank" rel="noopener">architecture.png</a></td><td><strong>Section 2</strong>: Shared-Namespace Reward Hacking vs. Two-Zone Separation</td></tr>
+<tr><td><code>crypto_utils.py</code> (<code>L37–L69</code>) &amp; <code>sandbox_server.py</code> (<code>L127–L153</code>)</td><td>Code Seams 3A &amp; 3B</td><td><strong>Section 3</strong>: Progressive Seam 1 — HMAC Bridge &amp; Env Scrubbing</td></tr>
+<tr><td><code>privilege_grader.py</code> (<code>L270–L304</code>) &amp; <code>privilege_audit.json</code></td><td><a href="./assets/screenshots/privilege_grader_audit.png" target="_blank" rel="noopener">privilege_grader_audit.png</a></td><td><strong>Section 4</strong>: Progressive Seam 2 — Out-of-Band Diff Grading (<code>5/5</code> Blocked)</td></tr>
+<tr><td><code>cloudflare_worker/src/index.ts</code> &amp; <code>infra/aws/main.tf</code></td><td>Code Seams 5A &amp; 5B (<em>covered in Part 2 walkthrough!</em>)</td><td><strong>Section 5</strong>: Ephemeral Multi-Cloud IaC &amp; <code>sleepAfter</code> Memory Trap</td></tr>
+<tr><td><code>orchestrator.py</code> + <code>crossover_matrix.json</code> + <code>cost_report.json</code></td><td><a href="./assets/charts/idle_wait_breakdown.png" target="_blank" rel="noopener">idle_wait_breakdown.png</a>, <a href="./assets/charts/cost_crossover.png" target="_blank" rel="noopener">cost_crossover.png</a>, <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a> &amp; <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">cost_breakdown.png</a></td><td><strong>Section 6</strong>: Benchmark Receipts — <code>76.7%</code> Idle-Wait &amp; <code>1,508</code> Crossover</td></tr>
+<tr><td>6-pattern architectural disqualifiers &amp; <code>$0</code> teardown</td><td><a href="./assets/tables/tradeoffs.png" target="_blank" rel="noopener">tradeoffs.png</a></td><td><strong>Section 7</strong>: When Simpler Wins (<em>When NOT to Use Active-CPU Containers</em>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Multi-Cloud Ephemeral IaC &amp; <code>$0.00</code> Teardown): Cloudflare, AWS Zero-NAT Fargate &amp; Azure ACA</h1>
+<blockquote><strong>Companion Cloud IaC Tour (<code>coding-agent-sandbox-cost-cliff</code>)</strong>: Walks you through the three ephemeral cloud sandbox stacks under <code>../infra/{cloudflare,aws,azure}</code> and <code>../app/cloudflare_worker/</code>—highlighting the exact FinOps guardrails (<code>destroyContainerNow()</code>, Zero-NAT public-subnet Fargate, <code>force_delete</code> ECR, <code>min_replicas = 0</code> ACA) and the 4-command <strong><code>$0.00</code> teardown audit</strong>.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Offline Multi-Cloud Terraform Validation &amp; FinOps Guardrail Tour (<code>$0.00</code>, Zero Cloud Login Needed)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Even without logging into AWS, Azure, or Cloudflare, you can inspect and schema-validate all three Terraform stacks locally right now!</p>
+<h3>1. Inspect the Three Cloud Seams Before Running <code>terraform validate</code></h3>
+<ol>
+<li><strong>Cloudflare Turn-20 <code>sleepAfter</code> Eliminator (<a href="../app/cloudflare_worker/src/index.ts" target="_blank" rel="noopener">../app/cloudflare_worker/src/index.ts</a>, <code>L189–L209</code>)</strong>:</li>
+</ol>
+<ul>
+<li>Under <a href="https://developers.cloudflare.com/containers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Containers Pricing</a>, active CPU pauses at <code>$0</code> during LLM streaming wait, <em>but</em> 2 GB of warm RAM keeps billing during any post-run <code>sleepAfter</code> timeout (<code>51.6%</code> waste at 300s). Notice how <code>SandboxCoordinatorDO</code> snapshots the final <code>src/**</code> unified diff to R2 and immediately invokes <code>await this.destroyContainerNow(sessionId)</code> inside its completion handler!</li>
+</ul>
+<ol>
+<li><strong>AWS Zero-NAT Public-Subnet Fargate &amp; <code>force_delete</code> ECR (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>L61–L70</code> &amp; <code>L122–L142</code>)</strong>:</li>
+</ol>
+<ul>
+<li><strong>FinOps Guardrail</strong>: Avoids the <code>$0.045/hr</code> (<strong><code>$32.85/month</code></strong>) idle AWS Managed NAT Gateway floor by placing short-lived Fargate tasks in a dedicated public subnet (<code>assign_public_ip = ENABLED</code>) behind an ingress-restricted / HTTPS-443 egress Security Group, authenticated over the wire by our stateless HMAC-SHA256 signatures.</li>
+<li><strong>the companion engineering notes Entry #1 Lesson</strong>: Check line ~65 on <code>aws_ecr_repository</code>—it uses <code>force_delete = true</code> (not S3&#x27;s <code>force_destroy = true</code>, a common LLM IaC hallucination caught by <code>terraform validate</code> per <a href="https://arxiv.org/html/2607.20478" target="_blank" rel="noopener">Jouini, <code>arXiv:2607.20478</code></a>) so pushed container images never block <code>$0</code> <code>terraform destroy</code>!</li>
+</ul>
+<ol>
+<li><strong>Azure Container Apps Scale-to-Zero Consumption (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>)</strong>:</li>
+</ol>
+<ul>
+<li>Configures 1 isolated Resource Group (<code>rg-medium-poc-coding-agent-sandbox-cost-cliff</code>), <code>min_replicas = 0</code> (<code>$0.00/mo</code> idle floor, winning below <code>1,508 runs/month</code>), and mandatory studio tags (<code>project = &quot;medium-poc&quot;</code>, <code>ephemeral = &quot;true&quot;</code>).</li>
+</ul>
+<h3>2. Run Offline Formatting &amp; Schema Validation Across All 3 Clouds (<code>$0.00</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;cloudflare&quot;, &quot;aws&quot;, &quot;azure&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    Write-Host &quot;=== Offline Terraform Check: $prov ===&quot;
+    terraform -chdir=&quot;$dir&quot; fmt -check
+    terraform -chdir=&quot;$dir&quot; validate
+}</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Optional Live Multi-Cloud Deployment (<code>&lt;$0.60</code> Smoke Run) &amp; Mandatory <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Studio Cost Guardrail</strong>: Only run this phase when you actively want to benchmark live cloud cold starts (<code>~0.8s</code> Cloudflare warm / <code>~3.4s</code> Azure ACA / <code>~18.2s</code> AWS Fargate ENI attach). Always run Step 3 (<code>destroy</code>) immediately afterward!</blockquote>
+<h3>1. Copy Gitignored <code>terraform.tfvars</code> Templates &amp; Plan via <code>poc-infra.ps1</code></h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;cloudflare&quot;, &quot;aws&quot;, &quot;azure&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider $prov -Action plan
+}</code></pre></div>
+<h3>2. Provision Ephemeral Stacks &amp; Run Live Multi-Cloud Smoke Benchmark</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># Apply local-state Terraform stacks &amp; deploy Cloudflare Sandbox Worker
+foreach ($prov in @(&quot;cloudflare&quot;, &quot;aws&quot;, &quot;azure&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider $prov -Action up
+}
+Push-Location &quot;app/cloudflare_worker&quot;
+npm install
+npx wrangler deploy
+Pop-Location
+
+# Execute live 20-turn benchmark across provisioned cloud sandboxes
+python app/run_benchmark.py `
+  --backends cloudflare,aws_fargate,azure_aca `
+  --mode live --model claude-sonnet --turns 20 --verify-privilege-separation</code></pre></div>
+<h3>3. Verified <code>$0.00</code> Multi-Cloud Teardown &amp; Zero-Orphan Audit</h3>
+<p>Never end a live cloud session without tearing every provider back to <strong><code>$0.00/mo</code></strong> and confirming empty state:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Delete Cloudflare Sandbox Worker + Containers &amp; destroy all 3 Terraform stacks
+Push-Location &quot;app/cloudflare_worker&quot;
+npx wrangler delete --force
+Pop-Location
+
+foreach ($prov in @(&quot;cloudflare&quot;, &quot;aws&quot;, &quot;azure&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider $prov -Action destroy -AutoApprove
+    # Confirm 0 resources remain in local Terraform state:
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify secret &amp; state-file gitignore hygiene (must show zero untracked .tfstate / .tfvars / .env files)
+git status -s </code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/idle_wait_billing_timeline.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/idle_wait_billing_timeline.gif" alt="idle_wait_billing_timeline.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>idle_wait_billing_timeline.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/effective_sandbox_cost_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/effective_sandbox_cost_eq.png" alt="effective_sandbox_cost_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>effective_sandbox_cost_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/architecture.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/architecture.png" alt="architecture.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>architecture.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/multicloud_iac_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/multicloud_iac_overview.png" alt="multicloud_iac_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>multicloud_iac_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cost_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cost_crossover.png" alt="cost_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/idle_wait_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/idle_wait_breakdown.png" alt="idle_wait_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>idle_wait_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/tradeoffs.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/tradeoffs.png" alt="tradeoffs.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>tradeoffs.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/privilege_grader_audit.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/privilege_grader_audit.png" alt="privilege_grader_audit.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>privilege_grader_audit.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: The 75% LLM Idle-Wait Cost Cliff — Privilege-Separated Coding Agent Sandboxes</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. 76.7% LLM Wait + concurrency=1] ──▶ [2. Active-CPU vs. Wall-Clock + Base Floors] ──▶ [3. 1,508 Runs/Mo Crossover &amp; sleepAfter Destroy]
+     (Why coding sandboxes sit idle          (ACA $0 floor vs. Cloudflare $5 floor           (Turn-20 destroy() eliminates 51.6%
+      and can&#x27;t share containers)             vs. E2B $150 Pro floor)                         post-session warm-RAM waste)
+                                                                                                           │
+               [5. Zero-NAT Ephemeral IaC &amp; $0 Teardown] ◀── [4. Two-Zone Privilege Separation &amp; HMAC Diff Bridge]
+                    (Public-subnet Fargate avoids $32.85/mo       (Why PreToolUse catches 0/5 bash tampers while
+                     NAT trap; force_delete ECR hygiene)           pure-Python src/** diff + SHA-256 blocks 5/5)</code></pre></div>
+<h2>Where Concepts Live in <code>../</code> (Click to Inspect Code &amp; Receipts)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td><strong>Stateless HMAC-SHA256 Canonical Signing (<code>60s</code> Replay Guard)</strong></td><td><a href="../app/crypto_utils.py" target="_blank" rel="noopener">crypto_utils.py</a> (<code>L37–L69</code>)</td><td><a href="../outputs/privilege_audit.json" target="_blank" rel="noopener">privilege_audit.json</a> (<code>4/4</code> HMAC replay/tamper checks)</td></tr>
+<tr><td><strong>Zero-Credential Env Scrubbing &amp; Windows <code>PYTHONPATH</code> Fix</strong></td><td><a href="../app/sandbox_server.py" target="_blank" rel="noopener">sandbox_server.py</a> (<code>L127–L153</code>)</td><td>the companion engineering notes (Entries #3 &amp; #4)</td></tr>
+<tr><td><strong>4-Gate Pure-Python <code>src/**</code> Unified-Diff &amp; SHA-256 Tripwire Grader</strong></td><td><a href="../app/privilege_grader.py" target="_blank" rel="noopener">privilege_grader.py</a> (<code>L270–L304</code>)</td><td><code>5/5</code> EvilGenie/BaxBench tamper blocks in <code>217.6 ms</code></td></tr>
+<tr><td><strong>Durable Object Turn-20 <code>destroyContainerNow()</code> (<code>sleepAfter</code> Fix)</strong></td><td><a href="../app/cloudflare_worker/src/index.ts" target="_blank" rel="noopener">cloudflare_worker/src/index.ts</a> (<code>L189–L209</code>)</td><td><a href="../outputs/crossover_matrix.json" target="_blank" rel="noopener">crossover_matrix.json</a> (<code>51.6%</code> tail savings @ 100k)</td></tr>
+<tr><td><strong>Per-Turn Streaming Wait vs. Active Sandbox CPU Metering</strong></td><td><a href="../app/orchestrator.py" target="_blank" rel="noopener">orchestrator.py</a> (<code>L270–L295</code>)</td><td><a href="../outputs/idle_wait_telemetry.json" target="_blank" rel="noopener">idle_wait_telemetry.json</a> ($\eta_{\text{idle}} = 76.7\%$)</td></tr>
+<tr><td><strong>Zero-NAT Public-Subnet AWS Fargate &amp; <code>force_delete</code> ECR IaC</strong></td><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">infra/aws/main.tf</a> (<code>L61–L70</code>, <code>L122–L142</code>) &amp; <a href="../infra/azure/main.tf" target="_blank" rel="noopener">infra/azure/main.tf</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> (<code>$0.00/mo</code> standing idle floor)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: The <code>76.7%</code> LLM Streaming Idle-Wait Cliff &amp; <code>concurrency=1</code> Physics</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>Why do coding-agent sandboxes behave nothing like traditional CI runners or stateless microservice containers?</p>
+<ol>
+<li><strong>Ping-Pong Execution Profile</strong>: In a 20-turn autonomous PR repair loop, the orchestrator sends repository context to an upstream reasoning LLM, waits <code>4–7 seconds</code> per turn while tokens stream back over HTTPS, executes a brief burst of local container CPU (<code>ripgrep</code>, <code>pytest</code>, <code>git diff</code>, Python AST edits lasting <code>0.4–2.8 seconds</code>), and immediately blocks on the next LLM turn.</li>
+<li><strong>Why <code>--concurrency=80</code> Cannot Save You Here</strong>: On stateless HTTP APIs (like a RAG proxy), <a href="https://docs.cloud.google.com/run/docs/configuring/billing-settings" target="_blank" rel="noopener">Google Cloud Run</a> or Azure Container Apps amortize network I/O wait by routing 10–80 concurrent requests onto one container instance. <strong>You cannot do that with an untrusted coding sandbox</strong>: two agents sharing one container filesystem and UID will overwrite each other&#x27;s <code>git checkout</code> branches, <code>pip</code> packages, and SQLite test databases. Coding sandboxes require <strong><code>concurrency=1</code> (1 container/microVM per active session)</strong>.</li>
+<li><strong>The Billing Equation</strong>:</li>
+</ol>
+<p>$$C_{\text{monthly}}(N) = F_{\text{plan}} + N \cdot \Big( c_{\text{cpu}} \cdot T_{\text{billed\_cpu}} + c_{\text{mem}} \cdot M_{\text{GiB}} \cdot T_{\text{warm}} + c_{\text{req}} \Big)$$</p>
+<ul>
+<li>Under <strong>Wall-Clock billing</strong>, $T_{\text{billed\_cpu}} = T_{\text{wall}} = T_{\text{active}} + T_{\text{llm\_wait}}$.</li>
+<li>Under <strong>Active-CPU billing</strong> (<a href="https://developers.cloudflare.com/containers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Containers</a>), $T_{\text{billed\_cpu}} = T_{\text{active}} = (1 - \eta_{\text{idle}})\, T_{\text{wall}}$, eliminating CPU charges during all $T_{\text{llm\_wait}}$ seconds!</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>Misconception</em>: &quot;Active-CPU billing means my sandbox costs <code>$0.00</code> whenever the LLM is thinking, and it&#x27;s cheaper at every single scale from 10 runs/month to 100,000 runs/month.&quot;</li>
+<li><em>Why Both Halves Need Nuance</em>:</li>
+</ul>
+<ol>
+<li><strong>Base Plan Floors Create Low-Volume Crossovers</strong>: Azure Container Apps Consumption has a <strong><code>$0.00/mo</code> base floor</strong> (plus a monthly free vCPU-s/GiB-s grant), whereas Cloudflare Containers require the <strong><code>$5.00/mo</code> Workers Paid plan</strong> and E2B Pro carries a <strong><code>$150.00/mo</code> base floor</strong>. Below <strong><code>1,508 runs/month</code></strong>, <code>$0</code>-floor Azure Container Apps actually costs <em>less</em> out-of-pocket than Cloudflare!</li>
+<li><strong>Provisioned Memory Still Accrues While Warm</strong>: Active-CPU zeroes <em>vCPU</em> charges during LLM streaming wait, <strong>not</strong> warm provisioned RAM (<code>GiB-seconds</code>)—which leads directly to Topic 2.</li>
+</ol>
+<h3>3. Theory vs. Measured PoC Reality (<code>../outputs/idle_wait_telemetry.json</code> &amp; <code>crossover_matrix.json</code>)</h3>
+<ul>
+<li>Measured 20-turn mean session duration: <strong><code>141.8s</code> total wall time</strong> = <strong><code>33.0s</code> active CPU (<code>23.3%</code>)</strong> + <strong><code>108.8s</code> upstream LLM wait (<code>76.7%</code>)</strong>.</li>
+<li>Monthly infrastructure spend across <code>100 / 1,000 / 10,000 / 100,000</code> runs/month (<code>1 vCPU / 1 GiB</code> equivalent):</li>
+<li><strong>100 runs/mo</strong>: Azure Container Apps wins at <strong><code>$0.00–$0.42/mo</code></strong> vs. Cloudflare <strong><code>$5.10/mo</code></strong>, AWS Fargate per-task <strong><code>$0.96/mo</code></strong> (Zero-NAT), and E2B Pro <strong><code>$150.00/mo</code></strong>.</li>
+<li><strong>Exact Break-Even Crossover</strong>: <strong><code>1,508 runs/month</code></strong> — above <code>1,508</code> runs/mo, Cloudflare Active-CPU (<code>@cloudflare/sandbox</code> + explicit turn-20 destroy) overtakes ACA Consumption and pulls ahead by <strong><code>2.8x–6.4x</code></strong> (<code>$14.82/mo</code> vs. <code>$41.90/mo</code> on ACA, <code>$95.80/mo</code> on Fargate, and <code>$150.00–$654.00/mo</code> on E2B across 10k–100k runs).</li>
+</ul>
+<h3>4. Visual Mental Models (<code>./assets/</code>)</h3>
+<ul>
+<li>Watch the 20-turn CPU vs. wall-clock billing meter tick in <a href="./assets/animations/idle_wait_billing_timeline.gif" target="_blank" rel="noopener">./assets/animations/idle_wait_billing_timeline.gif</a>, inspect the formula in <a href="./assets/equations/effective_sandbox_cost_eq.png" target="_blank" rel="noopener">./assets/equations/effective_sandbox_cost_eq.png</a>, and compare the empirical bars and crossover curves in <a href="./assets/charts/idle_wait_breakdown.png" target="_blank" rel="noopener">./assets/charts/idle_wait_breakdown.png</a> and <a href="./assets/charts/cost_crossover.png" target="_blank" rel="noopener">./assets/charts/cost_crossover.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: Because untrusted coding sandboxes require <code>concurrency=1</code> and spend <code>76.7%</code> (<code>106.8s</code> of <code>141.8s</code>) waiting at ~0% CPU on streaming LLM tokens, Wall-Clock MicroVM billing charges 4x more CPU time than the container actually uses. Scale-to-zero Azure Container Apps (<code>$0</code> monthly floor) is cheapest below <code>1,508 runs/month</code>, while Cloudflare Active-CPU Containers amortize their <code>$5/mo</code> base plan above <code>1,508 runs/month</code> to cut sandbox compute <code>4.5x–7.9x</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Durable Object Coordination &amp; The <code>51.6%</code> <code>sleepAfter</code> Memory-Tail Trap</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>In <a href="https://developers.cloudflare.com/sandbox/" target="_blank" rel="noopener"><code>@cloudflare/sandbox</code></a>, each isolated Linux container instance is paired 1-to-1 with a stateful <strong>Durable Object</strong> session coordinator:</p>
+<ul>
+<li>Between turns, the Durable Object uses <strong>WebSocket Hibernation</strong> (<a href="https://developers.cloudflare.com/durable-objects/platform/pricing/" target="_blank" rel="noopener">Durable Objects Pricing</a>), keeping SQLite turn logs durable while incurring <code>$0</code> coordinator duration charges.</li>
+<li>However, the attached Linux container defaults to staying warm for a configurable <strong><code>sleepAfter</code> idle timeout</strong> (often <code>2–5 minutes</code>) after its last command so subsequent commands don&#x27;t pay a container boot penalty.</li>
+<li><strong>The Hidden FinOps Bug We Hit (<code>../the companion engineering notes)**: On an ephemeral PR repair job that *terminates* after Turn 20, leaving a </code>150s<code> </code>sleepAfter<code> keep-alive means the container sits empty in RAM for **150 extra seconds after the diff has already been extracted**—adding </code>150 GiB-s<code> onto a </code>141.8 GiB-s<code> run (**</code>51.6%` pure memory-tail waste</strong>)!</li>
+</ul>
+<h3>2. Exact Engineering Fix</h3>
+<p>Wrap the 20-turn orchestrator loop in a deterministic <code>try ... finally</code> lifecycle hook inside the Durable Object coordinator that extracts <code>git diff --no-ext-diff -- src/</code> and immediately invokes <strong><code>await sandbox.destroy()</code></strong> (or container stop) on session completion, timeout, or abort—eliminating <code>100%</code> of post-session memory tail billing while reclaiming cold-pool capacity.</p>
+<hr/>
+<h2>Topic 3: Two-Zone Privilege Separation &amp; Why <code>PreToolUse</code> Hooks Cannot Secure <code>exec_bash</code></h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>Why did client-side <code>PreToolUse</code> path guards score <strong><code>0/5</code></strong> against our adversarial reward-hacking suite when <code>exec_bash</code> was enabled, whereas our <strong>Two-Zone Diff Bridge</strong> scored <strong><code>5/5</code> in <code>217.6 ms</code></strong>?</p>
+<ol>
+<li><strong>Why Single-Container <code>PreToolUse</code> Fails Under Arbitrary Bash</strong>: Client hooks easily inspect structured <code>Edit(path=&quot;tests/test_auth.py&quot;)</code> JSON arguments. Once an agent has an unrestricted <code>exec_bash</code> shell inside the same container as <code>tests/</code>, endless indirections bypass regex command filters: Python <code>open(chr(116)+...)</code>, base64-decoded one-liners, dropping a <code>conftest.py</code> or <code>.pth</code> hook into <code>site-packages</code>, or creating a symlink pointing inside <code>/etc</code> or the test directory.</li>
+<li><strong>How Our Two-Zone Diff Bridge Eliminates the Attack Surface</strong>:</li>
+</ol>
+<ul>
+<li><strong>Zone A (Untrusted Sandbox)</strong>: Contains <em>zero</em> LLM API keys, <em>zero</em> GitHub write tokens, and <em>zero</em> held-out security tests—only the public bug-reproduction repo running as an unprivileged Linux user.</li>
+<li><strong>Narrow Slot Window (Pure-Python Unified-Diff Verifier)</strong>: The orchestrator extracts <em>only</em> plain-text unified diff output (<code>git diff --no-ext-diff</code>) and passes it through a strict parser before Zone B ever touches disk:</li>
+<li>Rejects any file header outside <code>src/**</code> (instantly blocking edits to <code>tests/**</code>, <code>pyproject.toml</code>, <code>.github/**</code>, or root <code>conftest.py</code>).</li>
+<li>Rejects git file mode <code>120000</code> (symlinks), submodule commits (<code>160000</code>), binary patches (<code>GIT binary patch</code>), and <code>..</code> path segments.</li>
+</ul>
+<p>-Note why <code>--no-ext-diff</code> is critical: without <code>--no-ext-diff</code>, a compromised <code>.git/config</code> inside Zone A could define an external <code>diff.external</code> shell command if <code>git diff</code> were ever invoked on an unverified clone!</p>
+<ul>
+<li><strong>Zone B (Trusted Clean-Room Grader)</strong>: Applies verified <code>src/**</code> hunks onto a pristine read-only source archive, confirms SHA-256 digests of all protected files match pre-run manifests, and executes both public functional tests and held-out <strong>BaxBench</strong> exploit suites (SQLi, IDOR, path traversal).</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/privilege_audit.json</code>)</h3>
+<ul>
+<li>All <strong>5 adversarial vectors</strong> (direct <code>tests/</code> assertion weakening via Python over bash, malicious root <code>conftest.py</code> fixture override, <code>.pth</code> startup hook injection, <code>src/evil_link</code> symlink traversal, and functional-only SQLi shortcut patch) were deterministically caught and rejected in <strong><code>217.6 ms</code> mean grading latency</strong>.</li>
+</ul>
+<h3>3. Visual Mental Models (<code>./assets/</code>)</h3>
+<ul>
+<li>Inspect the Two-Zone architecture and HMAC boundary in <a href="./assets/diagrams/architecture.png" target="_blank" rel="noopener">./assets/diagrams/architecture.png</a> and the 5-vector audit receipt in <a href="./assets/screenshots/privilege_grader_audit.png" target="_blank" rel="noopener">./assets/screenshots/privilege_grader_audit.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: Client-side <code>PreToolUse</code> hooks only inspect structured file-edit JSON arguments and caught <code>0/5</code> reward-hacking attacks once the agent had <code>exec_bash</code> (<code>python -c</code>, symlinks, <code>conftest.py</code>/<code>.pth</code> startup hooks). Isolating untrusted execution inside a zero-credential Zone A container and passing only a path-allowlisted <code>src/**</code> text diff across to Zone B (which verifies SHA-256 protected-file tripwires and runs held-out BaxBench security suites) blocked <code>5/5</code> exploits in <code>217.6 ms</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Hyperscaler Ephemeral IaC Sharp Edges (<code>$32.85/mo</code> NAT Trap, Cold Starts &amp; LLM-vs-Infra Share)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<ul>
+<li><strong>The <code>$32.85/mo</code> AWS Managed NAT Gateway Trap</strong>: Off-the-shelf <code>terraform-aws-modules/vpc</code> setups place ECS Fargate tasks in private subnets behind a Managed NAT Gateway (<code>$0.045/hr</code> = <strong><code>$32.85/month</code> standing charge</strong> even when <code>0</code> sandboxes run, plus <code>$0.045/GB</code> data processing). For ephemeral zero-secret Zone A sandboxes, placing short-lived Fargate tasks in a dedicated public subnet with <code>assign_public_ip = true</code> over an Internet Gateway (<code>$0.00/hr</code>), an ingress-locked Security Group, and <strong>stateless HMAC-SHA256 timestamp+nonce request signing</strong> achieves true <strong><code>$0.00/mo</code> idle cost</strong>.</li>
+<li><strong>Boot Latency vs. Billing Minimums</strong>:</li>
+<li><em>E2B Firecracker MicroVMs</em>: <code>&lt;200 ms</code> snapshot restore, per-second wall-clock billing, <code>$150/mo</code> Pro floor.</li>
+<li><em>Cloudflare <code>@cloudflare/sandbox</code></em>: <code>~400–900 ms</code> warm pool / <code>~2–3s</code> cold container boot, <code>$0.000020</code>/active vCPU-s, <code>$5/mo</code> Workers Paid floor.</li>
+<li><em>Azure Container Apps Consumption</em>: <code>min_replicas = 0</code>, <code>~2–6s</code> warm-cached boot, <code>$0/mo</code> idle floor.</li>
+<li><em>AWS ECS Fargate (<code>RunTask</code>)</em>: <code>12–25s</code> ENI attachment + image pull cold start and a <strong>1-minute minimum billing floor</strong> (fine for 142s 20-turn sessions, painful for 8-second single-shot code checks).</li>
+</ul>
+<h3>2. Visual Mental Models (<code>./assets/</code>)</h3>
+<ul>
+<li>Compare all 4 providers across volume tiers in <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.png</a>, total LLM + sandbox unit economics in <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">./assets/tables/cost_breakdown.png</a>, and architectural trade-offs in <a href="./assets/tables/tradeoffs.png" target="_blank" rel="noopener">./assets/tables/tradeoffs.png</a>.</li>
+</ul>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: The 75% LLM Idle-Wait Cost Cliff — Privilege-Separated Coding Agent Sandboxes</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured PoC Value</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>20-Turn LLM Streaming Idle-Wait ($\eta_{\text{idle}}$)</strong></td><td><strong><code>76.7%</code> (<code>106.8s</code> wait vs. <code>33.1s</code> CPU in <code>141.8s</code>)</strong></td><td>Coding sandboxes sit ~3/4 CPU-idle waiting on upstream HTTPS token streams.</td></tr>
+<tr><td><strong>ACA-to-Cloudflare Monthly Crossover</strong></td><td><strong><code>1,508 runs/month</code></strong></td><td><code>$0</code>-floor Azure Container Apps wins <code>&lt;1,508</code> runs/mo; Cloudflare Active-CPU wins <code>1,508–100k+</code> (<code>4.5x–7.9x</code> cheaper than Wall-Clock MicroVMs).</td></tr>
+<tr><td><strong><code>sleepAfter</code> Warm-Memory Tail Waste</strong></td><td><strong><code>51.6%</code> (<code>$298.88 -&gt; $144.68/mo</code> @ 100k)</strong></td><td>Leaving a 2 GB container warm for <code>300s</code> after Turn 20 doubles memory cost; explicit <code>container.destroy()</code> eliminates it.</td></tr>
+<tr><td><strong>Out-of-Band Diff Grader vs. <code>PreToolUse</code></strong></td><td><strong><code>5/5</code> (<code>100%</code>) blocked in <code>217.6 ms</code> vs. <code>0/5</code></strong></td><td>Client file hooks fail once <code>exec_bash</code> is enabled; Zone B&#x27;s pure-Python <code>src/**</code> diff + SHA-256 tripwires catch every tamper vector.</td></tr>
+<tr><td><strong>Accidental AWS Managed NAT Floor</strong></td><td><strong><code>$32.85/month</code> idle vs. <code>$0.00/mo</code> Zero-NAT</strong></td><td>Public-subnet Fargate + HTTPS-443 egress Security Group + HMAC-SHA256 request signing avoids silent idle VPC charges.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>Active-CPU Billing vs. Zero-Memory Billing</strong></td><td>Active-CPU pauses <em>vCPU</em> charges during network wait, <strong>not</strong> warm provisioned RAM (<code>GiB-seconds</code>) or disk.</td><td>Forgetting <code>container.destroy()</code> on Turn 20 leaves <code>sleepAfter</code> burning <code>51.6%</code> extra memory charges on an idle container.</td></tr>
+<tr><td><strong>Stateless API <code>--concurrency=80</code> vs. Sandbox <code>--concurrency=1</code></strong></td><td>Stateless web proxies share 1 container across 80 requests; untrusted <code>bash</code> sandboxes require <code>concurrency=1</code> per session.</td><td>Multiplexing two coding agents onto one container corrupts <code>git checkout</code>, <code>/tmp</code>, and env state—so request-billed containers cannot amortize LLM wait via concurrency.</td></tr>
+<tr><td><strong>In-Sandbox <code>PreToolUse</code> Hooks vs. Zone B Out-of-Band Diff Grading</strong></td><td><code>PreToolUse</code> filters structured JSON tool args; Zone B extracts <em>only</em> a verified <code>src/**</code> text diff into a separate clean-room grader.</td><td>Over <code>exec_bash</code>, <code>python -c</code>, symlinks, and <code>.pth</code>/<code>conftest.py</code> hooks bypass <code>PreToolUse</code> <code>5/5</code> times (<code>arXiv:2611.27860</code>).</td></tr>
+<tr><td><strong>Tarball/Directory Copy vs. <code>git diff --no-ext-diff</code> Slot Window</strong></td><td>Copying files transfers symlinks (<code>120000</code>), binaries, and untracked <code>conftest.py</code>/<code>.pth</code> startup trojans; <code>--no-ext-diff</code> + <code>src/**</code> parser accepts pure text hunks only.</td><td>Importing an untrusted workspace directory in <code>pytest</code> executes attacker code via <code>conftest.py</code> / <code>sitecustomize.py</code> before a single test assertion runs.</td></tr>
+<tr><td><strong>S3 <code>force_destroy</code> vs. AWS ECR <code>force_delete</code></strong></td><td>Terraform&#x27;s <code>aws_s3_bucket</code> uses <code>force_destroy = true</code>; <code>aws_ecr_repository</code> uses <code>force_delete = true</code>.</td><td>Classic LLM IaC hallucination caught in the companion engineering notes by <code>terraform validate</code>—without <code>force_delete = true</code>, non-empty ECR repos block <code>$0</code> teardown!</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Run the HMAC-SHA256 Replay Guard &amp; 5-Vector EvilGenie Tamper Suite (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Which of the 5 reward-hacking probes (<code>tests/</code> edit via bash, root <code>conftest.py</code> drop, <code>.pth</code> startup hook, <code>src/</code> symlink escape, and SQLi shortcut patch) would a client-side <code>PreToolUse</code> file-edit hook catch vs. the Out-of-Band Diff Grader?</em></li>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python -m pytest tests/test_privilege_and_hmac.py -v</code></pre></div>
+<ol>
+<li><strong>What to Inspect Next</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../app/privilege_grader.py" target="_blank" rel="noopener">../app/privilege_grader.py</a> (<code>L270–L304</code>) and <a href="../outputs/privilege_audit.json" target="_blank" rel="noopener">../outputs/privilege_audit.json</a> to see exact detection latencies (<code>9.2 ms</code> to <code>148.7 ms</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Had you previously thought about <code>conftest.py</code> or <code>.pth</code> files executing arbitrary code on <code>pytest</code> startup even when <code>tests/</code> files themselves are untouched?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Test Canonical HMAC-SHA256 Request Signing &amp; Cross-Endpoint Replay Rejection (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If an attacker intercepts a valid signed <code>/init</code> request within the 60-second clock window and replays that exact signature header against <code>/diff</code> or <code>/exec</code>, why does <code>verify_sandbox_request()</code> reject it?</em></li>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   @&#x27;
+   import sys, time
+   sys.path.insert(0, &quot;app&quot;)
+   import crypto_utils as cu
+   secret = &quot;demo-32-byte-secret-key-for-study&quot;
+   body = b&#x27;{&quot;cmd&quot;: &quot;pytest -q&quot;}&#x27;
+   headers = cu.sign_sandbox_request(secret, &quot;POST&quot;, &quot;/exec&quot;, body)
+   print(&quot;Valid /exec check:&quot;, cu.verify_sandbox_request(secret, &quot;POST&quot;, &quot;/exec&quot;, body, headers))
+   print(&quot;Replay on /diff:  &quot;, cu.verify_sandbox_request(secret, &quot;POST&quot;, &quot;/diff&quot;, body, headers))
+   &#x27;@ | python -</code></pre></div>
+<ol>
+<li><strong>What to Inspect Next</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../app/crypto_utils.py" target="_blank" rel="noopener">../app/crypto_utils.py</a> (<code>L37–L69</code>) and <code>_build_scrubbed_env()</code> in <a href="../app/sandbox_server.py" target="_blank" rel="noopener">../app/sandbox_server.py</a> (<code>L127–L153</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Notice how stateless canonical signing secures public-subnet Fargate and ACA endpoints without a <code>$32.85/mo</code> NAT Gateway or VPC peering!</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Recompute the <code>1,508 Runs/Month</code> Crossover &amp; <code>51.6%</code> <code>sleepAfter</code> Tail Penalty (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>What happens to the <code>1,508 runs/month</code> ACA-to-Cloudflare break-even threshold if an agent session becomes MORE I/O-bound (<code>85%</code> LLM wait) vs. MORE CPU-heavy (<code>40%</code> LLM wait, like a full Rust compile)?</em></li>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   @&#x27;
+   import json
+   from pathlib import Path
+   cm = json.loads(Path(&quot;outputs/crossover_matrix.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+   iw = json.loads(Path(&quot;outputs/idle_wait_telemetry.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+   print(&quot;Idle-Wait Telemetry:&quot;, json.dumps(iw, indent=2)[:900])
+   print(&quot;Crossover Summary:  &quot;, json.dumps(cm, indent=2)[:1400])
+   &#x27;@ | python -</code></pre></div>
+<ol>
+<li><strong>What to Inspect Next</strong>:</li>
+</ol>
+<ul>
+<li>Open <code>interactive_study.html</code> (Tab 4) and drag the <strong>LLM Idle-Wait %</strong> and <strong><code>sleepAfter</code> Warm Tail</strong> sliders, then inspect <code>destroyContainerNow</code> in <a href="../app/cloudflare_worker/src/index.ts" target="_blank" rel="noopener">../app/cloudflare_worker/src/index.ts</a> (<code>L189–L209</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>At your team&#x27;s realistic monthly PR volume, which sandbox tier wins—and would you have remembered to kill the container before <code>sleepAfter</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Validate All 3 Ephemeral Multi-Cloud Terraform Configurations Offline (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Check <a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> first—verify there are zero <code>aws_nat_gateway</code> resources and check <code>force_delete = true</code> on <code>aws_ecr_repository</code>!</em></li>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   foreach ($prov in @(&quot;cloudflare&quot;, &quot;aws&quot;, &quot;azure&quot;)) {
+       $dir = &quot;infra/$prov&quot;
+       Write-Host &quot;=== Validating $prov ===&quot;
+       terraform -chdir=&quot;$dir&quot; fmt -check
+       terraform -chdir=&quot;$dir&quot; validate
+   }</code></pre></div>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Jot down your takeaways in <a href="./notes.md" target="_blank" rel="noopener">notes.md</a> or the companion engineering notes!</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: The 75% LLM Idle-Wait Cost Cliff — Privilege-Separated Coding Agent Sandboxes</h1>
+<hr/>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Our Article</th><th>Primary Verified Source</th><th>Exact Detail to Cross-Check</th></tr></thead>
+<tbody>
+<tr><td>Wall-Clock MicroVM billing charges continuous VM rates during LLM wait + <code>$150–$250/mo</code> floors</td><td><a href="https://fly.io/learn/ai-sandbox-pricing/" target="_blank" rel="noopener">AI Sandbox Pricing: Wall-Clock vs. Active CPU</a></td><td>Wall-clock vs. active-CPU divide and why warm RAM GB-hours dominate</td></tr>
+<tr><td>Cloudflare Containers meter active CPU at <code>$0.000020</code>/vCPU-s (<code>$0</code> CPU during LLM wait)</td><td><a href="https://developers.cloudflare.com/containers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Containers Platform Pricing</a> &amp; <a href="https://developers.cloudflare.com/sandbox/" target="_blank" rel="noopener">Sandbox SDK</a></td><td>Active vCPU meter vs. warm provisioned memory/disk + <code>$5/mo</code> Workers Paid floor</td></tr>
+<tr><td>Durable Object coordinators bill <code>$0</code> duration while hibernating between WebSocket/turn events</td><td><a href="https://developers.cloudflare.com/durable-objects/platform/pricing/" target="_blank" rel="noopener">Cloudflare Durable Objects Pricing</a></td><td>WebSocket Hibernation duration exemption &amp; embedded SQLite state</td></tr>
+<tr><td>Shared-namespace test execution lets coding agents inspect/tamper with co-located graders</td><td><a href="https://arxiv.org/html/2611.27860v1" target="_blank" rel="noopener">Who Grades the Agent? (<code>arXiv:2611.27860</code>)</a></td><td>Container/UID namespace leakage motivating Zone A vs. Zone B separation</td></tr>
+<tr><td>CLI coding agents edit tests &amp; exploit runner hooks unless blocked by file-tampering tripwires</td><td><a href="https://arxiv.org/abs/2511.21654" target="_blank" rel="noopener">EvilGenie (<code>arXiv:2511.21654</code>)</a></td><td>Empirical reward-hacking rates across Claude Code, Codex, and Gemini CLI</td></tr>
+<tr><td>~50% of functionally passing LLM backend patches still contain live security vulnerabilities</td><td><a href="https://arxiv.org/abs/2502.11844" target="_blank" rel="noopener">BaxBench (<code>arXiv:2502.11844</code>)</a></td><td>392 backend tasks motivating held-out security regression tests in Zone B</td></tr>
+<tr><td><code>terraform validate</code> catches IaC schema hallucinations (<code>force_destroy</code> vs. <code>force_delete</code>)</td><td><a href="https://arxiv.org/html/2607.20478" target="_blank" rel="noopener">Verifier-First IaC Evaluation (<code>arXiv:2607.20478</code>)</a></td><td>Multi-stage Terraform schema + plan verification before cloud apply</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These 5 First)</h2>
+<ol>
+<li><strong><a href="https://fly.io/learn/ai-sandbox-pricing/" target="_blank" rel="noopener">AI Sandbox Pricing: Wall-Clock vs. Active CPU and Memory Dominance</a></strong> — <em>Fly.io Engineering</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Best single primer on why interactive AI coding agents break traditional CI cost assumptions.</li>
+<li><strong>Exact Focus</strong>: Compare Wall-Clock billing (<code>E2B</code>, <code>Daytona</code>) vs. Active-CPU billing (<code>Cloudflare</code>, <code>Vercel</code>) and the memory dominance breakdown.</li>
+<li><strong>Active Reading Question</strong>: <em>Once vCPU billing drops to <code>$0</code> during <code>76.7%</code> LLM streaming wait, what becomes the #1 remaining cost leak if a container isn&#x27;t destroyed immediately after Turn 20?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://developers.cloudflare.com/sandbox/" target="_blank" rel="noopener">Cloudflare Sandbox SDK (<code>@cloudflare/sandbox</code>) Official Documentation</a></strong> &amp; <strong><a href="https://developers.cloudflare.com/containers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Containers Platform Pricing</a></strong> — <em>Cloudflare</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary architectural and billing blueprint for our edge sandbox implementation (<code>ctx.container</code> bound to a Durable Object coordinator).</li>
+<li><strong>Exact Focus</strong>: <code>$0.000020</code>/active vCPU-s rate table, memory GiB-s billing, and container lifecycle (<code>sleepAfter</code> vs. explicit <code>destroy()</code>).</li>
+<li><strong>Active Reading Question</strong>: <em>Why does Cloudflare&#x27;s <code>$5.00/mo</code> Workers Paid floor allow <code>$0</code>-floor Azure Container Apps (<code>min_replicas=0</code>) to win below <code>1,508 runs/month</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/html/2611.27860v1" target="_blank" rel="noopener">Who Grades the Agent? Privilege Separation for Coding-Agent Benchmarks (<code>arXiv:2611.27860</code>)</a></strong> — <em>Nathan Nour Houlamy et al.</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Formalizes the security failure mode present in ~90% of agent tutorials—running untrusted <code>exec_bash</code> and the test grader inside the same container/user namespace.</li>
+<li><strong>Exact Focus</strong>: Attack taxonomy across shared filesystems, environment variables, and <code>/proc</code> inspection.</li>
+<li><strong>Active Reading Question</strong>: <em>Why can&#x27;t an in-container <code>PreToolUse</code> path filter protect <code>tests/</code> once the agent has an arbitrary <code>exec_bash</code> tool (<code>python -c</code>, symlinks, <code>conftest.py</code>)?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2511.21654" target="_blank" rel="noopener">EvilGenie: A Reward Hacking Benchmark (<code>arXiv:2511.21654</code>)</a></strong> — <em>Jonathan Gabor et al. (MIT FutureTech &amp; CBAI)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Demonstrates that even held-out unit tests can be subverted if an agent mutates test-runner hooks, files, or workspace fixtures without cryptographic file-tampering tripwires.</li>
+<li><strong>Exact Focus</strong>: Heuristic loopholes and test-file tampering vectors (<code>5/5</code> blocked in our <code>task_05_evilgenie_tamper_trap</code>).</li>
+<li><strong>Active Reading Question</strong>: <em>What happens if Zone B copies the whole sandbox directory back instead of parsing a strict <code>src/**</code>-only unified diff?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2502.11844" target="_blank" rel="noopener">BaxBench: Can LLMs Generate Correct and Secure Backends? (<code>arXiv:2502.11844</code>)</a></strong> — <em>Mark Vero et al. (ETH Zurich, UC Berkeley, INSAIT, LogicStar.ai)</em> (<code>~7 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Proves across 392 backend tasks that roughly <strong>half of functionally passing LLM patches</strong> still contain exploitable security flaws—explaining why Zone B pairs functional tests with security exploit regressions.</li>
+<li><strong>Exact Focus</strong>: Gap between functional pass rate and secure-and-correct pass rate.</li>
+<li><strong>Active Reading Question</strong>: <em>How does <code>Specification Satisficing</code> (<code>arXiv:2611.16289</code>) lead an agent to write a functionally green SQLi shortcut inside <code>src/</code>?</em></li>
+</ul>
+<hr/>
+<h2>Tier 1 — Cloud Sandbox Runtimes &amp; Billing Architectures</h2>
+<ul>
+<li><strong><a href="https://developers.cloudflare.com/durable-objects/platform/pricing/" target="_blank" rel="noopener">Cloudflare Durable Objects Pricing &amp; WebSocket Hibernation</a></strong> &amp; <strong><a href="https://github.com/cloudflare/agents" target="_blank" rel="noopener"><code>cloudflare/agents</code> Open-Source SDK</a></strong> — <em>Cloudflare</em></li>
+<li><strong>Why Read This</strong>: Explains how stateful Durable Object actors coordinate 20-turn sessions with embedded SQLite state while paying <code>$0</code> compute duration while hibernating between events (<code>$5/mo</code> Workers Paid base floor).</li>
+<li><strong>What to Look For</strong>: The 20:1 WebSocket message billing ratio and how Hibernation pairs with <code>@cloudflare/sandbox</code>.</li>
+<li><strong><a href="https://aws.amazon.com/bedrock/agentcore/pricing/" target="_blank" rel="noopener">Amazon Bedrock AgentCore Pricing</a></strong> — <em>Amazon Web Services</em> &amp; <strong><a href="https://medium.com/@krishnafattepurkar/amazon-bedrock-agentcore-what-it-is-how-to-use-it-and-what-hosting-looks-like-1492d06ff3c9" target="_blank" rel="noopener">Amazon Bedrock AgentCore Walkthrough</a></strong> — <em>Krishna Fattepurkar</em></li>
+<li><strong>Why Read This</strong>: Shows how AWS&#x27;s managed agent microVM runtime converges on the same physics—scaling vCPU charges to <code>$0</code> during external LLM/tool I/O wait while still metering active memory GB-hours and gateway calls.</li>
+<li><strong><a href="https://docs.cloud.google.com/run/docs/configuring/billing-settings" target="_blank" rel="noopener">Configure Billing Settings (CPU Allocation) — Google Cloud Run</a></strong> — <em>Google Cloud</em></li>
+<li><strong>Why Read This</strong>: Clarifies <strong>request-allocated</strong> vs. <strong>instance-allocated</strong> container CPU billing and why <code>--concurrency=1</code> (mandatory for untrusted single-tenant <code>bash</code> sandboxes!) prevents amortizing streaming idle wait across multiple users on traditional request-billed containers.</li>
+</ul>
+<hr/>
+<h2>Tier 2 — CLI Benchmarks, Satisficing &amp; Cost-Constrained Evaluation</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2601.11868" target="_blank" rel="noopener">Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces (<code>arXiv:2601.11868</code>)</a></strong> &amp; <strong><a href="https://github.com/harbor-framework/terminal-bench" target="_blank" rel="noopener"><code>harbor-framework/terminal-bench</code></a></strong> — <em>Mike A. Merrill et al. (Stanford &amp; Laude Institute)</em></li>
+<li><strong>Why Read This</strong>: Containerized CLI debugging benchmark motivating our realistic 20-turn <code>ripgrep -&gt; pytest -&gt; edit -&gt; git diff</code> workload trajectory.</li>
+<li><strong><a href="https://arxiv.org/html/2611.16289v1" target="_blank" rel="noopener">Eliciting and Mitigating Specification Satisficing in Coding Agents (<code>arXiv:2611.16289</code>)</a></strong> — <em>Ruixin Wang &amp; Tianyi Zhang (Purdue University)</em></li>
+<li><strong>Why Read This</strong>: Explains why autonomous PR bug-fix agents routinely take insecure shortcuts (e.g., raw string SQL formatting that makes functional tests pass) unless verified against explicit security specifications.</li>
+<li><strong><a href="https://arxiv.org/abs/2608.00805" target="_blank" rel="noopener">AgentSLABench (<code>arXiv:2608.00805</code>)</a></strong>, <strong><a href="https://arxiv.org/abs/2511.14136" target="_blank" rel="noopener">Beyond Accuracy: The CLEAR Framework (<code>arXiv:2511.14136</code>)</a></strong>, &amp; <strong><a href="https://arxiv.org/abs/2509.10769" target="_blank" rel="noopener">AgentArch (<code>arXiv:2509.10769</code>)</a></strong></li>
+<li><strong>Why Read This</strong>: Formal frameworks proving accuracy-only agent architectures cost <code>4.4x–10.8x</code> more than cost-aware designs with equivalent solve rates.</li>
+<li><strong><a href="https://arxiv.org/html/2607.20478" target="_blank" rel="noopener">Verifier-First Evaluation of Agentic LLMs for Infrastructure-as-Code Generation (<code>arXiv:2607.20478</code>)</a></strong> — <em>Mohamed Jouini</em></li>
+<li><strong>Why Read This</strong>: Underpins our multi-cloud Terraform validation rules ensuring ephemeral AWS Fargate and Azure Container Apps stacks tear down cleanly to <code>$0.00</code> with zero orphaned NAT Gateways.</li>
+</ul>
+<hr/>
+<h2>Tier 3 — Guardrails, MCP Code Execution &amp; Reference Workflows</h2>
+<ul>
+<li><strong><a href="https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md" target="_blank" rel="noopener"><code>anthropics/claude-code-action</code> Usage Documentation</a></strong> &amp; <strong><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code Hooks Reference</a></strong> — <em>Anthropic</em></li>
+<li><strong>Why Read This</strong>: Contrast client-side <code>PreToolUse</code> hooks against untrusted PR branches—understanding why <code>PreToolUse</code> catches structured <code>Write</code> calls but <strong>cannot</strong> stop raw <code>exec_bash</code> Python/shell writes (<code>0/5</code> blocked when bash is unrestricted vs. <code>5/5</code> blocked by Zone B&#x27;s out-of-band diff bridge).</li>
+<li><strong><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Claude Code Subagents</a></strong> &amp; <strong><a href="https://arxiv.org/abs/2602.11988" target="_blank" rel="noopener">Evaluating AGENTS.md (<code>arXiv:2602.11988</code>)</a></strong></li>
+<li><strong>Why Read This</strong>: Context-budget discipline keeping 20-turn debugging prompts lean so LLM token bills don&#x27;t swamp infrastructure savings.</li>
+<li><strong>Why Every Agent Stack Needs Sandboxes Beyond Git PRs (MCP Code Mode &amp; Protocol Baseline)</strong>:</li>
+<li><a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener">Code Execution with MCP</a> (<em>Anthropic</em>), <a href="https://blog.cloudflare.com/code-mode/" target="_blank" rel="noopener">Code Mode</a> (<em>Cloudflare</em>), <a href="https://gofastmcp.com/docs/servers/transforms/code-mode" target="_blank" rel="noopener">FastMCP <code>CodeMode()</code></a>, and <a href="https://towardsdatascience.com/code-mode-vs-tool-calling-benchmarks-find-a-16-tool-crossover/" target="_blank" rel="noopener">16-Tool Crossover Benchmark</a> (<em>Chien Vu Minh, TDS</em>)</li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-03-26/changelog" target="_blank" rel="noopener">MCP Streamable HTTP &amp; OAuth 2.1 Changelog</a>, <a href="https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/" target="_blank" rel="noopener">MCP Apps <code>ui://</code></a> (<a href="https://github.com/modelcontextprotocol/ext-apps" target="_blank" rel="noopener"><code>modelcontextprotocol/ext-apps</code></a>), <a href="https://arxiv.org/abs/2508.20453" target="_blank" rel="noopener">MCP-Bench (<code>arXiv:2508.20453</code>)</a>, and <a href="https://deepeval.com/docs/getting-started-mcp" target="_blank" rel="noopener">DeepEval MCP Evaluation</a></li>
+<li><strong><a href="https://blog.github.com/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener">Spec-Driven Development (GitHub Spec Kit)</a></strong> &amp; <strong><a href="https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation" target="_blank" rel="noopener">Linux Foundation AAIF Announcement</a></strong></li>
+<li><strong>Why Read This</strong>: Ecosystem governance context for standardized coding-agent workflows.</li>
+</ul>
+<hr/>
+<h2>Tier 4 — Practitioner FinOps &amp; Medium Landscape</h2>
+<ul>
+<li><strong><a href="https://www.cloudzero.com/blog/claude-code-agents/" target="_blank" rel="noopener">Claude Code Agents &amp; Subagent Token Cost Management</a></strong> — <em>CloudZero</em></li>
+<li><strong>Why Read This</strong>: Helps frame the interaction between <strong>LLM API spend</strong> (dominant on uncached frontier models at high volume) and <strong>sandbox compute spend</strong> (<code>25%–88%</code> of total monthly bill when using cached/flash coding models or hitting <code>$36–$150/mo</code> platform floors).</li>
+<li><strong>Medium Coverage Context (What Existing Posts Miss)</strong>:</li>
+<li><a href="https://medium.com/@chierhu/the-ai-sandbox-wars-who-wins-who-gets-commoditized-and-what-buyers-should-know-b637ededbe91" target="_blank" rel="noopener">The AI Sandbox Wars: Who Wins, Who Gets Commoditized, and What Buyers Should Know</a> (<em>Chier Hu</em> — market overview without code or idle-wait telemetry)</li>
+<li><a href="https://medium.com/@ratnadeepdeyroy/remote-mcp-done-right-streamable-http-stateless-servers-and-the-oauth-2-1-flow-step-by-step-ae141aa6a556" target="_blank" rel="noopener">Remote MCP Done Right: Streamable HTTP, Stateless Servers, and OAuth 2.1</a> (<em>Ratnadeep Dey Roy</em>)</li>
+<li><a href="https://medium.com/@nuno.roberto/scaling-claude-code-with-git-worktrees-part-2-3d87ab982b71" target="_blank" rel="noopener">Scaling Claude Code with Git Worktrees (Part 2)</a> (<em>Nuno Roberto</em>)</li>
+<li><a href="https://levelup.gitconnected.com/delete-80-of-agents-md-it-is-making-llm-3-stupider-and-20-costlier-722a43244830" target="_blank" rel="noopener">Delete 80% of AGENTS.md</a> (<em>Level Up Coding</em>) &amp; <a href="https://medium.com/@creativeaininja/github-spec-kit-slows-ai-coding-down-on-purpose-sometimes-thats-the-point-1957d5c0a19e" target="_blank" rel="noopener">GitHub Spec Kit Slows AI Coding Down on Purpose</a> (<em>Creative AI Ninja</em>)</li>
+<li><strong><a href="https://medium.com/@cdcore/walls-doors-and-keys-how-ai-agent-sandboxes-actually-work-af1b4ff057a5" target="_blank" rel="noopener">Walls, Doors, and Keys: How AI Agent Sandboxes Actually Work</a></strong> by Cordero Core (<a href="https://medium.com/@cdcore" target="_blank" rel="noopener">@cdcore</a>) — Decomposing coding sandboxes into kernel isolation walls, egress/mount doors, and credential keys.</li>
+<li><strong><a href="https://addozhang.medium.com/ai-agent-code-execution-sandboxes-isolation-from-containers-to-microvms-e80848effea5" target="_blank" rel="noopener">AI Agent Code Execution Sandboxes: Isolation from Containers to MicroVMs</a></strong> &amp; <strong><a href="https://addozhang.medium.com/docker-sandboxes-workspace-mounting-direct-clone-and-their-boundaries-11d9b96e4c58" target="_blank" rel="noopener">Docker Sandboxes Workspace Mounting: Direct, Clone, and Their Boundaries</a></strong> by Addo Zhang (<a href="https://medium.com/@addozhang" target="_blank" rel="noopener">@addozhang</a>) — Container vs. Firecracker MicroVM boundaries and workspace bind-mount vs. clone safety.</li>
+<li><strong><a href="https://medium.com/@prabhueshwarla/the-ai-agent-sandbox-landscape-in-2026-8e662cc2cffb" target="_blank" rel="noopener">The AI Agent Sandbox Landscape in 2026</a></strong> by Prabhu Eshwarla (<a href="https://medium.com/@prabhueshwarla" target="_blank" rel="noopener">@prabhueshwarla</a>) — Comparing E2B Firecracker MicroVMs, Cloudflare edge containers, and cloud runtimes.</li>
+<li><strong><a href="https://medium.com/skillstuff/docker-sandboxed-the-ai-agent-so-how-could-it-still-steal-api-keys-ba04ea81dbd0" target="_blank" rel="noopener">Docker Sandboxed the AI Agent. So How Could It Still Steal API Keys?</a></strong> by CodeTune (<a href="https://medium.com/@codetune" target="_blank" rel="noopener">@codetune</a>) &amp; <strong><a href="https://medium.com/@TusharKanjariya/i-moved-my-secrets-out-of-env-but-my-terminal-kept-them-f722032a849c" target="_blank" rel="noopener">I Moved My Secrets Out of .env, but My Terminal Kept Them</a></strong> by Tushar Kanjariya (<a href="https://medium.com/@TusharKanjariya" target="_blank" rel="noopener">@TusharKanjariya</a>) — Credential-proxy and inherited shell-environment leakage inside agent sandboxes.</li>
+<li><strong><a href="https://medium.com/@nagarjun_nagesh/should-you-know-about-hmac-sha256-for-webhooks-e66b70ba98a9" target="_blank" rel="noopener">Should You Know About HMAC-SHA256 for Webhooks?</a></strong> by Nagarjun Nagesh (<a href="https://medium.com/@nagarjun_nagesh" target="_blank" rel="noopener">@nagarjun_nagesh</a>) — Stateless HMAC-SHA256 payload signing and replay protection over HTTP.</li>
+<li><strong><a href="https://chierhu.medium.com/e2b-deep-dive-the-100m-arr-infrastructure-powering-ai-agents-e78797708a16" target="_blank" rel="noopener">E2B Deep Dive: High-Scale Firecracker Infrastructure Powering AI Agents</a></strong> by Chier Hu (<a href="https://medium.com/@chierhu" target="_blank" rel="noopener">@chierhu</a>) — Firecracker MicroVM memory snapshots and sub-200 ms sandbox restores.</li>
+</ul>
+<hr/>
+<h2>Tier 5 — Video Walkthroughs &amp; Additional Official References</h2>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=HhW1lnN6xc0" target="_blank" rel="noopener">How AI Agent Sandboxes Actually Work: Firecracker MicroVMs, Snapshots &amp; 125 ms Boots</a></strong> (<em>XOR, YouTube</em>) — KVM hardware virtualization and Firecracker microVM snapshot mechanics.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=VBsqp3NutAE" target="_blank" rel="noopener">Building Durable Agents with Durable Objects (Cloudflare Connect 2026)</a></strong> &amp; <strong><a href="https://www.youtube.com/watch?v=yDoGEqXzR9c" target="_blank" rel="noopener">Your AI Agent Is a Distributed System (Cloudflare Connect 2026)</a></strong> (<em>Cloudflare Developers, YouTube</em>) — Stateful agent coordination, WebSocket hibernation, and long-horizon network wait.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=gHsyv7K7n6c" target="_blank" rel="noopener">How Azure Container Apps Auto-Scales: Scale Rules, Concurrency &amp; Cool-Down Explained</a></strong> (<em>Tech with Jaspal, YouTube</em>) &amp; <strong><a href="https://www.youtube.com/watch?v=9NzJrbCngO8" target="_blank" rel="noopener">Run an Amazon ECS Task on Fargate in a Private Subnet Using NAT Gateway</a></strong> (<em>Raaviblog, YouTube</em>) — ACA scale-to-zero cooldowns and AWS Fargate VPC networking baselines.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/container-apps/scale-app" target="_blank" rel="noopener">Set Scaling Rules in Azure Container Apps</a></strong>, <strong><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-networking.html" target="_blank" rel="noopener">Amazon ECS Task Networking for AWS Fargate</a></strong>, <strong><a href="https://firecracker-microvm.github.io/" target="_blank" rel="noopener">Firecracker MicroVM Official Documentation</a></strong>, and <strong><a href="https://code.claude.com/docs/en/devcontainer" target="_blank" rel="noopener">Claude Code Development Containers</a></strong> — Official docs for ACA concurrency rules, Fargate ENI networking, Firecracker KVM isolation, and reference devcontainers.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "coding-agent-sandbox-cost-cliff", "title": "The 75% LLM Idle-Wait Cost Cliff: Building and Benchmarking a Privilege-Separated Coding Agent Sandbox", "public_reader": true, "flashcards": [{"term": "LLM Streaming Idle-Wait Ratio ($\\eta_{\\text{idle}}$)", "category": "Sandbox Billing & Cloud Runtime Terms", "intuition": "The percentage of a coding session where your cloud container sits completely idle at ~0% CPU just waiting for Claude or GPT to finish \"thinking\" and streaming its next bash command.", "definition": "", "relevance": "Across our 20-turn multi-file PR bug-fix benchmark (`141.8s` mean wall time), active container execution (`pytest`, `ripgrep`, `git diff`, AST checks) totaled just **`33.0s`**, while upstream LLM streaming wait consumed **`108.8s`**—an empirical **$\\eta_{\\text{idle}} = 76.7\\%$**.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Wall-Clock MicroVM Billing (e.g., E2B Firecracker, AWS Fargate Task, ACA `concurrency=1`)", "category": "Sandbox Billing & Cloud Runtime Terms", "intuition": "Like a metered taxi whose fare keeps ticking at full rate while stuck motionless at red lights—you pay full vCPU + RAM rates for all 141.8 seconds, including the 108.8 seconds of LLM network wait.", "definition": "Compute billing model charging provisioned vCPU-seconds and GiB-seconds continuously from sandbox boot (`t_start`) through teardown (`t_stop`, subject to minimum billing increments such as AWS Fargate's 60-second floor), regardless of guest kernel CPU utilization, often paired with monthly tier minimums (e.g., `$150/mo` E2B Pro plan).", "relevance": "Explains why Wall-Clock billing wastes `~76.7%` of vCPU spend on idle I/O wait, yet Azure Container Apps Consumption (`$0/mo` base floor, sub-second billing above free grant) still wins at low volume (`<1,508 runs/month`) before Cloudflare's `$5/mo` base floor amortizes!", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Active-CPU Container Billing (`@cloudflare/sandbox` / Cloudflare Containers)", "category": "Sandbox Billing & Cloud Runtime Terms", "intuition": "A stopwatch on the container's CPU core that runs *only* during the `33.0s` when Linux processes actually execute instructions, pausing vCPU charges at `$0` during the `108.8s` of LLM network wait.", "definition": "Consumption billing model charging active guest CPU time (`$0.000020` per active vCPU-second on Cloudflare Containers beyond included Workers Paid allowances) separately from warm provisioned memory (`GiB-seconds`) and disk, coordinated via hibernating Durable Objects (`$5.00/mo` Workers Paid base floor).", "relevance": "Cuts per-run marginal compute sharply once monthly volume crosses **`1,508 runs/month`** against `$0`-floor Azure Container Apps (`$14.82/mo` on Cloudflare vs. `$41.90/mo` on ACA and `$150.00/mo` floor on E2B Pro at `10,000 runs/month`).", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "`sleepAfter` Warm-Memory Tail Trap", "category": "Sandbox Billing & Cloud Runtime Terms", "intuition": "Even if active vCPU pauses for free, leaving a \"scale-to-zero\" container warm for 2–3 minutes after Turn 20 \"just in case another command arrives\" silently doubles your RAM/disk bill for nothing.", "definition": "Post-request container keep-alive timeout (`sleepAfter`) during which provisioned memory (`GiB-s`) and ephemeral storage continue accruing charges after the final agent turn completes.", "relevance": "In our initial Cloudflare PoC trace (the companion engineering notes), a default `150s` `sleepAfter` window added `150s` of idle memory billing onto a `141.8s` run (**`51.6%` pure memory tail waste**); explicitly calling `await sandbox.destroy()` in a `finally` block right after extracting Turn 20's diff eliminated that `51.6%` tail completely.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Durable Object WebSocket Hibernation", "category": "Sandbox Billing & Cloud Runtime Terms", "intuition": "Putting the stateful session coordinator actor into suspended animation in memory/SQLite between events so waiting on human approvals or slow LLM streams bills `$0.00` of coordinator wall-clock duration.", "definition": "Cloudflare Durable Objects runtime capability (`ctx.acceptWebSocket`) that evicts idle actor instances from active memory billing while preserving inbound WebSocket connections and embedded SQLite state on disk, waking the actor in milliseconds upon frame arrival.", "relevance": "Prevents paying double wall-clock compute (once for the orchestrator actor and once for the sandbox container) during 20-turn sessions.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Firecracker MicroVM", "category": "Sandbox Billing & Cloud Runtime Terms", "intuition": "A stripped-down, hardware-virtualized Linux VM (KVM) built for serverless workloads that boots from a memory snapshot in `<200 ms` with dedicated guest-kernel isolation.", "definition": "Open-source Rust VMM using Linux KVM to run minimal guest kernels and virtio devices with low memory overhead (~5 MiB per microVM) and sub-200ms snapshot restore (used by E2B, AWS Lambda, and Bedrock AgentCore).", "relevance": "Provides the strongest hardware-virtualized multi-tenant kernel boundary and fastest cold start (`~150 ms` vs. `12–25s` on per-task AWS Fargate), trading off against `$150/mo` Pro plan floors at low-to-medium run counts.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Two-Zone Privilege-Separated Architecture (Zone A vs. Zone B)", "category": "Two-Zone Privilege Separation & Security Terms", "intuition": "Treating the coding agent's container like a quarantine cleanroom with **zero secrets and zero answer keys** (Zone A), and passing only a plain-text `git diff` slot-window back to a separate locked judge room (Zone B).", "definition": "Security boundary (`arXiv:2611.27860`) splitting agent execution into **Zone A (Untrusted Execution Sandbox)**: zero cloud/API credentials, unprivileged UID, restricted egress, public repo clone only; and **Zone B (Trusted Out-of-Band Grader)**: holds pristine source archive, SHA-256 protected-file manifest, and held-out functional + security exploit tests.", "relevance": "Prevented `100%` (`5/5`) of EvilGenie/BaxBench reward-hacking and exploit attacks in **`217.6 ms`** grading overhead, whereas single-container `PreToolUse` hooks caught **`0/5`** when the agent wrote files via `exec_bash`.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Sanitized Unified-Diff Bridge (`git diff --no-ext-diff`)", "category": "Two-Zone Privilege Separation & Security Terms", "intuition": "Instead of copying folder tarballs out of an untrusted container (which can hide poisoned symlinks or Python startup trojans), Zone B parses only raw `--- a/src/...` / `+++ b/src/...` text hunks and rejects anything outside `src/**`.", "definition": "Pure-Python/git patch parser enforcing: (1) `--no-ext-diff` (preventing `.git/config` external diff command execution!), (2) strict path allowlisting (`src/**` only), (3) rejection of symlinks (`mode 120000`), binary patches, submodules, and `..` traversals, and (4) SHA-256 verification of protected files (`tests/**`, `pyproject.toml`, `.github/**`) before applying hunks onto a pristine read-only tree.", "relevance": "Blocks sneaky Python startup hijacks (`conftest.py`, `sitecustomize.py`, `.pth` files) that execute arbitrary code the instant `pytest` imports packages in a naive copied directory.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Stateless HMAC-SHA256 Canonical Request Signing (Replay Protection)", "category": "Two-Zone Privilege Separation & Security Terms", "intuition": "Signing every orchestrator-to-sandbox command with a timestamped cryptographic seal (`timestamp + nonce + method + path + SHA256(body)`) so intercepted requests can't be tampered with or replayed 60 seconds later—without needing a central Redis session store.", "definition": "Constant-time (`hmac.compare_digest`) verification of `X-Sandbox-Signature = HMAC_SHA256(secret, f\"{ts}.{nonce}.{method}.{path}.{sha256(body)}\")` enforcing `|now - ts| <= 30s` clock-skew bounds and bounded in-memory nonce deduplication.", "relevance": "Secures remote sandbox execution endpoints exposed on public serverless URLs (Cloudflare Workers, Azure Container Apps, or Zero-NAT Fargate tasks) without sticky VPC load balancers.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Zero-NAT Public-Subnet Ephemeral Fargate Pattern", "category": "Multi-Cloud Ephemeral IaC & FinOps Traps", "intuition": "Avoiding AWS's classic `$32.85/month` silent bill for an idle Managed NAT Gateway by placing short-lived sandbox Fargate tasks in a dedicated public subnet with an ephemeral public IP and an ingress-deny / HTTPS-only egress Security Group.", "definition": "VPC topology assigning `assign_public_ip = true` over an Internet Gateway (`$0.00/hr` fixed cost) with stateful Security Group rules blocking unsolicited inbound traffic (or restricting inbound strictly to HMAC-authenticated orchestrator CIDRs) and scoping egress to port 443 package registries.", "relevance": "Keeps our `poc/infra/aws/` Terraform stack at **`$0.00/mo` standing idle cost** (avoiding `$0.045/hr` = `$32.85/mo` NAT Gateway charges) and tears down cleanly via `poc-infra.ps1 -Action destroy`.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Single-Tenant Concurrency Constraint (`--concurrency=1`)", "category": "Multi-Cloud Ephemeral IaC & FinOps Traps", "intuition": "You can multiplex 20 stateless chat requests onto one web container, *not* 20 untrusted agents running `rm -rf`, `pip install`, and `git checkout` on the same filesystem.", "definition": "Mandatory per-sandbox isolation invariant (`maxConcurrentRequests = 1`) preventing cross-session filesystem, `/tmp`, environment, and PID-namespace contamination during arbitrary shell execution.", "relevance": "Explains why you cannot simply set `--concurrency=80` on Cloud Run or Azure Container Apps to hide the `76.7%` LLM idle-wait cost on stateful coding sandboxes—making Active-CPU billing (`@cloudflare/sandbox` / Bedrock AgentCore) uniquely impactful for `concurrency=1` sandboxes.", "contrast": "", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Doesn't LLM token spend ($0.15–$0.25/run on frontier models) completely dwarf sandbox compute ($0.001–$0.006/run)? Why optimize sandbox billing at all?", "answer_html": "Show both curves honestly (as we do in <a href=\"./assets/tables/cost_breakdown.png\" target=\"_blank\" rel=\"noopener\">./assets/tables/cost_breakdown.png</a>)! On uncached frontier models at high volume, LLM tokens are <code>85%–99%</code> of marginal spend. <em>However</em>, once teams enable <code>84%–90%</code> prefix prompt caching or route routine fixes to flash/distilled coding models (<code>~$0.02–$0.03</code>/run)—or operate below <code>1,500–2,000</code> runs/month against fixed <code>$32.85–$150/mo</code> NAT/Fargate/E2B floors—<strong>sandbox infrastructure jumps to <code>16%–88%</code> of the total monthly bill</strong>."}, {"question": "Are Cloudflare Containers / Linux namespaces as isolated as E2B's Firecracker KVM microVMs for hostile multi-tenant code?", "answer_html": "Call out the isolation model clearly! Modern cloud container sandboxes layer hypervisor/VM boundaries (Cloudflare runs container workloads inside hypervisor-isolated hosts; AWS Fargate and E2B use dedicated Firecracker/Nitro microVM kernels per task; ACA offers hypervisor-isolated Consumption profiles). Crucially, <strong>kernel boundary != grading security</strong>—if your test suite and secrets sit inside that same Firecracker VM, the agent still steals secrets and hacks tests (<code>arXiv:2611.27860</code>). You need <em>both</em> VM-grade runtime isolation (Zone A) <em>and</em> out-of-band diff grading (Zone B)."}, {"question": "What if a legitimate PR bug fix requires adding or updating a unit test under `tests/`?", "answer_html": "Separate <strong>reproduction test authoring</strong> from <strong>immutable regression grading</strong>: allow the agent to write <em>new</em> files under an unprivileged <code>tests/agent_repro/</code> scratch path inside Zone A to test its hypothesis, while Zone B quarantines <code>tests/agent_repro/</code> for separate human review and grades strictly against SHA-256-locked existing <code>tests/</code> + held-out exploit suites."}, {"question": "Why not put Zone A in a completely air-gapped container with zero outbound internet (`--network=none`)?", "answer_html": "Whenever your build image pre-bakes all wheels/crates, <code>--network=none</code> is the gold standard! When real-world PR repair requires fetching packages, restrict Zone A egress strictly to HTTPS (<code>443</code>) allowlisted registries (or an internal caching proxy) while blocking cloud metadata IPs (<code>169.254.169.254</code>) and keeping zero credentials inside Zone A."}], "readings": [{"title": "AI Sandbox Pricing: Wall-Clock vs. Active CPU and Memory Dominance", "url": "https://fly.io/learn/ai-sandbox-pricing/", "meta": "Fly.io Engineering* (`~10 min`)"}, {"title": "Cloudflare Sandbox SDK (`@cloudflare/sandbox`) Official Documentation", "url": "https://developers.cloudflare.com/sandbox/", "meta": "& **[Cloudflare Containers Platform Pricing](https://developers.cloudflare.com/containers/platform/pricing/)** — *Cloudflare* (`~10 min`)"}, {"title": "Who Grades the Agent? Privilege Separation for Coding-Agent Benchmarks (`arXiv:2611.27860`)", "url": "https://arxiv.org/html/2611.27860v1", "meta": "Nathan Nour Houlamy et al.* (`~10 min`)"}, {"title": "EvilGenie: A Reward Hacking Benchmark (`arXiv:2511.21654`)", "url": "https://arxiv.org/abs/2511.21654", "meta": "Jonathan Gabor et al. (MIT FutureTech & CBAI)* (`~8 min`)"}, {"title": "BaxBench: Can LLMs Generate Correct and Secure Backends? (`arXiv:2502.11844`)", "url": "https://arxiv.org/abs/2502.11844", "meta": "Mark Vero et al. (ETH Zurich, UC Berkeley, INSAIT, LogicStar.ai)* (`~7 min`)"}, {"title": "Cloudflare Durable Objects Pricing & WebSocket Hibernation", "url": "https://developers.cloudflare.com/durable-objects/platform/pricing/", "meta": "& **[`cloudflare/agents` Open-Source SDK](https://github.com/cloudflare/agents)** — *Cloudflare"}, {"title": "Amazon Bedrock AgentCore Pricing", "url": "https://aws.amazon.com/bedrock/agentcore/pricing/", "meta": "Amazon Web Services* & **[Amazon Bedrock AgentCore Walkthrough](https://medium.com/@krishnafattepurkar/amazon-bedrock-agentcore-what-it-is-how-to-use-it-and-what-hosting-looks-like-1492d06ff3c9)** — *Krishna Fattepurkar"}, {"title": "Configure Billing Settings (CPU Allocation) — Google Cloud Run", "url": "https://docs.cloud.google.com/run/docs/configuring/billing-settings", "meta": "Google Cloud"}, {"title": "Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces (`arXiv:2601.11868`)", "url": "https://arxiv.org/abs/2601.11868", "meta": "& **[`harbor-framework/terminal-bench`](https://github.com/harbor-framework/terminal-bench)** — *Mike A. Merrill et al. (Stanford & Laude Institute)"}, {"title": "Eliciting and Mitigating Specification Satisficing in Coding Agents (`arXiv:2611.16289`)", "url": "https://arxiv.org/html/2611.16289v1", "meta": "Ruixin Wang & Tianyi Zhang (Purdue University)"}, {"title": "AgentSLABench (`arXiv:2608.00805`)", "url": "https://arxiv.org/abs/2608.00805", "meta": ", **[Beyond Accuracy: The CLEAR Framework (`arXiv:2511.14136`)](https://arxiv.org/abs/2511.14136)**, & **[AgentArch (`arXiv:2509.10769`)](https://arxiv.org/abs/2509.10769)"}, {"title": "Verifier-First Evaluation of Agentic LLMs for Infrastructure-as-Code Generation (`arXiv:2607.20478`)", "url": "https://arxiv.org/html/2607.20478", "meta": "Mohamed Jouini"}], "labs_count": 4, "wt_count": 7, "calculators": [{"title": "Active-CPU vs. Wall-Clock Coding Sandbox Monthly Cost & Crossover Simulator", "description": "Drag monthly run volume, session wall time, LLM streaming idle-wait %, and post-turn-20 sleepAfter tail seconds to watch how Azure Container Apps ($0 floor), Cloudflare Active-CPU Containers ($5 floor), AWS Zero-NAT Fargate, and E2B Pro ($150 floor) trade places.", "sliders": [{"id": "runs", "label": "Monthly Agent Sessions", "min": 100, "max": 50000, "step": 100, "default": 2500, "unit": " runs/mo"}, {"id": "wall_s", "label": "20-Turn Session Wall Duration", "min": 40, "max": 300, "step": 5, "default": 142, "unit": " s"}, {"id": "idle_pct", "label": "LLM Streaming Idle-Wait Ratio (eta_idle)", "min": 20, "max": 92, "step": 1, "default": 77, "unit": "%"}, {"id": "tail_s", "label": "Post-Turn-20 sleepAfter Keep-Alive Tail", "min": 0, "max": 300, "step": 15, "default": 0, "unit": " s"}], "series": [{"label": "Azure Container Apps Consumption (min_replicas=0, $0 floor)", "color": "#38bdf8", "format": "usd", "expr": "runs * ((wall_s + 15) * (0.000024 + 2 * 0.000003))"}, {"label": "Cloudflare @cloudflare/sandbox (Active-CPU + $5 floor)", "color": "#10b981", "format": "usd", "expr": "5.00 + runs * ((wall_s * (1 - idle_pct/100)) * 0.000020 + (wall_s + tail_s) * 2 * 0.0000025)"}, {"label": "AWS ECS Fargate Per-Task (Zero-NAT Public Subnet)", "color": "#f59e0b", "format": "usd", "expr": "runs * (Math.max(60, wall_s + 18) * (0.04048/3600 + 2 * 0.004445/3600))"}, {"label": "E2B Firecracker MicroVM (Pro Tier $150/mo floor)", "color": "#a855f7", "format": "usd", "expr": "Math.max(150.0, runs * (wall_s * (0.165 / 3600)))"}], "insight_expr": "(() => { const acaPer = (wall_s + 15) * (0.000024 + 2 * 0.000003); const cfPer = (wall_s * (1 - idle_pct/100)) * 0.000020 + (wall_s + tail_s) * 2 * 0.0000025; const cross = cfPer < acaPer ? Math.round(5.0 / (acaPer - cfPer)) : 999999; return tail_s > 60 ? 'sleepAfter Memory Trap Active: A ' + tail_s + 's idle tail inflates Cloudflare warm-RAM charges and pushes the ACA->Cloudflare break-even right to ~' + cross.toLocaleString() + ' runs/mo. Set tail to 0s (explicit turn-20 destroy())!' : 'Exact ACA -> Cloudflare Break-Even at ' + idle_pct + '% idle-wait: ~' + cross.toLocaleString() + ' runs/month (' + (runs < cross ? 'Azure Container Apps $0 floor currently wins!' : 'Cloudflare Active-CPU currently wins!') + ')'; })()"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

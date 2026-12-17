@@ -1,0 +1,166 @@
+{
+  "captured_utc": "2026-12-09T05:29:24Z",
+  "measured_session_profile": {
+    "avg_wall_ms": 141818.13,
+    "avg_wall_sec": 141.82,
+    "avg_active_cpu_ms": 33062.13,
+    "avg_active_cpu_sec": 33.06,
+    "idle_wait_ratio": 0.7669,
+    "vcpu": 1.0,
+    "memory_gb": 2.0,
+    "turns_per_session": 20
+  },
+  "crossover_thresholds": {
+    "aca_cheapest_below_runs_per_month": 1508,
+    "cloudflare_beats_aca_above_runs_per_month": 1508,
+    "cloudflare_vs_e2b_marginal_per_run_savings_x": 4.65,
+    "cloudflare_vs_e2b_10k_monthly_savings_x": 7.91,
+    "cloudflare_vs_e2b_100k_monthly_savings_x": 4.49,
+    "turn_20_destroy_saves_pct_on_cloudflare_100k": 51.6,
+    "avoided_aws_nat_gateway_monthly_usd": 32.85
+  },
+  "llm_token_cost_assumptions_per_20_turn_run_usd": {
+    "claude_sonnet_prompt_cached_84pct": 0.2196,
+    "flash_or_gpt4o_mini_prompt_cached": 0.031842
+  },
+  "architectures": {
+    "Azure Container Apps Consumption (min_replicas=0)": {
+      "monthly_floor_usd": 0.0,
+      "marginal_per_run_usd": 0.004713,
+      "p50_cold_start_ms": 3400.0,
+      "infra_only_monthly_usd": {
+        "100": 0.47,
+        "1000": 4.71,
+        "10000": 47.13,
+        "100000": 471.33
+      },
+      "total_with_cached_sonnet_usd": {
+        "100": 22.43,
+        "1000": 224.31,
+        "10000": 2243.15,
+        "100000": 22431.53
+      },
+      "total_with_cached_flash_mini_usd": {
+        "100": 3.65,
+        "1000": 36.55,
+        "10000": 365.55,
+        "100000": 3655.53
+      }
+    },
+    "Cloudflare Sandbox SDK (Active-CPU + Turn-20 destroy())": {
+      "monthly_floor_usd": 5.0,
+      "marginal_per_run_usd": 0.001397,
+      "p50_cold_start_ms": 1850.0,
+      "infra_only_monthly_usd": {
+        "100": 5.14,
+        "1000": 6.4,
+        "10000": 18.97,
+        "100000": 144.68
+      },
+      "total_with_cached_sonnet_usd": {
+        "100": 27.1,
+        "1000": 226.0,
+        "10000": 2214.99,
+        "100000": 22104.88
+      },
+      "total_with_cached_flash_mini_usd": {
+        "100": 8.32,
+        "1000": 38.24,
+        "10000": 337.39,
+        "100000": 3328.88
+      }
+    },
+    "Cloudflare Sandbox SDK (Un-destroyed 300s sleepAfter tail)": {
+      "monthly_floor_usd": 5.0,
+      "marginal_per_run_usd": 0.002939,
+      "p50_cold_start_ms": 1850.0,
+      "infra_only_monthly_usd": {
+        "100": 5.29,
+        "1000": 7.94,
+        "10000": 34.39,
+        "100000": 298.88
+      },
+      "total_with_cached_sonnet_usd": {
+        "100": 27.25,
+        "1000": 227.54,
+        "10000": 2230.41,
+        "100000": 22259.08
+      },
+      "total_with_cached_flash_mini_usd": {
+        "100": 8.47,
+        "1000": 39.78,
+        "10000": 352.81,
+        "100000": 3483.08
+      }
+    },
+    "AWS ECS Fargate (Per-Task Public Subnet, 0 NAT GW)": {
+      "monthly_floor_usd": 0.0,
+      "marginal_per_run_usd": 0.002194,
+      "p50_cold_start_ms": 18200.0,
+      "infra_only_monthly_usd": {
+        "100": 0.22,
+        "1000": 2.19,
+        "10000": 21.94,
+        "100000": 219.45
+      },
+      "total_with_cached_sonnet_usd": {
+        "100": 22.18,
+        "1000": 221.79,
+        "10000": 2217.96,
+        "100000": 22179.65
+      },
+      "total_with_cached_flash_mini_usd": {
+        "100": 3.4,
+        "1000": 34.03,
+        "10000": 340.36,
+        "100000": 3403.65
+      }
+    },
+    "AWS ECS Fargate (1-Task Always-Warm Standby Pool)": {
+      "monthly_floor_usd": 36.04,
+      "marginal_per_run_usd": null,
+      "p50_cold_start_ms": 45.0,
+      "infra_only_monthly_usd": {
+        "100": 36.04,
+        "1000": 36.04,
+        "10000": 36.04,
+        "100000": 227.02
+      },
+      "total_with_cached_sonnet_usd": {
+        "100": 58.0,
+        "1000": 255.64,
+        "10000": 2232.06,
+        "100000": 22187.22
+      },
+      "total_with_cached_flash_mini_usd": {
+        "100": 39.22,
+        "1000": 67.88,
+        "10000": 354.46,
+        "100000": 3411.22
+      }
+    },
+    "E2B Firecracker MicroVM (Wall-Clock + $150/mo Pro Floor)": {
+      "monthly_floor_usd": 150.0,
+      "marginal_per_run_usd": 0.0065,
+      "p50_cold_start_ms": 165.0,
+      "infra_only_monthly_usd": {
+        "100": 150.0,
+        "1000": 150.0,
+        "10000": 150.0,
+        "100000": 650.0
+      },
+      "total_with_cached_sonnet_usd": {
+        "100": 171.96,
+        "1000": 369.6,
+        "10000": 2346.02,
+        "100000": 22610.2
+      },
+      "total_with_cached_flash_mini_usd": {
+        "100": 153.18,
+        "1000": 181.84,
+        "10000": 468.42,
+        "100000": 3834.2
+      }
+    }
+  }
+}

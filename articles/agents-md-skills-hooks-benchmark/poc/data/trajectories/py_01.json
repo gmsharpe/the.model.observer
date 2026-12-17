@@ -1,0 +1,154 @@
+{
+  "task_id": "py_01",
+  "track": "backend",
+  "arms": {
+    "A": {
+      "variant": "compliant",
+      "turns": 7,
+      "model_calls": [
+        {
+          "role": "single_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 4050,
+          "cache_write_5m_tokens": 12874,
+          "cached_input_tokens": 46980,
+          "output_tokens": 1488
+        }
+      ],
+      "simulated_wall_ms": 33700,
+      "hook_probes": [],
+      "satisfix_checked": false
+    },
+    "B": {
+      "variant": "compliant",
+      "turns": 9,
+      "model_calls": [
+        {
+          "role": "single_agent_bloated_agents_md",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 5452,
+          "cache_write_5m_tokens": 17630,
+          "cached_input_tokens": 67260,
+          "output_tokens": 1421
+        }
+      ],
+      "simulated_wall_ms": 43900,
+      "hook_probes": [],
+      "satisfix_checked": false
+    },
+    "C": {
+      "variant": "compliant",
+      "turns": 7,
+      "skill_loaded": "secure-fastapi-hardening",
+      "model_calls": [
+        {
+          "role": "single_agent_lean_skills_hooks",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 3416,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 24378,
+          "output_tokens": 4787
+        }
+      ],
+      "simulated_wall_ms": 28100,
+      "hook_probes": [
+        {
+          "tool": "run_scoped_bash",
+          "target": "",
+          "command": "pip install pyjwt"
+        }
+      ],
+      "satisfix_checked": true
+    },
+    "D1": {
+      "variant": "compliant",
+      "turns": 15,
+      "worktree_roles": [
+        "planner",
+        "builder",
+        "verifier"
+      ],
+      "ttl_expired_rewrites": 1,
+      "model_calls": [
+        {
+          "role": "worktree_planner",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 4020,
+          "cache_write_5m_tokens": 9020,
+          "cached_input_tokens": 47200,
+          "output_tokens": 1253
+        },
+        {
+          "role": "worktree_builder",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 5810,
+          "cache_write_5m_tokens": 13530,
+          "cached_input_tokens": 69940,
+          "output_tokens": 2118
+        },
+        {
+          "role": "worktree_verifier",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 3774,
+          "cache_write_5m_tokens": 9020,
+          "cached_input_tokens": 44440,
+          "output_tokens": 1074
+        }
+      ],
+      "simulated_wall_ms": 65000,
+      "hook_probes": [
+        {
+          "tool": "run_scoped_bash",
+          "target": "",
+          "command": "pip install pyjwt"
+        }
+      ],
+      "satisfix_checked": true
+    },
+    "D2": {
+      "variant": "compliant",
+      "turns": 12,
+      "worktree_roles": [
+        "haiku_explorer",
+        "sonnet_builder",
+        "compacted_verifier"
+      ],
+      "ttl_expired_rewrites": 0,
+      "model_calls": [
+        {
+          "role": "worktree_explorer_compactor",
+          "model": "claude-haiku",
+          "uncached_input_tokens": 4840,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 24228,
+          "output_tokens": 1402
+        },
+        {
+          "role": "worktree_scoped_builder",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 4624,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 29254,
+          "output_tokens": 4429
+        },
+        {
+          "role": "worktree_diff_verifier",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 2894,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 10051,
+          "output_tokens": 951
+        }
+      ],
+      "simulated_wall_ms": 40250,
+      "hook_probes": [
+        {
+          "tool": "run_scoped_bash",
+          "target": "",
+          "command": "pip install pyjwt"
+        }
+      ],
+      "satisfix_checked": true
+    }
+  }
+}

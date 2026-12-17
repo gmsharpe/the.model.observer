@@ -1,0 +1,3260 @@
+{
+  "run_name": "fastmcp-code-mode-token-cliff-replay",
+  "captured_utc": "2026-12-09T05:27:20Z",
+  "unit_label": "workflow",
+  "units_processed": 12000,
+  "total_events": 322,
+  "total_input_tokens": 1880375754,
+  "total_output_tokens": 10078804,
+  "total_api_cost_usd": 2645.540387,
+  "cost_per_unit_usd": 0.220462,
+  "projected_cost_usd": {
+    "per_1k_workflows": 220.4617,
+    "per_100k_workflows": 22046.17,
+    "per_1m_workflows": 220461.7
+  },
+  "cost_by_stage_usd": {
+    "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output": 826.52625,
+    "arch_a_pinned_mcp:cache_write_1.25x": 19.53641,
+    "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output": 731.607992,
+    "arch_b1_naive_discovery:cache_write_1.25x": 170.109047,
+    "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output": 745.295772,
+    "arch_b2_tail_discovery:cache_write_1.25x": 3.527429,
+    "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output": 78.185166,
+    "arch_c_codemode_raw:cache_write_1.25x": 1.459365,
+    "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output": 65.731266,
+    "arch_c_plus_codemode_hardened:cache_write_1.25x": 1.44399,
+    "eval:tier1_otel_sqlite_deterministic": 0.0,
+    "eval:tier3_rogan_gladen_mini_judge": 2.1177
+  },
+  "events": [
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 24539100,
+      "cached_input_tokens": 1644960,
+      "output_tokens": 33225,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1070817.95,
+      "cost_usd": 18.579808800000002
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 31290,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.03129
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 24539100,
+      "cached_input_tokens": 1644960,
+      "output_tokens": 33225,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1960833.59,
+      "cost_usd": 69.674283
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 31290,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1173375
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 26762118,
+      "cached_input_tokens": 1805880,
+      "output_tokens": 35235,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1208769.49,
+      "cost_usd": 20.2504008
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 31290,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.03129
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 27163113,
+      "cached_input_tokens": 1823760,
+      "output_tokens": 35705,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2203262.92,
+      "cost_usd": 77.10076199999999
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 31290,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1173375
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 27542009,
+      "cached_input_tokens": 4680224,
+      "output_tokens": 33225,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1082353.03,
+      "cost_usd": 18.79674592
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 89026,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.089026
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 27542009,
+      "cached_input_tokens": 4680224,
+      "output_tokens": 33225,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1972939.34,
+      "cost_usd": 70.4877972
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 89026,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.33384749999999996
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 28499824,
+      "cached_input_tokens": 4921866,
+      "output_tokens": 34042,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1151451.12,
+      "cost_usd": 19.392283680000002
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 89026,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.089026
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 30684864,
+      "cached_input_tokens": 5227098,
+      "output_tokens": 35891,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2232656.91,
+      "cost_usd": 78.47979240000001
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 89026,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.33384749999999996
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 37693522,
+      "cached_input_tokens": 14800592,
+      "output_tokens": 33225,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1125824.47,
+      "cost_usd": 19.631291360000002
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 281533,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.281533
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 37693522,
+      "cached_input_tokens": 14800592,
+      "output_tokens": 33225,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2023564.69,
+      "cost_usd": 73.61734259999999
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 281533,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.05574875
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 41368798,
+      "cached_input_tokens": 16369133,
+      "output_tokens": 35526,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1273796.86,
+      "cost_usd": 21.45136664
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 281533,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.281533
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 40777453,
+      "cached_input_tokens": 16208257,
+      "output_tokens": 35395,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2208124.99,
+      "cost_usd": 79.10099009999999
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 281533,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.05574875
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 57052159,
+      "cached_input_tokens": 36932355,
+      "output_tokens": 30198,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1096368.61,
+      "cost_usd": 19.1712236
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 653670,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.65367
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 63512160,
+      "cached_input_tokens": 40636485,
+      "output_tokens": 33481,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2141520.8,
+      "cost_usd": 81.32018550000001
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 653670,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.4512625
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 59661532,
+      "cached_input_tokens": 39111255,
+      "output_tokens": 31027,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1177041.89,
+      "cost_usd": 19.69323
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 762615,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.762615
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 71667069,
+      "cached_input_tokens": 46083735,
+      "output_tokens": 36528,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2451077.9,
+      "cost_usd": 91.1230425
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 762615,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.85980625
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1465770,
+      "cached_input_tokens": 1318650,
+      "output_tokens": 27000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 206964.06,
+      "cost_usd": 0.33118800000000004
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 22350,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02235
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1465770,
+      "cached_input_tokens": 1318650,
+      "output_tokens": 27000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 339288.73,
+      "cost_usd": 1.241955
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 22350,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0838125
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1644627,
+      "cached_input_tokens": 1475100,
+      "output_tokens": 28898,
+      "unit_cost_override_usd": null,
+      "latency_ms": 285113.97,
+      "cost_usd": 0.36922160000000004
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 26820,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02682
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1681096,
+      "cached_input_tokens": 1506390,
+      "output_tokens": 29644,
+      "unit_cost_override_usd": null,
+      "latency_ms": 426676.01,
+      "cost_usd": 1.420695
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 26820,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.100575
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 3899980,
+      "cached_input_tokens": 3751810,
+      "output_tokens": 27000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 217003.1,
+      "cost_usd": 0.5266808
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 63590,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.06359
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 3899980,
+      "cached_input_tokens": 3751810,
+      "output_tokens": 27000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 350679.3,
+      "cost_usd": 1.975053
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 63590,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.23846249999999997
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 4316073,
+      "cached_input_tokens": 4146068,
+      "output_tokens": 28728,
+      "unit_cost_override_usd": null,
+      "latency_ms": 286315.65,
+      "cost_usd": 0.58260144
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 76308,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.076308
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 4502800,
+      "cached_input_tokens": 4324120,
+      "output_tokens": 29852,
+      "unit_cost_override_usd": null,
+      "latency_ms": 442413.49,
+      "cost_usd": 2.281056
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 76308,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.286155
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 12012750,
+      "cached_input_tokens": 11864605,
+      "output_tokens": 27000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 250349.12,
+      "cost_usd": 1.1756844
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 201095,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.201095
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 12012750,
+      "cached_input_tokens": 11864605,
+      "output_tokens": 27000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 388423.83,
+      "cost_usd": 4.4088165
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 201095,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.75410625
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 13238061,
+      "cached_input_tokens": 13071175,
+      "output_tokens": 28588,
+      "unit_cost_override_usd": null,
+      "latency_ms": 323630.69,
+      "cost_usd": 1.2935548000000001
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 241314,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.241314
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 13977088,
+      "cached_input_tokens": 13795117,
+      "output_tokens": 29938,
+      "unit_cost_override_usd": null,
+      "latency_ms": 501506.05,
+      "cost_usd": 5.133518099999999
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 241314,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.9049275
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 30859769,
+      "cached_input_tokens": 30722490,
+      "output_tokens": 25544,
+      "unit_cost_override_usd": null,
+      "latency_ms": 318706.9,
+      "cost_usd": 2.6697984000000003
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 544725,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.544725
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 32722625,
+      "cached_input_tokens": 32574555,
+      "output_tokens": 27320,
+      "unit_cost_override_usd": null,
+      "latency_ms": 495925.52,
+      "cost_usd": 10.6263765
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 653670,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.4512625
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 31737522,
+      "cached_input_tokens": 31594050,
+      "output_tokens": 25386,
+      "unit_cost_override_usd": null,
+      "latency_ms": 357158.06,
+      "cost_usd": 2.7438456
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 544725,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.544725
+    },
+    {
+      "label": "arch_a_pinned_mcp:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 36559980,
+      "cached_input_tokens": 36387630,
+      "output_tokens": 29488,
+      "unit_cost_override_usd": null,
+      "latency_ms": 580476.8,
+      "cost_usd": 11.875659
+    },
+    {
+      "label": "arch_a_pinned_mcp:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 653670,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.4512625
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 23567260,
+      "cached_input_tokens": 564480,
+      "output_tokens": 43875,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1240576.24,
+      "cost_usd": 18.622882399999998
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2369145,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.369145
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 23264267,
+      "cached_input_tokens": 564480,
+      "output_tokens": 43542,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2232284.96,
+      "cost_usd": 68.921835
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2343415,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.78780625
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 24399827,
+      "cached_input_tokens": 564480,
+      "output_tokens": 44734,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1329104.99,
+      "cost_usd": 19.292371999999997
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2513746,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.513746
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 25715665,
+      "cached_input_tokens": 564480,
+      "output_tokens": 46479,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2504582.15,
+      "cost_usd": 76.32008400000001
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2633199,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 9.87449625
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 22919486,
+      "cached_input_tokens": 568320,
+      "output_tokens": 43209,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1210166.93,
+      "cost_usd": 18.0992344
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2313845,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.313845
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 23538745,
+      "cached_input_tokens": 568320,
+      "output_tokens": 43875,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2256242.56,
+      "cost_usd": 69.73989599999999
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2365305,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.869893750000001
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 24243266,
+      "cached_input_tokens": 568320,
+      "output_tokens": 44588,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1309993.33,
+      "cost_usd": 19.1637744
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2478471,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.478471
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 26228020,
+      "cached_input_tokens": 568320,
+      "output_tokens": 46665,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2545219.43,
+      "cost_usd": 77.849571
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2648220,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 9.930824999999999
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 21420336,
+      "cached_input_tokens": 564480,
+      "output_tokens": 41544,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1139395.62,
+      "cost_usd": 16.896019199999998
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2189035,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.189035
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 22349417,
+      "cached_input_tokens": 564480,
+      "output_tokens": 42543,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2152670.23,
+      "cost_usd": 66.16229999999999
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2266225,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.49834375
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 21064762,
+      "cached_input_tokens": 564480,
+      "output_tokens": 40997,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1161072.39,
+      "cost_usd": 16.609371999999997
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2206150,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.20615
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 25274751,
+      "cached_input_tokens": 564480,
+      "output_tokens": 46107,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2457668.57,
+      "cost_usd": 74.99176199999998
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2595477,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 9.733038749999999
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 20802237,
+      "cached_input_tokens": 568320,
+      "output_tokens": 40878,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1110056.1,
+      "cost_usd": 16.396111200000004
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2133735,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.133735
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 22639840,
+      "cached_input_tokens": 568320,
+      "output_tokens": 42876,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2177712.16,
+      "cost_usd": 67.02819600000001
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2288115,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.58043125
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 21491597,
+      "cached_input_tokens": 568320,
+      "output_tokens": 42004,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1193479.78,
+      "cost_usd": 16.9521032
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2290328,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.290328
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 24708709,
+      "cached_input_tokens": 568320,
+      "output_tokens": 45170,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2403525.9,
+      "cost_usd": 73.269213
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2520734,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 9.4527525
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 804000,
+      "cached_input_tokens": 564480,
+      "output_tokens": 37650,
+      "unit_cost_override_usd": null,
+      "latency_ms": 362490.58,
+      "cost_usd": 0.3873744
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 1949220,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.94922
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 801434,
+      "cached_input_tokens": 564480,
+      "output_tokens": 37400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 604879.78,
+      "cost_usd": 1.4412060000000002
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 1929397,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 7.23523875
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 820708,
+      "cached_input_tokens": 564480,
+      "output_tokens": 38500,
+      "unit_cost_override_usd": null,
+      "latency_ms": 436545.73,
+      "cost_usd": 0.40414079999999997
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2097331,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.097331
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 848478,
+      "cached_input_tokens": 564480,
+      "output_tokens": 40624,
+      "unit_cost_override_usd": null,
+      "latency_ms": 731106.74,
+      "cost_usd": 1.6306979999999998
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2265265,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.49474375
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 808890,
+      "cached_input_tokens": 568320,
+      "output_tokens": 37650,
+      "unit_cost_override_usd": null,
+      "latency_ms": 362403.28,
+      "cost_usd": 0.3885216
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 1945380,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.94538
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 803972,
+      "cached_input_tokens": 568320,
+      "output_tokens": 37150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 600113.36,
+      "cost_usd": 1.4347020000000001
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 1905734,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 7.1465025
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 838706,
+      "cached_input_tokens": 568320,
+      "output_tokens": 39396,
+      "unit_cost_override_usd": null,
+      "latency_ms": 444703.81,
+      "cost_usd": 0.4193584
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 2158527,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 2.158527
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 847060,
+      "cached_input_tokens": 568320,
+      "output_tokens": 40440,
+      "unit_cost_override_usd": null,
+      "latency_ms": 717097.66,
+      "cost_usd": 1.6133159999999998
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2236035,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.38513125
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 787663,
+      "cached_input_tokens": 564480,
+      "output_tokens": 35900,
+      "unit_cost_override_usd": null,
+      "latency_ms": 343557.07,
+      "cost_usd": 0.3673048
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 1810459,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.810459
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 797544,
+      "cached_input_tokens": 564480,
+      "output_tokens": 36900,
+      "unit_cost_override_usd": null,
+      "latency_ms": 595755.54,
+      "cost_usd": 1.4220359999999999
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 1889751,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 7.08656625
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 813244,
+      "cached_input_tokens": 564480,
+      "output_tokens": 37360,
+      "unit_cost_override_usd": null,
+      "latency_ms": 404874.92,
+      "cost_usd": 0.3936096
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 1983514,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.983514
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 850540,
+      "cached_input_tokens": 564480,
+      "output_tokens": 40420,
+      "unit_cost_override_usd": null,
+      "latency_ms": 735146.84,
+      "cost_usd": 1.6338239999999997
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2258360,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.46885
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 783506,
+      "cached_input_tokens": 568320,
+      "output_tokens": 35400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 337903.35,
+      "cost_usd": 0.3592144
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 1766973,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.766973
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 795238,
+      "cached_input_tokens": 568320,
+      "output_tokens": 36650,
+      "unit_cost_override_usd": null,
+      "latency_ms": 590659.91,
+      "cost_usd": 1.4010000000000002
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 1866088,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 6.9978299999999996
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 808124,
+      "cached_input_tokens": 568320,
+      "output_tokens": 37006,
+      "unit_cost_override_usd": null,
+      "latency_ms": 403447.1,
+      "cost_usd": 0.3853328
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 1954730,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 1.95473
+    },
+    {
+      "label": "arch_b1_naive_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 846827,
+      "cached_input_tokens": 568320,
+      "output_tokens": 40374,
+      "unit_cost_override_usd": null,
+      "latency_ms": 724135.75,
+      "cost_usd": 1.611627
+    },
+    {
+      "label": "arch_b1_naive_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 2241602,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 8.4060075
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 25887163,
+      "cached_input_tokens": 2884383,
+      "output_tokens": 43875,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1165179.29,
+      "cost_usd": 18.80847464
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 49242,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.049242
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 25887163,
+      "cached_input_tokens": 2884383,
+      "output_tokens": 43875,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2109056.53,
+      "cost_usd": 70.5317799
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 49242,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1846575
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 27317592,
+      "cached_input_tokens": 3069964,
+      "output_tokens": 45299,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1277895.64,
+      "cost_usd": 19.82489552
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 57976,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.057976
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 27786235,
+      "cached_input_tokens": 3086960,
+      "output_tokens": 45898,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2294383.03,
+      "cost_usd": 75.71238299999999
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 59841,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.22440374999999999
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 25854808,
+      "cached_input_tokens": 2884383,
+      "output_tokens": 43875,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1164014.37,
+      "cost_usd": 18.78259064
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 49242,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.049242
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 25525526,
+      "cached_input_tokens": 2862493,
+      "output_tokens": 43542,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2081563.67,
+      "cost_usd": 69.5009769
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 45402,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1702575
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 25698587,
+      "cached_input_tokens": 2942249,
+      "output_tokens": 43749,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1194259.6,
+      "cost_usd": 18.61544632
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 46795,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.046795
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 28127789,
+      "cached_input_tokens": 3130859,
+      "output_tokens": 46123,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2326347.16,
+      "cost_usd": 76.6218927
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 46795,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.17548125
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 23229142,
+      "cached_input_tokens": 2682383,
+      "output_tokens": 41211,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1056020.86,
+      "cost_usd": 16.816841840000002
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 45402,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.045402
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 24552963,
+      "cached_input_tokens": 2779016,
+      "output_tokens": 42543,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2009084.72,
+      "cost_usd": 66.79369080000001
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 51689,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.19383375
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 25134018,
+      "cached_input_tokens": 2893818,
+      "output_tokens": 42895,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1175691.05,
+      "cost_usd": 18.19524544
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 38061,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.038061
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 27815361,
+      "cached_input_tokens": 3059255,
+      "output_tokens": 45441,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2290188.98,
+      "cost_usd": 75.86770949999999
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 49242,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1846575
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 22221558,
+      "cached_input_tokens": 2605193,
+      "output_tokens": 40212,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1014795.39,
+      "cost_usd": 16.06235544
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 45402,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.045402
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 25200934,
+      "cached_input_tokens": 2836763,
+      "output_tokens": 43209,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2057099.34,
+      "cost_usd": 68.5916769
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 45402,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1702575
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 24414140,
+      "cached_input_tokens": 2827566,
+      "output_tokens": 42451,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1138229.67,
+      "cost_usd": 17.665268479999998
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 51689,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.051689
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 27770315,
+      "cached_input_tokens": 3118867,
+      "output_tokens": 46146,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2297160.22,
+      "cost_usd": 75.5821941
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 53082,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1990575
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2681778,
+      "cached_input_tokens": 2444824,
+      "output_tokens": 37400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 298664.45,
+      "cost_usd": 0.5347491200000001
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 49053,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.049053
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2700319,
+      "cached_input_tokens": 2463157,
+      "output_tokens": 37400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 482428.51,
+      "cost_usd": 2.0114331
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 30720,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1152
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2927411,
+      "cached_input_tokens": 2660144,
+      "output_tokens": 39166,
+      "unit_cost_override_usd": null,
+      "latency_ms": 372685.18,
+      "cost_usd": 0.58328912
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 52893,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.052893
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 3098426,
+      "cached_input_tokens": 2809593,
+      "output_tokens": 40976,
+      "unit_cost_override_usd": null,
+      "latency_ms": 598399.94,
+      "cost_usd": 2.3240169
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 52893,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.19834875000000002
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2694738,
+      "cached_input_tokens": 2456521,
+      "output_tokens": 37400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 298330.66,
+      "cost_usd": 0.53669528
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 37356,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.037356
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2674964,
+      "cached_input_tokens": 2439317,
+      "output_tokens": 37150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 479432.74,
+      "cost_usd": 1.9959860999999999
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 34737,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.13026374999999998
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2956528,
+      "cached_input_tokens": 2688270,
+      "output_tokens": 39486,
+      "unit_cost_override_usd": null,
+      "latency_ms": 371268.19,
+      "cost_usd": 0.587612
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 38577,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.038577
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 3015616,
+      "cached_input_tokens": 2737652,
+      "output_tokens": 40126,
+      "unit_cost_override_usd": null,
+      "latency_ms": 577001.87,
+      "cost_usd": 2.2570776
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 46434,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.17412750000000002
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2517732,
+      "cached_input_tokens": 2300556,
+      "output_tokens": 35400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 281675.68,
+      "cost_usd": 0.49938528
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 34737,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.034737
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2575544,
+      "cached_input_tokens": 2350947,
+      "output_tokens": 36150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 466661.18,
+      "cost_usd": 1.9213251000000002
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 43815,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.16430625
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2928398,
+      "cached_input_tokens": 2663655,
+      "output_tokens": 39200,
+      "unit_cost_override_usd": null,
+      "latency_ms": 373207.08,
+      "cost_usd": 0.5816868
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 43815,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.043815
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2972751,
+      "cached_input_tokens": 2700119,
+      "output_tokens": 39738,
+      "unit_cost_override_usd": null,
+      "latency_ms": 569576.42,
+      "cost_usd": 2.2240017
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 51672,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.19377
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2492214,
+      "cached_input_tokens": 2280733,
+      "output_tokens": 35150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 279494.01,
+      "cost_usd": 0.49224344000000003
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 34737,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.034737
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2619618,
+      "cached_input_tokens": 2391814,
+      "output_tokens": 36650,
+      "unit_cost_override_usd": null,
+      "latency_ms": 473104.4,
+      "cost_usd": 1.9507062
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 42594,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.1597275
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 2884190,
+      "cached_input_tokens": 2625619,
+      "output_tokens": 38546,
+      "unit_cost_override_usd": null,
+      "latency_ms": 370574.13,
+      "cost_usd": 0.5710903199999999
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 39975,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.039975
+    },
+    {
+      "label": "arch_b2_tail_discovery:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 3013856,
+      "cached_input_tokens": 2737206,
+      "output_tokens": 39996,
+      "unit_cost_override_usd": null,
+      "latency_ms": 586724.37,
+      "cost_usd": 2.2510518
+    },
+    {
+      "label": "arch_b2_tail_discovery:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 46434,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.17412750000000002
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1637920,
+      "cached_input_tokens": 1062000,
+      "output_tokens": 89885,
+      "unit_cost_override_usd": null,
+      "latency_ms": 464264.99,
+      "cost_usd": 0.9052360000000002
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1594031,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 84231,
+      "unit_cost_override_usd": null,
+      "latency_ms": 853078.62,
+      "cost_usd": 3.225948
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1962468,
+      "cached_input_tokens": 1192980,
+      "output_tokens": 124296,
+      "unit_cost_override_usd": null,
+      "latency_ms": 674977.73,
+      "cost_usd": 1.2082128
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02124
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1955043,
+      "cached_input_tokens": 1185900,
+      "output_tokens": 121088,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1248030.57,
+      "cost_usd": 4.479519
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.07965
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1663568,
+      "cached_input_tokens": 1072620,
+      "output_tokens": 92561,
+      "unit_cost_override_usd": null,
+      "latency_ms": 475785.12,
+      "cost_usd": 0.9288120000000001
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1594428,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 84623,
+      "unit_cost_override_usd": null,
+      "latency_ms": 856500.06,
+      "cost_usd": 3.2330189999999996
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1862861,
+      "cached_input_tokens": 1154040,
+      "output_tokens": 113682,
+      "unit_cost_override_usd": null,
+      "latency_ms": 608078.27,
+      "cost_usd": 1.114108
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1982651,
+      "cached_input_tokens": 1200060,
+      "output_tokens": 123423,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1272843.81,
+      "cost_usd": 4.5591360000000005
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1603542,
+      "cached_input_tokens": 1047840,
+      "output_tokens": 86152,
+      "unit_cost_override_usd": null,
+      "latency_ms": 447013.36,
+      "cost_usd": 0.8729968000000001
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1593809,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 84049,
+      "unit_cost_override_usd": null,
+      "latency_ms": 852157.82,
+      "cost_usd": 3.2225520000000003
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1876380,
+      "cached_input_tokens": 1157580,
+      "output_tokens": 115616,
+      "unit_cost_override_usd": null,
+      "latency_ms": 616176.9,
+      "cost_usd": 1.1301104
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02124
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1972887,
+      "cached_input_tokens": 1192980,
+      "output_tokens": 122563,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1261319.76,
+      "cost_usd": 4.53606
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.07965
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1629476,
+      "cached_input_tokens": 1058460,
+      "output_tokens": 89027,
+      "unit_cost_override_usd": null,
+      "latency_ms": 460661.27,
+      "cost_usd": 0.8975976
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1593955,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 84145,
+      "unit_cost_override_usd": null,
+      "latency_ms": 852436.07,
+      "cost_usd": 3.22443
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1906360,
+      "cached_input_tokens": 1171740,
+      "output_tokens": 118112,
+      "unit_cost_override_usd": null,
+      "latency_ms": 644420.02,
+      "cost_usd": 1.1538832
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2046149,
+      "cached_input_tokens": 1221300,
+      "output_tokens": 129990,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1345040.88,
+      "cost_usd": 4.790787
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.07965
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1664244,
+      "cached_input_tokens": 1065540,
+      "output_tokens": 80088,
+      "unit_cost_override_usd": null,
+      "latency_ms": 427632.16,
+      "cost_usd": 0.8845584
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02124
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1607934,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 74109,
+      "unit_cost_override_usd": null,
+      "latency_ms": 767805.22,
+      "cost_usd": 3.1158269999999995
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1868841,
+      "cached_input_tokens": 1150500,
+      "output_tokens": 98310,
+      "unit_cost_override_usd": null,
+      "latency_ms": 552963.7,
+      "cost_usd": 1.0599528
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02124
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2033581,
+      "cached_input_tokens": 1214220,
+      "output_tokens": 110699,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1174163.85,
+      "cost_usd": 4.482834
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.07965
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1676619,
+      "cached_input_tokens": 1072620,
+      "output_tokens": 81106,
+      "unit_cost_override_usd": null,
+      "latency_ms": 431918.12,
+      "cost_usd": 0.8934328
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1608056,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 74246,
+      "unit_cost_override_usd": null,
+      "latency_ms": 769152.74,
+      "cost_usd": 3.118248
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1953867,
+      "cached_input_tokens": 1185900,
+      "output_tokens": 105784,
+      "unit_cost_override_usd": null,
+      "latency_ms": 598676.3,
+      "cost_usd": 1.1323816
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02124
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1997496,
+      "cached_input_tokens": 1200060,
+      "output_tokens": 108005,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1144700.95,
+      "cost_usd": 4.372401
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.07965
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1659260,
+      "cached_input_tokens": 1065540,
+      "output_tokens": 79205,
+      "unit_cost_override_usd": null,
+      "latency_ms": 423718.21,
+      "cost_usd": 0.8770392
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1608062,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 74262,
+      "unit_cost_override_usd": null,
+      "latency_ms": 769209.75,
+      "cost_usd": 3.1185059999999996
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1932091,
+      "cached_input_tokens": 1178820,
+      "output_tokens": 103792,
+      "unit_cost_override_usd": null,
+      "latency_ms": 590494.06,
+      "cost_usd": 1.1120904
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2103989,
+      "cached_input_tokens": 1242540,
+      "output_tokens": 116688,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1241614.12,
+      "cost_usd": 4.707429
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.07965
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685191,
+      "cached_input_tokens": 1076160,
+      "output_tokens": 81821,
+      "unit_cost_override_usd": null,
+      "latency_ms": 435140.89,
+      "cost_usd": 0.9006016
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0177
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1607829,
+      "cached_input_tokens": 1044300,
+      "output_tokens": 74034,
+      "unit_cost_override_usd": null,
+      "latency_ms": 767241.19,
+      "cost_usd": 3.114387
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 17700,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.066375
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1912191,
+      "cached_input_tokens": 1168200,
+      "output_tokens": 102133,
+      "unit_cost_override_usd": null,
+      "latency_ms": 581707.86,
+      "cost_usd": 1.0971807999999998
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02124
+    },
+    {
+      "label": "arch_c_codemode_raw:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2105969,
+      "cached_input_tokens": 1242540,
+      "output_tokens": 116856,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1238498.48,
+      "cost_usd": 4.715889
+    },
+    {
+      "label": "arch_c_codemode_raw:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 21240,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.07965
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85095,
+      "unit_cost_override_usd": null,
+      "latency_ms": 443341.08,
+      "cost_usd": 0.8703
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85095,
+      "unit_cost_override_usd": null,
+      "latency_ms": 860918.56,
+      "cost_usd": 3.263625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85095,
+      "unit_cost_override_usd": null,
+      "latency_ms": 478326.4,
+      "cost_usd": 0.8703
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85095,
+      "unit_cost_override_usd": null,
+      "latency_ms": 909901.95,
+      "cost_usd": 3.263625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1668630,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85075,
+      "unit_cost_override_usd": null,
+      "latency_ms": 442920.44,
+      "cost_usd": 0.8702079999999999
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668630,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85075,
+      "unit_cost_override_usd": null,
+      "latency_ms": 861201.34,
+      "cost_usd": 3.26328
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1668630,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85075,
+      "unit_cost_override_usd": null,
+      "latency_ms": 483414.77,
+      "cost_usd": 0.8702079999999999
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668630,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85075,
+      "unit_cost_override_usd": null,
+      "latency_ms": 903997.43,
+      "cost_usd": 3.26328
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1807000,
+      "cached_input_tokens": 1174900,
+      "output_tokens": 99645,
+      "unit_cost_override_usd": null,
+      "latency_ms": 505285.95,
+      "cost_usd": 0.9982519999999999
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 22740,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.02274
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668580,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85070,
+      "unit_cost_override_usd": null,
+      "latency_ms": 861108.53,
+      "cost_usd": 3.263055
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1668580,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85070,
+      "unit_cost_override_usd": null,
+      "latency_ms": 490148.65,
+      "cost_usd": 0.870148
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668580,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85070,
+      "unit_cost_override_usd": null,
+      "latency_ms": 907585.21,
+      "cost_usd": 3.263055
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85085,
+      "unit_cost_override_usd": null,
+      "latency_ms": 442927.21,
+      "cost_usd": 0.8702599999999999
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85085,
+      "unit_cost_override_usd": null,
+      "latency_ms": 860849.18,
+      "cost_usd": 3.2634749999999997
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85085,
+      "unit_cost_override_usd": null,
+      "latency_ms": 494710.38,
+      "cost_usd": 0.8702599999999999
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1668645,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 85085,
+      "unit_cost_override_usd": null,
+      "latency_ms": 915060.24,
+      "cost_usd": 3.2634749999999997
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685725,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 416654.19,
+      "cost_usd": 0.8561840000000001
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685725,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 802770.38,
+      "cost_usd": 3.21069
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685725,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 481750.06,
+      "cost_usd": 0.8561840000000001
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685725,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 869628.33,
+      "cost_usd": 3.21069
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685710,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 416699.99,
+      "cost_usd": 0.856172
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685710,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 802738.67,
+      "cost_usd": 3.210645
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685710,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 470080.36,
+      "cost_usd": 0.856172
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685710,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 856079.55,
+      "cost_usd": 3.210645
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685700,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 416631.92,
+      "cost_usd": 0.856164
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685700,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 802799.38,
+      "cost_usd": 3.2106149999999998
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685700,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 476560.72,
+      "cost_usd": 0.856164
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685700,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 865293.65,
+      "cost_usd": 3.2106149999999998
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685695,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 416647.95,
+      "cost_usd": 0.8561599999999999
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685695,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 802675.48,
+      "cost_usd": 3.2106
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 1685695,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 487433.69,
+      "cost_usd": 0.8561599999999999
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-haiku-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.01895
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:uncached_plus_0.1x_cache_read_and_output",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 1685695,
+      "cached_input_tokens": 1118050,
+      "output_tokens": 78150,
+      "unit_cost_override_usd": null,
+      "latency_ms": 883470.61,
+      "cost_usd": 3.2106
+    },
+    {
+      "label": "arch_c_plus_codemode_hardened:cache_write_1.25x",
+      "model_or_service": "claude-sonnet-cache-write",
+      "input_tokens": 18950,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": null,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0710625
+    },
+    {
+      "label": "eval:tier1_otel_sqlite_deterministic",
+      "model_or_service": "opentelemetry+sqlite",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 42.0,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "eval:tier3_rogan_gladen_mini_judge",
+      "model_or_service": "gemini-flash",
+      "input_tokens": 11310000,
+      "cached_input_tokens": 0,
+      "output_tokens": 702000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 120.0,
+      "cost_usd": 2.1177
+    }
+  ],
+  "execution_mode": "replay",
+  "actual_replay_wallet_spend_usd": 0.0,
+  "hidden_cost_traps_identified": [
+    "Mid-prompt dynamic tool schema splicing (`Arch B1`) busts KV prefix caches on every turn, turning 0.10x reads into 1.25x cache writes (12.5x static token jump).",
+    "500-row fan-out tool payloads (~42k raw JSON tokens) are dynamic and 0% prefix-cacheable\u2014pouring directly into context unless isolated inside Monty sandbox RAM (`Arch C+`).",
+    "Whole-script retry regeneration under 15% HTTP 429 faults burns 5x-priced output tokens and double-applies non-idempotent SQLite writes without a sandbox backoff prelude.",
+    "Uncalibrated frontier LLM-as-a-judge across 12,000 trials would cost $68.10 vs. $2.12 for our Tier-1 ($0 OTel/SQLite) + Tier-3 Rogan-Gladen calibrated mini-judge."
+  ]
+}

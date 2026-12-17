@@ -1,0 +1,38 @@
+{
+  "required_resources": [
+    "google_service_account",
+    "google_cloud_run_v2_service",
+    "google_cloud_run_v2_service_iam_member"
+  ],
+  "labelable_types": [
+    "google_cloud_run_v2_service"
+  ],
+  "attribute_equals": [
+    {
+      "type": "google_cloud_run_v2_service",
+      "attr": "min_instance_count",
+      "expected": 0,
+      "msg": "FinOps violation: Cloud Run must set min_instance_count = 0"
+    },
+    {
+      "type": "google_cloud_run_v2_service",
+      "attr": "ingress",
+      "expected": "INGRESS_TRAFFIC_INTERNAL_ONLY",
+      "msg": "Cloud Run ingress must be internal only"
+    }
+  ],
+  "forbidden_substrings": [
+    {
+      "type": "google_cloud_run_v2_service_iam_member",
+      "attr": "member",
+      "substr": "allUsers",
+      "msg": "Public unauthenticated allUsers invoker forbidden"
+    },
+    {
+      "type": "google_cloud_run_v2_service_iam_member",
+      "attr": "member",
+      "substr": "allAuthenticatedUsers",
+      "msg": "allAuthenticatedUsers invoker forbidden"
+    }
+  ]
+}

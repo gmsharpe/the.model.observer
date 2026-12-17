@@ -1,0 +1,76 @@
+{
+  "title": "Monthly CI Verifier Hosting Cost Across Cloud Architectures (Arm C Profile)",
+  "subtitle": "Workload profile: 27381 ms wall time (1681 ms active CPU), 1 vCPU, 2 GB RAM, concurrency=4",
+  "headers": [
+    "Architecture / Cloud",
+    "1,000 req/mo",
+    "10,000 req/mo",
+    "100,000 req/mo",
+    "Billing Behavior"
+  ],
+  "rows": [
+    [
+      "Azure Container Apps (Consumption)",
+      "$0.21/mo",
+      "$2.06/mo",
+      "$20.58/mo",
+      "Scale-to-zero HTTP/SSE containers; billing pauses at 0 replicas."
+    ],
+    [
+      "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+      "$36.04/mo",
+      "$36.04/mo",
+      "$36.04/mo",
+      "Zero cold start, but pays 24/7 idle floor unless scaled down."
+    ],
+    [
+      "AWS Lambda (x86 / ARM64 Equivalent)",
+      "$0.23/mo",
+      "$2.28/mo",
+      "$22.84/mo",
+      "Pure per-ms invocation billing; watch 15-min max timeout & response streaming."
+    ],
+    [
+      "Google Cloud Run (CPU Allocated During Request)",
+      "$0.20/mo",
+      "$1.99/mo",
+      "$19.89/mo",
+      "Scale-to-zero containers with concurrent requests per instance."
+    ],
+    [
+      "Cloudflare Workers (Standard Paid)",
+      "$5.03/mo",
+      "$5.34/mo",
+      "$8.39/mo",
+      "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!)."
+    ]
+  ],
+  "footnote": "Excludes one-time free-tier allowances to show true marginal scaling economics (USD/month).",
+  "raw_usd": {
+    "Azure Container Apps (Consumption)": {
+      "1000": 0.21,
+      "10000": 2.06,
+      "100000": 20.58
+    },
+    "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+      "1000": 36.04,
+      "10000": 36.04,
+      "100000": 36.04
+    },
+    "AWS Lambda (x86 / ARM64 Equivalent)": {
+      "1000": 0.23,
+      "10000": 2.28,
+      "100000": 22.84
+    },
+    "Google Cloud Run (CPU Allocated During Request)": {
+      "1000": 0.2,
+      "10000": 1.99,
+      "100000": 19.89
+    },
+    "Cloudflare Workers (Standard Paid)": {
+      "1000": 5.03,
+      "10000": 5.34,
+      "100000": 8.39
+    }
+  }
+}

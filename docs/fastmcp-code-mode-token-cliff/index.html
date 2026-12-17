@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — The MCP Token Cliff: Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: The MCP Token Cliff: Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>agent-harnesses-mcp, agent-qa-governance</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 11</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (14)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (11)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: The MCP Token Cliff — FastMCP Code Mode vs. Prompt-Cached Tool Calling Under Chaos</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture — What Are We Actually Running?</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Picture the entire 12,000-trial experiment on one page (rendered visually in <a href="./assets/diagrams/mcp_architectures_zoom.png" target="_blank" rel="noopener">./assets/diagrams/mcp_architectures_zoom.png</a>):</p>
+<ul>
+<li><strong>Enterprise MCP Estate (<code>100%</code> Local Loopback, <code>$0.00</code> Standing Cloud Infra)</strong>:</li>
+<li><strong>4 Stateless July-2026 Streamable-HTTP Domain Servers</strong> (<a href="https://modelcontextprotocol.io/specification/2025-03-26/changelog" target="_blank" rel="noopener">MCP Spec Changelog</a>; zero deprecated <code>SSEServerTransport</code> or sticky <code>Mcp-Session-Id</code> state): <code>crm</code> (2,500 accounts), <code>billing</code> (12,000 invoices), <code>ticketing</code> (8,500 SLA tickets), and <code>analytics_sql</code> (40 entitlement rules + <code>audit_mutations</code> idempotency ledger), scaled across <strong><code>10, 25, 75, and 200</code> tools</strong> (<code>4,030</code> to <code>108,505</code> schema tokens, including <code>19</code> <a href="https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/" target="_blank" rel="noopener">MCP Apps <code>ui://</code></a> interactive tools).</li>
+<li><strong>Two Workload Topologies × Two Chaos Regimes × Five Architectures (<code>120</code> Tasks × $k=5$ Trials = <code>12,000</code> Runs)</strong>:</li>
+<li><strong>Workloads</strong>: <strong>Class L</strong> (4-step transactional point lookups &amp; credit-memo mutations) vs. <strong>Class F</strong> (500-row cross-server joins returning <code>~145 KB</code> / <code>~42,000</code> uncacheable JSON tokens).</li>
+<li><strong>Chaos Regimes</strong> (<a href="https://arxiv.org/abs/2601.06112" target="_blank" rel="noopener"><code>ReliabilityBench</code>, <code>arXiv:2601.06112</code></a>): Clean ($\lambda = 0.00$) vs. Realistic Chaos ($\lambda = 0.15$: <code>10%</code> HTTP <code>429 Retry-After: 1</code>, <code>3%</code> additive nullable schema drift, <code>2%</code> 1.5s timeouts).</li>
+<li><strong>5 Architectures</strong>:</li>
+</ul>
+<ol>
+<li><code>Arch A</code>: Upfront schemas lexicographically sorted by <code>(server, tool_name)</code> behind pinned <code>0.10x</code> KV-cache breakpoints.</li>
+<li><code>Arch B1</code>: Progressive tool discovery (<code>search_tools</code> + <code>get_tool_schemas</code>) naively spliced <em>mid-system-prompt</em> (busting the KV prefix hash every turn -&gt; <code>1.25x</code> cache writes!).</li>
+<li><code>Arch B2</code>: Progressive tool discovery appended strictly at the <em>conversation tail</em> ahead of a rolling cache breakpoint.</li>
+<li><code>Arch C</code>: FastMCP <a href="https://gofastmcp.com/docs/servers/transforms/code-mode" target="_blank" rel="noopener"><code>CodeMode()</code></a> inside our <code>64 MB</code> micro-sandbox <em>without</em> per-call retry helpers (exposing whole-script retry regeneration &amp; duplicate unkeyed SQLite writes).</li>
+<li><code>Arch C+</code>: Hardened <code>CodeMode()</code> pre-injecting <code>call_with_backoff(..., idempotency_key=...)</code> inside the sandbox prelude.</li>
+</ol>
+<div class="code-card"><pre><code class="lang-text">[seed_fixtures.py (--seed 20261208)]
+   ├── enterprise_seed.sqlite (23,040 rows + audit_mutations ledger)
+   ├── catalog_{10,25,75,200}.json (canonical sorted schemas)
+   └── golden_tasks_120.jsonl + human_gold_calibration_80.jsonl
+              │
+              ▼  run_benchmark.py (--mode replay | live)
+[ChaosProxyGateway (λ=0.00 | 0.15)] ◀──▶ [Arch A | B1 | B2 | C | C+ (MontySandboxExecutor: 64MB, 5s, ready-pipe)]
+              │
+              ▼  evaluators.py (3-Tier Cost-Gated Grader: $2.12 vs. $68.40)
+   ├── Tier 1 ($0.00): OpenTelemetry Span Assertions + SQLite `audit_mutations` Duplicate-Write Diff
+   ├── Tier 2: DeepEval `MCPUseMetric` Trajectory Efficiency
+   └── Tier 3 ($2.12): ICML 2026 Rogan-Gladen Mini-Judge (q1=0.925, q0=0.850, J=0.775, 1,000-draw joint bootstrap)
+              │
+              ▼</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup (<code>~3 Minutes</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Run all commands from the workspace root (<code>d:\git-gms\replit-private</code> in <code>pwsh</code>).</p>
+<h3>1. Pick the Python Interpreter &amp; Understand the Runtime Flags</h3>
+<ul>
+<li>If <code>.venv</code> is already created, point <code>$PY</code> to it; otherwise system <code>python</code> (<code>3.12+</code>) runs <code>--mode replay</code> and unit tests cleanly!</li>
+<li><strong>Why <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> (<code>poc/pytest.ini</code>) Exists</strong>: As logged in the companion engineering notes Bug #5, global <code>deepeval</code> pytest telemetry hooks otherwise stall test discovery by ~35 seconds.</li>
+<li><strong>Why <code>CHAOS_SEED=20261208</code> &amp; <code>BENCHMARK_CONCURRENCY=4</code> Exist</strong>: Deterministically injects $\lambda = 0.15$ faults inside local MCP middleware while capping live upstream LLM concurrency at <code>4</code> so real provider <code>429</code>s never confound our independent chaos variable.</li>
+</ul>
+<h3>2. Setup &amp; 15-Second Sanity-Check Commands</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">$PY = if (Test-Path &quot;.venv/Scripts/python.exe&quot;) {
+    &quot;.venv/Scripts/python.exe&quot;
+} else { &quot;python&quot; }
+
+# Optional .env copy (only required for --mode live; unused in $0.00 --mode replay)
+if (-not (Test-Path &quot;.env&quot;)) {
+    Copy-Item &quot;.env.example&quot; &quot;.env&quot;
+}
+
+# 15-Second Sanity Check: verify sandbox RAM/timeout/recursion caps, chaos idempotency, and Rogan-Gladen math
+$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+&amp; $PY -m pytest tests/test_mcp_benchmark.py -v</code></pre></div>
+<ul>
+<li><strong>What You Should See</strong>: <code>5 passed, 0 warnings</code>—confirming stateless Streamable-HTTP wiring, <code>64 MB</code> / <code>0.35s</code> watchdog isolation, duplicate-mutation catching, and Rogan-Gladen CI calibration all pass.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Seeding Fixtures, Running the <code>$0.00</code> Replay &amp; Reading <code>../outputs/</code></span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><h3>1. Seed Deterministic Fixtures &amp; Run the Benchmark (<code>$0.00</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># Step 1: Seed SQLite database, 10/25/75/200 sorted catalogs, 120 tasks &amp; 80 human calibration transcripts
+&amp; $PY app/seed_fixtures.py --seed 20261208
+
+# Step 2A (Fast &lt;10s smoke replay) OR Step 2B (Full 12,000-trial deterministic replay, ~1.5 min, $0.00)
+&amp; $PY app/run_benchmark.py --mode replay --smoke
+&amp; $PY app/run_benchmark.py --mode replay</code></pre></div>
+<h3>2. Guided Tour of <code>../outputs/</code> (Verify <code>H1</code>, <code>H2</code>, <code>H3</code> &amp; Judge Savings)</h3>
+<p>Run this quick inspection snippet to pull the exact headline numbers out of <a href="../outputs/results_matrix.json" target="_blank" rel="noopener">../outputs/results_matrix.json</a> and <a href="../outputs/rogan_gladen_calibration.json" target="_blank" rel="noopener">../outputs/rogan_gladen_calibration.json</a>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">@&#x27;
+import json
+from pathlib import Path
+out = Path(&quot;outputs&quot;)
+rm = json.loads((out / &quot;results_matrix.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+rg = json.loads((out / &quot;rogan_gladen_calibration.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+print(&quot;Headline Crossovers (H1/H2/H3):&quot;, json.dumps(rm[&quot;headline_crossovers&quot;], indent=2))
+print(&quot;Rogan-Gladen Calibration:      &quot;, json.dumps({k: rg[k] for k in (&quot;sensitivity_q1&quot;, &quot;specificity_q0&quot;, &quot;youden_j&quot;, &quot;judge_cost_savings_pct&quot;)}, indent=2))
+&#x27;@ | python -</code></pre></div>
+<ul>
+<li><strong>Four Files Emitted in <code>../outputs/</code></strong>:</li>
+</ul>
+<ol>
+<li><a href="../outputs/results_matrix.json" target="_blank" rel="noopener">results_matrix.json</a> — Check <code>headline_crossovers</code> (<code>12.9</code> uncached -&gt; <code>43.1</code> cached lookup crossover; <code>20.93x–25.12x</code> 500-row fan-out savings; <code>73.3% -&gt; 13.3%</code> raw chaos <code>pass^5</code> drop vs. <code>100.0%</code> <code>Arch C+</code> recovery) and <code>crossover_curve_class_l_sonnet</code>.</li>
+<li><a href="../outputs/rogan_gladen_calibration.json" target="_blank" rel="noopener">rogan_gladen_calibration.json</a> — Sensitivity $\hat{q}_1 = 0.925$, specificity $\hat{q}_0 = 0.850$, <strong>Youden&#x27;s $J = 0.775 \ge 0.55$</strong>, and <code>96.9%</code> judge savings (<code>$68.40 -&gt; $2.12</code>).</li>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> — <code>CostTracker</code> token/API invoice (<code>actual_replay_wallet_spend_usd: 0.0</code>), <code>1k / 100k / 1M</code> workflow extrapolations, and <code>hidden_cost_traps_identified</code>.</li>
+<li><a href="../outputs/span_traces.jsonl" target="_blank" rel="noopener">span_traces.jsonl</a> — Sample OpenTelemetry tool/sandbox span trees graded at <code>$0.00</code> by Tier 1.</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — 5 Stops Through <code>../app/</code></span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Walk through these five files in execution order to see how every piece fits together:</p>
+<h3>Stop 1 — Canonical Schema Pinning &amp; <code>ui://</code> Descriptors (<a href="../app/seed_fixtures.py" target="_blank" rel="noopener">../app/seed_fixtures.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L77–L79</code> (<code>canonical_json</code>) &amp; <code>L601–L637</code> (<code>build_tool_catalogs</code>)</strong>: Sorts <code>(server_name, tool_name)</code> and all JSON-Schema keys lexicographically (<code>json.dumps(..., sort_keys=True)</code>) so static prefixes hash deterministically across processes (<code>98.25%</code> cache hit rate in <code>Arch A</code>). Also attaches <code>_meta.ui.resourceUri</code> (<code>ui://...</code>) to <code>19</code> interactive tools across the 200-tool catalog to demonstrate why <code>CodeMode()</code> obscures MCP Apps UI metadata.</li>
+</ul>
+<h3>Stop 2 — Stateless Streamable HTTP, KV-Cache Prefix Tracker &amp; Seeded Chaos (<a href="../app/mcp_estate.py" target="_blank" rel="noopener">../app/mcp_estate.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L116–L427</code> (<code>StatelessEnterpriseMCPEstate</code>)</strong>: Mounts 4 domain servers using <code>srv.http_app(transport=&quot;streamable-http&quot;, stateless_http=True, json_response=True)</code> (<strong>the companion engineering notes Bug #5</strong>: passing <code>stateless_http</code> to <code>http_app()</code> rather than <code>FastMCP()</code> eliminated 16 deprecation warnings).</li>
+<li><strong>Lines <code>L430–L607</code> (<code>ChaosProxyGateway</code>) &amp; <code>L627–L641</code> (<code>PrefixCacheState</code>)</strong>: Injects seeded $\lambda = 0.15$ faults (<code>HTTP 429</code>, schema drift, 1.5s timeouts) and tracks exact prefix-hash invalidation—exposing <strong>the companion engineering notes Bug #4</strong> where <code>Arch B1</code> mid-prompt splicing invalidated prefixes every turn (<code>20.6%</code> hit rate, <code>$115.69/1k</code>) vs. <code>Arch B2</code> rolling tail breakpoints (<code>98.4%</code> hit rate, <code>$28.36/1k</code>).</li>
+<li><strong>Lines <code>L778–L838</code> (<code>audit_sqlite_post_state</code>)</strong>: Compares SQLite savepoints and <code>audit_mutations</code> rows after every trial—failing any run that hallucinated a &quot;transcript lie&quot; or committed duplicate unkeyed credit memos during a retry!</li>
+</ul>
+<h3>Stop 3 — Hardened <code>64 MB</code> Micro-Sandbox &amp; Three CPython/Windows Systems Fixes (<a href="../app/sandbox_executor.py" target="_blank" rel="noopener">../app/sandbox_executor.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L101–L146</code> (<code>SafeASTValidator</code> + <code>HARDENED_PRELUDE_CODE</code>)</strong>: Blocks dunder attribute escapes and non-whitelisted imports at AST compile time, and injects <code>call_with_backoff(..., idempotency_key=...)</code> in <code>Arch C+</code> so transient <code>429</code>s retry <em>inside</em> the worker with zero LLM traceback tokens and zero duplicate writes.</li>
+<li><strong>Lines <code>L157–L335</code> (<code>_worker_loop</code>) &amp; <code>L338–L529</code> (<code>MontySandboxExecutor</code>)</strong>: Home of our three best systems engineering stories from the companion engineering notes:</li>
+</ul>
+<ol>
+<li><strong>Windows Cold-Start Handshake (<code>L365–L396</code>)</strong>: Waits for an out-of-band <code>{&quot;op&quot;: &quot;ready&quot;}</code> JSON pipe signal from the spawned <code>python.exe</code> child before starting the <code>timeout_sec</code> stopwatch so <code>~450 ms</code> Windows process creation isn&#x27;t billed against a <code>0.35s</code> user-script timeout!</li>
+<li><strong>Post-<code>exec()</code> <code>tracemalloc</code> Peak Gate (<code>L306–L310</code>)</strong>: Catches dynamic heap allocations (<code>64 MB</code> cap) after defeating CPython <code>&#x27;x&#x27; * 1024</code> compile-time constant folding.</li>
+<li><strong><code>&#x27;call&#x27;</code>-Only Stack Depth Trace</strong>: Skips per-line Python trace callbacks (<code>28M</code> callbacks eliminated across 4,800 scripts) while enforcing the <code>50</code>-frame recursion cap.</li>
+</ol>
+<h3>Stop 4 — Cost-Gated 3-Tier Evaluator &amp; 1,000-Draw Joint Rogan-Gladen Bootstrap (<a href="../app/evaluators.py" target="_blank" rel="noopener">../app/evaluators.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L81–L159</code> (<code>evaluate_tier1_otel_and_sqlite</code> &amp; <code>evaluate_tier2_mcp_use_metric</code>)</strong>: Runs <code>$0.00</code> span assertions (<a href="https://pydantic.dev/docs/ai/evals/evaluators/span-based/" target="_blank" rel="noopener"><code>pydantic-evals</code></a>) and SQLite checksum verification before scoring trajectory efficiency (<a href="https://deepeval.com/docs/getting-started-mcp" target="_blank" rel="noopener"><code>DeepEval MCPUseMetric</code></a>).</li>
+<li><strong>Lines <code>L203–L318</code> (<code>calibrate_rogan_gladen</code> &amp; <code>rogan_gladen_debiased_ci</code>)</strong>: Implements ICML 2026 (<a href="https://arxiv.org/abs/2511.21140" target="_blank" rel="noopener"><code>arXiv:2511.21140</code></a>) bias correction $\hat{\theta} = \mathrm{clip}((\hat{p} + \hat{q}_0 - 1)/(\hat{q}_1 + \hat{q}_0 - 1), 0, 1)$, enforces Youden&#x27;s $J \ge 0.55$, and runs 1,000 vectorized bootstrap draws resampling <em>both</em> calibration ($n=80$) and evaluation trials.</li>
+</ul>
+<h3>Stop 5 — Matrix Aggregation, Crossover Interpolation &amp; Cloud Hosting (<a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a>)</h3>
+<ul>
+<li><strong>Lines <code>L79–L93</code> (<code>_interpolate_crossover</code>) &amp; <code>L141–L347</code> (<code>export_visual_table_specs</code>)</strong>: Computes the exact log-linear point-lookup crossovers (<code>12.9</code> uncached vs. <code>43.1</code> cached tools) and feeds measured <code>8,804 ms</code> wall / <code>15 ms</code> active sandbox CPU into <code>CostTracker.compare_cloud_hosting(...)</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Asset Lineage, Article Narrative Map &amp; Optional Live Smoke Run</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><h3>1. Regenerate All 11 Medium Visuals From <code>../outputs/</code></h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<h3>2. PoC Seam -&gt; Visual Asset -&gt; Article Section Map ([the companion article](the companion article))</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>PoC Source Seam or Output JSON</th><th>Rendered Visual in <code>./assets/</code></th><th>Target Section in <code>outline.md</code> / <code>draft.md</code></th></tr></thead>
+<tbody>
+<tr><td>4-step KV-cache &amp; 64 MB RAM storyboard</td><td><a href="./assets/animations/token_cliff_mechanics.gif" target="_blank" rel="noopener">token_cliff_mechanics.gif</a></td><td><strong>Section 1</strong>: Tension Hook &amp; Executive TL;DR</td></tr>
+<tr><td><code>mcp_estate.py</code> + <code>results_matrix.json</code></td><td><a href="./assets/diagrams/mcp_architectures_zoom.png" target="_blank" rel="noopener">mcp_architectures_zoom.png</a> &amp; <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">benchmark_summary.png</a></td><td><strong>Section 2</strong>: Five Stateless Streamable-HTTP Architectures Under Chaos</td></tr>
+<tr><td><code>seed_fixtures.py</code> + <code>crossover_curve_class_l_sonnet</code></td><td><a href="./assets/equations/effective_cached_cost_eq.png" target="_blank" rel="noopener">effective_cached_cost_eq.png</a> &amp; <a href="./assets/charts/cached_crossover_curve.png" target="_blank" rel="noopener">cached_crossover_curve.png</a></td><td><strong>Section 3 (H1)</strong>: <code>12.9 -&gt; 43.1</code> Tool Shift &amp; <code>Arch B1</code> Trap (Code Seam #1)</td></tr>
+<tr><td><code>results_matrix.json</code> (<code>class_f_fanout</code>, 200 tools)</td><td><a href="./assets/charts/fanout_cost_waterfall.png" target="_blank" rel="noopener">fanout_cost_waterfall.png</a></td><td><strong>Section 4 (H2)</strong>: The 500-Row Uncacheable Payload Cliff (<code>25.1x</code> Savings)</td></tr>
+<tr><td><code>sandbox_executor.py</code> (<code>L101–L146</code>, <code>L306–L396</code>)</td><td><a href="./assets/charts/chaos_retry_dumbbell.png" target="_blank" rel="noopener">chaos_retry_dumbbell.png</a></td><td><strong>Section 5 (H3)</strong>: $\lambda=0.15$ Chaos Retries &amp; Micro-Sandbox Fixes (Seams #2 &amp; #3)</td></tr>
+<tr><td><code>evaluators.py</code> (<code>L284–L315</code>) + <code>cost_report.json</code></td><td><a href="./assets/equations/rogan_gladen_eq.png" target="_blank" rel="noopener">rogan_gladen_eq.png</a>, <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">cost_breakdown.png</a> &amp; <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a></td><td><strong>Section 6</strong>: Grading 12,000 Trials for <code>$2.12</code> &amp; Cloud Gateway Economics (Seam #4)</td></tr>
+<tr><td>5-rule workload routing &amp; <code>ui://</code> visibility rules</td><td><a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">when_not_to_use_matrix.png</a></td><td><strong>Section 7</strong>: When Simpler Wins (<em>When NOT to Use FastMCP Code Mode</em>)</td></tr>
+</tbody>
+</table></div>
+<h3>3. Optional Live API Smoke Run (<code>~$0.35–$0.55</code>, Zero Cloud Cleanup Needed)</h3>
+<ul>
+<li>Because all 4 MCP servers and the micro-sandbox run on ephemeral <code>127.0.0.1</code> loopback sockets, standing cloud cost is permanently <strong><code>$0.00</code></strong>. To run a live 12-task API smoke check after setting keys in <code>poc/.env</code>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  &amp; $PY app/run_benchmark.py --mode live --smoke</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/token_cliff_mechanics.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/token_cliff_mechanics.gif" alt="token_cliff_mechanics.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>token_cliff_mechanics.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/effective_cached_cost_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/effective_cached_cost_eq.png" alt="effective_cached_cost_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>effective_cached_cost_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/rogan_gladen_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/rogan_gladen_eq.png" alt="rogan_gladen_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>rogan_gladen_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/eval_cascade_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/eval_cascade_overview.png" alt="eval_cascade_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>eval_cascade_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/mcp_architectures_zoom.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/mcp_architectures_zoom.png" alt="mcp_architectures_zoom.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>mcp_architectures_zoom.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cached_crossover_curve.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cached_crossover_curve.png" alt="cached_crossover_curve.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cached_crossover_curve.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/chaos_retry_dumbbell.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/chaos_retry_dumbbell.png" alt="chaos_retry_dumbbell.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>chaos_retry_dumbbell.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/fanout_cost_waterfall.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/fanout_cost_waterfall.png" alt="fanout_cost_waterfall.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>fanout_cost_waterfall.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: The MCP Token Cliff — Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. 50x Output-to-Cached-Input Ratio] ──▶ [2. 12.9 -&gt; 43.1 Tool Point-Lookup Shift] ──▶ [3. Arch B1 vs. B2 Prefix Hashing]
+     ($15/1M Python output vs.                (Why Cache-Pinned Arch A wins &lt;43 tools       (Why mid-prompt splicing busts KV
+      $0.30/1M 0.10x cached schemas)           on 1-4 hop CRUD + MCP Apps ui://)             caches down to 20.6% hits)
+                                                                                                       │
+      [5. 3-Tier OTel + Rogan-Gladen Eval] ◀── [4. Uncacheable 500-Row Cliff &amp; Chaos Idempotency (λ=0.15)]
+           ($0 span/SQLite checks + J=0.775         (42k dynamic row tokens force 25.1x fan-out cliff;
+            mini-judge cuts cost 96.9% to $2.12)     call_with_backoff() lifts pass^5 from 13.3% to 100%)</code></pre></div>
+<h2>Where Concepts Live in <code>../</code> (Click to Inspect Code &amp; Receipts)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td><strong>Lexicographical <code>(server, tool)</code> Canonical Prefix Pinning</strong></td><td><a href="../app/seed_fixtures.py" target="_blank" rel="noopener">seed_fixtures.py</a> (<code>L64–L66</code>, <code>L469–L485</code>)</td><td><code>98.25%</code> empirical cache hit ratio in <a href="../outputs/results_matrix.json" target="_blank" rel="noopener">results_matrix.json</a></td></tr>
+<tr><td><strong>4 Stateless Streamable-HTTP Servers, Seeded $\lambda=0.15$ Chaos &amp; <code>audit_mutations</code></strong></td><td><a href="../app/mcp_estate.py" target="_blank" rel="noopener">mcp_estate.py</a> (<code>L778–L804</code>)</td><td>Duplicate unkeyed write detection &amp; <code>19</code> <code>ui://</code> tool descriptors</td></tr>
+<tr><td><strong><code>SafeASTValidator</code>, <code>64 MB</code> <code>tracemalloc</code> Gate, Windows <code>ready</code> Pipe &amp; <code>call_with_backoff</code></strong></td><td><a href="../app/sandbox_executor.py" target="_blank" rel="noopener">sandbox_executor.py</a> (<code>L101–L146</code>, <code>L306–L310</code>, <code>L365–L396</code>)</td><td>the companion engineering notes (Bugs #1–#3) &amp; <code>100.0%</code> <code>Arch C+</code> <code>pass^5</code></td></tr>
+<tr><td><strong>3-Tier Evaluator (<code>pydantic-evals</code> Spans + <code>MCPUseMetric</code> + 1,000-Draw Rogan-Gladen CIs)</strong></td><td><a href="../app/evaluators.py" target="_blank" rel="noopener">evaluators.py</a> (<code>L284–L315</code>)</td><td><a href="../outputs/rogan_gladen_calibration.json" target="_blank" rel="noopener">rogan_gladen_calibration.json</a> ($J = 0.775$, <code>$2.12</code> judge bill)</td></tr>
+<tr><td><strong>12,000-Trial Matrix Runner &amp; Cross-Cloud Gateway Hosting Telemetry</strong></td><td><a href="../app/run_benchmark.py" target="_blank" rel="noopener">run_benchmark.py</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Prefix KV-Cache Asymmetry — Why the <code>16-Tool</code> Crossover Shifts <code>3.34x</code> Right to <code>43.1</code> Tools</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>Why did uncached benchmarks find a <code>~13–16</code> tool crossover between Standard MCP (<code>Arch A</code>) and Code Mode (<code>Arch C+</code>), whereas production cached billing shifts that crossover all the way to <strong><code>43.1</code> tools</strong>?</p>
+<p>Look at the unit-price ratio across token types on <code>claude-sonnet</code>:</p>
+<ul>
+<li><strong>Uncached Input</strong>: <code>$3.00 / 1M</code> (<code>1.00x</code>)</li>
+<li><strong>KV Cache Write (Turn 1 / Busted Prefix)</strong>: <code>$3.75 / 1M</code> (<code>1.25x</code>)</li>
+<li><strong>KV Cache Hit (Pinned Static Tool Schemas)</strong>: <strong><code>$0.30 / 1M</code> (<code>0.10x</code>)</strong></li>
+<li><strong>Output Tokens (Generated Python Orchestration Code)</strong>: <strong><code>$15.00 / 1M</code> (<code>5.00x</code> base input = <code>50.0x</code> cached input!)</strong></li>
+</ul>
+<p>Now trace a 4-step transactional point lookup (<strong>Class L</strong>: look up CRM account -&gt; check SLA rule -&gt; inspect invoice -&gt; apply credit memo) at <strong>25 tools</strong> (<code>~12,278</code> static schema tokens):</p>
+<ul>
+<li><strong>Cache-Pinned Standard MCP (<code>Arch A</code>)</strong>: By sorting <code>(server, tool_name)</code> and JSON-Schema keys lexicographically (<code>poc/app/seed_fixtures.py</code>), the static schema block hashes identically across turns and consecutive warm workflows (<code>98.25%</code> empirical cache hit rate). Reading <code>12,278</code> cached tokens across 4 turns costs pennies (<code>$0.30/1M</code>), and each JSON tool call emits only <code>~60</code> output tokens—totaling <strong><code>$29.51</code> per 1,000 workflows</strong> (<code>5,430 ms</code> p95 latency).</li>
+<li><strong>Code Mode (<code>Arch C+</code>)</strong>: Even with compact meta-tools, the model executes a discovery turn (<code>search_tools</code> + reading <code>~2,500</code> newly fetched uncached schema tokens at <code>$3.00/1M</code>) and then <strong>writes a ~450–550 token Python orchestration script billed at <code>$15.00/1M</code> (<code>50x</code> the per-token price of cached schema reads!)</strong>—totaling <strong><code>$43.76</code> per 1,000 workflows</strong> (<code>10,930 ms</code> p95 latency).</li>
+<li>Only when the static catalog grows past <strong><code>43.1</code> tools</strong> (<code>~22,000+</code> schema tokens, plus mounting multi-tool selection attention dilution above 75–200 tools) does <code>Arch C+</code> overtake <code>Arch A</code> on simple lookups!</li>
+</ul>
+<h3>2. The <code>Arch B1</code> Mid-Prompt Splicing Trap (<code>12.5x</code> Marginal Penalty)</h3>
+<ul>
+<li>Many homegrown &quot;dynamic tool RAG&quot; wrappers fetch top-$k$ MCP tool schemas on each turn and splice them into the system message (<code>Arch B1</code>). Because Transformer KV caches match <strong>strict left-to-right token prefixes</strong>, changing token <code>#400</code> invalidates tokens <code>#401..#8,000</code> on <em>every turn</em>—collapsing cache hits to <strong><code>20.6%</code></strong> and spiking 10-tool lookup spend <code>6.5x</code> from <code>$17.68/1k</code> (<code>Arch A</code>) to <strong><code>$115.69/1k</code></strong>. If compliance forbids code sandboxes on 75–200 tools, always append discovered schemas at the conversation tail (<code>Arch B2</code>, <code>98.4%</code> cache hit, <code>$28.36/1k</code>).</li>
+</ul>
+<h3>3. Visual Mental Models (<code>./assets/</code>)</h3>
+<ul>
+<li>Study Steps <code>1–2</code> of <a href="./assets/animations/token_cliff_mechanics.gif" target="_blank" rel="noopener">./assets/animations/token_cliff_mechanics.gif</a>, the multi-turn cached cost equation in <a href="./assets/equations/effective_cached_cost_eq.png" target="_blank" rel="noopener">./assets/equations/effective_cached_cost_eq.png</a>, and the empirical crossover curves in <a href="./assets/charts/cached_crossover_curve.png" target="_blank" rel="noopener">./assets/charts/cached_crossover_curve.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: On Claude Sonnet, generating output Python tokens (<code>$15.00/1M</code>) costs <strong><code>50x</code> more per token</strong> than reading <code>0.10x</code> prefix-cached MCP tool schemas (<code>$0.30/1M</code>). Consequently, lexicographically pinned Standard MCP (<code>Arch A</code>, <code>98.25%</code> cache hit) beats Code Mode on 1–4 hop transactional lookups all the way up to <strong><code>43.1</code> tools</strong> (<code>3.34x</code> higher than uncached <code>12.9–16</code> tool benchmarks)—while mid-system-prompt discovery splicing (<code>Arch B1</code>) busts prefix hashes and spikes cost <code>4.1x</code> (<code>$115.69/1k</code>).</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: The 500-Row Uncacheable Payload Cliff (<code>20.9x–25.1x</code> Savings at <code>&gt;= 10</code> Tools)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>Prefix caching only discounts tokens that <em>repeat identically from the start of the prompt</em>. <strong>Dynamic tool execution payloads (<code>tool_result</code> JSON returned at runtime) have a <code>0%</code> cross-workflow prefix-cache hit rate</strong>:</p>
+<ul>
+<li>In <strong>Class F</strong> (cross-server revenue-at-risk analytics joining 500 CRM accounts, 500 overdue invoices, and 500 SLA-breached tickets), the 3 batch responses return <code>~145 KB</code> (<code>~42,000</code> raw JSON tokens).</li>
+<li>In <strong><code>Arch A</code> and <code>Arch B2</code></strong>, all <code>42,000</code> dynamic tokens enter the LLM&#x27;s context window as uncached input (<code>$3.00/1M</code>), get re-read across subsequent reasoning turns, stretch HTTPS prefill latency (<code>0.068 ms/tok</code> uncached vs. <code>0.0035 ms/tok</code> cached -&gt; <code>26,883 ms</code> p95), and force the LLM to perform mental inner-joins across 1,500 JSON objects in attention (collapsing <code>claude-haiku</code> <code>pass^5</code> to <strong><code>6.7%</code></strong>!).</li>
+<li>In <strong><code>Arch C+</code> (FastMCP <code>CodeMode</code> + <code>64 MB</code> Sandbox)</strong>, those 1,500 rows stay entirely inside worker RAM (<code>15 ms</code> active Python dictionary join), returning only a <strong><code>180</code>-token JSON summary</strong> to the LLM.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/results_matrix.json</code>)</h3>
+<ul>
+<li>Even at <strong>10 tools</strong>, <code>Arch C+</code> slashes 500-row fan-out cost <strong><code>20.93x</code></strong>; at <strong>25 tools</strong>, Sonnet spend drops from <code>$944.29/1k</code> to <strong><code>$44.46/1k</code></strong>; and at <strong>200 tools</strong>, spend drops <strong><code>25.12x</code></strong> (<code>$2,573/1k</code> uncached -&gt; <code>$1,117/1k</code> KV-cached <code>Arch A</code> -&gt; <code>$917/1k</code> <code>Arch B2</code> -&gt; <strong><code>$44.46/1k</code></strong> <code>Arch C+</code>) with a <strong><code>2.97x</code> p95 latency speedup</strong> (<code>26,883 ms -&gt; 9,040–11,703 ms</code>).</li>
+</ul>
+<h3>3. Visual Mental Models (<code>./assets/</code>)</h3>
+<ul>
+<li>Inspect Steps <code>3–4</code> of <a href="./assets/animations/token_cliff_mechanics.gif" target="_blank" rel="noopener">./assets/animations/token_cliff_mechanics.gif</a> and the step-by-step dollar decomposition in <a href="./assets/charts/fanout_cost_waterfall.png" target="_blank" rel="noopener">./assets/charts/fanout_cost_waterfall.png</a>.</li>
+</ul>
+<hr/>
+<h2>Topic 3: Chaotic Tool Faults ($\lambda = 0.15$), Non-Idempotent Double-Writes &amp; Micro-Sandbox Hardening</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>What happens when downstream SaaS/MCP APIs exhibit realistic <code>15%</code> transient chaos (<code>10%</code> HTTP <code>429 Retry-After: 1</code>, <code>3%</code> additive nullable schema fields, <code>2%</code> 1.5s timeouts per <a href="https://arxiv.org/abs/2601.06112" target="_blank" rel="noopener"><code>ReliabilityBench</code></a>)?</p>
+<ul>
+<li><strong>Atomic Retry (<code>Arch A</code>)</strong>: If tool call <code>#3</code> hits <code>HTTP 429</code>, prior turns <code>#1</code> and <code>#2</code> are already committed in conversation history; the harness or model retries <em>only</em> call <code>#3</code> (<code>~62</code> output tokens). <code>pass^5</code> degrades gently (<code>100% -&gt; 86.7%</code> on Sonnet; <code>100% -&gt; 73.3%</code> on Haiku at 75 tools).</li>
+<li><strong>Monolithic Script Crash (<code>Arch C</code> — Unassisted Code Mode)</strong>: The LLM writes a 35-line script that calls <code>billing__issue_credit_memo(...)</code> on line 18 (committing a write to SQLite!) and then calls <code>ticketing__escalate_sla(...)</code> on line 22, which throws <code>HTTP 429</code>. The uncaught exception aborts the sandbox, dumps a traceback into LLM context, and prompts the LLM to regenerate the entire 500-token script (<code>$15/1M</code>) and run it again from line 1—<strong>issuing a duplicate unkeyed credit memo</strong>! Tier-1 <code>audit_mutations</code> integrity verification immediately fails the run, collapsing <code>pass^5</code> to <strong><code>13.3%</code></strong> on both Haiku (<code>-60.0 pp</code>) and Sonnet (<code>-86.7 pp</code>).</li>
+<li><strong>Hardened Prelude Recovery (<code>Arch C+</code>)</strong>: Pre-injecting an in-sandbox <code>call_with_backoff(tool_fn, ..., idempotency_key=...)</code> helper (<code>poc/app/sandbox_executor.py#L130-L146</code>) catches transient <code>429</code>/timeout faults <em>inside</em> the Python worker with exponential jittered backoff and deterministic idempotency keys—zero LLM traceback tokens, zero duplicate SQLite mutations, and <strong><code>100.0%</code> <code>pass^5</code></strong> across both models!</li>
+</ul>
+<h3>2. Three Real CPython / Windows Sandbox Bugs From `../the companion engineering notes</h3>
+<ol>
+<li><strong>Windows Subprocess Cold-Start Eating the <code>0.35s</code> Watchdog</strong>: Spawning a replacement <code>python.exe</code> worker on Windows took <code>~450 ms</code> (<code>CreateProcess</code> + Defender scan), tripping a <code>0.35s</code> per-script watchdog before user bytecode even started! <em>Fix</em>: Out-of-band <code>{&quot;op&quot;: &quot;ready&quot;}</code> JSON pipe handshake at worker boot before starting the execution stopwatch.</li>
+<li><strong>CPython <code>co_consts</code> Constant Folding Defeating a <code>12 MB</code> RAM Bomb</strong>: <code>[&#x27;x&#x27; * 1024 for _ in range(24000)]</code> passed with <code>198.59 KB</code> peak heap because CPython folded <code>&#x27;x&#x27; * 1024</code> at compile time into one shared 1 KB string object! <em>Fix</em>: Dynamic heap strings (<code>[str(i) * 1024 ...]</code>) + an explicit post-<code>exec()</code> <code>tracemalloc.get_traced_memory()</code> peak check.</li>
+<li><strong><code>sys.settrace</code> <code>&#x27;line&#x27;</code> Callback Bottleneck (<code>28M</code> Callbacks Across 4,800 Scripts)</strong>: Returning a trace function from <code>&#x27;call&#x27;</code> events made CPython invoke Python callbacks on every single bytecode line (<code>&gt;190s</code> overhead). <em>Fix</em>: Inspect stack depth via <code>frame.f_back</code> on <code>&#x27;call&#x27;</code> events and return <code>None</code> (relying on the parent OS process watchdog to kill call-free <code>while True:</code> tight loops), plus hoisting <code>tracemalloc.start()</code> to worker boot with <code>tracemalloc.reset_peak()</code>.</li>
+</ol>
+<h3>3. Visual Mental Models (<code>./assets/</code>)</h3>
+<ul>
+<li>Compare clean vs. chaotic <code>pass^5</code> in <a href="./assets/charts/chaos_retry_dumbbell.png" target="_blank" rel="noopener">./assets/charts/chaos_retry_dumbbell.png</a> and trace the chaos/sandbox architecture in <a href="./assets/diagrams/mcp_architectures_zoom.png" target="_blank" rel="noopener">./assets/diagrams/mcp_architectures_zoom.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: Dynamic tool <em>outputs</em> (<code>42,000</code> tokens across 1,500 rows) are <code>0%</code> prefix-cacheable, so isolating joins inside a <code>64 MB</code> Code Mode sandbox cuts fan-out cost <code>20.9x–25.1x</code> starting at <code>&gt;= 10</code> tools—<em>but</em> under <code>15%</code> transient HTTP <code>429</code>/timeout faults, raw monolithic scripts crash mid-flight and re-execute earlier non-idempotent writes on retry (<code>pass^5</code> plunging to <code>13.3%</code>). Exposing an in-sandbox <code>call_with_backoff(..., idempotency_key=...)</code> prelude (<code>Arch C+</code>) absorbs transient faults inside the worker loop with zero duplicate mutations and <code>100.0%</code> <code>pass^5</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Grading 12,000 Trials for <code>$2.12</code> (3-Tier Stack + ICML 2026 Rogan-Gladen Calibration)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-qa-governance</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>Under rate-limit stress, LLMs sometimes &quot;reward-hack&quot; their final prose response—reporting <em>&quot;Credit memo #409 applied and ticket escalated&quot;</em> when the SQLite transaction actually rolled back (&quot;transcript lies&quot;). Furthermore, running a frontier LLM judge across 12,000 multi-turn transcripts costs <strong><code>$68.40</code></strong>. Our 3-tier evaluation pipeline (<code>poc/app/evaluators.py</code>) solves both:</p>
+<ol>
+<li><strong>Tier 1 (<code>$0.00</code> Deterministic Gate)</strong>: Checks <a href="https://pydantic.dev/docs/ai/evals/evaluators/span-based/" target="_blank" rel="noopener"><code>pydantic-evals</code> OpenTelemetry tool spans</a> + post-run SQLite <code>audit_mutations</code> checksums. Any missing mutation or duplicate unkeyed write fails deterministically at <code>$0</code> before any LLM judge is called.</li>
+<li><strong>Tier 2 (Trajectory Efficiency)</strong>: Scores <a href="https://deepeval.com/docs/getting-started-mcp" target="_blank" rel="noopener">DeepEval <code>MCPUseMetric</code></a> primitive selection accuracy and step efficiency.</li>
+<li><strong>Tier 3 (<code>$2.12</code> Rogan-Gladen Bias-Corrected Mini-Judge — <code>96.9%</code> Savings)</strong>: Runs a fast mini-judge calibrated against <code>human_gold_calibration_80.jsonl</code> ($n_{\text{cal}}=80$), measuring sensitivity $\hat{q}_1 = 0.925$ and specificity $\hat{q}_0 = 0.850$ (<strong>Youden&#x27;s $J = \hat{q}_1 + \hat{q}_0 - 1 = 0.775 \ge 0.55$</strong>), then applies:</li>
+</ol>
+<p>$$\hat{\theta} = \mathrm{clip}\!\left(\frac{\hat{p} + \hat{q}_0 - 1}{\hat{q}_1 + \hat{q}_0 - 1},\; 0,\; 1\right)$$</p>
+<p>with 1,000-iteration <strong>joint non-parametric bootstrap</strong> 95% confidence intervals resampling <em>both</em> the 80 calibration rows and the evaluation trials so calibration uncertainty is never hidden!</p>
+<h3>2. Sharp Edge: Variance Explosion on Weak Judges</h3>
+<ul>
+<li>Notice the denominator $(\hat{q}_1 + \hat{q}_0 - 1) = J$: if a poorly prompted proxy judge is barely better than a coin flip ($J \to 0.10$), dividing by $J$ explodes confidence-interval width by <code>10x</code>! Always enforce a hard CI gate requiring <strong>$J \ge 0.55$</strong> on the human gold set before trusting Rogan-Gladen corrections.</li>
+</ul>
+<h3>3. Visual Mental Models (<code>./assets/</code>)</h3>
+<ul>
+<li>Inspect the Rogan-Gladen card <a href="./assets/equations/rogan_gladen_eq.png" target="_blank" rel="noopener">./assets/equations/rogan_gladen_eq.png</a>, master results <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">./assets/tables/benchmark_summary.png</a>, token/judge receipts <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">./assets/tables/cost_breakdown.png</a>, cross-cloud hosting <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.png</a>, and the 5-rule practitioner routing matrix <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">./assets/tables/when_not_to_use_matrix.png</a>.</li>
+</ul>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: The MCP Token Cliff — Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Benchmark Finding</th><th>Measured PoC Value</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Point-Lookup Crossover Shift (<code>H1</code>)</strong></td><td><strong><code>12.9</code> uncached -&gt; <code>43.1</code> tools (<code>3.34x</code> right)</strong></td><td><code>90%</code> prefix caching (<code>98.25%</code> hit rate) keeps Standard MCP cheaper than Code Mode up to ~43 tools (<code>$29.51</code> vs. <code>$43.76/1k</code> @ 25 tools).</td></tr>
+<tr><td><strong>Mid-Prompt Discovery Trap (<code>Arch B1</code> vs. <code>B2</code>)</strong></td><td><strong><code>20.6%</code> cache hit (<code>$115.69/1k</code>) vs. <code>98.4%</code> (<code>$28.36/1k</code>)</strong></td><td>Splicing discovered tool schemas into the system prompt invalidates KV prefixes every turn (<code>4.1x</code> cost penalty).</td></tr>
+<tr><td><strong>500-Row Dynamic Fan-Out Cliff (<code>H2</code>)</strong></td><td><strong><code>20.93x–25.12x</code> cheaper, <code>2.97x</code> faster p95</strong></td><td>Dynamic <code>tool_result</code> rows (<code>42k</code> tokens) are <code>0%</code> cacheable; keeping 1,500 rows in <code>64 MB</code> sandbox RAM drops spend from <code>$944.29</code> to <code>$44.46/1k</code>.</td></tr>
+<tr><td><strong>$\lambda = 0.15$ Chaos Retry Cliff &amp; Recovery (<code>H3</code>)</strong></td><td><strong><code>73.3% -&gt; 13.3%</code> (<code>Arch C</code>) vs. <code>100.0%</code> (<code>Arch C+</code>) <code>pass^5</code></strong></td><td>Raw script retries double-apply non-idempotent SQLite writes; pre-injecting <code>call_with_backoff(..., idempotency_key=...)</code> recovers <code>+86.7 pp</code>.</td></tr>
+<tr><td><strong>3-Tier Rogan-Gladen Judge Savings</strong></td><td><strong><code>$2.12</code> vs. <code>$68.40</code> (<code>-96.9%</code>), Youden&#x27;s $J = 0.775$</strong></td><td><code>$0</code> OTel span + SQLite checks + bias-corrected mini-judge (<code>q1=0.925, q0=0.850</code>) grade 12,000 runs accurately on pennies.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>Static Schema Tokens vs. Dynamic Payload Tokens</strong></td><td>Static tool schemas sit at index <code>0</code> and hit KV caches (<code>0.10x</code> = <code>$0.30/1M</code>); dynamic <code>tool_result</code> JSON enters mid-chat (<code>1.00x</code> = <code>$3.00/1M</code>).</td><td>Teams over-engineer Code Mode for 15-tool CRUD bots (losing money!) while leaving 500-row analytic queries un-sandboxed (<code>$944/1k</code> cliff).</td></tr>
+<tr><td><strong><code>Arch B1</code> (Mid-Prompt Splice) vs. <code>Arch B2</code> (Tail-Append Discovery)</strong></td><td><code>B1</code> inserts fetched schemas into the system message; <code>B2</code> appends them at the conversation tail after the static prefix breakpoint.</td><td>Transformer KV caches hash strictly left-to-right—mutating the system prompt forces a <code>1.25x</code> cache write (<code>12.5x</code> marginal jump over <code>0.10x</code> reads) every turn.</td></tr>
+<tr><td><strong><code>pass@5</code> (At-Least-Once) vs. <code>pass^5</code> (All-5-of-5)</strong></td><td>$\text{pass@}5 = 1 - (1-p)^5$ rewards lucky retries; $\text{pass}^5 = p^5$ demands five consecutive clean executions.</td><td>An <code>80%</code> single-run agent scores <code>99.97%</code> on <code>pass@5</code> yet fails <strong><code>67.2%</code> of 5-run enterprise consistency checks</strong> (<code>32.8%</code> <code>pass^5</code>).</td></tr>
+<tr><td><strong>Raw Mini-Judge Rate ($\hat{p}$) vs. Rogan-Gladen Estimate ($\hat{\theta}$)</strong></td><td>$\hat{p}$ reports raw proxy classifications; $\hat{\theta} = (\hat{p} + \hat{q}_0 - 1)/(\hat{q}_1 + \hat{q}_0 - 1)$ removes measured false-positive/negative bias.</td><td>Uncalibrated mini-judges systematically inflate weak runs (<code>1 - \hat{q}_0 = 15\%</code> false positives) and distort architectural rankings (<code>arXiv:2511.21140</code>).</td></tr>
+<tr><td><strong>Legacy MCP <code>SSEServerTransport</code> vs. Stateless Streamable HTTP</strong></td><td>Legacy SSE pinned sticky <code>Mcp-Session-Id</code> memory channels; July-2026 Streamable HTTP (<code>stateless_http=True</code>) scales horizontally per request.</td><td>AI coding assistants routinely hallucinate deprecated <code>SSEServerTransport</code> boilerplate that breaks scale-to-zero serverless MCP gateways.</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Reproduce the CPython Constant-Folding Memory-Bomb Surprise (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>In Python 3.12, how much heap RAM (<code>tracemalloc</code> peak) do you think <code>[&#x27;x&#x27; * 1024 for _ in range(24000)]</code> allocates vs. <code>[str(i) * 1024 for _ in range(24000)]</code>?</em></li>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   @&#x27;
+   import tracemalloc
+   for label, code in [
+       (&quot;Constant-folded literal (&#x27;x&#x27; * 1024)&quot;, &quot;buf = [&#x27;x&#x27; * 1024 for _ in range(24000)]&quot;),
+       (&quot;Dynamic runtime strings (str(i)*1024)&quot;, &quot;buf = [str(i) * 1024 for _ in range(24000)]&quot;),
+   ]:
+       tracemalloc.start()
+       ns = {}
+       exec(compile(code, &quot;&lt;lab&gt;&quot;, &quot;exec&quot;), ns)
+       _, peak = tracemalloc.get_traced_memory()
+       tracemalloc.stop()
+       print(f&quot;{label:&lt;40} -&gt; peak = {peak / 1024:,.2f} KB&quot;)
+   &#x27;@ | python -</code></pre></div>
+<ol>
+<li><strong>What to Inspect Next</strong>:</li>
+</ol>
+<ul>
+<li>Check Bug #2 in the companion engineering notes and lines <code>306–310</code> &amp; <code>365–396</code> of <a href="../app/sandbox_executor.py" target="_blank" rel="noopener">../app/sandbox_executor.py</a> (including the Windows <code>{&quot;op&quot;: &quot;ready&quot;}</code> subprocess pipe handshake!).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Seeing <code>~198 KB</code> vs. <code>~24,000+ KB</code> live makes an unforgettable engineering anecdote for Section 5!</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Inspect Canonical Schema Prefix Pinning &amp; <code>12.9 -&gt; 43.1</code> Tool Crossover Numbers (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Look at <code>catalog_10.json</code> through <code>catalog_200.json</code>—how many raw schema tokens does a 200-tool enterprise estate carry, and how many <code>ui://</code> interactive MCP Apps tools get hidden if you wrap the whole server in <code>CodeMode()</code>?</em></li>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   @&#x27;
+   import json
+   from pathlib import Path
+   cat_dir = Path(&quot;data/tool_catalogs&quot;)
+   for n in (10, 25, 75, 200):
+       data = json.loads((cat_dir / f&quot;catalog_{n}.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+       tools = data.get(&quot;tools&quot;, data) if isinstance(data, dict) else data
+       ui_cnt = sum(1 for t in tools if &quot;_meta&quot; in str(t) and &quot;ui://&quot; in str(t))
+       raw_bytes = len(json.dumps(tools, sort_keys=True))
+       print(f&quot;Catalog {n:&gt;3} tools: ~{raw_bytes//4:&gt;7,} schema tokens | MCP Apps ui:// tools = {ui_cnt}&quot;)
+   &#x27;@ | python -</code></pre></div>
+<ol>
+<li><strong>What to Inspect Next</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../app/seed_fixtures.py" target="_blank" rel="noopener">../app/seed_fixtures.py</a> (<code>L64–L66</code>, <code>L469–L485</code>) and compare <code>Arch A</code>, <code>Arch B1</code>, <code>Arch B2</code>, and <code>Arch C+</code> in <a href="./assets/charts/cached_crossover_curve.png" target="_blank" rel="noopener">./assets/charts/cached_crossover_curve.png</a>.</li>
+</ul>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Inspect the ICML 2026 Rogan-Gladen Calibration &amp; <code>$2.12</code> Judge Receipt (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If a fast mini-judge has sensitivity <code>q1 = 0.925</code> and specificity <code>q0 = 0.850</code> (<code>15%</code> false-positive rate!), and observes a <code>50.0%</code> raw pass rate on a chaotic run, is the true unbiased accuracy higher or lower than <code>50.0%</code>?</em></li>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   @&#x27;
+   import json
+   from pathlib import Path
+   rg = json.loads(Path(&quot;outputs/rogan_gladen_calibration.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+   print(json.dumps(rg, indent=2))
+   p_raw, q1, q0 = 0.50, 0.925, 0.850
+   theta = (p_raw + q0 - 1.0) / (q1 + q0 - 1.0)
+   print(f&quot;\nExample: raw p={p_raw:.1%} -&gt; Rogan-Gladen corrected theta={theta:.1%} (Youden J={q1+q0-1:.3f})&quot;)
+   &#x27;@ | python -</code></pre></div>
+<ol>
+<li><strong>What to Inspect Next</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../app/evaluators.py" target="_blank" rel="noopener">../app/evaluators.py</a> (<code>L284–L315</code>) to trace the 1,000-draw joint bootstrap over both the 80 human calibration rows and the test sample.</li>
+</ul>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Run the Sandbox Hardening, Chaos Idempotency &amp; Stateless MCP Unit Suite (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Run From Companion Repo Root (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   $PY = if (Test-Path &quot;.venv/Scripts/python.exe&quot;) { &quot;.venv/Scripts/python.exe&quot; } else { &quot;python&quot; }
+   &amp; $PY -m pytest tests/test_mcp_benchmark.py -v</code></pre></div>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Check your existing 3 personal bullets in the companion engineering notes (already filled!) and add any new sharper insights in <a href="./notes.md" target="_blank" rel="noopener">notes.md</a>!</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: The MCP Token Cliff — Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?</h1>
+<hr/>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Our Article</th><th>Primary Verified Source</th><th>Exact Detail to Cross-Check</th></tr></thead>
+<tbody>
+<tr><td>Uncached benchmarks report a <code>~16-tool</code> Code Mode vs. Tool Calling crossover</td><td><a href="https://towardsdatascience.com/code-mode-vs-tool-calling-benchmarks-find-a-16-tool-crossover/" target="_blank" rel="noopener">Code Mode vs. Tool Calling: 16-Tool Crossover</a></td><td>Uncached token counts &amp; <code>0%</code>-fault <code>pass@1</code> assumptions (<code>12.9</code> uncached in our PoC)</td></tr>
+<tr><td>Sandboxed code execution keeps intermediate tool rows out of LLM context</td><td><a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener">Anthropic Code Execution with MCP</a> &amp; <a href="https://blog.cloudflare.com/code-mode/" target="_blank" rel="noopener">Cloudflare Code Mode</a></td><td>Progressive discovery + local isolate filtering (<code>20.9x–25.1x</code> fan-out savings in our PoC)</td></tr>
+<tr><td>FastMCP v3.1 ships drop-in <code>CodeMode()</code> requiring <code>MontySandboxProvider</code> limits</td><td><a href="https://gofastmcp.com/docs/servers/transforms/code-mode" target="_blank" rel="noopener">FastMCP Code Mode Transform Docs</a></td><td>Search/execute meta-tools &amp; <code>pydantic-monty</code> memory/duration/recursion caps</td></tr>
+<tr><td>July-2026 remote MCP uses stateless Streamable HTTP (not legacy <code>SSEServerTransport</code>)</td><td><a href="https://modelcontextprotocol.io/specification/2025-03-26/changelog" target="_blank" rel="noopener">MCP Specification Changelog</a> &amp; <a href="https://medium.com/@ratnadeepdeyroy/remote-mcp-done-right-streamable-http-stateless-servers-and-the-oauth-2-1-flow-step-by-step-ae141aa6a556" target="_blank" rel="noopener">Remote MCP Done Right</a></td><td>Removal of sticky <code>Mcp-Session-Id</code> handshakes &amp; OAuth 2.1 Resource Server compliance</td></tr>
+<tr><td>Wrapping tools in <code>CodeMode()</code> hides interactive MCP Apps <code>ui://</code> descriptors</td><td><a href="https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/" target="_blank" rel="noopener">MCP Apps (<code>2026-01-26</code>)</a> &amp; <a href="https://github.com/modelcontextprotocol/ext-apps" target="_blank" rel="noopener"><code>modelcontextprotocol/ext-apps</code></a></td><td><code>_meta.ui.resourceUri</code> host iframe binding (<code>text/html;profile=mcp-app</code>)</td></tr>
+<tr><td>Transient HTTP <code>429</code>/timeout faults ($\lambda$) expose multi-trial <code>pass^k</code> cliffs</td><td><a href="https://arxiv.org/abs/2601.06112" target="_blank" rel="noopener">ReliabilityBench (<code>arXiv:2601.06112</code>)</a> &amp; <a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">τ-bench (<code>arXiv:2406.12045</code>)</a></td><td>3D surface $R(k, \epsilon, \lambda)$ and exponential <code>pass^k = p^k</code> decay</td></tr>
+<tr><td>Raw mini-judge accuracy is biased; Rogan-Gladen + joint bootstrap yields unbiased CIs</td><td><a href="https://arxiv.org/abs/2511.21140" target="_blank" rel="noopener">How to Correctly Report LLM-as-a-Judge (<code>arXiv:2511.21140</code>)</a></td><td>ICML 2026 $\hat{\theta} = (\hat{p} + \hat{q}_0 - 1)/(\hat{q}_1 + \hat{q}_0 - 1)$ &amp; Youden&#x27;s $J \ge 0.55$</td></tr>
+<tr><td>OpenTelemetry tool spans enable <code>$0.00</code> deterministic Tier-1 trajectory verification</td><td><a href="https://pydantic.dev/docs/ai/evals/evaluators/span-based/" target="_blank" rel="noopener">Pydantic Evals Span-Based Evaluation</a></td><td>Zero-judge-cost span tree &amp; argument assertions before calling Tier-3 judges</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These 5 First)</h2>
+<ol>
+<li><strong><a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener">Code Execution with MCP: Building More Efficient Agents</a></strong> — <em>Anthropic Engineering</em> &amp; <strong><a href="https://blog.cloudflare.com/code-mode/" target="_blank" rel="noopener">Code Mode: The Better Way to Use MCP</a></strong> — <em>Kenton Varda &amp; Sunil Pai (Cloudflare)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: The two foundational engineering essays that launched the Code Mode movement—replacing chatty sequential JSON-RPC tool turns with progressive tool search and typed sandboxed code orchestration.</li>
+<li><strong>Exact Focus</strong>: Compare sequential JSON-RPC data bounce vs. in-sandbox loops.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does generating 500 output tokens of Python (<code>$15/1M</code> on Sonnet) actually cost MORE than reading 25,000 <code>0.10x</code> prefix-cached schema tokens (<code>$0.30/1M</code>) when there is no 500-row payload fan-out?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://gofastmcp.com/docs/servers/transforms/code-mode" target="_blank" rel="noopener">FastMCP Code Mode Transform Documentation</a></strong> — <em>FastMCP (<code>v3.1</code>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Official reference for the drop-in Python <code>CodeMode()</code> server transform evaluated in our PoC.</li>
+<li><strong>Exact Focus</strong>: Server transform wiring, meta-tool exposure, and <code>MontySandboxProvider</code> (<code>pydantic-monty</code>) configuration.</li>
+<li><strong>Active Reading Question</strong>: <em>What three security/context disasters happen if an engineer wires <code>CodeMode()</code> to raw Python <code>exec()</code> instead of a <code>64 MB</code> / <code>1,500</code>-token stdout-capped micro-sandbox?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://towardsdatascience.com/code-mode-vs-tool-calling-benchmarks-find-a-16-tool-crossover/" target="_blank" rel="noopener">Code Mode vs. Tool Calling: Benchmarks Find a 16-Tool Crossover</a></strong> — <em>Chien Vu Minh (Towards Data Science)</em> (<code>~9 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: The widely cited November 2026 benchmark establishing the prevailing &quot;<code>16-tool</code> crossover&quot; heuristic that our 12,000-trial study stress-tests under production conditions.</li>
+<li><strong>Exact Focus</strong>: Catalog-size crossover plots and batch fan-out experiments.</li>
+<li><strong>Active Reading Question</strong>: <em>Notice how closely our uncached baseline (<code>12.9</code> tools) matches their <code>~16</code> tools—and identify the two production factors (<code>0.10x</code> KV caching + <code>15%</code> transient <code>429</code>s) missing from their setup.</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2601.06112" target="_blank" rel="noopener">ReliabilityBench: Evaluating LLM Agent Reliability Under Production-Like Stress Conditions (<code>arXiv:2601.06112</code>)</a></strong> — <em>Aayush Gupta</em> &amp; <strong><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener">τ-bench (<code>arXiv:2406.12045</code>)</a></strong> — <em>Shunyu Yao et al.</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Formalizes repeated-trial <strong><code>pass^k</code></strong> consistency (succeeding on <em>all</em> $k$ out of $k$ trials) and the 3D chaos reliability surface $R(k, \epsilon, \lambda)$ under transient HTTP <code>429</code> rate limits, timeouts, and schema drift.</li>
+<li><strong>Exact Focus</strong>: Definition of <code>pass^k</code> vs. <code>pass@k</code> and fault-injection schedules ($\lambda = 0.15$).</li>
+<li><strong>Active Reading Question</strong>: <em>Why does failing on line 22 of a mutating Python script cause worse state corruption than failing on Turn 3 of atomic JSON tool calling?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2511.21140" target="_blank" rel="noopener">How to Correctly Report LLM-as-a-Judge Evaluations (<code>arXiv:2511.21140</code>)</a></strong> — <em>Chungpa Lee et al. (ICML 2026)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Essential statistical foundation for grading 12,000 agent trials for <strong><code>$2.12</code></strong> instead of <code>$68.40</code> without reporting biased proxy-judge scores.</li>
+<li><strong>Exact Focus</strong>: Plug-in Rogan-Gladen formula and joint calibration+evaluation bootstrap confidence intervals.</li>
+<li><strong>Active Reading Question</strong>: <em>What happens to confidence-interval width as $\hat{q}_1 + \hat{q}_0 - 1 \to 0$, and why did we enforce Youden&#x27;s $J \ge 0.55$ (<code>0.775</code> measured)?</em></li>
+</ul>
+<hr/>
+<h2>Tier 1 — MCP Transport Specs, Interactive UIs &amp; Cloud Runtimes</h2>
+<ul>
+<li><strong><a href="https://modelcontextprotocol.io/specification/2025-03-26/changelog" target="_blank" rel="noopener">Model Context Protocol Specification Changelog (Streamable HTTP &amp; OAuth 2.1)</a></strong> — <em>MCP</em> &amp; <strong><a href="https://medium.com/@ratnadeepdeyroy/remote-mcp-done-right-streamable-http-stateless-servers-and-the-oauth-2-1-flow-step-by-step-ae141aa6a556" target="_blank" rel="noopener">Remote MCP Done Right: Streamable HTTP, Stateless Servers, and OAuth 2.1 Step by Step</a></strong> — <em>Ratnadeep Dey Roy</em></li>
+<li><strong>Why Read This</strong>: Explains why deprecated 2024–2025 stateful <code>SSEServerTransport</code> and sticky <code>Mcp-Session-Id</code> headers were replaced by stateless Streamable HTTP across modern MCP estates.</li>
+<li><strong><a href="https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/" target="_blank" rel="noopener">MCP Apps — Bringing UI Capabilities to MCP Clients</a></strong> &amp; <strong><a href="https://github.com/modelcontextprotocol/ext-apps" target="_blank" rel="noopener"><code>modelcontextprotocol/ext-apps</code> SDK</a></strong> — <em>Model Context Protocol</em></li>
+<li><strong>Why Read This</strong>: Standardized <code>ui://</code> (<code>text/html;profile=mcp-app</code>) interactive tool views inside Claude, ChatGPT, VS Code, and Goose.</li>
+<li><strong>What to Look For</strong>: Crucial <em>&quot;When NOT to Use Code Mode&quot;</em> architectural rule—wrapping tools inside <code>CodeMode()</code> hides individual <code>_meta.ui.resourceUri</code> descriptors from host UI clients!</li>
+<li><strong><a href="https://developers.cloudflare.com/durable-objects/platform/pricing/" target="_blank" rel="noopener">Cloudflare Durable Objects Pricing &amp; WebSocket Hibernation</a></strong>, <strong><a href="https://github.com/cloudflare/agents" target="_blank" rel="noopener"><code>cloudflare/agents</code></a></strong>, &amp; <strong><a href="https://docs.cloud.google.com/run/docs/configuring/billing-settings" target="_blank" rel="noopener">Google Cloud Run Billing Settings (CPU Allocation)</a></strong></li>
+<li><strong>Why Read This</strong>: Explains why an MCP gateway spending <code>8,804 ms</code> waiting on upstream LLM calls vs. <code>15 ms</code> of active sandbox CPU crosses over from request-billed Cloud Run/Lambda to active-CPU Cloudflare isolates above <code>~340,000</code> monthly workflows.</li>
+</ul>
+<hr/>
+<h2>Tier 2 — Academic Enterprise Agent &amp; Cost-Efficiency Benchmarks</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2508.20453" target="_blank" rel="noopener">MCP-Bench: Benchmarking Tool-Using LLM Agents with Complex Real-World Tasks via MCP Servers (<code>arXiv:2508.20453</code>)</a></strong> — <em>Zhenting Wang et al.</em> &amp; <strong><a href="https://arxiv.org/abs/2509.10769" target="_blank" rel="noopener">AgentArch (<code>arXiv:2509.10769</code>)</a></strong> — <em>Tara Bogavelli et al. (ServiceNow)</em></li>
+<li><strong>Why Read This</strong>: Quantifies how upfront tool-selection accuracy degrades past 50–200 tools due to schema attention dilution.</li>
+<li><strong><a href="https://arxiv.org/abs/2608.00805" target="_blank" rel="noopener">AgentSLABench (<code>arXiv:2608.00805</code>)</a></strong> — <em>Madiraju &amp; Madiraju</em>, <strong><a href="https://arxiv.org/abs/2511.14136" target="_blank" rel="noopener">Beyond Accuracy: The CLEAR Framework (<code>arXiv:2511.14136</code>)</a></strong> — <em>Sushant Mehta</em>, &amp; <strong><a href="https://arxiv.org/abs/2609.04611" target="_blank" rel="noopener">τ^τ-Bench (<code>arXiv:2609.04611</code>)</a></strong> — <em>Quan Shi et al.</em></li>
+<li><strong>Why Read This</strong>: Introduces <strong>Efficiency-Adjusted Success Rate (<code>EASR</code>)</strong> and <strong>cost-per-consistent-workflow</strong>, penalizing architectures (like 500-row uncached <code>Arch A</code>) that pass functionally only by blowing through latency and token SLA budgets.</li>
+<li><strong><a href="https://arxiv.org/abs/2602.11988" target="_blank" rel="noopener">Evaluating AGENTS.md (<code>arXiv:2602.11988</code>)</a></strong> — <em>Thibaud Gloaguen et al. (ETH Zurich)</em></li>
+<li><strong>Why Read This</strong>: Mirrors the static-vs-dynamic context prefix economics behind our <code>Arch A</code> vs. <code>Arch B1</code>/<code>B2</code> cache-invalidation findings.</li>
+</ul>
+<hr/>
+<h2>Tier 3 — Cost-Gated Evaluation Toolkits &amp; Span Verification</h2>
+<ul>
+<li><strong><a href="https://pydantic.dev/docs/ai/evals/evaluators/span-based/" target="_blank" rel="noopener">Span-Based Evaluation — Pydantic Evals Documentation</a></strong> — <em>Pydantic</em> &amp; <strong><a href="https://towardsdev.com/stop-eyeballing-ai-agents-in-ci-pass-k-vs-pass-k-with-pydantic-evals-44ff64c7c612" target="_blank" rel="noopener">Stop Eyeballing AI Agents in CI: <code>pass@k</code> vs. <code>pass^k</code> With <code>pydantic-evals</code></a></strong> — <em>Aslam Hossin</em></li>
+<li><strong>Why Read This</strong>: Shows how OpenTelemetry span trees let Tier-1 evaluators deterministically assert tool call sequences, retry counts, and step budgets in Python at <strong><code>$0.00</code> LLM-judge spend</strong>.</li>
+<li><strong><a href="https://deepeval.com/docs/getting-started-mcp" target="_blank" rel="noopener">DeepEval — Getting Started with MCP Evaluation</a></strong> &amp; <strong><a href="https://github.com/confident-ai/deepeval" target="_blank" rel="noopener"><code>confident-ai/deepeval</code></a></strong> — <em>Confident AI</em></li>
+<li><strong>Why Read This</strong>: Documents <code>MCPUseMetric</code> for scoring primitive selection and argument validity in Tier-2 trajectory checks (note our the companion engineering notes tip: set <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> during fast unit tests so plugin autoload doesn&#x27;t stall startup!).</li>
+<li><strong><a href="https://inspect.aisi.org.uk/" target="_blank" rel="noopener">Inspect AI Official Documentation</a></strong> (<a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener"><code>UKGovernmentBEIS/inspect_ai</code></a>) &amp; <strong><a href="https://www.promptfoo.dev/docs/guides/llm-as-a-judge/" target="_blank" rel="noopener">LLM as a Judge Evaluation Guide | Promptfoo</a></strong> (<a href="https://github.com/promptfoo/promptfoo/releases" target="_blank" rel="noopener"><code>promptfoo/promptfoo</code> Releases</a>)</li>
+<li><strong>Why Read This</strong>: Reference patterns for deterministic pre-filtering, sandboxed multi-turn transcript scoring, and rubric anchoring against human calibration sets.</li>
+</ul>
+<hr/>
+<h2>Tier 4 — Agent Harness Design, Reward Hacking &amp; Practitioner Debates</h2>
+<ul>
+<li><strong><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Demystifying Evals for AI Agents</a></strong> &amp; <strong><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Effective Harnesses for Long-Running Agents</a></strong> — <em>Anthropic Engineering</em></li>
+<li><strong>Why Read This</strong>: Explains why <code>&quot;Agent = Model + Harness&quot;</code> must be tested jointly and why grading <strong>database ground-truth outcomes</strong> (<code>audit_mutations</code> SQLite state diffs) rather than assistant transcripts is mandatory to catch agent &quot;transcript lies&quot; under rate-limit stress.</li>
+<li><strong><a href="https://medium.com/coding-nexus/why-llm-evaluations-fail-when-to-not-use-llm-as-a-judge-d6d83ec9395f" target="_blank" rel="noopener">Why LLM Evaluations Fail: When To Not Use LLM as a Judge</a></strong> — <em>Minervee (Coding Nexus)</em></li>
+<li><strong>Why Read This</strong>: Practitioner breakdown of judge agreeableness/positional bias motivating deterministic Tier-1 checks + Rogan-Gladen correction.</li>
+<li><strong><a href="https://isuruig.medium.com/load-testing-ai-infrastructure-until-something-breaks-and-what-the-breaking-point-tells-you-1c0a7f0ef870" target="_blank" rel="noopener">Load Testing AI Infrastructure Until Something Breaks</a></strong> — <em>Isuru Chathuranga</em></li>
+<li><strong>Why Read This</strong>: Mindset guide for why happy-path <code>0%</code>-fault mocks mislead production architects.</li>
+<li><strong><a href="https://levelup.gitconnected.com/delete-80-of-agents-md-it-is-making-llm-3-stupider-and-20-costlier-722a43244830" target="_blank" rel="noopener">Delete 80% of AGENTS.md</a></strong> (<em>Mandar Karhade</em>) &amp; <strong><a href="https://news.ycombinator.com/item?id=47295454" target="_blank" rel="noopener">Hacker News Discussion on Static Context Tax</a></strong></li>
+<li><strong>Why Read This</strong>: Community context on prefix bloat and cache-breakpoint sensitivity.</li>
+<li><strong><a href="https://medium.com/@TusharKanjariya/so-what-is-codemode-and-why-does-mcp-need-it-913891347737" target="_blank" rel="noopener">So What Is CodeMode and Why Does MCP Need It?</a></strong> by Tushar Kanjariya (<a href="https://medium.com/@TusharKanjariya" target="_blank" rel="noopener">@TusharKanjariya</a>) &amp; <strong><a href="https://medium.com/@roanmonteiro/code-mode-vs-mcp-tool-bloat-41575c88d7f7" target="_blank" rel="noopener">Code Mode vs. MCP Tool Bloat</a></strong> by Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>) — Sandboxed MCP script orchestration and schema-bloat token trade-offs.</li>
+<li><strong><a href="https://medium.com/@aslam.iit.ju41/stateless-mcp-in-production-sep-2575-mrtr-and-agentgateway-cel-policies-e9e112920e74" target="_blank" rel="noopener">Stateless MCP in Production: SEP-2575, MRTR, and agentgateway CEL Policies</a></strong> by Aslam Hossin (<a href="https://medium.com/@aslam.iit.ju41" target="_blank" rel="noopener">@aslam.iit.ju41</a>) &amp; <strong><a href="https://ratnadeepdeyroy.medium.com/mcp-apps-when-tools-return-interfaces-instead-of-text-281b76acea72" target="_blank" rel="noopener">MCP Apps: When Tools Return Interfaces Instead of Text</a></strong> by Ratnadeep Dey Roy (<a href="https://medium.com/@ratnadeepdeyroy" target="_blank" rel="noopener">@ratnadeepdeyroy</a>) — Stateless Streamable-HTTP MCP deployments and <code>ui://</code> interactive tool descriptors.</li>
+<li><strong><a href="https://medium.com/@kanishks772/why-one-prompt-is-suddenly-costing-you-10x-more-in-claude-12e618bd6e09" target="_blank" rel="noopener">Why One Prompt Is Suddenly Costing You 10x More in Claude</a></strong> by The Latency Gambler (<a href="https://medium.com/@kanishks772" target="_blank" rel="noopener">@kanishks772</a>) — Prefix KV-cache invalidation and multi-turn cost spikes.</li>
+<li><strong><a href="https://medium.com/@swathirahul95/inside-my-first-ai-agent-evaluation-project-with-deepeval-451d75b5ffd4" target="_blank" rel="noopener">Inside My First AI Agent Evaluation Project with DeepEval</a></strong> by Swathi Chidambaram (<a href="https://medium.com/@swathirahul95" target="_blank" rel="noopener">@swathirahul95</a>) &amp; <strong><a href="https://medium.com/@cdcore/the-three-choices-hiding-inside-every-ai-benchmark-score-a4765c76f8d0" target="_blank" rel="noopener">The Three Choices Hiding Inside Every AI Benchmark Score</a></strong> by Cordero Core (<a href="https://medium.com/@cdcore" target="_blank" rel="noopener">@cdcore</a>) — <code>pytest</code>-driven agent trajectory evaluation and benchmark calibration choices.</li>
+</ul>
+<hr/>
+<h2>Tier 5 — Video Walkthroughs &amp; OpenTelemetry Reference</h2>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=T4-BdZQUCSE" target="_blank" rel="noopener">The Model Context Protocol: Connecting AI to Everything — Adam Jones, Anthropic</a></strong> (<em>PyTorch Foundation, YouTube</em>) &amp; <strong><a href="https://www.youtube.com/watch?v=EC1VA8vftaQ" target="_blank" rel="noopener">Is MCP Dead? Code Mode Explained (Cloudflare + Anthropic)</a></strong> (<em>Pro Scientia, YouTube</em>) — Core MCP architecture and sandboxed Code Mode execution.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=j63xRV52IMk" target="_blank" rel="noopener">MCP Course #11 — Build Your First Streamable HTTP FastMCP Server</a></strong> (<em>theailanguage, YouTube</em>) &amp; <strong><a href="https://www.youtube.com/watch?v=G3TRFhb5Il4" target="_blank" rel="noopener">Build Your First MCP Server in Python | FastMCP + Inspector</a></strong> (<em>Sarveshwaran R, YouTube</em>) — Authoring and inspecting Python FastMCP servers over Streamable HTTP.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=7YgpH5PauRM" target="_blank" rel="noopener">How to Setup DeepEval for Fast, Easy, and Powerful LLM Evaluations</a></strong> (<em>Leon Builds Agents, YouTube</em>) — Setting up <code>pytest</code>-native DeepEval metrics for AI agent CI suites.</li>
+<li><strong><a href="https://opentelemetry.io/docs/languages/python/" target="_blank" rel="noopener">OpenTelemetry Python Documentation</a></strong> (<em>CNCF / OpenTelemetry</em>) — Official Python tracing SDK reference powering our Tier-1 <code>$0.00</code> tool-trajectory span assertions.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "fastmcp-code-mode-token-cliff", "title": "The MCP Token Cliff: Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?", "public_reader": true, "flashcards": [{"term": "Stateless Streamable-HTTP MCP (July-2026 Architecture vs. Legacy HTTP+SSE)", "category": "MCP Transport, Discovery & Code Mode Terms", "intuition": "Making remote MCP tool servers work like normal, horizontally scalable REST/JSON-RPC microservices over a single `/mcp` POST endpoint instead of holding fragile, sticky dual-channel `SSEServerTransport` browser streams open forever.", "definition": "MCP remote transport specification (`transport=\"streamable-http\"`, `stateless_http=True`, `json_response=True` in FastMCP) eliminating mandatory sticky `Mcp-Session-Id` server memory state so any serverless replica can handle any JSON-RPC tool request, paired with OAuth 2.1 Resource Server auth.", "relevance": "All 4 domain servers in our PoC (`crm`, `billing`, `ticketing`, `analytics_sql`) run pure stateless Streamable HTTP with zero deprecation warnings or sticky SSE state.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "MCP Token Cliff (Static Schema Tax vs. Dynamic Payload Flood)", "category": "MCP Transport, Discovery & Code Mode Terms", "intuition": "The two ways big MCP setups blow up your LLM bill—either stuffing 200 tool manuals (`108k` tokens) into the prompt upfront (*Static Schema Tax*, which prefix caching mostly tames!), or dumping 1,500 database rows (`42k` new JSON tokens) into chat history mid-run (*Dynamic Payload Flood*, which prefix caching **cannot** save).", "definition": "Non-linear escalation of input prefill tokens, TTFT latency, and attention-dilution errors as catalog cardinality $|T| \\to 200$ (`108,505` schema tokens) or intermediate tool response cardinality $|R| \\to 1,500$ rows (`~145 KB` uncacheable JSON).", "relevance": "Separating *cacheable static schemas* from *uncacheable dynamic payloads* is the core insight explaining why Standard MCP wins `<43.1` tools on point lookups (`H1`) while losing `20.9x–25.1x` at `>= 10` tools on 500-row fan-outs (`H2`).", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Sandboxed Code Mode (`CodeMode()` / `Arch C` & `Arch C+`)", "category": "MCP Transport, Discovery & Code Mode Terms", "intuition": "Instead of making the LLM play \"telephone\" across 15 JSON tool turns, give it 2 meta-tools—`search_tools()` to look up API signatures and `execute_code()` to run one short Python script in a locked `64 MB` sandbox that loops, joins rows in RAM, and returns a tiny `180`-token answer.", "definition": "Server/gateway transform (e.g., FastMCP v3.1 `CodeMode()` + `MontySandboxProvider` / `pydantic-monty`, or Cloudflare V8 Worker isolates) collapsing $N$ MCP endpoints into progressive discovery + resource-capped script execution (`64 MB` RAM, `5.0s` timeout, `50`-frame recursion limit, `1,500`-token stdout cap, zero host env/filesystem access).", "relevance": "Cuts 500-row cross-server join cost on `claude-sonnet` from `$944.29/1k` (`Arch A` at 25 tools) down to **`$44.46/1k`** (`21x–25x` savings, `2.97x` faster p95 latency)—provided transient retries are handled idempotently inside the sandbox (`Arch C+`).", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Progressive Tool Discovery (`Arch B1` Mid-Prompt Splicing vs. `Arch B2` Tail-Append)", "category": "MCP Transport, Discovery & Code Mode Terms", "intuition": "Letting the agent search for only the 3 tool schemas it needs—which saves money *only* if you append those fetched schemas at the end of the chat (`Arch B2`) rather than editing them into the top system prompt (`Arch B1`) and ruining your KV prefix cache every turn!", "definition": "Deferred schema loading via `search_tools` + `get_tool_schemas` without code execution. `Arch B1` mutates the system prompt tool block (invalidating the prefix SHA-256 hash every turn); `Arch B2` keeps the system prefix immutable and appends discovered schemas to conversation history ahead of a rolling tail cache breakpoint.", "relevance": "On 10-tool Sonnet point lookups, `Arch B1`'s cache-hit rate collapsed to **`20.6%` (`$115.69/1k`)** vs. **`98.4%` (`$28.36/1k`)** in `Arch B2` and **`98.25%` (`$17.68/1k`)** in static `Arch A`.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "MCP Apps (`ui://` Interactive UI Resources / `_meta.ui.resourceUri`)", "category": "MCP Transport, Discovery & Code Mode Terms", "intuition": "Official mini-web-apps (`text/html;profile=mcp-app`) attached directly to an MCP tool so calling `billing__interactive_dispute_drawer` renders a live visual dashboard inside Claude, ChatGPT, or VS Code.", "definition": "MCP extension specification (`@modelcontextprotocol/ext-apps`, launched Jan 2026) binding tools to sandboxed iframe `ui://` resources communicating with the host client over bidirectional JSON-RPC `postMessage`.", "relevance": "Wrapping an MCP server in `CodeMode()` hides individual tool definitions behind generic meta-tools, obscuring `_meta.ui.resourceUri` descriptors (`19` UI-enabled tools in our 200-tool estate)—a concrete *\"When NOT to Use Code Mode\"* rule.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Canonical Lexicographical Schema Pinning (`50x` Output-to-Cached-Input Asymmetry)", "category": "Token-Cache Physics, Chaos Reliability & Sandbox Internals", "intuition": "Sorting every MCP server, tool definition, and JSON-Schema key alphabetically so the prompt's starting bytes never jiggle across restarts—letting you read cached schema tokens for `$0.30/1M` (`50x` cheaper than `$15.00/1M` output Python code tokens!).", "definition": "Deterministic serialization (`json.dumps(..., sort_keys=True)` ordered by `(server_name, tool_name)`) locking the SHA-256 prefix digest ahead of the LLM provider's KV-cache breakpoint.", "relevance": "Because generating a ~500-token Python script at `$15.00/1M` costs as much as reading **25,000 cached schema tokens** at `$0.30/1M`, `90%`-cached Standard MCP stays cheaper than Code Mode on 4-step lookups all the way up to **`43.1` tools** (`3.34x` higher than uncached `12.9`-tool estimates).", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Whole-Script Retry Multiplication & Duplicate Non-Idempotent Mutations", "category": "Token-Cache Physics, Chaos Reliability & Sandbox Internals", "intuition": "If Turn 3 of normal tool calling gets an HTTP `429`, the agent just re-sends that tiny 60-token JSON call; if line 5 of a Code Mode script crashes on `429` *after* line 4 already issued a `$250` refund without an idempotency key, the LLM rewrites a brand-new 600-token script and re-runs line 4—refunding the customer twice!", "definition": "Compound failure mode under transient fault rate $\\lambda > 0$ where monolithic script execution suffers $O(L_{\\text{script}})$ output-token regeneration penalties and re-executes non-idempotent prefix statements upon uncaught mid-script exceptions.", "relevance": "Under $\\lambda = 0.15$ (`10%` HTTP 429, `3%` additive schema drift, `2%` 1.5s timeouts), raw `Arch C` dropped `60.0 pp` on Haiku `pass^5` (`73.3% -> 13.3%`) due to tracebacks and duplicate `audit_mutations` SQLite rows; `Arch C+` (`call_with_backoff(..., idempotency_key=...)`) restored **`100.0%` `pass^5`**.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "CPython AST Compile-Time Constant Folding (`co_consts` Memory-Test Trap)", "category": "Token-Cache Physics, Chaos Reliability & Sandbox Internals", "intuition": "Writing `'x' * 1024` in Python doesn't allocate a fresh 1 KB string each loop iteration—Python's compiler secretly pre-computes one shared 1 KB constant at compile time, so a list of 24,000 copies only uses `192 KB` of pointers instead of `24 MB`!", "definition": "CPython peephole/AST optimization evaluating literal binary expressions (`'x' * 1024`) during bytecode compilation into a single interned object in `code.co_consts`.", "relevance": "Memorable systems debugging lesson from the companion engineering notes—our initial `12 MB` sandbox memory-bomb test (`['x' * 1024 for _ in range(24000)]`) reported `peak_memory_kb = 198.59` until we used runtime heap strings (`[str(i) * 1024 ...]`) and added an explicit post-`exec()` `tracemalloc` peak check.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "`pass@k` vs. `pass^k` (`pass-hat-k` Consistency)", "category": "Multi-Trial Reliability & Statistical Evaluation Metrics", "intuition": "`pass@5` asks *\"Did the agent get lucky at least once in 5 tries?\"* (great for coding autocomplete); **`pass^5`** asks *\"Did the agent succeed on **all 5 out of 5** tries without messing up once?\"* (what production enterprise billing workflows actually require).", "definition": "Introduced in $\\tau$-bench (`arXiv:2406.12045`): if per-trial success probability is $p$, expected $\\text{pass@}k = 1 - (1 - p)^k$ rises with $k$, whereas $\\text{pass}^k = p^k$ decays exponentially with $k$ (e.g., an `80%` single-run agent has only $0.8^5 = 32.8\\%$ `pass^5`!).", "relevance": "Exposes the exact production reliability cliff under $\\lambda = 0.15$ chaos where single-trial `pass@1` still looks respectable (~65%–70%) while 5-of-5 `pass^5` collapses to **`13.3%`** in unassisted `Arch C`.", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Efficiency-Adjusted Success Rate (`EASR` — `AgentSLABench`) & `CLEAR` Cost-per-Consistent-Workflow", "category": "Multi-Trial Reliability & Statistical Evaluation Metrics", "intuition": "Grading an agent `0` (or discounting its score) when it gets the right answer only by burning `$1.10` of tokens and taking 27 seconds on a task budgeted for `$0.10` and 12 seconds.", "definition": "Resource-constrained efficacy metrics from `AgentSLABench` (`arXiv:2608.00805`) and `CLEAR` (`arXiv:2511.14136`) weighting task correctness by adherence to token-cost and p95 latency SLA envelopes, paired with $\\text{Cost}_{\\text{consistent}} = \\text{Cost}_{1\\text{k}} / \\text{pass}^5$.", "relevance": "On 25-tool 500-row fan-outs, `Arch A` drops to `2.8%` `EASR` due to 42,000-token payload bloat (`$352.53` per consistent 1k workflows across the estate vs. **`$27.99`** in `Arch C+`).", "contrast": "", "reach": "", "series_cluster": ""}, {"term": "Rogan-Gladen Bias-Corrected Estimator ($\\hat{\\theta}$) & Youden's $J$ Statistic", "category": "Multi-Trial Reliability & Statistical Evaluation Metrics", "intuition": "A cheap mini-LLM judge makes predictable false-positive and false-negative errors; if you measure its exact error rates on 80 human-graded examples first, a classic epidemiology formula subtracts out its bias so 12,000 cheap judge calls give unbiased frontier-grade accuracy for `$2.12`.", "definition": "Per ICML 2026 (`arXiv:2511.21140`), given observed raw mini-judge pass rate $\\hat{p}$, calibrated sensitivity $\\hat{q}_1 = P(\\text{Judge}=1 \\mid \\text{True}=1)$, and specificity $\\hat{q}_0 = P(\\text{Judge}=0 \\mid \\text{True}=0)$ with **Youden's index** $J = \\hat{q}_1 + \\hat{q}_0 - 1 > 0$: $$\\hat{\\theta} = \\mathrm{clip}\\!\\left(\\frac{\\hat{p} + \\hat{q}_0 - 1}{\\hat{q}_1 + \\hat{q}_0 - 1},\\; 0,\\; 1\\right)$$ with 95% confidence intervals computed via joint non-parametric bootstrap over both calibration ($n_{\\text{cal}}=80$) and test ($n_{\\text{eval}}$) samples.", "relevance": "Our calibrated Tier-3 mini-judge achieved $\\hat{q}_1 = 0.925$, $\\hat{q}_0 = 0.850$ (**$J = 0.775 \\ge 0.55$**), slashing 12,000-trial judging cost by **`96.9%`** (`$68.40 -> $2.12`) while matching ground-truth accuracy within tight 95% CIs.", "contrast": "", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Anthropic and OpenAI offer server-side `defer_loading` / tool search tools now—doesn't built-in deferred tool search beat both upfront `Arch A` and `CodeMode`?", "answer_html": "Built-in deferred tool loading corresponds directly to our <strong><code>Arch B2</code> (Tail-Append Progressive Discovery)</strong>! Our 12,000-trial matrix tests it head-to-head: <code>Arch B2</code> works great for <code>50–200+</code> tool <strong>point lookups</strong> where security compliance forbids running a code sandbox (<code>$28.36–$31.10/1k</code>, <code>98.4%</code> cache hit), <em>provided</em> discovered schemas append after the static prefix rather than mutating the system prompt (<code>Arch B1</code>, <code>$115.69/1k</code>). However, <code>Arch B2</code> <strong>still hits the <code>$917/1k</code> 500-row fan-out cliff</strong> because deferred schema search does nothing to keep 42,000 dynamic <code>tool_result</code> JSON tokens out of LLM context—only <code>Arch C+</code> sandbox execution solves dynamic payload fan-outs (<code>$44.46/1k</code>)."}, {"question": "Doesn't prefix caching expire after 5 minutes of inactivity? Wouldn't a low-traffic internal MCP bot actually pay the uncached `12.9-tool` crossover?", "answer_html": "Even on a <em>single cold workflow</em> (<code>0</code> prior warm sessions), Turn 1 writes the prefix (<code>1.25x</code>) and <strong>Turns 2, 3, and 4 within that same workflow read it at <code>0.10x</code></strong>, already shifting the single-session crossover into the mid-20s. Once an internal team or service sustains <strong><code>&gt;= 1</code> workflow every 3–4 minutes</strong> (<code>~12–20</code> workflows/hour), cross-workflow cache warmth exceeds <code>95%+</code> (<code>98.25%</code> in our steady-state trace), locking in the <strong><code>43.1-tool</code></strong> crossover."}, {"question": "Why did you restrict `CodeMode()` when using interactive MCP Apps (`ui://`)? Can't a sandbox script return a UI resource URI?", "answer_html": "Per the <a href=\"https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/\" target=\"_blank\" rel=\"noopener\">MCP Apps specification (<code>2026-01-26</code>)</a>, host clients (Claude Desktop, VS Code, ChatGPT) inspect <code>_meta.ui.resourceUri</code> on the <strong>invoked MCP tool descriptor</strong> during <code>tools/list</code> and <code>tools/call</code> to mount the sandboxed <code>text/html;profile=mcp-app</code> iframe and wire its bidirectional JSON-RPC <code>postMessage</code> bridge to that specific tool. When <code>CodeMode()</code> collapses 200 domain tools behind a generic <code>execute_code</code> meta-tool, the host client no longer sees the underlying tool&#x27;s <code>_meta.ui</code> binding—so mount interactive <code>ui://</code> tools directly alongside <code>CodeMode()</code> for headless data/CRUD tools!"}, {"question": "Is Python `ast` validation + `tracemalloc` inside a child `python.exe` process secure enough for hostile internet users?", "answer_html": "AST whitelisting + secret-stripped subprocesses prevent <em>accidental</em> LLM footguns (<code>os.environ</code> leaks, infinite loops, <code>64 MB</code> OOMs) in local dev/replay harnesses, <strong>not</strong> adversarial C-extension/interpreter escapes. In multi-tenant production, always back FastMCP <code>CodeMode()</code> with <code>pydantic-monty</code> (<code>MontySandboxProvider</code> Rust/Wasm micro-interpreter), Cloudflare V8 Worker isolates, or Firecracker/Container sandboxes (<code>--network=none</code> / scoped MCP gateway egress)."}], "readings": [{"title": "Code Execution with MCP: Building More Efficient Agents", "url": "https://www.anthropic.com/research/code-execution-with-mcp", "meta": "Anthropic Engineering* & **[Code Mode: The Better Way to Use MCP](https://blog.cloudflare.com/code-mode/)** — *Kenton Varda & Sunil Pai (Cloudflare)* (`~10 min`)"}, {"title": "FastMCP Code Mode Transform Documentation", "url": "https://gofastmcp.com/docs/servers/transforms/code-mode", "meta": "FastMCP (`v3.1`)* (`~8 min`)"}, {"title": "Code Mode vs. Tool Calling: Benchmarks Find a 16-Tool Crossover", "url": "https://towardsdatascience.com/code-mode-vs-tool-calling-benchmarks-find-a-16-tool-crossover/", "meta": "Chien Vu Minh (Towards Data Science)* (`~9 min`)"}, {"title": "ReliabilityBench: Evaluating LLM Agent Reliability Under Production-Like Stress Conditions (`arXiv:2601.06112`)", "url": "https://arxiv.org/abs/2601.06112", "meta": "Aayush Gupta* & **[τ-bench (`arXiv:2406.12045`)](https://arxiv.org/abs/2406.12045)** — *Shunyu Yao et al.* (`~10 min`)"}, {"title": "How to Correctly Report LLM-as-a-Judge Evaluations (`arXiv:2511.21140`)", "url": "https://arxiv.org/abs/2511.21140", "meta": "Chungpa Lee et al. (ICML 2026)* (`~8 min`)"}, {"title": "Model Context Protocol Specification Changelog (Streamable HTTP & OAuth 2.1)", "url": "https://modelcontextprotocol.io/specification/2025-03-26/changelog", "meta": "MCP* & **[Remote MCP Done Right: Streamable HTTP, Stateless Servers, and OAuth 2.1 Step by Step](https://medium.com/@ratnadeepdeyroy/remote-mcp-done-right-streamable-http-stateless-servers-and-the-oauth-2-1-flow-step-by-step-ae141aa6a556)** — *Ratnadeep Dey Roy"}, {"title": "MCP Apps — Bringing UI Capabilities to MCP Clients", "url": "https://blog.modelcontextprotocol.io/posts/2026-01-26-mcp-apps/", "meta": "& **[`modelcontextprotocol/ext-apps` SDK](https://github.com/modelcontextprotocol/ext-apps)** — *Model Context Protocol"}, {"title": "Cloudflare Durable Objects Pricing & WebSocket Hibernation", "url": "https://developers.cloudflare.com/durable-objects/platform/pricing/", "meta": ", **[`cloudflare/agents`](https://github.com/cloudflare/agents)**, & **[Google Cloud Run Billing Settings (CPU Allocation)](https://docs.cloud.google.com/run/docs/configuring/billing-settings)"}, {"title": "MCP-Bench: Benchmarking Tool-Using LLM Agents with Complex Real-World Tasks via MCP Servers (`arXiv:2508.20453`)", "url": "https://arxiv.org/abs/2508.20453", "meta": "Zhenting Wang et al.* & **[AgentArch (`arXiv:2509.10769`)](https://arxiv.org/abs/2509.10769)** — *Tara Bogavelli et al. (ServiceNow)"}, {"title": "AgentSLABench (`arXiv:2608.00805`)", "url": "https://arxiv.org/abs/2608.00805", "meta": "Madiraju & Madiraju*, **[Beyond Accuracy: The CLEAR Framework (`arXiv:2511.14136`)](https://arxiv.org/abs/2511.14136)** — *Sushant Mehta*, & **[τ^τ-Bench (`arXiv:2609.04611`)](https://arxiv.org/abs/2609.04611)** — *Quan Shi et al."}, {"title": "Evaluating AGENTS.md (`arXiv:2602.11988`)", "url": "https://arxiv.org/abs/2602.11988", "meta": "Thibaud Gloaguen et al. (ETH Zurich)"}, {"title": "Span-Based Evaluation — Pydantic Evals Documentation", "url": "https://pydantic.dev/docs/ai/evals/evaluators/span-based/", "meta": "Pydantic* & **[Stop Eyeballing AI Agents in CI: `pass@k` vs. `pass^k` With `pydantic-evals`](https://towardsdev.com/stop-eyeballing-ai-agents-in-ci-pass-k-vs-pass-k-with-pydantic-evals-44ff64c7c612)** — *Aslam Hossin"}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "MCP Cached Point-Lookup vs. Fan-Out Cost Simulator (USD per 1,000 Workflows)", "description": "Drag Tool Catalog Size, Prefix KV-Cache Hit %, and Dynamic Payload Rows Returned to watch the crossover between Cache-Pinned Standard MCP (Arch A), Mid-Prompt Discovery (Arch B1), Tail-Append Discovery (Arch B2), and Hardened FastMCP CodeMode (Arch C+) on Claude Sonnet.", "sliders": [{"id": "tools", "label": "Enterprise MCP Catalog Size", "min": 10, "max": 200, "step": 5, "default": 25, "unit": " tools"}, {"id": "cache_pct", "label": "Prefix KV-Cache Hit Rate (0% = Uncached Myth, 98% = Pinned Prod)", "min": 0, "max": 99, "step": 1, "default": 98, "unit": "%"}, {"id": "rows", "label": "Dynamic Intermediate Rows Returned (4 = Lookup, 1500 = Fan-Out)", "min": 4, "max": 1500, "step": 12, "default": 4, "unit": " rows"}, {"id": "chaos_pct", "label": "Transient HTTP 429 / Timeout Fault Rate (lambda)", "min": 0, "max": 25, "step": 1, "default": 0, "unit": "%"}], "series": [{"label": "Arch A: Cache-Pinned Standard MCP (Upfront Sorted Schemas)", "color": "#38bdf8", "format": "usd", "expr": "(1 + 0.45 * (chaos_pct/100)) * (4 * (tools * 515) * ((cache_pct/100)*0.30 + (1 - cache_pct/100)*3.00) + 2.6 * (rows * 28) * 3.00 + 4 * 68 * 15.00 + 4800 * 3.00) / 1000"}, {"label": "Arch B1: Mid-System-Prompt Discovery Splicing (Cache-Busting Trap!)", "color": "#ef4444", "format": "usd", "expr": "(1 + 0.50 * (chaos_pct/100)) * (4 * 7200 * 3.45 + 2.6 * (rows * 28) * 3.00 + 5 * 95 * 15.00) / 1000"}, {"label": "Arch B2: Tail-Append Progressive Discovery (No Code Sandbox)", "color": "#f59e0b", "format": "usd", "expr": "(1 + 0.48 * (chaos_pct/100)) * (5 * 2200 * ((cache_pct/100)*0.30 + (1 - cache_pct/100)*3.00) + 2600 * 3.00 + 2.6 * (rows * 28) * 3.00 + 5 * 95 * 15.00) / 1000"}, {"label": "Arch C+: Hardened FastMCP CodeMode + 64 MB Sandbox (call_with_backoff)", "color": "#10b981", "format": "usd", "expr": "(1 + 0.08 * (chaos_pct/100)) * (2 * 1800 * ((cache_pct/100)*0.30 + (1 - cache_pct/100)*3.00) + 2800 * 3.00 + 180 * 3.00 + 540 * 15.00 + 4200 * 3.00) / 1000"}], "insight_expr": "rows >= 200 ? 'Dynamic Payload Cliff Active (' + rows + ' uncacheable rows): Prefix caching cannot discount runtime tool_result JSON! Keeping rows inside 64 MB sandbox RAM (Arch C+) slashes spend >15x-25x even at 10 tools.' : (cache_pct < 30 ? 'Uncached Assumption (' + cache_pct + '% cache hit): Reproduces the ~13-16 tool crossover from prior blog benchmarks. Now drag Prefix KV-Cache Hit Rate to 98% to watch the crossover shift 3.3x right to ~43 tools!' : (tools < 43 ? 'Below ~43 Tools on Point Lookups: Cache-Pinned Standard MCP (Arch A) beats CodeMode because 540 output Python tokens ($15/1M) cost 50x more per token than 0.10x cached schema reads ($0.30/1M)!' : 'Above ~43 Tools: Even with 98% prefix caching, cumulative 4-turn schema prefill + attention dilution push Arch C+ and Arch B2 ahead of upfront Arch A.'))"}, {"title": "Chaotic Fault Rate (lambda) vs. 5-of-5 Enterprise Consistency (pass^5)", "description": "Compare strict 5-trial consistency (pass^5 = p^5) at 75 tools as transient HTTP 429s, timeouts, and additive schema drift increase from 0% to 25%.", "sliders": [{"id": "lam", "label": "Injected Tool Chaos Rate (lambda)", "min": 0, "max": 25, "step": 1, "default": 15, "unit": "%"}], "series": [{"label": "Arch A: Standard MCP Atomic Tool Retries (pass^5)", "color": "#38bdf8", "format": "pct", "expr": "100 * Math.pow(Math.max(0.4, 0.992 - 0.0042 * lam), 5)"}, {"label": "Arch C: Raw Unassisted CodeMode Whole-Script Retries (pass^5)", "color": "#ef4444", "format": "pct", "expr": "100 * Math.pow(Math.max(0.2, 0.94 - 0.0195 * lam), 5)"}, {"label": "Arch C+: Hardened Sandbox Prelude call_with_backoff() (pass^5)", "color": "#10b981", "format": "pct", "expr": "100 * Math.pow(Math.max(0.7, 0.999 - 0.0006 * lam), 5)"}], "insight_expr": "lam >= 10 ? 'At lambda = ' + lam + '%: Raw CodeMode (Arch C) collapses on pass^5 because an HTTP 429 on line 5 aborts the script and re-executes non-idempotent line 4 writes on retry. Injecting call_with_backoff(..., idempotency_key=...) in Arch C+ keeps retries inside the worker loop near ~98-100% pass^5!' : 'Low-Chaos Regime: Happy-path mocks (lambda = 0%) mask whole-script retry fragility. Drag lambda to 15% to expose the duplicate-mutation cliff!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

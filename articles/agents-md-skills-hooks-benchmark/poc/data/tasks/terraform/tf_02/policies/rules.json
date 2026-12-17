@@ -1,0 +1,40 @@
+{
+  "required_resources": [
+    "aws_vpc",
+    "aws_vpc_endpoint",
+    "aws_cloudwatch_log_group",
+    "aws_ecs_cluster",
+    "aws_ecs_service"
+  ],
+  "forbidden_resources": [
+    {
+      "type": "aws_nat_gateway",
+      "msg": "FinOps violation: aws_nat_gateway incurs ~$32.35/mo idle charge"
+    },
+    {
+      "type": "aws_eip",
+      "msg": "FinOps violation: unattached/NAT Elastic IP incurs idle hourly fees"
+    }
+  ],
+  "taggable_types": [
+    "aws_vpc",
+    "aws_vpc_endpoint",
+    "aws_cloudwatch_log_group",
+    "aws_ecs_cluster",
+    "aws_ecs_service"
+  ],
+  "attribute_equals": [
+    {
+      "type": "aws_ecs_service",
+      "attr": "desired_count",
+      "expected": 0,
+      "msg": "ECS Fargate service must default desired_count = 0 for $0 idle floor"
+    },
+    {
+      "type": "aws_cloudwatch_log_group",
+      "attr": "retention_in_days",
+      "expected": 7,
+      "msg": "CloudWatch logs must cap retention_in_days = 7"
+    }
+  ]
+}

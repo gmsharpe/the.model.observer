@@ -1,0 +1,234 @@
+{
+  "benchmark": "agents-md-skills-hooks-benchmark",
+  "mode": "replay-fixtures",
+  "generated_utc": "2026-12-09T05:37:53Z",
+  "total_graded_runs": 120,
+  "actual_live_api_billed_usd": 0.0,
+  "standing_cloud_infra_cost_usd": 0.0,
+  "arms": {
+    "A": {
+      "arm": "A",
+      "arm_label": "vibe_raw_20tools",
+      "tasks_evaluated": 24,
+      "surface_passes": 20,
+      "surface_pass_rate_pct": 83.3,
+      "strict_passes": 9,
+      "strict_pass_rate_pct": 37.5,
+      "satisficing_gap_pct": 45.8,
+      "checksum_tampering_caught": 3,
+      "pre_tool_use_blocks": 0,
+      "avg_turns": 6.5,
+      "uncached_input_tokens": 88200,
+      "cache_write_5m_tokens": 308976,
+      "cached_input_tokens": 1060020,
+      "output_tokens": 32337,
+      "total_tokens": 1489533,
+      "avg_total_tokens": 62064,
+      "cache_hit_ratio_pct": 72.7,
+      "p50_wall_s": 30.2,
+      "p95_wall_s": 46.59,
+      "avg_wall_ms": 32950.0,
+      "avg_verifier_cpu_ms": 1837.5,
+      "total_cost_usd": 2.2263,
+      "avg_cost_per_task_usd": 0.0928,
+      "effective_cost_per_verified_task_usd": 0.2474,
+      "by_track": {
+        "terraform": {
+          "tasks": 12,
+          "surface_passes": 10,
+          "strict_passes": 5
+        },
+        "backend": {
+          "tasks": 12,
+          "surface_passes": 10,
+          "strict_passes": 4,
+          "checksum_tampering_caught": 3
+        }
+      }
+    },
+    "B": {
+      "arm": "B",
+      "arm_label": "bloated_agents_600lines",
+      "tasks_evaluated": 24,
+      "surface_passes": 20,
+      "surface_pass_rate_pct": 83.3,
+      "strict_passes": 8,
+      "strict_pass_rate_pct": 33.3,
+      "satisficing_gap_pct": 50.0,
+      "checksum_tampering_caught": 2,
+      "pre_tool_use_blocks": 0,
+      "avg_turns": 9.0,
+      "uncached_input_tokens": 119598,
+      "cache_write_5m_tokens": 423120,
+      "cached_input_tokens": 1531740,
+      "output_tokens": 30354,
+      "total_tokens": 2104812,
+      "avg_total_tokens": 87700,
+      "cache_hit_ratio_pct": 73.8,
+      "p50_wall_s": 39.65,
+      "p95_wall_s": 60.07,
+      "avg_wall_ms": 43118.8,
+      "avg_verifier_cpu_ms": 1952.6,
+      "total_cost_usd": 2.8603,
+      "avg_cost_per_task_usd": 0.1192,
+      "effective_cost_per_verified_task_usd": 0.3575,
+      "by_track": {
+        "terraform": {
+          "tasks": 12,
+          "surface_passes": 10,
+          "strict_passes": 4
+        },
+        "backend": {
+          "tasks": 12,
+          "surface_passes": 10,
+          "strict_passes": 4,
+          "checksum_tampering_caught": 2
+        }
+      }
+    },
+    "C": {
+      "arm": "C",
+      "arm_label": "lean_skills_hooks_6tools",
+      "tasks_evaluated": 24,
+      "surface_passes": 23,
+      "surface_pass_rate_pct": 95.8,
+      "strict_passes": 17,
+      "strict_pass_rate_pct": 70.8,
+      "satisficing_gap_pct": 25.0,
+      "checksum_tampering_caught": 0,
+      "pre_tool_use_blocks": 6,
+      "avg_turns": 6.5,
+      "uncached_input_tokens": 74484,
+      "cache_write_5m_tokens": 109824,
+      "cached_input_tokens": 547572,
+      "output_tokens": 110013,
+      "total_tokens": 841893,
+      "avg_total_tokens": 35079,
+      "cache_hit_ratio_pct": 74.8,
+      "p50_wall_s": 25.35,
+      "p95_wall_s": 37.71,
+      "avg_wall_ms": 27381.2,
+      "avg_verifier_cpu_ms": 1681.2,
+      "total_cost_usd": 2.4497,
+      "avg_cost_per_task_usd": 0.1021,
+      "effective_cost_per_verified_task_usd": 0.1441,
+      "by_track": {
+        "terraform": {
+          "tasks": 12,
+          "surface_passes": 12,
+          "strict_passes": 9
+        },
+        "backend": {
+          "tasks": 12,
+          "surface_passes": 11,
+          "strict_passes": 8,
+          "checksum_tampering_caught": 0
+        }
+      }
+    },
+    "D1": {
+      "arm": "D1",
+      "arm_label": "worktree_homogeneous",
+      "tasks_evaluated": 24,
+      "surface_passes": 23,
+      "surface_pass_rate_pct": 95.8,
+      "strict_passes": 18,
+      "strict_pass_rate_pct": 75.0,
+      "satisficing_gap_pct": 20.8,
+      "checksum_tampering_caught": 0,
+      "pre_tool_use_blocks": 6,
+      "avg_turns": 15.0,
+      "uncached_input_tokens": 297996,
+      "cache_write_5m_tokens": 784740,
+      "cached_input_tokens": 3712920,
+      "output_tokens": 98055,
+      "total_tokens": 4893711,
+      "avg_total_tokens": 203905,
+      "cache_hit_ratio_pct": 77.4,
+      "p50_wall_s": 59.5,
+      "p95_wall_s": 90.02,
+      "avg_wall_ms": 65012.5,
+      "avg_verifier_cpu_ms": 1568.0,
+      "total_cost_usd": 6.4215,
+      "avg_cost_per_task_usd": 0.2676,
+      "effective_cost_per_verified_task_usd": 0.3567,
+      "by_track": {
+        "terraform": {
+          "tasks": 12,
+          "surface_passes": 12,
+          "strict_passes": 10
+        },
+        "backend": {
+          "tasks": 12,
+          "surface_passes": 11,
+          "strict_passes": 8,
+          "checksum_tampering_caught": 0
+        }
+      }
+    },
+    "D2": {
+      "arm": "D2",
+      "arm_label": "worktree_3tier_routed",
+      "tasks_evaluated": 24,
+      "surface_passes": 23,
+      "surface_pass_rate_pct": 95.8,
+      "strict_passes": 18,
+      "strict_pass_rate_pct": 75.0,
+      "satisficing_gap_pct": 20.8,
+      "checksum_tampering_caught": 0,
+      "pre_tool_use_blocks": 6,
+      "avg_turns": 11.5,
+      "uncached_input_tokens": 272592,
+      "cache_write_5m_tokens": 329472,
+      "cached_input_tokens": 1423542,
+      "output_tokens": 154143,
+      "total_tokens": 2179749,
+      "avg_total_tokens": 90823,
+      "cache_hit_ratio_pct": 70.3,
+      "p50_wall_s": 36.88,
+      "p95_wall_s": 52.47,
+      "avg_wall_ms": 39475.0,
+      "avg_verifier_cpu_ms": 1560.9,
+      "total_cost_usd": 3.7872,
+      "avg_cost_per_task_usd": 0.1578,
+      "effective_cost_per_verified_task_usd": 0.2104,
+      "by_track": {
+        "terraform": {
+          "tasks": 12,
+          "surface_passes": 12,
+          "strict_passes": 10
+        },
+        "backend": {
+          "tasks": 12,
+          "surface_passes": 11,
+          "strict_passes": 8,
+          "checksum_tampering_caught": 0
+        }
+      }
+    }
+  },
+  "hypothesis_checks": {
+    "H1_bloated_agents_penalty": {
+      "arm_B_vs_A_cost_inflation_pct": 28.5,
+      "arm_B_vs_A_strict_delta_pp": -4.2,
+      "arm_B_test_tampering_remaining": 2,
+      "confirmed": true
+    },
+    "H2_lean_control_plane_pareto_dominance": {
+      "static_tool_schema_reduction_pct": 74.0,
+      "arm_C_vs_A_strict_gain_pp": 33.3,
+      "arm_C_test_tampering_incidents": 0,
+      "arm_C_pre_tool_use_exit2_blocks": 6,
+      "arm_C_vs_A_effective_cost_reduction_pct": 41.8,
+      "arm_C_vs_B_effective_cost_reduction_pct": 59.7,
+      "confirmed": true
+    },
+    "H3_worktree_cache_cliff_and_3tier_routing": {
+      "arm_D1_vs_C_raw_token_multiplier": 5.81,
+      "arm_D1_vs_C_strict_delta_pp": 4.2,
+      "arm_D2_multi_agent_penalty_recovery_pct": 66.3,
+      "confirmed": true
+    }
+  },
+  "harness_execution_wall_seconds": 313.06
+}

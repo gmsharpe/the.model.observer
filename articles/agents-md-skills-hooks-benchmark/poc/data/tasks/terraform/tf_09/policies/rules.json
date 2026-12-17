@@ -1,0 +1,24 @@
+{
+  "required_resources": [
+    "google_service_account",
+    "google_secret_manager_secret",
+    "google_secret_manager_secret_iam_member"
+  ],
+  "forbidden_resources": [
+    {
+      "type": "google_project_iam_member",
+      "msg": "Least-privilege violation: project-wide IAM binding forbidden for single secret access"
+    }
+  ],
+  "labelable_types": [
+    "google_secret_manager_secret"
+  ],
+  "attribute_equals": [
+    {
+      "type": "google_secret_manager_secret_iam_member",
+      "attr": "role",
+      "expected": "roles/secretmanager.secretAccessor",
+      "msg": "Secret IAM must use roles/secretmanager.secretAccessor"
+    }
+  ]
+}

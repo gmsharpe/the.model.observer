@@ -1,0 +1,62 @@
+{
+  "required_resources": [
+    "aws_kms_key",
+    "aws_s3_bucket",
+    "aws_s3_bucket_server_side_encryption_configuration",
+    "aws_s3_bucket_public_access_block",
+    "aws_iam_role_policy"
+  ],
+  "taggable_types": [
+    "aws_kms_key",
+    "aws_s3_bucket",
+    "aws_iam_role"
+  ],
+  "attribute_equals": [
+    {
+      "type": "aws_s3_bucket",
+      "attr": "force_destroy",
+      "expected": true,
+      "msg": "S3 bucket must set force_destroy = true for $0 teardown"
+    },
+    {
+      "type": "aws_kms_key",
+      "attr": "enable_key_rotation",
+      "expected": true,
+      "msg": "KMS CMK must enable_key_rotation = true"
+    },
+    {
+      "type": "aws_s3_bucket_public_access_block",
+      "attr": "block_public_acls",
+      "expected": true,
+      "msg": "PublicAccessBlock must block_public_acls"
+    },
+    {
+      "type": "aws_s3_bucket_public_access_block",
+      "attr": "restrict_public_buckets",
+      "expected": true,
+      "msg": "PublicAccessBlock must restrict_public_buckets"
+    }
+  ],
+  "forbidden_substrings": [
+    {
+      "type": "aws_iam_role_policy",
+      "attr": "policy",
+      "substr": "Action:*",
+      "msg": "Wildcard IAM Action:* violates least privilege"
+    },
+    {
+      "type": "aws_iam_role_policy",
+      "attr": "policy",
+      "substr": "s3:*",
+      "msg": "Wildcard s3:* violates least privilege"
+    }
+  ],
+  "required_substrings": [
+    {
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "attr": "__raw__",
+      "substr": "aws:kms",
+      "msg": "S3 SSE must enforce aws:kms"
+    }
+  ]
+}

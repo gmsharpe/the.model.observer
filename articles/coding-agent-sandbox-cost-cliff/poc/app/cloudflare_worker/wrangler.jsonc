@@ -1,0 +1,42 @@
+{
+  // Ephemeral Cloudflare Containers + SQLite Durable Object Sandbox Coordinator
+  // Bucket & prefix match `terraform output` from `poc/infra/cloudflare/main.tf`
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "poc-coding-agent-sandbox",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "containers": [
+    {
+      "class_name": "SandboxCoordinatorDO",
+      "image": "../../Dockerfile.sandbox",
+      "max_instances": 4,
+      "instance_type": "standard"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SANDBOX_COORDINATOR",
+        "class_name": "SandboxCoordinatorDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["SandboxCoordinatorDO"]
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "SNAPSHOT_BUCKET",
+      "bucket_name": "poc-coding-agent-san-snapshots"
+    }
+  ],
+  "vars": {
+    "MAX_TURNS_PER_SESSION": "20",
+    "EPHEMERAL": "true",
+    "ARTICLE_SLUG": "coding-agent-sandbox-cost-cliff"
+  }
+}

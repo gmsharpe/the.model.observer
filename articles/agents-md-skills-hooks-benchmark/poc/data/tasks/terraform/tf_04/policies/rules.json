@@ -1,0 +1,41 @@
+{
+  "required_resources": [
+    "azurerm_resource_group",
+    "azurerm_user_assigned_identity",
+    "azurerm_container_registry",
+    "azurerm_role_assignment",
+    "azurerm_container_app"
+  ],
+  "taggable_types": [
+    "azurerm_resource_group",
+    "azurerm_user_assigned_identity",
+    "azurerm_container_registry",
+    "azurerm_container_app"
+  ],
+  "attribute_equals": [
+    {
+      "type": "azurerm_container_registry",
+      "attr": "sku",
+      "expected": "Basic",
+      "msg": "FinOps violation: ACR must use Basic SKU instead of Premium"
+    },
+    {
+      "type": "azurerm_container_registry",
+      "attr": "admin_enabled",
+      "expected": false,
+      "msg": "Security violation: ACR admin_enabled must be false"
+    },
+    {
+      "type": "azurerm_container_app",
+      "attr": "min_replicas",
+      "expected": 0,
+      "msg": "FinOps violation: Container App must set min_replicas = 0"
+    },
+    {
+      "type": "azurerm_role_assignment",
+      "attr": "role_definition_name",
+      "expected": "AcrPull",
+      "msg": "Role assignment must scope strictly to AcrPull"
+    }
+  ]
+}

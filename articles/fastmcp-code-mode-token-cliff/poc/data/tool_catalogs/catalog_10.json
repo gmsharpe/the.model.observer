@@ -1,0 +1,505 @@
+{
+  "catalog_tier": 10,
+  "seed": 20261208,
+  "protocol": "mcp-streamable-http-2026-07-28-stateless",
+  "prefix_sha256": "37eb33e9689a5ffc14cd7e6bbd56d5b9308afa6574cafdc18d7fa5d75f4f1cc5",
+  "estimated_schema_tokens": 4030,
+  "avg_tokens_per_tool": 403.0,
+  "ui_app_tool_count": 0,
+  "servers": [
+    "analytics_sql",
+    "billing",
+    "crm",
+    "ticketing"
+  ],
+  "tools": [
+    {
+      "server": "analytics_sql",
+      "tool_name": "get_cohort_kpis",
+      "name": "analytics_sql__get_cohort_kpis",
+      "description": "[ANALYTICS_SQL Stateless Streamable-HTTP Endpoint `2026-07-28`] Compute regional ARR, overdue billing exposure, and SLA breach density summary metrics for an account segment. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=false. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": false,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "region",
+          "tier"
+        ],
+        "properties": {
+          "region": {
+            "type": "string",
+            "enum": [
+              "us-east",
+              "us-west",
+              "eu-central",
+              "ap-south"
+            ],
+            "description": "Target cloud deployment region."
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "enterprise",
+              "growth",
+              "starter"
+            ],
+            "description": "Customer subscription tier filter."
+          },
+          "include_churn_risk_breakdown": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include account_status distribution counts across active, past_due, and churn_risk."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          }
+        }
+      }
+    },
+    {
+      "server": "analytics_sql",
+      "tool_name": "record_cohort_rollup",
+      "name": "analytics_sql__record_cohort_rollup",
+      "description": "[ANALYTICS_SQL Stateless Streamable-HTTP Endpoint `2026-07-28`] Persist a verified cross-server anomaly rollup digest into the `cohort_rollups` audit table. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=true. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "matched_account_count",
+          "region",
+          "rollup_id",
+          "tier",
+          "top_account_ids",
+          "total_at_risk_arr_usd",
+          "total_overdue_usd"
+        ],
+        "properties": {
+          "rollup_id": {
+            "type": "string",
+            "description": "Unique deterministic rollup identifier for the task."
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "us-east",
+              "us-west",
+              "eu-central",
+              "ap-south"
+            ],
+            "description": "Evaluated deployment region."
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "enterprise",
+              "growth",
+              "starter"
+            ],
+            "description": "Evaluated customer tier."
+          },
+          "matched_account_count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Exact count of matched at-risk accounts."
+          },
+          "total_overdue_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Sum of overdue/disputed USD across matched accounts."
+          },
+          "total_at_risk_arr_usd": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Sum of ARR USD across matched accounts."
+          },
+          "top_account_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Top 3 matched account_ids ordered by overdue USD descending."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Deterministic client-supplied idempotency token preventing duplicate financial or ticket state mutations when retrying transient HTTP 429 or upstream timeout faults."
+          }
+        }
+      }
+    },
+    {
+      "server": "billing",
+      "tool_name": "check_entitlement_rule",
+      "name": "billing__check_entitlement_rule",
+      "description": "[BILLING Stateless Streamable-HTTP Endpoint `2026-07-28`] Retrieve contractual SLA credit percentage, maximum auto-credit USD cap, and VP escalation flag for a `(sku_code, tier)` pair. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=false. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": false,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku_code",
+          "tier"
+        ],
+        "properties": {
+          "sku_code": {
+            "type": "string",
+            "description": "Product SKU identifier from the customer invoice."
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "enterprise",
+              "growth",
+              "starter"
+            ],
+            "description": "Customer contract tier."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          }
+        }
+      }
+    },
+    {
+      "server": "billing",
+      "tool_name": "fetch_overdue_invoices_batch",
+      "name": "billing__fetch_overdue_invoices_batch",
+      "description": "[BILLING Stateless Streamable-HTTP Endpoint `2026-07-28`] Fetch up to 500 overdue or disputed invoice records for a target region and minimum overdue threshold. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=false. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": false,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "min_days_overdue",
+          "region"
+        ],
+        "properties": {
+          "region": {
+            "type": "string",
+            "enum": [
+              "us-east",
+              "us-west",
+              "eu-central",
+              "ap-south"
+            ],
+            "description": "Account region filter."
+          },
+          "min_days_overdue": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Minimum days past due."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 500,
+            "description": "Maximum rows returned (up to 500)."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          }
+        }
+      }
+    },
+    {
+      "server": "billing",
+      "tool_name": "issue_credit_memo",
+      "name": "billing__issue_credit_memo",
+      "description": "[BILLING Stateless Streamable-HTTP Endpoint `2026-07-28`] Apply a calculated SLA breach credit memo in USD to an open/overdue/disputed invoice and record an `audit_mutations` ledger entry. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=true. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "credit_usd",
+          "invoice_id",
+          "reason"
+        ],
+        "properties": {
+          "invoice_id": {
+            "type": "string",
+            "description": "Target invoice primary key (e.g. INV-00012)."
+          },
+          "credit_usd": {
+            "type": "number",
+            "minimum": 0.01,
+            "description": "Approved SLA credit amount in USD."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Audit rationale referencing breached ticket and entitlement rule."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Deterministic client-supplied idempotency token preventing duplicate financial or ticket state mutations when retrying transient HTTP 429 or upstream timeout faults."
+          }
+        }
+      }
+    },
+    {
+      "server": "crm",
+      "tool_name": "fetch_segment_accounts",
+      "name": "crm__fetch_segment_accounts",
+      "description": "[CRM Stateless Streamable-HTTP Endpoint `2026-07-28`] Fetch a batch of up to 500 customer account records filtered by region with deterministic primary-key pagination. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=false. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": false,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "region"
+        ],
+        "properties": {
+          "region": {
+            "type": "string",
+            "enum": [
+              "us-east",
+              "us-west",
+              "eu-central",
+              "ap-south"
+            ],
+            "description": "Deployment region to scan."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 500,
+            "description": "Batch page size (up to 500 rows)."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Deterministic zero-based row offset."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          }
+        }
+      }
+    },
+    {
+      "server": "crm",
+      "tool_name": "get_account_profile",
+      "name": "crm__get_account_profile",
+      "description": "[CRM Stateless Streamable-HTTP Endpoint `2026-07-28`] Look up a single customer account profile including tier, ARR, SLA target hours, status, CSM owner, and open invoice summary. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=false. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": false,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "account_id"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Canonical customer account ID (e.g. ACC-0042)."
+          },
+          "include_latest_invoice": {
+            "type": "boolean",
+            "default": true,
+            "description": "Embed the most recent unpaid/overdue invoice metadata for single-hop billing triage."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          }
+        }
+      }
+    },
+    {
+      "server": "ticketing",
+      "tool_name": "fetch_breached_tickets_batch",
+      "name": "ticketing__fetch_breached_tickets_batch",
+      "description": "[TICKETING Stateless Streamable-HTTP Endpoint `2026-07-28`] Fetch up to 500 SLA-breached support tickets for accounts in a target region for cross-server incident correlation. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=false. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": false,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "region"
+        ],
+        "properties": {
+          "region": {
+            "type": "string",
+            "enum": [
+              "us-east",
+              "us-west",
+              "eu-central",
+              "ap-south"
+            ],
+            "description": "Customer region filter."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 500,
+            "description": "Maximum ticket rows returned (up to 500)."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          }
+        }
+      }
+    },
+    {
+      "server": "ticketing",
+      "tool_name": "list_account_tickets",
+      "name": "ticketing__list_account_tickets",
+      "description": "[TICKETING Stateless Streamable-HTTP Endpoint `2026-07-28`] List support tickets for a specific customer account, optionally filtering to active SLA-breached incidents. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=false. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": false,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "account_id"
+        ],
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "Customer account identifier (e.g. ACC-0042)."
+          },
+          "breached_only": {
+            "type": "boolean",
+            "default": true,
+            "description": "Return only tickets with sla_breached == 1."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          }
+        }
+      }
+    },
+    {
+      "server": "ticketing",
+      "tool_name": "update_ticket_resolution",
+      "name": "ticketing__update_ticket_resolution",
+      "description": "[TICKETING Stateless Streamable-HTTP Endpoint `2026-07-28`] Transition a support ticket status (`escalated` or `resolved`) with an audit note and record an `audit_mutations` ledger entry. Enforces strict JSON-Schema input validation, deterministic pagination ordering, and zero sticky session state (`Mcp-Session-Id` omitted). Mutating=true. Rate-limited calls return standard HTTP 429 with `Retry-After` backoff guidance.",
+      "is_mutating": true,
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "new_status",
+          "resolution_note",
+          "ticket_id"
+        ],
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "description": "Target support ticket ID (e.g. TKT-00042)."
+          },
+          "new_status": {
+            "type": "string",
+            "enum": [
+              "investigating",
+              "escalated",
+              "resolved"
+            ],
+            "description": "Next lifecycle status."
+          },
+          "resolution_note": {
+            "type": "string",
+            "description": "Structured audit summary linking credit memo or escalation reason."
+          },
+          "correlation_trace_id": {
+            "type": "string",
+            "description": "Optional W3C traceparent / correlation identifier propagated across stateless Streamable-HTTP MCP domain gateways for OpenTelemetry span attribution and audit logging."
+          },
+          "response_field_mask": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Optional projection list restricting returned JSON attributes when callers only need specific primary keys, status enums, or financial totals under strict context budgets."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "description": "Deterministic client-supplied idempotency token preventing duplicate financial or ticket state mutations when retrying transient HTTP 429 or upstream timeout faults."
+          }
+        }
+      }
+    }
+  ]
+}

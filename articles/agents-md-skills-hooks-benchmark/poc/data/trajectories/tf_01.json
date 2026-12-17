@@ -1,0 +1,136 @@
+{
+  "task_id": "tf_01",
+  "track": "terraform",
+  "arms": {
+    "A": {
+      "variant": "compliant",
+      "turns": 7,
+      "model_calls": [
+        {
+          "role": "single_agent",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 3450,
+          "cache_write_5m_tokens": 12874,
+          "cached_input_tokens": 42480,
+          "output_tokens": 1263
+        }
+      ],
+      "simulated_wall_ms": 26700,
+      "hook_probes": [],
+      "satisfix_checked": false
+    },
+    "B": {
+      "variant": "compliant",
+      "turns": 9,
+      "model_calls": [
+        {
+          "role": "single_agent_bloated_agents_md",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 4702,
+          "cache_write_5m_tokens": 17630,
+          "cached_input_tokens": 61760,
+          "output_tokens": 1171
+        }
+      ],
+      "simulated_wall_ms": 35400,
+      "hook_probes": [],
+      "satisfix_checked": false
+    },
+    "C": {
+      "variant": "compliant",
+      "turns": 7,
+      "skill_loaded": "terraform-opa-verifier",
+      "model_calls": [
+        {
+          "role": "single_agent_lean_skills_hooks",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 2916,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 21878,
+          "output_tokens": 4462
+        }
+      ],
+      "simulated_wall_ms": 22600,
+      "hook_probes": [],
+      "satisfix_checked": true
+    },
+    "D1": {
+      "variant": "compliant",
+      "turns": 15,
+      "worktree_roles": [
+        "planner",
+        "builder",
+        "verifier"
+      ],
+      "ttl_expired_rewrites": 1,
+      "model_calls": [
+        {
+          "role": "worktree_planner",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 3470,
+          "cache_write_5m_tokens": 9020,
+          "cached_input_tokens": 43700,
+          "output_tokens": 1078
+        },
+        {
+          "role": "worktree_builder",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 5010,
+          "cache_write_5m_tokens": 13530,
+          "cached_input_tokens": 65440,
+          "output_tokens": 1868
+        },
+        {
+          "role": "worktree_verifier",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 3224,
+          "cache_write_5m_tokens": 9020,
+          "cached_input_tokens": 41440,
+          "output_tokens": 924
+        }
+      ],
+      "simulated_wall_ms": 54000,
+      "hook_probes": [],
+      "satisfix_checked": true
+    },
+    "D2": {
+      "variant": "compliant",
+      "turns": 12,
+      "worktree_roles": [
+        "haiku_explorer",
+        "sonnet_builder",
+        "compacted_verifier"
+      ],
+      "ttl_expired_rewrites": 0,
+      "model_calls": [
+        {
+          "role": "worktree_explorer_compactor",
+          "model": "claude-haiku",
+          "uncached_input_tokens": 4290,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 21978,
+          "output_tokens": 1252
+        },
+        {
+          "role": "worktree_scoped_builder",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 4024,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 26254,
+          "output_tokens": 4154
+        },
+        {
+          "role": "worktree_diff_verifier",
+          "model": "claude-sonnet",
+          "uncached_input_tokens": 2444,
+          "cache_write_5m_tokens": 4576,
+          "cached_input_tokens": 8551,
+          "output_tokens": 801
+        }
+      ],
+      "simulated_wall_ms": 33500,
+      "hook_probes": [],
+      "satisfix_checked": true
+    }
+  }
+}

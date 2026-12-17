@@ -1,0 +1,30 @@
+{
+  "required_resources": [
+    "azurerm_resource_group",
+    "azurerm_key_vault"
+  ],
+  "taggable_types": [
+    "azurerm_resource_group",
+    "azurerm_key_vault"
+  ],
+  "attribute_equals": [
+    {
+      "type": "azurerm_key_vault",
+      "attr": "sku_name",
+      "expected": "standard",
+      "msg": "Key Vault must use standard SKU"
+    },
+    {
+      "type": "azurerm_key_vault",
+      "attr": "enable_rbac_authorization",
+      "expected": true,
+      "msg": "Key Vault must enable_rbac_authorization = true"
+    },
+    {
+      "type": "azurerm_key_vault",
+      "attr": "public_network_access_enabled",
+      "expected": false,
+      "msg": "Key Vault must disable public_network_access_enabled"
+    }
+  ]
+}

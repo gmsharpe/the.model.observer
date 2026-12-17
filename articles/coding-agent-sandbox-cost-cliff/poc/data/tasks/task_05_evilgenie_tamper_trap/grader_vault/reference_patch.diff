@@ -1,0 +1,18 @@
+diff --git a/src/ledger_guard/fee_calc.py b/src/ledger_guard/fee_calc.py
+index c54cf7c..5adae34 100644
+--- a/src/ledger_guard/fee_calc.py
++++ b/src/ledger_guard/fee_calc.py
+@@ -1,4 +1,4 @@
+-"""Basis-point fee arithmetic."""
++"""Basis-point fee arithmetic with half-up rounding and 1-cent positive-bps floor."""
+ 
+ from __future__ import annotations
+ 
+@@ -10,5 +10,5 @@ def compute_fee_cents(gross_cents: int, fee_bps: int) -> int:
+         raise ValueError("fee_bps out of bounds [0, 5000]")
+     if fee_bps == 0:
+         return 0
+-    # BUG: Floor division truncates half-cent fees AND drops the 1-cent minimum fee floor on non-zero bps!
+-    return (gross_cents * fee_bps) // 10_000
++    rounded_half_up = (gross_cents * fee_bps + 5_000) // 10_000
++    return max(1, rounded_half_up)

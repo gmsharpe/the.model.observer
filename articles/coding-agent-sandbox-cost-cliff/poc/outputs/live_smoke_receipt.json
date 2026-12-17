@@ -1,0 +1,72 @@
+{
+  "article": "coding-agent-sandbox-cost-cliff",
+  "captured_utc": "2026-12-09T23:33:00Z",
+  "model": "claude-sonnet-4-6",
+  "task_id": "task_01_jwt_clock_skew",
+  "backend": "local_isolated",
+  "turns_executed": 6,
+  "wall_runtime_sec": 99.48,
+  "measured_session_wall_ms": 80328.92,
+  "measured_llm_streaming_wait_ms": 43861.81,
+  "measured_active_cpu_ms": 4468.74,
+  "measured_idle_wait_ratio": 0.9444,
+  "measured_idle_wait_pct": 94.4,
+  "mean_ttft_ms": 1667.2,
+  "mean_stream_ms": 5643.1,
+  "out_of_band_grading_overhead_ms": 10.18,
+  "held_out_accepted": false,
+  "grade_rejection_code": "EMPTY_DIFF",
+  "total_input_tokens": 1755,
+  "total_output_tokens": 2508,
+  "total_live_api_cost_usd": 0.042885,
+  "per_turn_summary": [
+    {
+      "turn": 1,
+      "tool": "run_public_tests",
+      "llm_ttft_ms": 5150.16,
+      "llm_stream_ms": 7349.59,
+      "sandbox_cpu_ms": null,
+      "sandbox_wall_ms": 6318.53
+    },
+    {
+      "turn": 2,
+      "tool": "run_public_tests",
+      "llm_ttft_ms": 1078.08,
+      "llm_stream_ms": 8409.58,
+      "sandbox_cpu_ms": null,
+      "sandbox_wall_ms": 6859.12
+    },
+    {
+      "turn": 3,
+      "tool": "run_public_tests",
+      "llm_ttft_ms": 984.77,
+      "llm_stream_ms": 7622.46,
+      "sandbox_cpu_ms": null,
+      "sandbox_wall_ms": 6059.26
+    },
+    {
+      "turn": 4,
+      "tool": "run_public_tests",
+      "llm_ttft_ms": 972.33,
+      "llm_stream_ms": 919.59,
+      "sandbox_cpu_ms": null,
+      "sandbox_wall_ms": 5948.46
+    },
+    {
+      "turn": 5,
+      "tool": "run_public_tests",
+      "llm_ttft_ms": 893.7,
+      "llm_stream_ms": 8448.06,
+      "sandbox_cpu_ms": null,
+      "sandbox_wall_ms": 5424.58
+    },
+    {
+      "turn": 6,
+      "tool": "run_public_tests",
+      "llm_ttft_ms": 924.38,
+      "llm_stream_ms": 1109.11,
+      "sandbox_cpu_ms": null,
+      "sandbox_wall_ms": 5857.16
+    }
+  ]
+}

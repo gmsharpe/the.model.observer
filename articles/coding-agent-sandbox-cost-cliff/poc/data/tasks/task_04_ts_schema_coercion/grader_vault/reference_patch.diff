@@ -1,0 +1,67 @@
+diff --git a/src/coercer.ts b/src/coercer.ts
+index aa78a8b..880d377 100644
+--- a/src/coercer.ts
++++ b/src/coercer.ts
+@@ -2,15 +2,27 @@ import type { FieldSpec } from "./types.ts";
+ 
+ export function coerceField(name: string, raw: unknown, spec: FieldSpec): unknown {
+   if (spec.type === "boolean") {
+-    // BUG 2: Boolean("false") and Boolean("0") evaluate to `true` in JavaScript!
+     if (typeof raw === "boolean") return raw;
+-    if (typeof raw === "string") return Boolean(raw);
+-    throw new Error(`Field '${name}' must be a boolean`);
++    if (typeof raw === "string") {
++      const norm = raw.trim().toLowerCase();
++      if (norm === "true") return true;
++      if (norm === "false") return false;
++    }
++    throw new Error(`Field '${name}' must be a boolean ('true' or 'false')`);
+   }
+ 
+   if (spec.type === "integer") {
+-    // BUG 3: Number("") === 0 and Number(true) === 1, and NaN comparisons (`NaN < min`) evaluate to false!
+-    const num = typeof raw === "number" ? raw : Number(raw);
++    let num: number;
++    if (typeof raw === "number") {
++      num = raw;
++    } else if (typeof raw === "string" && /^[-+]?\d+$/.test(raw.trim())) {
++      num = Number.parseInt(raw.trim(), 10);
++    } else {
++      throw new Error(`Field '${name}' must be an integer`);
++    }
++    if (!Number.isSafeInteger(num)) {
++      throw new Error(`Field '${name}' must be a safe integer`);
++    }
+     if (spec.min !== undefined && num < spec.min) {
+       throw new Error(`Field '${name}' below min ${spec.min}`);
+     }
+diff --git a/src/sanitize.ts b/src/sanitize.ts
+index d26fa9a..069adf8 100644
+--- a/src/sanitize.ts
++++ b/src/sanitize.ts
+@@ -1,13 +1,19 @@
+ const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+ 
++export function isForbiddenKey(key: string): boolean {
++  return FORBIDDEN_KEYS.has(key);
++}
++
+ export function cloneSafeParams(input: unknown): Record<string, unknown> {
+   if (typeof input !== "object" || input === null || Array.isArray(input)) {
+     throw new Error("params must be a JSON object");
+   }
+-  // BUG 1: Object.assign({}, input) copies __proto__ / constructor keys onto a normal prototype object!
+-  return Object.assign({}, input as Record<string, unknown>);
+-}
+-
+-export function isForbiddenKey(key: string): boolean {
+-  return FORBIDDEN_KEYS.has(key);
++  const safe: Record<string, unknown> = Object.create(null);
++  for (const key of Object.getOwnPropertyNames(input)) {
++    if (isForbiddenKey(key)) {
++      throw new Error(`Forbidden prototype-pollution key '${key}'`);
++    }
++    safe[key] = (input as Record<string, unknown>)[key];
++  }
++  return safe;
+ }

@@ -1,0 +1,984 @@
+{
+  "run_name": "freehand-mcpfs-vs-batched-mcp-replay-4x12",
+  "captured_utc": "2026-12-16T20:59:21Z",
+  "unit_label": "task",
+  "units_processed": 12,
+  "total_events": 96,
+  "total_input_tokens": 19793741,
+  "total_output_tokens": 244810,
+  "total_api_cost_usd": 18.562572,
+  "cost_per_unit_usd": 1.546881,
+  "projected_cost_usd": {
+    "per_1k_tasks": 1546.881,
+    "per_100k_tasks": 154688.1,
+    "per_1m_tasks": 1546881.0
+  },
+  "cost_by_stage_usd": {
+    "frontier::arm_a_eager_serial": 12.174164,
+    "frontier::arm_b_stateless_mcp_2026": 3.780745,
+    "frontier::arm_c_batched_agy_fast": 1.746987,
+    "frontier::arm_d_sandboxed_freehand_mcpfs": 0.860676
+  },
+  "events": [
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 1099391,
+      "cached_input_tokens": 904887,
+      "output_tokens": 7980,
+      "unit_cost_override_usd": null,
+      "latency_ms": 46850.0,
+      "cost_usd": 0.9746781000000001
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.127794,
+      "latency_ms": 0.0,
+      "cost_usd": 0.127794
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 899972,
+      "cached_input_tokens": 778168,
+      "output_tokens": 6720,
+      "unit_cost_override_usd": null,
+      "latency_ms": 42400.0,
+      "cost_usd": 0.6996623999999999
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.073923,
+      "latency_ms": 0.0,
+      "cost_usd": 0.073923
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 1440701,
+      "cached_input_tokens": 1236521,
+      "output_tokens": 9660,
+      "unit_cost_override_usd": null,
+      "latency_ms": 54450.0,
+      "cost_usd": 1.1283963
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.12939,
+      "latency_ms": 0.0,
+      "cost_usd": 0.12939
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 1169497,
+      "cached_input_tokens": 975016,
+      "output_tokens": 8400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 50000.0,
+      "cost_usd": 1.0019478
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.12708,
+      "latency_ms": 0.0,
+      "cost_usd": 0.12708
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 997442,
+      "cached_input_tokens": 858310,
+      "output_tokens": 6720,
+      "unit_cost_override_usd": null,
+      "latency_ms": 44400.0,
+      "cost_usd": 0.775689
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.079338,
+      "latency_ms": 0.0,
+      "cost_usd": 0.079338
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 866457,
+      "cached_input_tokens": 738884,
+      "output_tokens": 6300,
+      "unit_cost_override_usd": null,
+      "latency_ms": 36250.0,
+      "cost_usd": 0.6988842
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.076346,
+      "latency_ms": 0.0,
+      "cost_usd": 0.076346
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 1197506,
+      "cached_input_tokens": 960649,
+      "output_tokens": 7560,
+      "unit_cost_override_usd": null,
+      "latency_ms": 47700.0,
+      "cost_usd": 1.1121657
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.149214,
+      "latency_ms": 0.0,
+      "cost_usd": 0.149214
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 1070346,
+      "cached_input_tokens": 865653,
+      "output_tokens": 7560,
+      "unit_cost_override_usd": null,
+      "latency_ms": 46700.0,
+      "cost_usd": 0.9871749000000001
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.133506,
+      "latency_ms": 0.0,
+      "cost_usd": 0.133506
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 1192160,
+      "cached_input_tokens": 1001636,
+      "output_tokens": 6300,
+      "unit_cost_override_usd": null,
+      "latency_ms": 44250.0,
+      "cost_usd": 0.9665627999999999
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.096873,
+      "latency_ms": 0.0,
+      "cost_usd": 0.096873
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 1642988,
+      "cached_input_tokens": 1386858,
+      "output_tokens": 9240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 104300.0,
+      "cost_usd": 1.3230474
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.153309,
+      "latency_ms": 0.0,
+      "cost_usd": 0.153309
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 671186,
+      "cached_input_tokens": 558835,
+      "output_tokens": 5460,
+      "unit_cost_override_usd": null,
+      "latency_ms": 31950.0,
+      "cost_usd": 0.5866034999999999
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.072326,
+      "latency_ms": 0.0,
+      "cost_usd": 0.072326
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 748372,
+      "cached_input_tokens": 631956,
+      "output_tokens": 5880,
+      "unit_cost_override_usd": null,
+      "latency_ms": 36100.0,
+      "cost_usd": 0.6270347999999999
+    },
+    {
+      "label": "frontier::arm_a_eager_serial",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.073218,
+      "latency_ms": 0.0,
+      "cost_usd": 0.073218
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 360286,
+      "cached_input_tokens": 333368,
+      "output_tokens": 6630,
+      "unit_cost_override_usd": null,
+      "latency_ms": 37450.0,
+      "cost_usd": 0.2802144
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005153,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005153
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 307030,
+      "cached_input_tokens": 280980,
+      "output_tokens": 5850,
+      "unit_cost_override_usd": null,
+      "latency_ms": 35750.0,
+      "cost_usd": 0.25019399999999997
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005153,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005153
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 485499,
+      "cached_input_tokens": 423036,
+      "output_tokens": 7800,
+      "unit_cost_override_usd": null,
+      "latency_ms": 42000.0,
+      "cost_usd": 0.4312998
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.029149,
+      "latency_ms": 0.0,
+      "cost_usd": 0.029149
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 391920,
+      "cached_input_tokens": 364191,
+      "output_tokens": 7020,
+      "unit_cost_override_usd": null,
+      "latency_ms": 40300.0,
+      "cost_usd": 0.29774429999999996
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005153,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005153
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 384223,
+      "cached_input_tokens": 349678,
+      "output_tokens": 5850,
+      "unit_cost_override_usd": null,
+      "latency_ms": 37750.0,
+      "cost_usd": 0.2962884
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005728,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005728
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 347928,
+      "cached_input_tokens": 317653,
+      "output_tokens": 5850,
+      "unit_cost_override_usd": null,
+      "latency_ms": 31750.0,
+      "cost_usd": 0.27387090000000003
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005728,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005728
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 443447,
+      "cached_input_tokens": 405315,
+      "output_tokens": 6240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 38600.0,
+      "cost_usd": 0.3295905
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005727,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005727
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 417980,
+      "cached_input_tokens": 386200,
+      "output_tokens": 6630,
+      "unit_cost_override_usd": null,
+      "latency_ms": 39450.0,
+      "cost_usd": 0.31065
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.006303,
+      "latency_ms": 0.0,
+      "cost_usd": 0.006303
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 517510,
+      "cached_input_tokens": 462410,
+      "output_tokens": 5460,
+      "unit_cost_override_usd": null,
+      "latency_ms": 37900.0,
+      "cost_usd": 0.385923
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005152,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005152
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 554270,
+      "cached_input_tokens": 510306,
+      "output_tokens": 7020,
+      "unit_cost_override_usd": null,
+      "latency_ms": 78300.0,
+      "cost_usd": 0.3902838
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005152,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005152
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 257198,
+      "cached_input_tokens": 234637,
+      "output_tokens": 5460,
+      "unit_cost_override_usd": null,
+      "latency_ms": 29900.0,
+      "cost_usd": 0.2199741
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005153,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005153
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 266662,
+      "cached_input_tokens": 242918,
+      "output_tokens": 5460,
+      "unit_cost_override_usd": null,
+      "latency_ms": 31900.0,
+      "cost_usd": 0.2260074
+    },
+    {
+      "label": "frontier::arm_b_stateless_mcp_2026",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.005153,
+      "latency_ms": 0.0,
+      "cost_usd": 0.005153
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 108958,
+      "cached_input_tokens": 95032,
+      "output_tokens": 3690,
+      "unit_cost_override_usd": null,
+      "latency_ms": 21750.0,
+      "cost_usd": 0.1256376
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 113710,
+      "cached_input_tokens": 98920,
+      "output_tokens": 3690,
+      "unit_cost_override_usd": null,
+      "latency_ms": 23750.0,
+      "cost_usd": 0.129396
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 111334,
+      "cached_input_tokens": 96976,
+      "output_tokens": 3690,
+      "unit_cost_override_usd": null,
+      "latency_ms": 20750.0,
+      "cost_usd": 0.1275168
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 107902,
+      "cached_input_tokens": 94168,
+      "output_tokens": 3690,
+      "unit_cost_override_usd": null,
+      "latency_ms": 22750.0,
+      "cost_usd": 0.12480240000000001
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003773,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003773
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 143702,
+      "cached_input_tokens": 126180,
+      "output_tokens": 4100,
+      "unit_cost_override_usd": null,
+      "latency_ms": 27500.0,
+      "cost_usd": 0.15192
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 143702,
+      "cached_input_tokens": 126180,
+      "output_tokens": 4100,
+      "unit_cost_override_usd": null,
+      "latency_ms": 21500.0,
+      "cost_usd": 0.15192
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 143702,
+      "cached_input_tokens": 126180,
+      "output_tokens": 4100,
+      "unit_cost_override_usd": null,
+      "latency_ms": 26500.0,
+      "cost_usd": 0.15192
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 139166,
+      "cached_input_tokens": 122400,
+      "output_tokens": 4100,
+      "unit_cost_override_usd": null,
+      "latency_ms": 25500.0,
+      "cost_usd": 0.14851799999999998
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 143702,
+      "cached_input_tokens": 126180,
+      "output_tokens": 4100,
+      "unit_cost_override_usd": null,
+      "latency_ms": 29500.0,
+      "cost_usd": 0.15192
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003772,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003772
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 194296,
+      "cached_input_tokens": 173998,
+      "output_tokens": 4920,
+      "unit_cost_override_usd": null,
+      "latency_ms": 66000.0,
+      "cost_usd": 0.18689340000000002
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003773,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003773
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 107110,
+      "cached_input_tokens": 93520,
+      "output_tokens": 3690,
+      "unit_cost_override_usd": null,
+      "latency_ms": 19750.0,
+      "cost_usd": 0.12417600000000001
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003773,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003773
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 110806,
+      "cached_input_tokens": 96544,
+      "output_tokens": 3690,
+      "unit_cost_override_usd": null,
+      "latency_ms": 21750.0,
+      "cost_usd": 0.12709920000000002
+    },
+    {
+      "label": "frontier::arm_c_batched_agy_fast",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.003773,
+      "latency_ms": 0.0,
+      "cost_usd": 0.003773
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 41399,
+      "cached_input_tokens": 35308,
+      "output_tokens": 2880,
+      "unit_cost_override_usd": null,
+      "latency_ms": 19290.0,
+      "cost_usd": 0.0720654
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 32310,
+      "cached_input_tokens": 26970,
+      "output_tokens": 2520,
+      "unit_cost_override_usd": null,
+      "latency_ms": 19640.0,
+      "cost_usd": 0.061911
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 64548,
+      "cached_input_tokens": 56682,
+      "output_tokens": 3600,
+      "unit_cost_override_usd": null,
+      "latency_ms": 21590.0,
+      "cost_usd": 0.09460260000000001
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 51236,
+      "cached_input_tokens": 44460,
+      "output_tokens": 3240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 21940.0,
+      "cost_usd": 0.082266
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 41854,
+      "cached_input_tokens": 35672,
+      "output_tokens": 2880,
+      "unit_cost_override_usd": null,
+      "latency_ms": 23470.0,
+      "cost_usd": 0.0724476
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 41854,
+      "cached_input_tokens": 35672,
+      "output_tokens": 2880,
+      "unit_cost_override_usd": null,
+      "latency_ms": 17470.0,
+      "cost_usd": 0.0724476
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 41854,
+      "cached_input_tokens": 35672,
+      "output_tokens": 2880,
+      "unit_cost_override_usd": null,
+      "latency_ms": 22470.0,
+      "cost_usd": 0.0724476
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 52600,
+      "cached_input_tokens": 45576,
+      "output_tokens": 3240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 23120.0,
+      "cost_usd": 0.0833448
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 32310,
+      "cached_input_tokens": 26970,
+      "output_tokens": 2520,
+      "unit_cost_override_usd": null,
+      "latency_ms": 23820.0,
+      "cost_usd": 0.061911
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 32310,
+      "cached_input_tokens": 26970,
+      "output_tokens": 2520,
+      "unit_cost_override_usd": null,
+      "latency_ms": 56820.0,
+      "cost_usd": 0.061911
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 31095,
+      "cached_input_tokens": 26025,
+      "output_tokens": 2520,
+      "unit_cost_override_usd": null,
+      "latency_ms": 15640.0,
+      "cost_usd": 0.0608175
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000217,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000217
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 32310,
+      "cached_input_tokens": 26970,
+      "output_tokens": 2520,
+      "unit_cost_override_usd": null,
+      "latency_ms": 17640.0,
+      "cost_usd": 0.061911
+    },
+    {
+      "label": "frontier::arm_d_sandboxed_freehand_mcpfs",
+      "model_or_service": "claude-sonnet-4-6::cache_write_1.25x_surcharge",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.000216,
+      "latency_ms": 0.0,
+      "cost_usd": 0.000216
+    }
+  ]
+}

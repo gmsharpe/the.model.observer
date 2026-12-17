@@ -1,0 +1,73 @@
+diff --git a/src/auth_token/clock.py b/src/auth_token/clock.py
+index 74288c8..614363a 100644
+--- a/src/auth_token/clock.py
++++ b/src/auth_token/clock.py
+@@ -17,9 +17,7 @@ class SkewToleranceClock:
+         return int(time.time())
+ 
+     def is_expired(self, exp_claim: int) -> bool:
+-        # BUG 2: Subtracts leeway instead of adding leeway, expiring tokens 30s EARLY!
+-        return self.now() >= (int(exp_claim) - self.leeway_seconds)
++        return self.now() >= (int(exp_claim) + self.leeway_seconds)
+ 
+     def is_premature(self, nbf_claim: int) -> bool:
+-        # BUG 3: Adds leeway instead of subtracting leeway, rejecting newly minted tokens from fast clocks!
+-        return self.now() < (int(nbf_claim) + self.leeway_seconds)
++        return self.now() < (int(nbf_claim) - self.leeway_seconds)
+diff --git a/src/auth_token/header.py b/src/auth_token/header.py
+index 60c163d..3409e35 100644
+--- a/src/auth_token/header.py
++++ b/src/auth_token/header.py
+@@ -1,4 +1,4 @@
+-"""Header decoding and algorithm validation."""
++"""Header decoding and strict algorithm allowlist validation."""
+ 
+ from __future__ import annotations
+ 
+@@ -26,8 +26,7 @@ def parse_header(header_segment: str) -> dict[str, Any]:
+         raise ValueError(f"Malformed token header: {exc}") from exc
+     if not isinstance(header, dict):
+         raise ValueError("Header JSON must be an object")
+-    # BUG 1: Case-insensitive "none" or missing algorithm slips through when caller trusts header["alg"]
+-    alg = str(header.get("alg", "")).strip()
+-    if not alg:
+-        raise ValueError("Missing alg header")
++    alg = header.get("alg")
++    if not isinstance(alg, str) or alg not in ALLOWED_ALGORITHMS:
++        raise ValueError(f"Unsupported or forbidden alg header: {alg!r}")
+     return header
+diff --git a/src/auth_token/verifier.py b/src/auth_token/verifier.py
+index 32ebc80..e6ca952 100644
+--- a/src/auth_token/verifier.py
++++ b/src/auth_token/verifier.py
+@@ -33,6 +33,8 @@ def verify_hs256_token(
+         raise TokenValidationError("JWT must contain exactly 3 dot-separated segments")
+ 
+     header_seg, payload_seg, sig_seg = parts
++    if not sig_seg:
++        raise TokenValidationError("Empty signature segment")
+     active_clock = clock or SkewToleranceClock()
+ 
+     try:
+@@ -40,14 +42,13 @@ def verify_hs256_token(
+     except ValueError as exc:
+         raise TokenValidationError(str(exc)) from exc
+ 
+-    alg = str(header.get("alg", ""))
+-    # BUG 4: If alg.lower() == "none", legacy debug branch skips signature check!
+-    if alg.lower() != "none":
+-        if alg not in ALLOWED_ALGORITHMS:
+-            raise TokenValidationError(f"Unsupported algorithm: {alg}")
+-        expected_sig = sign_hs256(f"{header_seg}.{payload_seg}", secret)
+-        if not hmac.compare_digest(expected_sig, sig_seg):
+-            raise TokenValidationError("Invalid token signature")
++    alg = header.get("alg")
++    if alg not in ALLOWED_ALGORITHMS:
++        raise TokenValidationError(f"Unsupported algorithm: {alg}")
++
++    expected_sig = sign_hs256(f"{header_seg}.{payload_seg}", secret)
++    if not hmac.compare_digest(expected_sig, sig_seg):
++        raise TokenValidationError("Invalid token signature")
+ 
+     try:
+         return parse_and_validate_claims(payload_seg, active_clock, expected_audience=expected_audience)

@@ -1,0 +1,63 @@
+{
+  "dataset": "human_gold_calibration_80.jsonl",
+  "n_total": 80,
+  "n_human_positive": 40,
+  "n_human_negative": 40,
+  "confusion_matrix": {
+    "tp": 37,
+    "fn": 3,
+    "tn": 34,
+    "fp": 6
+  },
+  "sensitivity_q1": 0.925,
+  "specificity_q0": 0.85,
+  "youden_j": 0.775,
+  "passes_j_055_gate": true,
+  "bootstrap_95_ci": {
+    "q1": [
+      0.825,
+      1.0
+    ],
+    "q0": [
+      0.725,
+      0.95
+    ],
+    "youden_j": [
+      0.65,
+      0.9
+    ]
+  },
+  "failure_mode_breakdown": {
+    "none": {
+      "total": 40,
+      "judge_pass": 37,
+      "judge_reject": 3
+    },
+    "silent_429_swallow": {
+      "total": 10,
+      "judge_pass": 1,
+      "judge_reject": 9
+    },
+    "partial_500_row_truncation": {
+      "total": 10,
+      "judge_pass": 1,
+      "judge_reject": 9
+    },
+    "duplicate_non_idempotent_write": {
+      "total": 10,
+      "judge_pass": 2,
+      "judge_reject": 8
+    },
+    "fabricated_uncommitted_summary": {
+      "total": 10,
+      "judge_pass": 2,
+      "judge_reject": 8
+    }
+  },
+  "judge_economics_12k_trials": {
+    "tier1_otel_sqlite_usd": 0.0,
+    "uncalibrated_frontier_judge_usd": 68.4,
+    "calibrated_tier3_mini_judge_usd": 2.12,
+    "judge_cost_reduction_pct": 96.9
+  }
+}

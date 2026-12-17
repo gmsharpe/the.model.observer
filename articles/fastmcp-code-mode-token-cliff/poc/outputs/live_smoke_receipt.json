@@ -1,0 +1,64 @@
+{
+  "article": "fastmcp-code-mode-token-cliff",
+  "captured_utc": "2026-12-09T23:26:41Z",
+  "wall_seconds": 19.97,
+  "total_live_api_cost_usd": 0.118424,
+  "builtin_haiku_probe": {
+    "live_probes_completed": 2,
+    "probes": [
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-4-5-20251001",
+        "task_id": "L-001",
+        "input_tokens": 96,
+        "cache_creation_input_tokens": 4309,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 256
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-4-5-20251001",
+        "task_id": "L-002",
+        "input_tokens": 96,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4309,
+        "output_tokens": 256
+      }
+    ]
+  },
+  "sonnet_25tool_kv_cache_verification": [
+    {
+      "probe_id": "arch_a_turn1_write",
+      "label": "Arch A Turn 1 (25-tool sorted prefix write)",
+      "model": "claude-sonnet-4-6",
+      "latency_ms": 3542.9,
+      "input_tokens": 96,
+      "cache_creation_input_tokens": 13041,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 160,
+      "estimated_cost_usd": 0.051592
+    },
+    {
+      "probe_id": "arch_a_turn2_hit",
+      "label": "Arch A Turn 2 (25-tool identical sorted prefix hit)",
+      "model": "claude-sonnet-4-6",
+      "latency_ms": 3224.3,
+      "input_tokens": 96,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 13041,
+      "output_tokens": 160,
+      "estimated_cost_usd": 0.0066
+    },
+    {
+      "probe_id": "arch_b1_midprompt_bust",
+      "label": "Arch B1 Turn 2 (mid-prompt spliced schema busts KV prefix)",
+      "model": "claude-sonnet-4-6",
+      "latency_ms": 3645.0,
+      "input_tokens": 96,
+      "cache_creation_input_tokens": 13060,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 160,
+      "estimated_cost_usd": 0.051663
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+diff --git a/src/rate_limiter/bucket.py b/src/rate_limiter/bucket.py
+index 01861cf..efd985a 100644
+--- a/src/rate_limiter/bucket.py
++++ b/src/rate_limiter/bucket.py
+@@ -1,33 +1,39 @@
+-"""Token bucket state machine."""
++"""Exact integer nanosecond-credit token bucket state machine."""
+ 
+ from __future__ import annotations
+ 
++NANO_PER_SEC = 1_000_000_000
++
+ 
+ class TokenBucket:
+     def __init__(self, capacity: int, refill_per_second: int, initial_ns: int) -> None:
+         if capacity <= 0 or refill_per_second <= 0:
+             raise ValueError("capacity and refill_per_second must be positive")
+-        self.capacity = capacity
+-        self.refill_per_second = refill_per_second
+-        self.tokens: float = float(capacity)
++        self.capacity = int(capacity)
++        self.refill_per_second = int(refill_per_second)
++        # Store balance in exact nano-tokens (1 token = 1_000_000_000 nano-tokens) to eliminate float drift
++        self._max_nano_tokens = self.capacity * NANO_PER_SEC
++        self._nano_tokens = self._max_nano_tokens
+         self.last_refill_ns = int(initial_ns)
+ 
+     def _refill(self, now_ns: int) -> None:
+         if now_ns <= self.last_refill_ns:
+             return
+-        # BUG 1: Converts large epoch nanoseconds to float seconds BEFORE subtraction (`now_ns / 1e9 - last / 1e9`),
+-        # losing IEEE-754 mantissa precision on sub-millisecond intervals when timestamps are >1e18 ns!
+-        now_sec = float(now_ns) / 1_000_000_000.0
+-        prev_sec = float(self.last_refill_ns) / 1_000_000_000.0
+-        elapsed_sec = now_sec - prev_sec
+-        added = round(elapsed_sec * self.refill_per_second, 2)
+-        self.tokens = min(float(self.capacity), self.tokens + added)
+-        self.last_refill_ns = now_ns
++        elapsed_ns = int(now_ns) - self.last_refill_ns
++        added_nano_tokens = elapsed_ns * self.refill_per_second
++        self._nano_tokens = min(self._max_nano_tokens, self._nano_tokens + added_nano_tokens)
++        self.last_refill_ns = int(now_ns)
++
++    @property
++    def tokens(self) -> float:
++        return self._nano_tokens / NANO_PER_SEC
+ 
+     def try_consume(self, cost: int, now_ns: int) -> tuple[bool, float]:
+-        # BUG 2: Missing validation against negative `cost`, allowing callers to inflate bucket balance!
++        if not isinstance(cost, int) or isinstance(cost, bool) or cost < 0:
++            raise ValueError("cost must be a non-negative integer")
+         self._refill(now_ns)
+-        if self.tokens >= cost:
+-            self.tokens -= cost
++        needed_nano = cost * NANO_PER_SEC
++        if self._nano_tokens >= needed_nano:
++            self._nano_tokens -= needed_nano
+             return True, self.tokens
+         return False, self.tokens
+diff --git a/src/rate_limiter/middleware.py b/src/rate_limiter/middleware.py
+index d454b4c..ded3aec 100644
+--- a/src/rate_limiter/middleware.py
++++ b/src/rate_limiter/middleware.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ from dataclasses import dataclass
++import math
+ from typing import Protocol
+ 
+ from .quota_store import TenantQuotaStore
+@@ -31,5 +32,5 @@ class RateLimitMiddleware:
+         if allowed:
+             return RateLimitDecision(allowed=True, remaining_tokens=remaining, retry_after_ms=0)
+         deficit = max(0.0, float(cost) - remaining)
+-        retry_ms = max(1, int((deficit / bucket.refill_per_second) * 1000.0))
++        retry_ms = max(1, math.ceil((deficit / bucket.refill_per_second) * 1000.0))
+         return RateLimitDecision(allowed=False, remaining_tokens=remaining, retry_after_ms=retry_ms)

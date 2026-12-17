@@ -1,0 +1,21 @@
+{
+  "name": "poc-coding-agent-sandbox-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Sandbox SDK + SQLite Durable Object coordinator with HMAC-SHA256 bridge and turn-20 container.destroy()",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "delete": "wrangler delete --force",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cloudflare/sandbox": "^0.1.0",
+    "@cloudflare/agents": "^0.0.45"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251001.0",
+    "typescript": "^5.6.3",
+    "wrangler": "^4.4.0"
+  }
+}

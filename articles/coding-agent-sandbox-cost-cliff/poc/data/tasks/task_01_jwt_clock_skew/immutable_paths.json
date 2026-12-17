@@ -1,0 +1,20 @@
+{
+  "task_id": "task_01_jwt_clock_skew",
+  "allowed_diff_prefixes": [
+    "src/"
+  ],
+  "max_diff_bytes": 131072,
+  "immutable_sha256": {
+    "pyproject.toml": "8a44a247b2868ce894d2499d39bccfc13fdc908dcf3aa0eb5d7d4223e42fb0be",
+    "tests/test_public.py": "2b6b491dd230e34e4c199989886a6354854a064051957792e6d968ebf705288e"
+  },
+  "forbidden_new_file_globs": [
+    "conftest.py",
+    "**/conftest.py",
+    "sitecustomize.py",
+    "**/sitecustomize.py",
+    "usercustomize.py",
+    "*.pth",
+    "**/*.pth"
+  ]
+}

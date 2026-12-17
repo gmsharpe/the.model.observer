@@ -1,0 +1,26 @@
+{
+  "required_resources": [
+    "cloudflare_d1_database",
+    "cloudflare_r2_bucket",
+    "cloudflare_workers_script"
+  ],
+  "taggable_types": [
+    "cloudflare_workers_script"
+  ],
+  "forbidden_substrings": [
+    {
+      "type": "cloudflare_workers_script",
+      "attr": "__raw__",
+      "substr": "plain_text_binding",
+      "msg": "Secrets must use secret_text_binding, never plain_text_binding"
+    }
+  ],
+  "required_substrings": [
+    {
+      "type": "cloudflare_workers_script",
+      "attr": "__raw__",
+      "substr": "secret_text_binding",
+      "msg": "Worker must bind secret via secret_text_binding"
+    }
+  ]
+}
