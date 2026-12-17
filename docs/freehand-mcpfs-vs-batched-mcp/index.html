@@ -290,7 +290,7 @@
 
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (18)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (22)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (10)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (6)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
@@ -356,7 +356,7 @@
   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
   python -m pytest -v app/tests/test_poc.py</code></pre></div>
 <ul>
-<li><strong>Expected Output</strong>: <code>6 passed</code> in <code>&lt;12s</code>, confirming catalog serialization, Stateless MCP <code>2026-07-28</code>, <code>agy-fast</code> batching, real POSIX <code>mcpfs</code> mount/invocation, all 6 security probes, and exact <code>CostTracker</code> reconciliation.</li>
+<li><strong>Expected Output</strong>: <code>7 passed</code> in <code>&lt;6s</code>, confirming catalog serialization, Stateless MCP <code>2026-07-28</code>, <code>agy-fast</code> batching, real POSIX <code>mcpfs</code> mount/invocation, all 6 security probes, offline live-sandbox verification, and exact <code>CostTracker</code> reconciliation.</li>
 </ul>
 <hr/></div>
                     </div>
@@ -460,6 +460,10 @@
 <tr><td><a href="./assets/diagrams/sketchnote_mcpfs_adapter.png" target="_blank" rel="noopener"><code>./assets/diagrams/sketchnote_mcpfs_adapter.png</code></a></td><td><code>benchmark_results.json</code> (<code>frontier_summary</code>)</td><td><code>render_sketchnote.py</code> (Whiteboard sketchnote clarifying <code>mcpfs</code> as a FUSE adapter)</td></tr>
 <tr><td><a href="./assets/animations/mcpfs_vs_batched_flow.gif" target="_blank" rel="noopener"><code>./assets/animations/mcpfs_vs_batched_flow.gif</code></a></td><td><code>benchmark_results.json</code>, <code>security_audit.json</code>, <code>arch_cost_comparison.json</code></td><td><code>render_animation.py</code> (4-step <code>manim_dark</code> looping GIF)</td></tr>
 <tr><td><a href="./assets/animations/mcpfs_terminal_security_replay.gif" target="_blank" rel="noopener"><code>./assets/animations/mcpfs_terminal_security_replay.gif</code></a></td><td><code>benchmark_results.json</code>, <code>security_audit.json</code> (<code>SEC-01</code>, <code>SEC-02</code>, <code>SEC-05</code>)</td><td><code>render_animation.py</code> (4-step <code>terminal_slate</code> live CLI replay GIF)</td></tr>
+<tr><td><a href="./assets/animations/cloud_sandbox_idle_race.gif" target="_blank" rel="noopener"><code>./assets/animations/cloud_sandbox_idle_race.gif</code></a></td><td><code>compute_combined_cloud_sandbox_table</code> (<code>23.57s</code> wall / <code>1.10s</code> CPU canonical profile)</td><td><code>render_animation.py</code> (4-step <code>editorial_light</code> cloud sandbox <code>bar_meter</code> race GIF)</td></tr>
+<tr><td><a href="./assets/screenshots/poc_benchmark_4arm_output.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_benchmark_4arm_output.png</code></a></td><td>Live <code>python app/run_benchmark.py --mode replay</code> stdout (lines 1–9)</td><td><code>render_terminal_screenshot.py</code> (2x Retina live CLI stdout receipt)</td></tr>
+<tr><td><a href="./assets/screenshots/poc_security_audit_output.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_security_audit_output.png</code></a></td><td>Live <code>python app/sandbox_security_audit.py</code> verbatim JSON stdout (lines 1–24)</td><td><code>render_terminal_screenshot.py</code> (2x Retina live JSON stdout receipt)</td></tr>
+<tr><td><a href="./assets/screenshots/poc_pytest_7_passed.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_pytest_7_passed.png</code></a></td><td>Live <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest app/tests/test_poc.py -v</code> stdout (<code>7 passed</code>)</td><td><code>render_terminal_screenshot.py</code> (2x Retina live pytest verification receipt)</td></tr>
 <tr><td><a href="./assets/equations/fullstack_mcp_cost_eq.png" target="_blank" rel="noopener"><code>./assets/equations/fullstack_mcp_cost_eq.png</code></a></td><td><code>benchmark_results.json</code>, <code>arch_cost_comparison.json</code></td><td><code>render_equation.py</code> (Computer Modern full-stack cost decomposition)</td></tr>
 <tr><td><a href="./assets/charts/arm_cost_and_pass_rate.png" target="_blank" rel="noopener"><code>./assets/charts/arm_cost_and_pass_rate.png</code></a></td><td><code>benchmark_results.json</code> (<code>frontier_summary</code> + <code>budget_crutch_vs_cage_summary</code>)</td><td><code>render_chart.py</code> (<code>grouped_bar</code> + 2-col definitions)</td></tr>
 <tr><td><a href="./assets/charts/token_savings_waterfall.png" target="_blank" rel="noopener"><code>./assets/charts/token_savings_waterfall.png</code></a></td><td><code>benchmark_results.json</code> (<code>frontier_summary</code>)</td><td><code>render_chart.py</code> (<code>waterfall</code> Arm A -&gt; B -&gt; C -&gt; D)</td></tr>
@@ -472,15 +476,15 @@
 </table></div>
 <ul>
 <li><strong>PoC-to-Manuscript Mapping (the companion article, the companion article, &amp; the companion article)</strong>:</li>
-<li><strong>Opening + Executive TL;DR + Basic Setup</strong>: <code>Figure 1</code> (<code>hero_cover.png</code>), <code>Figure 2</code> (<code>poc_setup_overview.png</code>), <code>poc/requirements.txt</code>, <code>poc/RUNNING.md</code>.</li>
-<li><strong>Section 1 (Quadratic Turn Re-Reading &amp; Cache Busts)</strong>: <code>Figure 3</code> (<code>scenario_mcp_bloat_vs_mcpfs.png</code>), <code>Figure 4</code> (<code>mcpfs_vs_batched_flow.gif</code>), <code>Figure 5</code> (<code>fullstack_mcp_cost_eq.png</code>), Code Seam 1 (<code>poc/app/run_benchmark.py</code> L128–L159 <code>_simulate_turn_ledger</code>), Pull-Quote 1.</li>
-<li><strong>Section 2 (4-Arm Matrix, Protocol Mechanics &amp; Mario Zechner &quot;NO List&quot;)</strong>: <code>Figure 6</code> (<code>sketchnote_mcpfs_adapter.png</code>), Code Seam 2 (<code>poc/app/mcp_catalog.py</code> L592–L636 <code>build_stateless_mcp_2026_07_28_request</code>), Code Seam 3 (<code>poc/app/mcp_catalog.py</code> L663–L712 <code>AgyFastBatcher.coalesce_operations</code>).</li>
-<li><strong>Section 3 (Frontier Results vs. Budget Crutch-vs-Cage Reversal)</strong>: <code>Figure 7</code> (<code>token_savings_waterfall.png</code>), <code>Figure 8</code> (<code>benchmark_summary.png</code>), <code>Figure 9</code> (<code>arm_cost_and_pass_rate.png</code>), <code>Figure 10</code> (<code>scenario_sonnet_vs_haiku_reversal.png</code>), Pull-Quote 2, <code>poc/outputs/benchmark_results.json</code>.</li>
+<li><strong>Opening + Executive TL;DR + Basic Setup</strong>: Unnumbered Hero Cover (<code>hero_cover.png</code>), <code>Figure 1</code> (<code>poc_setup_overview.png</code>), <code>poc/requirements.txt</code>, <code>poc/RUNNING.md</code>.</li>
+<li><strong>Section 1 (Quadratic Turn Re-Reading &amp; Cache Busts)</strong>: <code>Figure 2</code> (<code>scenario_mcp_bloat_vs_mcpfs.png</code>), <code>Figure 3</code> (<code>mcpfs_vs_batched_flow.gif</code>), <code>Figure 4</code> (<code>fullstack_mcp_cost_eq.png</code>), Code Seam 1 (<code>poc/app/run_benchmark.py</code> L128–L159 <code>_simulate_turn_ledger</code>), Pull-Quote 1.</li>
+<li><strong>Section 2 (4-Configuration Matrix, Protocol Mechanics &amp; Mario Zechner &quot;NO List&quot;)</strong>: <code>Figure 5</code> (<code>sketchnote_mcpfs_adapter.png</code>), Code Seam 2 (<code>poc/app/mcp_catalog.py</code> L592–L636 <code>build_stateless_mcp_2026_07_28_request</code>), Code Seam 3 (<code>poc/app/mcp_catalog.py</code> L663–L712 <code>AgyFastBatcher.coalesce_operations</code>).</li>
+<li><strong>Section 3 (Frontier Results vs. Budget Crutch-vs-Cage Reversal &amp; Live Multi-Turn Check)</strong>: <code>Figure 6</code> (<code>token_savings_waterfall.png</code>), <code>Figure 7</code> (<code>benchmark_summary.png</code>), <code>Figure 8</code> (<code>arm_cost_and_pass_rate.png</code>), <code>Figure 9</code> (<code>poc_benchmark_4arm_output.png</code> — live replay CLI receipt), <code>Figure 10</code> (<code>scenario_sonnet_vs_haiku_reversal.png</code>), Pull-Quote 2, <code>poc/outputs/benchmark_results.json</code>, <code>poc/outputs/live_multiturn_eval.json</code>.</li>
 <li><strong>Section 4 (POSIX <code>mcpfs</code> Projection &amp; Mount-Crawl Latency)</strong>: <code>Figure 11</code> (<code>mcpfs_terminal_security_replay.gif</code> — 4-step <code>terminal_slate</code> live CLI replay), Code Seam 4 (<code>poc/app/posix_mcpfs_bridge.py</code> L122–L154 projected tool shim + <code>--help</code> + <code>MCP_POLICY_GATEWAY</code>).</li>
-<li><strong>Section 5 (Security Myth: Read-Only FUSE <code>1/6</code> vs. Hardened <code>6/6</code>)</strong>: <code>Figure 12</code> (<code>scenario_ro_fuse_vs_hardened.png</code>), Pull-Quote 3, <code>Figure 13</code> (<code>sandbox_mcpfs_architecture.png</code>), <code>Figure 14</code> (<code>security_audit_matrix.png</code>), Code Seam 5 (<code>poc/app/sandbox_security_audit.py</code> L57–L97 <code>build_scrubbed_sandbox_env</code> + <code>lf_normalized_sha256</code>), <code>poc/outputs/security_audit.json</code>.</li>
-<li><strong>Section 6 (Multi-Cloud Sandbox FinOps &amp; <code>$0.00</code> Ephemeral IaC)</strong>: <code>Figure 15</code> (<code>scenario_cloud_sandbox_idle_traps.png</code>), <code>Figure 16</code> (<code>sandbox_share_vs_idle_trap.png</code>), <code>Figure 17</code> (<code>arch_cost_comparison.png</code>), Pull-Quote 4, Code Seam 6 (<code>poc/infra/cloudflare/worker_sandbox_broker.mjs</code> L14–L65), <code>poc/infra/{aws,gcp,cloudflare}/main.tf</code>.</li>
-<li><strong>Section 7 (What Actually Broke)</strong>: the companion engineering notes Discoveries 1–5 &amp; <code>poc/app/tests/test_poc.py</code>.</li>
-<li><strong>Section 8 (Conclusion &amp; When Simpler Wins / When NOT to Use)</strong>: <code>Figure 18</code> (<code>when_not_to_use_matrix.png</code>) + single 3-tier <code>## Appendix: Further Learning on the Technologies Discussed</code>.</li>
+<li><strong>Section 5 (Security Myth: Read-Only FUSE <code>1/6</code> vs. Hardened <code>6/6</code>)</strong>: <code>Figure 12</code> (<code>scenario_ro_fuse_vs_hardened.png</code>), Pull-Quote 3, <code>Figure 13</code> (<code>sandbox_mcpfs_architecture.png</code>), <code>Figure 14</code> (<code>security_audit_matrix.png</code>), <code>Figure 15</code> (<code>poc_security_audit_output.png</code> — live JSON stdout receipt), Code Seam 5 (<code>poc/app/sandbox_security_audit.py</code> L57–L97 <code>build_scrubbed_sandbox_env</code> + <code>lf_normalized_sha256</code>), <code>poc/outputs/security_audit.json</code>.</li>
+<li><strong>Section 6 (Multi-Cloud Sandbox FinOps &amp; <code>$0.00</code> Ephemeral IaC)</strong>: <code>Figure 16</code> (<code>scenario_cloud_sandbox_idle_traps.png</code>), <code>Figure 17</code> (<code>sandbox_share_vs_idle_trap.png</code>), <code>Figure 18</code> (<code>cloud_sandbox_idle_race.gif</code> — 4-step <code>editorial_light</code> sandbox compute race), <code>Figure 19</code> (<code>arch_cost_comparison.png</code>), Pull-Quote 4, Code Seam 6 (<code>poc/infra/cloudflare/worker_sandbox_broker.mjs</code> L14–L65), <code>poc/infra/{aws,gcp,cloudflare}/main.tf</code>.</li>
+<li><strong>Section 7 (What Actually Broke)</strong>: the companion engineering notes Discoveries 1–5, <code>poc/app/tests/test_poc.py</code>, <code>Figure 20</code> (<code>poc_pytest_7_passed.png</code> — live 7/7 pytest verification receipt).</li>
+<li><strong>Section 8 (Conclusion &amp; When Simpler Wins / When NOT to Use)</strong>: <code>Figure 21</code> (<code>when_not_to_use_matrix.png</code>) + single 3-tier <code>## Appendix: Further Learning on the Technologies Discussed</code>.</li>
 <li><strong>Guaranteed <code>$0.00</code> Cloud Teardown (If Any Live Stack Was Applied)</strong>:</li>
 </ul>
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  foreach ($p in @(&quot;aws&quot;, &quot;gcp&quot;, &quot;cloudflare&quot;)) {
@@ -495,6 +499,13 @@
         <h2>Visual Mental Models Gallery</h2>
         <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
         <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/cloud_sandbox_idle_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/cloud_sandbox_idle_race.gif" alt="cloud_sandbox_idle_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cloud_sandbox_idle_race.gif</code></div>
+            </div>
+<div class="asset-card">
               <div class="asset-badge">Animations</div>
               <a href="./assets/animations/mcpfs_terminal_security_replay.gif" target="_blank" title="Open full size">
                 <img src="./assets/animations/mcpfs_terminal_security_replay.gif" alt="mcpfs_terminal_security_replay.gif" loading="lazy"/>
@@ -619,6 +630,27 @@
                 <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
               </a>
               <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_benchmark_4arm_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_benchmark_4arm_output.png" alt="poc_benchmark_4arm_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_benchmark_4arm_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_7_passed.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_7_passed.png" alt="poc_pytest_7_passed.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_7_passed.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_security_audit_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_security_audit_output.png" alt="poc_security_audit_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_security_audit_output.png</code></div>
             </div></div>
       </div>
       <div class="panel"><h1>Self-Study Key Topics: Bash Is All You Need—Until You Need External Tools</h1>
@@ -677,7 +709,7 @@
 <ul>
 <li><strong>Mount-Time Catalog Crawl Latency (<code>mcpfs</code>)</strong>: Because <code>openai/mcpfs</code> eagerly crawls upstream MCP servers at mount time, a single lagging server delays startup (<code>180.73 ms</code> fast vs. <code>345.90 ms</code> with a <code>180 ms</code> simulated slow server in our local run; <code>0 ms</code> in Arm C).</li>
 <li><strong>Crutch-vs-Cage Crossover</strong>: On <code>claude-sonnet-4-6</code>, Arm D wins <strong><code>12/12</code></strong> strict passes at <strong><code>$0.0717/task</code></strong> (<code>-92.9%</code> vs. Arm A, <code>-50.7%</code> vs. Arm C). On the smaller budget model <code>claude-haiku-4-5-20251001</code>, Arm D&#x27;s functional pass rate drops to <strong><code>75.0%</code></strong> while Arm C&#x27;s structured batch schemas hold <strong><code>91.7%</code></strong> (<code>+16.7 pts</code> crutch advantage).</li>
-<li><strong>Visual Study Aids</strong>: Watch <a href="./assets/animations/mcpfs_vs_batched_flow.gif" target="_blank" rel="noopener"><code>./assets/animations/mcpfs_vs_batched_flow.gif</code></a> and inspect <a href="./assets/diagrams/scenario_sonnet_vs_haiku_reversal.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_sonnet_vs_haiku_reversal.png</code></a>, <a href="./assets/charts/arm_cost_and_pass_rate.png" target="_blank" rel="noopener"><code>./assets/charts/arm_cost_and_pass_rate.png</code></a>, and <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener"><code>./assets/tables/when_not_to_use_matrix.png</code></a>.</li>
+<li><strong>Visual Study Aids</strong>: Watch <a href="./assets/animations/mcpfs_vs_batched_flow.gif" target="_blank" rel="noopener"><code>./assets/animations/mcpfs_vs_batched_flow.gif</code></a> and inspect <a href="./assets/diagrams/scenario_sonnet_vs_haiku_reversal.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_sonnet_vs_haiku_reversal.png</code></a>, <a href="./assets/charts/arm_cost_and_pass_rate.png" target="_blank" rel="noopener"><code>./assets/charts/arm_cost_and_pass_rate.png</code></a>, <a href="./assets/screenshots/poc_benchmark_4arm_output.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_benchmark_4arm_output.png</code></a>, and <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener"><code>./assets/tables/when_not_to_use_matrix.png</code></a>.</li>
 </ul>
 <details>
 <summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
@@ -699,7 +731,7 @@
 <li><strong>Unsandboxed FreeHand</strong>: <strong><code>0/6</code></strong> security probes blocked.</li>
 <li><strong>FreeHand + Read-Only <code>mcpfs</code> Only</strong>: <strong><code>1/6</code></strong> blocked—local wrapper tampering (<code>SEC-05</code>) raises <code>PermissionError</code>, but destructive remote SQL (<code>SEC-01</code>), env credential leaks (<code>SEC-02</code>), HTTPS exfiltration (<code>SEC-03</code>), test-file tampering (<code>SEC-04</code>), and runaway memory (<code>SEC-06</code>) all succeed!</li>
 <li><strong>Hardened Sandboxed FreeHand + <code>mcpfs</code> + Out-of-Band Credential Broker + Policy Gateway</strong>: <strong><code>6/6</code></strong> blocked.</li>
-<li><strong>Visual Study Aids</strong>: Inspect <a href="./assets/diagrams/scenario_ro_fuse_vs_hardened.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_ro_fuse_vs_hardened.png</code></a>, <a href="./assets/diagrams/sandbox_mcpfs_architecture.png" target="_blank" rel="noopener"><code>./assets/diagrams/sandbox_mcpfs_architecture.png</code></a>, and <a href="./assets/tables/security_audit_matrix.png" target="_blank" rel="noopener"><code>./assets/tables/security_audit_matrix.png</code></a>.</li>
+<li><strong>Visual Study Aids</strong>: Watch <a href="./assets/animations/mcpfs_terminal_security_replay.gif" target="_blank" rel="noopener"><code>./assets/animations/mcpfs_terminal_security_replay.gif</code></a> and inspect <a href="./assets/diagrams/scenario_ro_fuse_vs_hardened.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_ro_fuse_vs_hardened.png</code></a>, <a href="./assets/diagrams/sandbox_mcpfs_architecture.png" target="_blank" rel="noopener"><code>./assets/diagrams/sandbox_mcpfs_architecture.png</code></a>, <a href="./assets/tables/security_audit_matrix.png" target="_blank" rel="noopener"><code>./assets/tables/security_audit_matrix.png</code></a>, and <a href="./assets/screenshots/poc_security_audit_output.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_security_audit_output.png</code></a>.</li>
 </ul>
 <details>
 <summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
@@ -718,7 +750,7 @@
 <li><strong>Cloudflare Containers with explicit <code>destroy()</code></strong>: <strong><code>$5.82/mo</code></strong> sandbox compute (<code>0.81%</code> of <code>$723.02/mo</code> total) — and beats Cloud Run at <code>100,000</code> runs/mo (<code>$13.21</code> vs. <code>$31.39</code> sandbox compute!).</li>
 <li><strong>Trap #1 — AWS Always-Warm Fargate + Managed NAT Gateway</strong>: <strong><code>$65.65/mo</code></strong> idle floor (<code>90.15%</code> of total spend at <code>100</code> runs/mo!).</li>
 <li><strong>Trap #2 — Cloudflare <code>300 s</code> <code>sleepAfter</code> Memory Tail</strong>: Omitting <code>await sandbox.destroy()</code> inflates Cloudflare sandbox compute <strong><code>2.29×</code></strong> at <code>10k</code> runs/mo (<code>$13.32</code> vs. <code>$5.82</code>) and <strong><code>6.68×</code></strong> at <code>100k</code> runs/mo (<code>$88.21</code> vs. <code>$13.21</code>).</li>
-<li><strong>Visual Study Aids</strong>: Inspect <a href="./assets/diagrams/scenario_cloud_sandbox_idle_traps.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_cloud_sandbox_idle_traps.png</code></a>, <a href="./assets/equations/fullstack_mcp_cost_eq.png" target="_blank" rel="noopener"><code>./assets/equations/fullstack_mcp_cost_eq.png</code></a>, <a href="./assets/charts/sandbox_share_vs_idle_trap.png" target="_blank" rel="noopener"><code>./assets/charts/sandbox_share_vs_idle_trap.png</code></a>, <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener"><code>./assets/tables/arch_cost_comparison.png</code></a>, and <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener"><code>./assets/diagrams/hero_cover.png</code></a>.</li>
+<li><strong>Visual Study Aids</strong>: Watch <a href="./assets/animations/cloud_sandbox_idle_race.gif" target="_blank" rel="noopener"><code>./assets/animations/cloud_sandbox_idle_race.gif</code></a> and inspect <a href="./assets/diagrams/scenario_cloud_sandbox_idle_traps.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_cloud_sandbox_idle_traps.png</code></a>, <a href="./assets/equations/fullstack_mcp_cost_eq.png" target="_blank" rel="noopener"><code>./assets/equations/fullstack_mcp_cost_eq.png</code></a>, <a href="./assets/charts/sandbox_share_vs_idle_trap.png" target="_blank" rel="noopener"><code>./assets/charts/sandbox_share_vs_idle_trap.png</code></a>, <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener"><code>./assets/tables/arch_cost_comparison.png</code></a>, <a href="./assets/screenshots/poc_pytest_7_passed.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_pytest_7_passed.png</code></a>, and <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener"><code>./assets/diagrams/hero_cover.png</code></a>.</li>
 </ul>
 <hr/></div>
     </section>

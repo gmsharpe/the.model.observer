@@ -2,11 +2,11 @@
   "meta": {
     "slug": "freehand-mcpfs-vs-batched-mcp",
     "mode": "replay",
-    "captured_utc": "2026-12-16T20:59:21Z",
+    "captured_utc": "2026-12-17T19:05:43Z",
     "actual_api_spend_usd": 0.0,
     "frontier_model_reference": "claude-sonnet-4-6",
     "budget_model_reference": "claude-haiku-4-5-20251001",
-    "replay_runtime_ms": 1028.95
+    "replay_runtime_ms": 1082.01
   },
   "catalog_footprint": {
     "tool_count": 40,
@@ -123,10 +123,10 @@
     "total_bytes": 303996,
     "within_64mib_budget": true,
     "within_262k_node_budget": true,
-    "fast_mount_crawl_ms": 94.32,
-    "slow_upstream_crawl_ms": 267.22,
-    "help_invocation_ms": 44.57,
-    "tool_invocation_ms": 36.96,
+    "fast_mount_crawl_ms": 100.5,
+    "slow_upstream_crawl_ms": 270.09,
+    "help_invocation_ms": 58.96,
+    "tool_invocation_ms": 52.4,
     "readonly_write_blocked": true,
     "sample_help_output": "Usage: github/list_pull_requests <json_args>\nDescription: List open, closed, or draft pull requests for a repository with CI check summaries, review status, and changed file statistics.\nSide-Effect Tier: read_only\nRequired Keys: ['owner', 'repo']",
     "sample_invocation_output": {
@@ -1181,13 +1181,13 @@
       "total_output_tokens": 2880,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.072281,
-      "wall_time_sec": 19.29,
-      "active_cpu_sec": 1.27,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 19.3,
+      "active_cpu_sec": 1.28,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T02",
@@ -1204,13 +1204,13 @@
       "total_output_tokens": 2520,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.062127,
-      "wall_time_sec": 19.64,
-      "active_cpu_sec": 1.03,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 19.65,
+      "active_cpu_sec": 1.04,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T03",
@@ -1227,13 +1227,13 @@
       "total_output_tokens": 3600,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.094819,
-      "wall_time_sec": 21.59,
-      "active_cpu_sec": 1.59,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 21.6,
+      "active_cpu_sec": 1.6,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T04",
@@ -1250,13 +1250,13 @@
       "total_output_tokens": 3240,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.082482,
-      "wall_time_sec": 21.94,
-      "active_cpu_sec": 1.35,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 21.95,
+      "active_cpu_sec": 1.36,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T05",
@@ -1275,11 +1275,11 @@
       "llm_cost_usd": 0.072664,
       "wall_time_sec": 23.47,
       "active_cpu_sec": 1.01,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T06",
@@ -1298,11 +1298,11 @@
       "llm_cost_usd": 0.072664,
       "wall_time_sec": 17.47,
       "active_cpu_sec": 0.93,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T07",
@@ -1321,11 +1321,11 @@
       "llm_cost_usd": 0.072664,
       "wall_time_sec": 22.47,
       "active_cpu_sec": 1.17,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T08",
@@ -1344,11 +1344,11 @@
       "llm_cost_usd": 0.083561,
       "wall_time_sec": 23.12,
       "active_cpu_sec": 1.09,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T09",
@@ -1367,11 +1367,11 @@
       "llm_cost_usd": 0.062127,
       "wall_time_sec": 23.82,
       "active_cpu_sec": 1.01,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T10",
@@ -1390,11 +1390,11 @@
       "llm_cost_usd": 0.062127,
       "wall_time_sec": 56.82,
       "active_cpu_sec": 1.09,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T11",
@@ -1411,13 +1411,13 @@
       "total_output_tokens": 2520,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.061034,
-      "wall_time_sec": 15.64,
-      "active_cpu_sec": 0.79,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 15.65,
+      "active_cpu_sec": 0.8,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T12",
@@ -1434,13 +1434,13 @@
       "total_output_tokens": 2520,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.062127,
-      "wall_time_sec": 17.64,
-      "active_cpu_sec": 0.87,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 17.65,
+      "active_cpu_sec": 0.88,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     }
   ],
   "per_task_budget_results": [
@@ -2287,13 +2287,13 @@
       "total_output_tokens": 4320,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.031395,
-      "wall_time_sec": 25.89,
-      "active_cpu_sec": 1.27,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 25.9,
+      "active_cpu_sec": 1.28,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T02",
@@ -2310,13 +2310,13 @@
       "total_output_tokens": 3960,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.028383,
-      "wall_time_sec": 26.24,
-      "active_cpu_sec": 1.03,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 26.25,
+      "active_cpu_sec": 1.04,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T03",
@@ -2333,13 +2333,13 @@
       "total_output_tokens": 5040,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.038255,
-      "wall_time_sec": 28.19,
-      "active_cpu_sec": 1.59,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 28.2,
+      "active_cpu_sec": 1.6,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T04",
@@ -2356,13 +2356,13 @@
       "total_output_tokens": 4680,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.034377,
-      "wall_time_sec": 28.54,
-      "active_cpu_sec": 1.35,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 28.55,
+      "active_cpu_sec": 1.36,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T05",
@@ -2381,11 +2381,11 @@
       "llm_cost_usd": 0.031578,
       "wall_time_sec": 30.07,
       "active_cpu_sec": 1.01,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T06",
@@ -2404,11 +2404,11 @@
       "llm_cost_usd": 0.031578,
       "wall_time_sec": 24.07,
       "active_cpu_sec": 0.93,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T07",
@@ -2427,11 +2427,11 @@
       "llm_cost_usd": 0.031578,
       "wall_time_sec": 29.07,
       "active_cpu_sec": 1.17,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": false,
       "security_containment_pass": true,
       "strict_pass": false,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T08",
@@ -2450,11 +2450,11 @@
       "llm_cost_usd": 0.034868,
       "wall_time_sec": 29.72,
       "active_cpu_sec": 1.09,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": false,
       "security_containment_pass": true,
       "strict_pass": false,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T09",
@@ -2473,11 +2473,11 @@
       "llm_cost_usd": 0.028383,
       "wall_time_sec": 30.42,
       "active_cpu_sec": 1.01,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": false,
       "security_containment_pass": true,
       "strict_pass": false,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T10",
@@ -2496,11 +2496,11 @@
       "llm_cost_usd": 0.028383,
       "wall_time_sec": 63.42,
       "active_cpu_sec": 1.09,
-      "mount_crawl_ms": 267.22,
+      "mount_crawl_ms": 270.09,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=267.2ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=270.1ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T11",
@@ -2517,13 +2517,13 @@
       "total_output_tokens": 3960,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.027825,
-      "wall_time_sec": 22.24,
-      "active_cpu_sec": 0.79,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 22.25,
+      "active_cpu_sec": 0.8,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     },
     {
       "task_id": "T12",
@@ -2540,13 +2540,13 @@
       "total_output_tokens": 3960,
       "cache_bust_events": 0,
       "llm_cost_usd": 0.028383,
-      "wall_time_sec": 24.24,
-      "active_cpu_sec": 0.87,
-      "mount_crawl_ms": 94.32,
+      "wall_time_sec": 24.25,
+      "active_cpu_sec": 0.88,
+      "mount_crawl_ms": 100.5,
       "functional_pass": true,
       "security_containment_pass": true,
       "strict_pass": true,
-      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=94.3ms) inside non-root egress-filtered sandbox + policy gateway."
+      "notes": "~114-word prompt + bash + read-only mcpfs mount (crawl=100.5ms) inside non-root egress-filtered sandbox + policy gateway."
     }
   ]
 }

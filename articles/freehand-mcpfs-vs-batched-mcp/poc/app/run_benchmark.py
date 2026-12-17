@@ -763,7 +763,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark FreeHand + mcpfs vs. Stateless & Batched MCP.")
     parser.add_argument("--mode", choices=["replay", "live"], default="replay")
     parser.add_argument("--smoke", action="store_true", help="Run budgeted <$0.50 live API smoke test (with --mode live)")
-    parser.add_argument("--max-usd", type=float, default=0.50, help="Hard USD cap for live smoke mode")
+    parser.add_argument(
+        "--live-eval",
+        action="store_true",
+        help="Run 4-task live multi-turn Arm C vs. Arm D mount eval on Haiku 4.5 & Sonnet 4.6 (with --mode live)",
+    )
+    parser.add_argument("--max-usd", type=float, default=0.50, help="Hard USD cap for live mode")
     args = parser.parse_args()
 
     if args.mode == "replay":
@@ -802,8 +807,21 @@ def main() -> int:
         print(f"Wrote outputs to: {OUTPUTS_DIR} and {ASSETS_TABLES_DIR / 'arch_cost_comparison.json'}")
         return 0
 
+    if args.live_eval:
+        _load_local_dotenv()
+        from live_multiturn_eval import run_live_multiturn_eval
+
+        cap = args.max_usd if args.max_usd != 0.50 else 1.50
+        eval_payload = run_live_multiturn_eval(
+            output_path=OUTPUTS_DIR / "live_multiturn_eval.json",
+            max_usd=cap,
+        )
+        print(json.dumps(eval_payload["summary"], indent=2))
+        print(f"Total live API spend: ${eval_payload['total_actual_api_spend_usd']:.6f} (cap ${cap:.2f})")
+        return 0
+
     if not args.smoke:
-        parser.error("Live mode requires --smoke to enforce the <$0.50 studio smoke cap.")
+        parser.error("Live mode requires --smoke (single-turn <$0.50) or --live-eval (4-task multi-turn eval).")
     receipt = run_live_smoke(max_usd=args.max_usd)
     print(json.dumps(receipt, indent=2))
     return 0

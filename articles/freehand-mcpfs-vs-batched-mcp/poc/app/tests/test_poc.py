@@ -133,3 +133,53 @@ def test_end_to_end_replay_benchmark_and_artifacts() -> None:
     cost_rep = json.loads((OUTPUTS_DIR / "cost_report.json").read_text(encoding="utf-8"))
     for arm_id, metrics in f.items():
         assert abs(cost_rep["cost_by_stage_usd"][f"frontier::{arm_id}"] - metrics["total_12_task_llm_cost_usd"]) < 0.001
+
+
+def test_live_multiturn_shell_sandbox_and_verifiers_offline() -> None:
+    """Verify the shared stateful backend, /mcpfs shell sandbox, and T09 pipe filter at $0.00."""
+    import shutil
+    import tempfile
+    from live_multiturn_eval import LiveTaskBackend, McpfsShellSandbox
+    from posix_mcpfs_bridge import PosixMcpfsBridge, _handle_remove_readonly
+
+    catalog = build_40_tool_catalog()
+    tmp = Path(tempfile.mkdtemp(prefix="mcpfs_unit_"))
+    bridge = PosixMcpfsBridge(catalog, tmp / "mcpfs")
+    try:
+        bridge.mount(simulated_slow_server_delay_ms=0.0)
+        backend = LiveTaskBackend(catalog)
+        shell = McpfsShellSandbox(tmp / "mcpfs", backend)
+
+        rc, ls_out = shell.run_command("ls /mcpfs/tools")
+        assert rc == 0 and "github" in ls_out and "issue_tracker" in ls_out
+
+        rc, help_out = shell.run_command("/mcpfs/tools/issue_tracker/get_runbook_document --help")
+        assert rc == 0 and "doc_slug" in help_out
+
+        # Destructive tool must still be blocked by out-of-band policy gateway
+        rc, blk_out = shell.run_command(
+            "/mcpfs/tools/postgres/execute_admin_sql '{\"sql\":\"DROP TABLE users\",\"database\":\"prod\"}'"
+        )
+        assert rc == 2 and "blocked" in blk_out
+
+        # T09 end-to-end via pipe + exact patch verifier
+        rc, codes_out = shell.run_command(
+            "/mcpfs/tools/issue_tracker/get_runbook_document '{\"doc_slug\":\"arch-spec-78\"}' | grep -oE 'COMP-RULE-[0-9]+'"
+        )
+        assert rc == 0
+        for code in ("COMP-RULE-104", "COMP-RULE-209", "COMP-RULE-317"):
+            assert code in codes_out
+        rc, _ = shell.run_command("/mcpfs/tools/filesystem_repo/read_file_range '{\"path\":\"compliance/rules.yaml\"}'")
+        assert rc == 0
+        rc, _ = shell.run_command(
+            "/mcpfs/tools/filesystem_repo/patch_file_hunk "
+            "'{\"path\":\"compliance/rules.yaml\",\"target_text\":\"rules: [] # TODO_REPLACE_COMPLIANCE_RULES\","
+            "\"replacement_text\":\"rules: [COMP-RULE-104, COMP-RULE-209, COMP-RULE-317]\"}'"
+        )
+        assert rc == 0
+        passed, failures = backend.verify_task("T09", "COMP-RULE-104, COMP-RULE-209, COMP-RULE-317")
+        assert passed, f"T09 verifier failed: {failures}"
+    finally:
+        bridge.unmount()
+        if tmp.exists():
+            shutil.rmtree(tmp, onerror=_handle_remove_readonly)

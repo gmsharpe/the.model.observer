@@ -32,7 +32,8 @@ Benchmarking **Hardened Sandboxed `FreeHand` + `openai/mcpfs` POSIX Tool Project
 | :--- | :--- | :--- | :--- |
 | **Track 1 — Local Replay + Real POSIX & Security Probes (Default)** | `python poc/app/run_benchmark.py --mode replay` + `pytest` | **`$0.00`** | Executes the real 40-tool JSON catalog serializer, real local read-only POSIX `mcpfs` mount/invocation timings, all 6 security probes, and calibrated 4-arm × 12-task FinOps replay with zero API keys or cloud accounts. |
 | **Track 2 — Offline Multi-Cloud Terraform Schema Check** | `poc-infra.ps1 -Action validate-offline` (`aws`, `gcp`, `cloudflare`) | **`$0.00`** | Runs `terraform fmt -check`, `terraform init -backend=false`, and `terraform validate` with zero cloud credentials. |
-| **Track 3 — Optional Live Anthropic Smoke Receipt** | `python poc/app/run_benchmark.py --mode live --smoke --max-usd 0.50` | **`<$0.05` (hard-capped at `$0.50`)** | Runs a free `/v1/models` pre-flight check against `ANTHROPIC_FRONTIER_MODEL` (`claude-sonnet-4-6`) followed by one `max_tokens=64` live verification call saved to `poc/outputs/live_smoke_receipt.json`. |
+| **Track 3a — Optional Live Anthropic Smoke Receipt** | `python poc/app/run_benchmark.py --mode live --smoke --max-usd 0.50` | **`<$0.05` (hard-capped at `$0.50`)** | Runs a free `/v1/models` pre-flight check against `ANTHROPIC_FRONTIER_MODEL` (`claude-sonnet-4-6`) followed by one `max_tokens=64` live verification call saved to `poc/outputs/live_smoke_receipt.json`. |
+| **Track 3b — Optional 4-Task Live Multi-Turn Mount Eval** | `python poc/app/run_benchmark.py --mode live --live-eval --max-usd 1.00` | **`~$0.78` (hard-capped at `$1.00`)** | Runs 16 live multi-turn Anthropic tool-use trajectories (`T05`, `T07`, `T08`, `T09`) comparing Batched MCP vs. a real mounted `/mcpfs` Bash tree across both `claude-haiku-4-5-20251001` and `claude-sonnet-4-6`, saved to `poc/outputs/live_multiturn_eval.json`. |
 | **Track 4 — Optional Ephemeral Cloud Deploy & Immediate Destroy** | `poc-infra.ps1 -Provider <aws\|gcp\|cloudflare> -Action up` then `destroy` | **`<$0.25`** (AWS/GCP) or **`$5.00/mo`** (Cloudflare Workers Paid plan if enabling Containers) | Scale-to-zero SKUs (`min_instance_count = 0`, Zero-NAT Fargate, no 24/7 ECS Service) incur pennies during a 15-minute test and return to **`$0.00/mo`** after `destroy`. |
 
 ### Setup Commands (From Workspace Root)
@@ -73,13 +74,15 @@ docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m `
   --memory=1g --cpus=1 freehand-mcpfs-sandbox --mode replay
 ```
 
-### Optional Live Smoke Run (`<$0.50` Hard Cap)
+### Optional Live API Runs (`<$0.50` Smoke / `<$1.00` 4-Task Multi-Turn Eval)
 
 ```powershell
 $env:ANTHROPIC_API_KEY = "<your-key>"
 # Override active model IDs if desired:
 # $env:ANTHROPIC_FRONTIER_MODEL = "claude-sonnet-4-6"
+# $env:ANTHROPIC_BUDGET_MODEL = "claude-haiku-4-5-20251001"
 python articles/freehand-mcpfs-vs-batched-mcp/poc/app/run_benchmark.py --mode live --smoke --max-usd 0.50
+python articles/freehand-mcpfs-vs-batched-mcp/poc/app/run_benchmark.py --mode live --live-eval --max-usd 1.00
 ```
 
 ---
@@ -89,6 +92,7 @@ python articles/freehand-mcpfs-vs-batched-mcp/poc/app/run_benchmark.py --mode li
 - `poc/outputs/benchmark_results.json` — Full 4-arm × 12-task frontier & budget (`claude-haiku-4-5-20251001`) results, real 40-tool catalog footprint (`30,692` compact wire tokens), real local `posix_mcpfs_bridge` mount/crawl latency, and headline takeaways.
 - `poc/outputs/security_audit.json` — Results of all 6 executable local security probes (`0/6` unsandboxed FreeHand, `1/6` read-only `mcpfs` alone, `6/6` hardened sandbox + out-of-band credential broker + policy gateway).
 - `poc/outputs/cost_report.json` — `CostTracker` token/cost breakdown reconciled within `<$0.001` of `benchmark_results.json` (including explicit `1.25x` cache-write surcharge entries).
+- `poc/outputs/live_multiturn_eval.json` — Verified 16-trajectory live multi-turn tool-use receipts (`T05`, `T07`, `T08`, `T09` × Haiku 4.5 & Sonnet 4.6 × Batched MCP vs. `/mcpfs` Bash) including real turns, `ls`/`--help` counts, cache read tokens, and actual API spend (`$0.779161`).
 - `assets/tables/arch_cost_comparison.json` — Combined LLM + ephemeral sandbox monthly economics across `100`, `1,000`, `10,000`, and `100,000` runs/month for Local Docker/WSL2, GCP Cloud Run v2, Cloudflare Containers (`destroy()` vs. `300s sleepAfter` trap), and AWS ECS Fargate (Zero-NAT Ephemeral vs. Always-Warm + NAT Gateway trap).
 
 ---
