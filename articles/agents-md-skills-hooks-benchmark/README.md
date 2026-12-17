@@ -1,4 +1,4 @@
-# Do AGENTS.md, SKILL.md, and Deterministic Hooks Actually Beat Vibe Coding? A Cost and Accuracy Benchmark
+# Vibe Coding Beat a 610-Line AGENTS.md—Until We Added Skills and Hooks
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

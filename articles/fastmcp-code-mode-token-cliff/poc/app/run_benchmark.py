@@ -220,7 +220,7 @@ def export_visual_table_specs(
     }
     p1 = tables_dir / "benchmark_summary.json"
     p1.write_text(json.dumps(bench_spec, indent=2) + "\n", encoding="utf-8")
-    written.append(str(p1))
+    written.append(f"assets/tables/{p1.name}")
 
     # 2. cost_breakdown.json — Exact PoC Invoice & Production Extrapolations (1k / 100k / 1M)
     by_arch = results_matrix["by_architecture_summary"]
@@ -281,7 +281,7 @@ def export_visual_table_specs(
     }
     p2 = tables_dir / "cost_breakdown.json"
     p2.write_text(json.dumps(cost_spec, indent=2) + "\n", encoding="utf-8")
-    written.append(str(p2))
+    written.append(f"assets/tables/{p2.name}")
 
     # 3. arch_cost_comparison.json — Generated directly via `CostTracker.compare_cloud_hosting(...)`
     c_plus = by_arch["arch_c_plus_codemode_hardened"]
@@ -296,7 +296,7 @@ def export_visual_table_specs(
     cloud_spec["title"] = "MCP Gateway & Sandbox Monthly Hosting Cost Across Cloud Runtimes"
     p3 = tables_dir / "arch_cost_comparison.json"
     p3.write_text(json.dumps(cloud_spec, indent=2) + "\n", encoding="utf-8")
-    written.append(str(p3))
+    written.append(f"assets/tables/{p3.name}")
 
     # 4. when_not_to_use_matrix.json — Eugene Yan Practitioner Architectural Routing Matrix
     xover_cached = results_matrix["headline_crossovers"]["point_lookup_cached_crossover_tools"]
@@ -345,7 +345,7 @@ def export_visual_table_specs(
     }
     p4 = tables_dir / "when_not_to_use_matrix.json"
     p4.write_text(json.dumps(routing_spec, indent=2) + "\n", encoding="utf-8")
-    written.append(str(p4))
+    written.append(f"assets/tables/{p4.name}")
     return written
 
 
@@ -722,6 +722,7 @@ def run_benchmark(
     return {
         "wall_runtime_sec": wall_elapsed_sec,
         "total_trials": total_trials,
+        "tool_tiers": ", ".join(str(t) for t in tiers_list),
         "headline_crossovers": results_matrix["headline_crossovers"],
         "rogan_gladen": {
             "q1": rg_cal["sensitivity_q1"],

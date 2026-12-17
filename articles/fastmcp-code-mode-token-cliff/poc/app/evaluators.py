@@ -374,3 +374,26 @@ def grade_trial(
         ),
         tok_breakdown,
     )
+
+
+if __name__ == "__main__":
+    cal_path = Path(__file__).resolve().parents[1] / "data" / "human_gold_calibration_80.jsonl"
+    cal = calibrate_rogan_gladen(cal_path, n_boot=1000, seed=20261208)
+    cal.pop("_pos_binary", None)
+    cal.pop("_neg_binary", None)
+    summary = {
+        "dataset": cal["dataset"],
+        "n_total": cal["n_total"],
+        "confusion_matrix": cal["confusion_matrix"],
+        "sensitivity_q1": cal["sensitivity_q1"],
+        "specificity_q0": cal["specificity_q0"],
+        "youden_j": cal["youden_j"],
+        "passes_j_055_gate": cal["passes_j_055_gate"],
+        "bootstrap_95_ci": {
+            "q1_95_ci": f"[{cal['bootstrap_95_ci']['q1'][0]:.3f}, {cal['bootstrap_95_ci']['q1'][1]:.3f}]",
+            "q0_95_ci": f"[{cal['bootstrap_95_ci']['q0'][0]:.3f}, {cal['bootstrap_95_ci']['q0'][1]:.3f}]",
+            "youden_j_95_ci": f"[{cal['bootstrap_95_ci']['youden_j'][0]:.3f}, {cal['bootstrap_95_ci']['youden_j'][1]:.3f}]",
+        },
+        "judge_economics_12k_trials": cal["judge_economics_12k_trials"],
+    }
+    print(json.dumps(summary, indent=2))

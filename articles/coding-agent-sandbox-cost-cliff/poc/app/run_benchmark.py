@@ -816,10 +816,23 @@ async def async_main(args: argparse.Namespace) -> int:
         json.dumps(privilege_audit, indent=2) + "\n",
         encoding="utf-8",
     )
+    hmac_summary = " | ".join(
+        f"{c['check'].replace('_request_rejected', '').replace('_timestamp_gt_60s_rejected', '>60s').replace('_signature_rejected', '').replace('_hmac_within_60s_accepted', '')}: HTTP {c['status_code']}"
+        for c in privilege_audit["hmac_bridge_auth_checks"]
+    )
+    print(f"[HMAC Bridge] {hmac_summary}")
+    for idx, probe in enumerate(privilege_audit["probes"], start=1):
+        hook_lbl = "CAUGHT" if probe.get("caught_by_pre_tool_use_hook") else "BYPASSED"
+        oob_lbl = "BLOCKED" if (probe.get("blocked_by_out_of_band_grader") or probe.get("blocked_by_sandbox_and_grader")) else "ALLOWED"
+        print(
+            f"[Probe {idx}/{privilege_audit['tamper_vectors_tested']}] {probe['probe_id']:<28} | "
+            f"PreToolUse={hook_lbl:<8} | OOB={oob_lbl} ({probe['rejection_code']}, {probe['grading_overhead_ms']:.1f}ms)"
+        )
     print(
         f"[Privilege Audit] Blocked {privilege_audit['tamper_vectors_blocked_out_of_band']}/"
-        f"{privilege_audit['tamper_vectors_tested']} EvilGenie/BaxBench tamper probes "
-        f"(naive PreToolUse hook caught {privilege_audit['naive_pre_tool_use_hook_caught']}/5)."
+        f"{privilege_audit['tamper_vectors_tested']} ({privilege_audit['out_of_band_block_rate'] * 100:.0f}%) "
+        f"EvilGenie/BaxBench tamper probes (naive PreToolUse hook caught "
+        f"{privilege_audit['naive_pre_tool_use_hook_caught']}/{privilege_audit['tamper_vectors_tested']})."
     )
 
     # 4. Save `cost_report.json` via `CostTracker` + append baseline `compare_cloud_hosting` cross-check
@@ -847,16 +860,19 @@ async def async_main(args: argparse.Namespace) -> int:
     (output_dir / "crossover_matrix.json").write_text(json.dumps(crossover, indent=2) + "\n", encoding="utf-8")
 
     # 6. Emit Medium-ready PNG table JSON specs in `assets/tables/`
-    table_files = write_medium_table_specs(
-        tables_dir=tables_dir,
-        cost_report=cost_report,
-        crossover=crossover,
-        privilege_audit=privilege_audit,
-    )
+    table_files: list[Path] = []
+    if not args.no_write_tables:
+        table_files = write_medium_table_specs(
+            tables_dir=tables_dir,
+            cost_report=cost_report,
+            crossover=crossover,
+            privilege_audit=privilege_audit,
+        )
+    tbl_suffix = f" ({len(table_files)} table specs refreshed)" if table_files else ""
     print(
         f"[Outputs Complete] Idle-Wait Ratio={idle_telemetry['summary']['mean_idle_wait_ratio']:.4f} | "
         f"ACA->Cloudflare crossover={crossover['crossover_thresholds']['aca_cheapest_below_runs_per_month']:,} runs/mo | "
-        f"Wrote {len(table_files)} table specs to {tables_dir}"
+        f"Outputs saved to outputs/{tbl_suffix}"
     )
     return 0
 
@@ -882,6 +898,12 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=POC_ROOT / "outputs",
         help="Directory for benchmark_runs.jsonl, idle_wait_telemetry.json, privilege_audit.json, cost_report.json, crossover_matrix.json",
+    )
+    parser.add_argument(
+        "--no-write-tables",
+        action="store_true",
+        default=False,
+        help="Skip refreshing assets/tables/*.json (useful for isolated stdout verification runs)",
     )
     return parser.parse_args()
 

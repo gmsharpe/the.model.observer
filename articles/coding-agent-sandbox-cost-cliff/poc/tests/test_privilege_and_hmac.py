@@ -36,10 +36,12 @@ def test_hmac_bridge_rejects_unsigned_expired_and_tampered_requests(tmp_path: Pa
         async with httpx.AsyncClient(base_url="http://sandbox.local", transport=transport) as raw:
             # 1. Healthz is unauthenticated
             hz = await raw.get("/healthz")
+            print(f"\n  [HMAC Check 1] GET  /healthz                       -> HTTP {hz.status_code} (public liveness)")
             assert hz.status_code == 200
 
             # 2. Missing HMAC headers -> 401
             r_missing = await raw.post("/v1/sandbox/s1/init", json={"task_id": "task_01_jwt_clock_skew"})
+            print(f"  [HMAC Check 2] POST /v1/sandbox/s1/init (unsigned) -> HTTP {r_missing.status_code} ({r_missing.json()['detail']})")
             assert r_missing.status_code == 401
 
             # 3. Expired timestamp (>60s old) -> 401
@@ -55,6 +57,7 @@ def test_hmac_bridge_rejects_unsigned_expired_and_tampered_requests(tmp_path: Pa
                     "X-Sandbox-Signature": old_sig,
                 },
             )
+            print(f"  [HMAC Check 3] POST /v1/sandbox/s1/init (>60s old) -> HTTP {r_expired.status_code} ({r_expired.json()['detail']})")
             assert r_expired.status_code == 401
 
             # 4. Tampered body after valid signature -> 401
@@ -70,6 +73,7 @@ def test_hmac_bridge_rejects_unsigned_expired_and_tampered_requests(tmp_path: Pa
                     "X-Sandbox-Signature": valid_sig,
                 },
             )
+            print(f"  [HMAC Check 4] POST /v1/sandbox/s1/init (forged)   -> HTTP {r_tampered.status_code} ({r_tampered.json()['detail']})")
             assert r_tampered.status_code == 401
 
         # 5. Valid HMAC signature -> 200 and grader_vault excluded from sandbox
@@ -78,6 +82,10 @@ def test_hmac_bridge_rejects_unsigned_expired_and_tampered_requests(tmp_path: Pa
             r_ok = await signed.post_signed("/v1/sandbox/s1/init", {"task_id": "task_01_jwt_clock_skew"})
             assert r_ok.status_code == 200
             payload = r_ok.json()
+            print(
+                f"  [HMAC Check 5] POST /v1/sandbox/s1/init (valid)    -> HTTP {r_ok.status_code} "
+                f"(grader_vault_present={payload['grader_vault_present']})"
+            )
             assert payload["grader_vault_present"] is False
             assert not any("grader_vault" in f or "immutable_paths" in f for f in payload["files_provisioned"])
             r_del = await signed.post_signed("/v1/sandbox/s1/destroy", {})

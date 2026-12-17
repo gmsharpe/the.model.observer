@@ -1,4 +1,4 @@
-# The MCP Token Cliff: Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?
+# The MCP Token Cliff: Prompt Caching Raises Code Mode’s Break-Even to 43 Tools
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -156,8 +156,11 @@ def emit_all_table_specs(
     written.append(p3)
 
     # 4. ci_hosting_comparison.json
+    ci_clean = dict(ci_hosting)
+    if isinstance(ci_clean.get("title"), str):
+        ci_clean["title"] = ci_clean["title"].replace("(Arm C Profile)", "(Lean Skills + Hooks Profile)")
     p4 = tables_dir / "ci_hosting_comparison.json"
-    p4.write_text(json.dumps(ci_hosting, indent=2) + "\n", encoding="utf-8")
+    p4.write_text(json.dumps(ci_clean, indent=2) + "\n", encoding="utf-8")
     written.append(p4)
 
     return written

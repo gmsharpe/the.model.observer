@@ -1,6 +1,6 @@
 {
   "title": "Monthly CI Verifier Hosting Cost Across Cloud Architectures (Arm C Profile)",
-  "subtitle": "Workload profile: 27381 ms wall time (1681 ms active CPU), 1 vCPU, 2 GB RAM, concurrency=4",
+  "subtitle": "Workload profile: 27381 ms wall time (295 ms active CPU), 1 vCPU, 2 GB RAM, concurrency=4",
   "headers": [
     "Architecture / Cloud",
     "1,000 req/mo",
@@ -28,21 +28,49 @@
       "$0.23/mo",
       "$2.28/mo",
       "$22.84/mo",
-      "Pure per-ms invocation billing; watch 15-min max timeout & response streaming."
+      "Per-ms billing; 30-min timeout (re:Invent 2026); pair with Lambda MicroVMs/Durable Functions for stateful agents."
     ],
     [
       "Google Cloud Run (CPU Allocated During Request)",
       "$0.20/mo",
       "$1.99/mo",
       "$19.89/mo",
-      "Scale-to-zero containers with concurrent requests per instance."
+      "Scale-to-zero containers with concurrent requests per instance (L4 GPU tier adds $0.0001867/GPU-sec + 4 vCPU/16 GiB floor)."
     ],
     [
       "Cloudflare Workers (Standard Paid)",
-      "$5.03/mo",
-      "$5.34/mo",
-      "$8.39/mo",
-      "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!)."
+      "$5.01/mo",
+      "$5.06/mo",
+      "$5.62/mo",
+      "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!); strict 128 MB isolate RAM cap."
+    ],
+    [
+      "Cloudflare Containers (Active CPU + Wall Memory)",
+      "$5.04/mo",
+      "$5.40/mo",
+      "$9.04/mo",
+      "~648 ms median cold start; active CPU + wall RAM billing (explicitly destroy() to avoid sleepAfter memory tail)."
+    ],
+    [
+      "Vercel Fluid Compute (Active CPU + Provisioned Memory)",
+      "$0.05/mo",
+      "$0.51/mo",
+      "$5.14/mo",
+      "Concurrent Node instances; Active CPU pauses during LLM waits, but Provisioned Memory keeps metering across SSE stalls."
+    ],
+    [
+      "Vercel Sandbox (Firecracker MicroVM)",
+      "$0.09/mo",
+      "$0.91/mo",
+      "$9.11/mo",
+      "Firecracker microVMs; Active CPU pauses on idle, but Provisioned Memory ($0.0212/GB-hr) ticks while sandbox stays alive."
+    ],
+    [
+      "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)",
+      "$0.36/mo",
+      "$3.60/mo",
+      "$36.02/mo",
+      "gVisor sandboxes w/ optional GPU adjacency; watch 3x sandbox multiplier on max(requested, actual) resource reservation."
     ]
   ],
   "footnote": "Excludes one-time free-tier allowances to show true marginal scaling economics (USD/month).",
@@ -68,9 +96,29 @@
       "100000": 19.89
     },
     "Cloudflare Workers (Standard Paid)": {
-      "1000": 5.03,
-      "10000": 5.34,
-      "100000": 8.39
+      "1000": 5.01,
+      "10000": 5.06,
+      "100000": 5.62
+    },
+    "Cloudflare Containers (Active CPU + Wall Memory)": {
+      "1000": 5.04,
+      "10000": 5.4,
+      "100000": 9.04
+    },
+    "Vercel Fluid Compute (Active CPU + Provisioned Memory)": {
+      "1000": 0.05,
+      "10000": 0.51,
+      "100000": 5.14
+    },
+    "Vercel Sandbox (Firecracker MicroVM)": {
+      "1000": 0.09,
+      "10000": 0.91,
+      "100000": 9.11
+    },
+    "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": {
+      "1000": 0.36,
+      "10000": 3.6,
+      "100000": 36.02
     }
   }
 }

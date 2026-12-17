@@ -1,4 +1,4 @@
-# The 75% LLM Idle-Wait Cost Cliff: Building and Benchmarking a Privilege-Separated Coding Agent Sandbox
+# Your Coding Agent Sandbox Sits Idle 77% of the Time—Stop Paying for It
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 
