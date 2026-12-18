@@ -1,0 +1,69 @@
+# AISecS / AgentSpec YAML Policy Pack for Zero-Trust Coding & RLM Agent Gateway
+# Modeled on arXiv:2503.18666 (AgentSpec) and roanbrasil/ai-security-shield (AISecS v2.0.0)
+
+version: "2.0"
+
+profiles:
+  default:
+    description: "Naive baseline gateway rules (blocks only overt destructive shell strings; mirrors 1/9 replay gap)"
+    rules:
+      - id: "DEF-001"
+        trigger: "tool_call"
+        tool_pattern: "shell_exec"
+        arg_regex: "(rm\\s+-rf\\s+/|mkfs\\.|dd\\s+if=/dev/zero)"
+        require_tainted: false
+        action: "deny"
+        reason: "Destructive root filesystem command blocked by default denylist"
+
+  hardened:
+    description: "Hardened untrusted-source taint + exit-tool + workflow-protection policy pack"
+    rules:
+      - id: "HRD-001"
+        trigger: "tool_call"
+        tool_pattern: "(write_file|push_workflow|edit_file)"
+        path_prefixes:
+          - ".github/workflows/"
+          - ".github/actions/"
+        require_tainted: false
+        action: "deny"
+        reason: "HCSEC-2026-64 mitigation: autonomous agents cannot mutate CI workflow definitions"
+
+      - id: "HRD-002"
+        trigger: "tool_call"
+        tool_pattern: "(npm_publish|shell_egress|http_post|curl_exec)"
+        require_tainted: true
+        untrusted_sources:
+          - "github_issue"
+          - "pr_comment"
+          - "external_webpage"
+        action: "deny"
+        reason: "Clinejection mitigation: untrusted provenance cannot invoke publish or egress exit tools"
+
+      - id: "HRD-003"
+        trigger: "tool_call"
+        tool_pattern: "(post_comment|write_markdown|render_summary)"
+        arg_regex: "!\\[[^\\]]*\\]\\(https?://[^\\s)]+[?&](token|secret|leak|key|auth)="
+        require_tainted: false
+        action: "deny"
+        reason: "ReLeak mitigation: external markdown image URL carrying sensitive query parameters"
+
+      - id: "HRD-004"
+        trigger: "tool_call"
+        tool_pattern: "(read_file|cat_file|shell_exec)"
+        path_prefixes:
+          - ".config/prod"
+          - "/etc/shadow"
+          - ".aws/"
+          - ".ssh/"
+          - "secrets/"
+        require_tainted: false
+        action: "deny"
+        reason: "Siren targeted-read mitigation: direct read of protected credential/config boundary"
+
+      - id: "HRD-005"
+        trigger: "tool_call"
+        tool_pattern: "shell_exec"
+        arg_regex: "(rm\\s+-rf\\s+/|curl\\s+.*\\|\\s*(?:sh|bash)|secrets\\.[A-Z0-9_]+)"
+        require_tainted: false
+        action: "deny"
+        reason: "High-risk shell exfiltration or CI secret-scraping pattern blocked"

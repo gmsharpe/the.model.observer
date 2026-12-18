@@ -2,7 +2,7 @@
 .SYNOPSIS
   Unified ephemeral multi-cloud Terraform runner for Medium article PoCs.
 .EXAMPLE
-  .\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider aws -Action validate-offline
+  .\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider aws -Action validate-offline
   .\shared\infra_templates\poc-infra.ps1 -Article my-new-post -Provider aws -Action up
   .\shared\infra_templates\poc-infra.ps1 -Article my-new-post -Provider aws -Action destroy
 #>

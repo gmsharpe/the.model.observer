@@ -1,0 +1,28 @@
+# Kind cluster configuration for Cilium CNI v1.20 + Hubble + Tetragon v1.8.0 + OBI v1.0.0
+# Note: Disables Kind's default kindnet CNI so Cilium owns the eBPF packet datapath cleanly.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: agent-ebpf-sandbox
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: "none"
+nodes:
+  - role: control-plane
+    extraMounts:
+      # Expose host BTF metadata and securityfs so Tetragon CO-RE and LSM probes can inspect kernel caps
+      - hostPath: /sys/kernel/btf/vmlinux
+        containerPath: /sys/kernel/btf/vmlinux
+        readOnly: true
+      - hostPath: /sys/kernel/security
+        containerPath: /sys/kernel/security
+        readOnly: true
+  - role: worker
+    labels:
+      workload-class: coding-agent-sandbox
+    extraMounts:
+      - hostPath: /sys/kernel/btf/vmlinux
+        containerPath: /sys/kernel/btf/vmlinux
+        readOnly: true
+      - hostPath: /sys/kernel/security
+        containerPath: /sys/kernel/security
+        readOnly: true

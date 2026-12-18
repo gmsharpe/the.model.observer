@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — One Byte-0 Memory Edit Raises LLM Bills 11.6x—and RLMs Invert Cost at 32K</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: One Byte-0 Memory Edit Raises LLM Bills 11.6x—and RLMs Invert Cost at 32K</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>agent-harnesses-mcp, agent-memory-finops, local-llm-economics</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/agent-memory-vs-compaction-vs-rlms/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 12</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (18)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (12)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Full Context vs. Prompt-Cache-Safe Compaction vs. Recursive Language Models (RLMs): A 60-Turn P95 Cost &amp; Memory Benchmark</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture, Verified File Map &amp; Landmines</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Across one deterministic 60-turn coding &amp; SRE incident-triage corpus (<code>32K -&gt; 128K -&gt; 256K -&gt; 512K</code> token regimes, fixed seed <code>20261216</code>) mixing <strong>24 exact-ID lookups</strong> (40-char git commit SHAs, CLI flags, CVEs, TCP ports, hex trace IDs), <strong>18 temporal state updates</strong>, and <strong>18 multi-hop aggregations</strong>, this PoC empirically exposes <strong>both production failure cliffs</strong>:</li>
+</ul>
+<ol>
+<li><strong>Cache-Busting &amp; Lossy-Extraction Cliff</strong>: Mutating byte 0 of an 18K-token system prefix (<code>Arm 2b</code>) collapses prefix hits from <code>98.33%</code> to <code>0.0%</code> (<code>59</code> invalidations), multiplying spend by <strong><code>7.33×</code></strong> on 5-min TTL (<code>$598.58 -&gt; $4,386.00/1k</code> sessions) and <strong><code>11.57×</code></strong> on 1-hr TTL (<code>$6,927.82/1k</code>). Meanwhile, write-time extraction burns <strong><code>36.45%</code></strong> of Mem0 OSS spend and <strong><code>41.73%</code></strong> of Graphiti v1.0.0rc1 spend while trailing SQLite FTS5 (<code>100.0%</code>) by <strong><code>-41.67 pp</code></strong> and <strong><code>-16.67 pp</code></strong> on exact-ID recall—even though Graphiti achieves <strong><code>100.0%</code></strong> temporal update accuracy via SQL bi-temporal edge invalidation.</li>
+<li><strong>RLM Output-Token &amp; Tail-Latency Cliff</strong>: Frontier RLM (<code>Arm 5a DockerREPL</code>, <code>57.70%</code> output-token cost share) suffers <strong>output-token cost inversion at <code>32K</code></strong> (<code>$2,093.52/1k</code> vs. Arm 1 <code>$680.81/1k</code> and Arm 2a <code>$598.99/1k</code>), exhibits a <strong><code>3.84×</code> P95/P50 tail-latency spike</strong> (<code>20,701 ms</code> vs. <code>5,398 ms</code> — cut <code>51.8%</code> to <code>9,969 ms</code> via parallel sub-calls), and overshoots an unwrapped <code>$0.50</code> <code>max_budget</code> by <strong><code>+$0.40</code> (<code>+80.0%</code>)</strong> without a mid-dispatch proxy guard. Yet above <strong><code>128K -&gt; 256K -&gt; 512K</code></strong>, RLM holds <strong><code>96.67%</code> composite / <code>100.0%</code> MultiHop</strong> while Arm 1 collapses from <code>92.78%</code> to <code>49.44%</code> (<code>$12,822.67/1k</code>), and self-hosted <code>RLM-Qwen3-8B-v0.1</code> on GCP L4 breaks even at just <strong><code>0.33 sessions/hr</code> (<code>243 sess/mo</code>)</strong>.</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [poc/app/corpus_builder.py] ──▶ [poc/data/incident_corpus_60turn.jsonl + replay_fixtures.json]
+            │
+            ▼
+  [poc/app/run_benchmark.py] ──▶ Swappable 5 Arms (+ Arm 2b Cache-Bust, 40K/80K/120K &amp; 32K..512K Sweeps)
+     ├── Arm 1  (arm1_full_context.py):        Full Append-Only Context (32K-512K + 5m/1h TTL pause)
+     ├── Arm 2a/2b (arm2_fts5_prefix.py):      Real SQLite WAL + FTS5 Tail vs. Byte-0 Prefix Mutation
+     ├── Arm 3  (arm3_anthropic_compaction.py): clear_tool_uses_20250919 + compact-2026-01-12 (40K/80K/120K)
+     ├── Arm 4a/4b (arm4_external_memory.py):  Mem0 OSS (SQLite+Cosine) &amp; Graphiti v1.0.0rc1 (Bi-Temporal SQL)
+     └── Arm 5a/5b (arm5_rlm_repl.py):         AST-Checked Python REPL (Local/Docker/SpecPTC) + vLLM Break-Even
+            │
+            ▼
+  [poc/app/guardrails.py + shared/poc_tools/cost_tracker.py]
+     (SHA-256 Prefix Audit, Tool-Pair Linter, Graphiti Guard, MidDispatchBudgetGuard, Strict Grader)
+            │
+            ▼
+  [poc/outputs/{benchmark_results.json, cost_report.json, prefix_cache_audit.json}]
+  + [assets/tables/arch_cost_comparison.json]</code></pre></div>
+<ul>
+<li><strong>Verified PoC File Map</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Source File</th><th>Role in Benchmark</th></tr></thead>
+<tbody>
+<tr><td><a href="../app/corpus_builder.py" target="_blank" rel="noopener">corpus_builder.py</a></td><td>Deterministically generates <code>incident_corpus_60turn.jsonl</code> (seed <code>20261216</code>, scalable <code>32K/128K/256K/512K</code>) with 60 ground-truth probes.</td></tr>
+<tr><td><a href="../app/pricing_and_tokens.py" target="_blank" rel="noopener">pricing_and_tokens.py</a></td><td>Real <code>tiktoken</code> (<code>cl100k_base</code>) counter, <code>0.10x/1.25x/2.0x/5.0x</code> cache/output billing, <code>CostTracker</code> factory, and vLLM prefill/decode GPU break-even math.</td></tr>
+<tr><td><a href="../app/guardrails.py" target="_blank" rel="noopener">guardrails.py</a></td><td><code>PrefixCacheAuditor</code> (SHA-256), <code>validate_tool_pairs</code>, <code>validate_graphiti_config</code>, <code>MidDispatchBudgetGuard</code>, <code>validate_final_answer</code>, and strict <code>grade_probe_answer</code>.</td></tr>
+<tr><td><a href="../app/arm1_full_context.py" target="_blank" rel="noopener">arm1_full_context.py</a></td><td>Full append-only context runner with Turn-30 &gt;5-min TTL expiration and calibrated context-rot decay.</td></tr>
+<tr><td><a href="../app/arm2_fts5_prefix.py" target="_blank" rel="noopener">arm2_fts5_prefix.py</a></td><td>Real SQLite WAL + FTS5 (<code>unicode61 tokenchars &#x27;-_./:&#x27;</code>) runner (<code>2a</code>), byte-0 mutation negative control (<code>2b</code>), and tokenizer-trap diagnostic.</td></tr>
+<tr><td><a href="../app/arm3_anthropic_compaction.py" target="_blank" rel="noopener">arm3_anthropic_compaction.py</a></td><td>Server-side <code>clear_tool_uses_20250919</code> + <code>compact-2026-01-12</code> (<code>40K/80K/120K</code>), JSONL append-only prefix check, and per-turn tool-pair verification.</td></tr>
+<tr><td><a href="../app/arm4_external_memory.py" target="_blank" rel="noopener">arm4_external_memory.py</a></td><td><code>LocalMem0VectorStore</code> (SQLite + NumPy cosine) &amp; <code>LocalGraphitiBiTemporalGraph</code> (SQLite bi-temporal edge invalidation + <code>group_ids</code> guard).</td></tr>
+<tr><td><a href="../app/arm5_rlm_repl.py" target="_blank" rel="noopener">arm5_rlm_repl.py</a></td><td>Real Python REPL <code>exec()</code> over external <code>context</code> variable (<code>LocalREPL</code>, <code>DockerREPL</code> JSON-RPC boundary, <code>Speculative PTC</code>, <code>max_budget</code> overshoot, <code>RLM-Qwen3-8B</code> vLLM).</td></tr>
+<tr><td><a href="../app/run_benchmark.py" target="_blank" rel="noopener">run_benchmark.py</a></td><td>Primary CLI entrypoint (<code>--mode replay</code> at <code>$0.00</code> and <code>--mode live-smoke --max-usd 0.50</code> with free <code>models.list()</code> pre-flight).</td></tr>
+<tr><td><a href="../app/test_benchmark_suite.py" target="_blank" rel="noopener">test_benchmark_suite.py</a></td><td>12-test offline <code>pytest</code> suite verifying every arm, failure cliff, guardrail, and cost invariant in <code>~2.5s</code>.</td></tr>
+<tr><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">aws/main.tf</a> &amp; <a href="../infra/gcp/main.tf" target="_blank" rel="noopener">gcp/main.tf</a></td><td>Offline-validated ephemeral Terraform (zero NAT, <code>force_delete = true</code> on ECR, scale-to-zero Cloud Run, gated <code>enable_gpu_vllm = false</code>).</td></tr>
+</tbody>
+</table></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>Python 3.12+</code>: Required by <code>alexzhang13/rlm==0.1.4</code> (<code>experimental_spec_ptc=True</code>) and <code>graphiti-core</code> (<code>&gt;=3.11</code>), and ships SQLite <code>3.45+</code> with FTS5 built in.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents Windows global <code>pytest11</code> plugin autoload stalls (<code>14s–55s</code> saved per run).</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Prevents HashiCorp outbound version pings during Terraform validation (set automatically by <code>poc-infra.ps1</code>).</li>
+<li><a href="../app/.env.example" target="_blank" rel="noopener"><code>.env.example</code></a> &amp; <a href="../infra/aws/terraform.tfvars.example" target="_blank" rel="noopener"><code>terraform.tfvars.example</code></a>: Zero secrets are required for <code>--mode replay</code> (<code>$0.00</code>). Only copy <code>.env.example</code> -&gt; <code>.env</code> if you explicitly opt into <code>--mode live-smoke</code>.</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  pip install -r app/requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python -m pytest app -q
+  # Expected: 12 passed in ~2.5s</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Full Suite</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmark.py --mode replay</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Emitted JSON Receipts</strong>:</li>
+</ul>
+<ol>
+<li><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a>:</li>
+</ol>
+<ul>
+<li><code>actual_live_api_spend_usd</code>: Always <code>0.0</code> in replay mode.</li>
+<li><code>headline_deltas</code>: Check <code>cache_bust_multiplier_5m_ttl</code> (<code>7.33</code>), <code>cache_bust_multiplier_1h_ttl</code> (<code>11.57</code>), <code>mem0_write_extraction_share_pct</code> (<code>36.45</code>), <code>graphiti_write_extraction_share_pct</code> (<code>41.73</code>), <code>rlm_output_cost_share_pct</code> (<code>57.7</code>), <code>rlm_p95_vs_p50_ratio</code> (<code>3.84</code>), and <code>rlm_budget_overshoot_pct</code> (<code>80.0</code>).</li>
+<li><code>compaction_threshold_sweep</code>: Compare <code>40k</code> (<code>4</code> compactions, <code>$1,574/1k</code>) vs. <code>80k</code> (<code>2</code>, <code>$1,747/1k</code>) vs. <code>120k</code> (<code>1</code>, <code>$2,014/1k</code>).</li>
+<li><code>horizon_crossover_sweep</code>: Trace <code>32k -&gt; 128k -&gt; 256k -&gt; 512k</code> to see Arm 1 decay from <code>92.78%</code> to <code>49.44%</code> while Arm 5a holds <code>96.67%</code> and crosses below Arm 1/Arm 3 on cost.</li>
+</ul>
+<ol>
+<li><a href="../outputs/prefix_cache_audit.json" target="_blank" rel="noopener">prefix_cache_audit.json</a>:</li>
+</ol>
+<ul>
+<li>Compare <code>audits.arm2a_5m</code> (<code>prefix_mutation_invalidations: 0</code>, <code>prefix_hit_turn_rate_pct: 98.33</code>) against <code>audits.arm2b_5m</code> (<code>prefix_mutation_invalidations: 59</code>, <code>first_diff_byte</code> near token 0 on every turn).</li>
+</ul>
+<ol>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">arch_cost_comparison.json</a>:</li>
+</ol>
+<ul>
+<li>Inspect <code>per_arm_unit_economics</code> (<code>per_1k_sessions_usd</code>, <code>per_100k_sessions_usd</code>, <code>per_1m_sessions_usd</code>) and <code>vllm_gpu_breakeven</code> (<code>gcp_g2_standard_4</code>: <code>0.33 sess/hr</code>, <code>aws_g5_xlarge</code>: <code>0.47 sess/hr</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Deterministic 60-Turn Corpus &amp; Strict Ground Truth</strong> (<a href="../app/corpus_builder.py" target="_blank" rel="noopener">corpus_builder.py</a> <code>L94</code>, <code>L122</code>, <code>L237</code> &amp; <a href="../app/guardrails.py" target="_blank" rel="noopener">guardrails.py</a> <code>L342</code>):</li>
+<li><code>build_corpus()</code> generates 45 operational SRE turns embedding <code>24</code> exact artifacts (<code>EXACT_ID_SPECS</code>), <code>6×3</code> temporal state updates (<code>TEMPORAL_ENTITIES</code>), and structured <code>level=ERROR</code> events, followed by 15 verification turns issuing 60 deterministic probes.</li>
+<li><em>Build Journal Story (Entry 3)</em>: Naive substring stale checking (<code>&quot;5%&quot; in &quot;25%&quot;</code>) caused a false-positive stale-leak failure on Graphiti probe <code>TMP-05</code> until <code>grade_probe_answer()</code> (<code>guardrails.py:L356</code>) was upgraded to boundary-aware regex matching.</li>
+<li><strong>Stop 2 — Cache-Safe SQLite FTS5 Tail vs. Top-of-Prompt Mutation</strong> (<a href="../app/arm2_fts5_prefix.py" target="_blank" rel="noopener">arm2_fts5_prefix.py</a> <code>L30</code>, <code>L87</code>, <code>L193</code> &amp; <a href="../app/guardrails.py" target="_blank" rel="noopener">guardrails.py</a> <code>L39</code>):</li>
+<li><code>SQLiteFTS5Ledger</code> creates a real WAL-mode SQLite FTS5 table with <code>unicode61 tokenchars &#x27;-_./:&#x27;</code>. <code>diagnose_fts5_tokenizer_trap()</code> proves default <code>unicode61</code> produces false positives on <code>--max-wal-senders</code> while tuned <code>tokenchars</code> preserves exact flags and CVEs (<code>100.0%</code> Exact-ID Recall at <code>$0.00</code> write cost).</li>
+<li><code>PrefixCacheAuditor</code> computes SHA-256 digests per turn and pinpoints the exact <code>first_diff_byte</code> where <code>Arm 2b</code> mutates token 0.</li>
+<li><strong>Stop 3 — Anthropic Compaction JSONL Prefix &amp; Ordering Landmines</strong> (<a href="../app/arm3_anthropic_compaction.py" target="_blank" rel="noopener">arm3_anthropic_compaction.py</a> <code>L27</code>, <code>L54</code>, <code>L88</code>, <code>L243</code>):</li>
+<li><em>Build Journal Stories (Entries 1 &amp; 2)</em>: Two real bugs surfaced on initial runs: (a) serializing <code>messages</code> with <code>json.dumps(messages)</code> caused the trailing <code>&quot;]&quot;</code> byte to mutate into <code>&quot;,&quot;</code> on every appended turn (<code>0.0%</code> cache hit, <code>$8,145/1k</code>) until switched to newline-delimited JSONL (<code>L27</code>); (b) running <code>_clear_old_tool_results()</code> <em>before</em> <code>_compact_history_boundary()</code> tombstoned raw <code>ARTIFACT_RECORD</code> lines before the summarizer saw them (<code>4.2%</code> ExactID) until reordered (<code>L273</code>). <code>validate_tool_pairs()</code> (<code>guardrails.py:L191</code>) enforces <code>0</code> pairing violations on every turn.</li>
+<li><strong>Stop 4 — External Memory Write-Time Metering &amp; Bi-Temporal Edge Invalidation</strong> (<a href="../app/arm4_external_memory.py" target="_blank" rel="noopener">arm4_external_memory.py</a> <code>L44</code>, <code>L101</code>, <code>L260</code>, <code>L464</code>):</li>
+<li><code>LocalMem0VectorStore</code> runs real SQLite + NumPy cosine search (<code>dim=1024</code>, stopword-filtered) while metering <code>36.45%</code> hidden write-time extraction spend.</li>
+<li><code>LocalGraphitiBiTemporalGraph</code> enforces <code>validate_graphiti_config()</code> (<code>group_ids</code> + Python <code>&gt;=3.11</code> + <code>graphiti.edges</code> namespace) and executes real SQL <code>UPDATE edges SET invalid_at_turn = ?</code> on superseded states—delivering <code>100.0%</code> temporal accuracy while exposing <code>41.73%</code> write-time graph construction spend.</li>
+<li><strong>Stop 5 — Real Python REPL RLM Execution, Proxy Isolation &amp; Mid-Dispatch Budget Breaker</strong> (<a href="../app/arm5_rlm_repl.py" target="_blank" rel="noopener">arm5_rlm_repl.py</a> <code>L52</code>, <code>L76</code>, <code>L190</code>, <code>L473</code>):</li>
+<li><code>run_arm5a_frontier_rlm()</code> stores the entire 60-turn history in an external Python variable <code>context</code> and runs AST-checked <code>exec()</code> blocks calling <code>llm_query()</code>. <code>serialize_docker_proxy_payload()</code> verifies non-JSON-serializable callables fail closed at the <code>DockerREPL</code> boundary.</li>
+<li><code>run_budget_overshoot_experiment()</code> (<code>L76</code>) reproduces <code>rlms==0.1.4</code>&#x27;s <code>+$0.40</code> (<code>+80%</code>) iteration-boundary overshoot on a <code>$0.50</code> cap versus <code>$0.00</code> overshoot with <code>MidDispatchBudgetGuard</code> (<code>guardrails.py:L293</code>).</li>
+<li><em>Build Journal Story (Entry 5)</em>: Separating vLLM prefill (<code>4,200 tok/s</code> L4) from batched decode (<code>410 tok/s</code> L4) in <a href="../app/pricing_and_tokens.py" target="_blank" rel="noopener">pricing_and_tokens.py</a> corrected <code>RLM-Qwen3-8B-v0.1</code> capacity from a broken 2.2 GPU-hr estimate to <code>6.83</code> safe sessions/hr (<code>$159.48/1k</code> at 65% util).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Optional Live Track &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry (Stage 4 <code>/article-assets</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Output -&gt; Generator -&gt; Rendered Visual Map (18 Verified Assets)</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>:---</th><th>:---</th><th>:---</th><th>:---</th></tr></thead>
+<tbody>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a></td><td><code>render_hero_cover_png()</code></td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">hero_cover.png</a> (<code>486.7 KB</code>, 16:9 non-AI)</td><td><em>Opening Hero Cover (Byte-0 Cliff vs. RLM Inversion)</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a></td><td><code>build_blueprint_specs()</code> -&gt; <code>render_blueprint.py</code></td><td><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">poc_setup_overview.png</a></td><td><em>Opening PoC Setup &amp; Duplication Cost Blueprint</em></td></tr>
+<tr><td><a href="../outputs/prefix_cache_audit.json" target="_blank" rel="noopener">prefix_cache_audit.json</a> &amp; the companion engineering notes</td><td><code>render_scenario_graphics()</code></td><td><a href="./assets/diagrams/scenario_byte0_cache_cliff.png" target="_blank" rel="noopener">scenario_byte0_cache_cliff.png</a></td><td><em>Cliff 1: Byte-0 Prefix Invalidation &amp; JSONL Trap</em></td></tr>
+<tr><td>Live <code>python app/run_benchmark.py --mode replay</code> stdout</td><td><code>render_live_terminal_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_byte0_cache_audit.png" target="_blank" rel="noopener">poc_byte0_cache_audit.png</a> (<code>226.6 KB</code>)</td><td><em>Cliff 1: Live Byte-0 Cache Cliff Stdout Receipt (Figure 6)</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a></td><td><code>render_scenario_graphics()</code></td><td><a href="./assets/diagrams/scenario_lossless_vs_lossy_memory.png" target="_blank" rel="noopener">scenario_lossless_vs_lossy_memory.png</a></td><td><em>Lossless FTS5 vs. Mem0 &amp; Graphiti Write-Time Tax</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a></td><td><code>render_scenario_graphics()</code></td><td><a href="./assets/diagrams/scenario_rlm_inversion_and_crossover.png" target="_blank" rel="noopener">scenario_rlm_inversion_and_crossover.png</a></td><td><em>Cliff 2: RLM 32K Inversion, P95 Fix, Budget Guard &amp; 512K Crossover</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a></td><td><code>build_animation_spec()</code> -&gt; <code>render_animation.py</code></td><td><a href="./assets/animations/prefix_cache_vs_rlm_repl.gif" target="_blank" rel="noopener">prefix_cache_vs_rlm_repl.gif</a> (<code>463.7 KB</code>, 4-step Manim-dark)</td><td><em>Animated Concept Walkthrough: Cache-Safe Tail vs. RLM REPL (Figure 3)</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> (<code>horizon_crossover_sweep</code>)</td><td><code>build_crossover_animation_spec()</code> -&gt; <code>render_animation.py</code></td><td><a href="./assets/animations/rlm_32k_vs_512k_crossover.gif" target="_blank" rel="noopener">rlm_32k_vs_512k_crossover.gif</a> (<code>395.0 KB</code>, 4-step editorial-light)</td><td><em>Cliff 2: Animated 32K → 512K RLM Cost Inversion &amp; Crossover (Figure 11)</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a></td><td><code>build_equation_spec()</code> -&gt; <code>render_equation.py</code></td><td><a href="./assets/equations/long_horizon_cache_rlm_eq.png" target="_blank" rel="noopener">long_horizon_cache_rlm_eq.png</a></td><td><em>First-Principles Cost Math: KV-Cache vs. RLM Output Multiplier</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> (<code>cumulative_trajectory</code>)</td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code> (<code>line</code>)</td><td><a href="./assets/charts/cache_cliff_trajectory.png" target="_blank" rel="noopener">cache_cliff_trajectory.png</a></td><td><em>Turn 1–60 Cumulative Spend &amp; Turn-30 TTL Step</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> (<code>horizon_crossover_sweep</code>)</td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code> (<code>grouped_bar</code>)</td><td><a href="./assets/charts/horizon_crossover_accuracy_cost.png" target="_blank" rel="noopener">horizon_crossover_accuracy_cost.png</a></td><td><em>32K -&gt; 512K Context-Rot Decay vs. RLM Crossover</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> (<code>rlm_runtime_ablations</code>)</td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code> (<code>dumbbell</code>)</td><td><a href="./assets/charts/p50_vs_p95_latency_dumbbell.png" target="_blank" rel="noopener">p50_vs_p95_latency_dumbbell.png</a></td><td><em>P50 vs. P95 Latency Tail &amp; Parallel Fan-Out Ablation</em></td></tr>
+<tr><td>Live <code>MidDispatchBudgetGuard</code> + <code>run_budget_overshoot_experiment()</code> stdout</td><td><code>render_live_terminal_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_rlm_budget_guard_trip.png" target="_blank" rel="noopener">poc_rlm_budget_guard_trip.png</a> (<code>175.3 KB</code>)</td><td><em>Cliff 2: Live MidDispatchBudgetGuard Circuit-Breaker Trip (Figure 14)</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">benchmark_summary.png</a></td><td><em>Master 5-Architecture Benchmark Results Matrix</em></td></tr>
+<tr><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> &amp; <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">cost_breakdown.png</a></td><td><em>Unit Economics Receipt (1 -&gt; 1M Sessions &amp; Hidden Costs)</em></td></tr>
+<tr><td><a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">arch_cost_comparison.json</a></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a></td><td><em>Serverless Frontier API vs. AWS A10G &amp; GCP L4 vLLM Break-Even</em></td></tr>
+<tr><td>Live <code>pytest app/test_benchmark_suite.py -v</code> + AWS/GCP <code>terraform validate</code></td><td><code>render_live_terminal_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_memory_pytest_receipt.png" target="_blank" rel="noopener">poc_memory_pytest_receipt.png</a> (<code>201.0 KB</code>)</td><td><em>Self-Hosted vLLM &amp; $0.00 Offline Verification Receipt (Figure 16)</em></td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> &amp; the companion engineering notes</td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">when_not_to_use_matrix.png</a></td><td><em>When Simpler Wins (And When Not to Use This) — Figure 17</em></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Stage 5 (<code>/article-write</code>) PoC Code Seam &amp; Visual -&gt; the companion article Map</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>PoC Code Seam (<code>../app/</code>)</th><th>Exact Lines</th><th>Mapped Section in [the companion article](the companion article)</th><th>Paired Visual(s)</th></tr></thead>
+<tbody>
+<tr><td><a href="../app/arm2_fts5_prefix.py" target="_blank" rel="noopener">arm2_fts5_prefix.py</a> (<code>SQLiteFTS5Ledger</code>)</td><td><code>L30-L56</code></td><td><em>Cliff 1: The Byte-0 KV-Cache Trap and Compaction Ordering Landmines</em></td><td><code>Figure 5</code> (<code>scenario_byte0_cache_cliff.png</code>), <code>Figure 6</code> (<code>poc_byte0_cache_audit.png</code>), <code>Figure 7</code> (<code>cache_cliff_trajectory.png</code>)</td></tr>
+<tr><td><a href="../app/arm3_anthropic_compaction.py" target="_blank" rel="noopener">arm3_anthropic_compaction.py</a> (<code>_compact_history_boundary</code>)</td><td><code>L88-L115</code></td><td><em>Cliff 1: The Byte-0 KV-Cache Trap and Compaction Ordering Landmines</em></td><td><code>Figure 7</code> (<code>cache_cliff_trajectory.png</code>) + Build Journal Entries 1–2</td></tr>
+<tr><td><a href="../app/arm4_external_memory.py" target="_blank" rel="noopener">arm4_external_memory.py</a> (<code>upsert_bitemporal_edge</code>)</td><td><code>L137-L167</code></td><td><em>External Memory Layers: The Hidden 40% Write-Time Extraction Tax</em></td><td><code>Figure 8</code> (<code>scenario_lossless_vs_lossy_memory.png</code>), <code>Figure 9</code> (<code>cost_breakdown.png</code>)</td></tr>
+<tr><td><a href="../app/guardrails.py" target="_blank" rel="noopener">guardrails.py</a> (<code>MidDispatchBudgetGuard</code>)</td><td><code>L292-L321</code></td><td><em>Cliff 2: RLM Output-Token Inversion at 32K, P95 Tail Spikes &amp; the 512K Crossover</em></td><td><code>Figure 10</code>, <code>Figure 11</code> (<code>rlm_32k_vs_512k_crossover.gif</code>), <code>Figure 12</code>, <code>Figure 13</code>, <code>Figure 14</code> (<code>poc_rlm_budget_guard_trip.png</code>)</td></tr>
+<tr><td><a href="../app/pricing_and_tokens.py" target="_blank" rel="noopener">pricing_and_tokens.py</a> (<code>compute_vllm_breakeven</code>)</td><td><code>L150-L185</code></td><td><em>Self-Hosted <code>RLM-Qwen3-8B-v0.1</code> on vLLM: Breaking Even at 243 Sessions/Month</em></td><td><code>Figure 15</code> (<code>arch_cost_comparison.png</code>), <code>Figure 16</code> (<code>poc_memory_pytest_receipt.png</code>), <code>Figure 17</code> (<code>when_not_to_use_matrix.png</code>)</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Optional Live API Smoke (<code>&lt;$0.50</code>) &amp; Verified <code>$0.00</code> Cloud Teardown</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  # Optional live 3-call prefix-cache smoke test (requires ANTHROPIC_API_KEY; free models.list() runs first)
+  python app/run_benchmark.py --mode live-smoke --max-usd 0.50
+
+  # Offline Terraform validation (already verified PASS for both aws &amp; gcp)
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article agent-memory-vs-compaction-vs-rlms -Provider aws -Action validate-offline
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article agent-memory-vs-compaction-vs-rlms -Provider gcp -Action validate-offline
+
+  # Mandatory teardown back to $0.00 after any optional live cloud apply
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article agent-memory-vs-compaction-vs-rlms -Provider aws -Action destroy
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article agent-memory-vs-compaction-vs-rlms -Provider gcp -Action destroy</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/prefix_cache_vs_rlm_repl.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/prefix_cache_vs_rlm_repl.gif" alt="prefix_cache_vs_rlm_repl.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>prefix_cache_vs_rlm_repl.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/rlm_32k_vs_512k_crossover.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/rlm_32k_vs_512k_crossover.gif" alt="rlm_32k_vs_512k_crossover.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>rlm_32k_vs_512k_crossover.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/long_horizon_cache_rlm_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/long_horizon_cache_rlm_eq.png" alt="long_horizon_cache_rlm_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>long_horizon_cache_rlm_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_byte0_cache_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_byte0_cache_cliff.png" alt="scenario_byte0_cache_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_byte0_cache_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_lossless_vs_lossy_memory.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_lossless_vs_lossy_memory.png" alt="scenario_lossless_vs_lossy_memory.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_lossless_vs_lossy_memory.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_rlm_inversion_and_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_rlm_inversion_and_crossover.png" alt="scenario_rlm_inversion_and_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_rlm_inversion_and_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cache_cliff_trajectory.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cache_cliff_trajectory.png" alt="cache_cliff_trajectory.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cache_cliff_trajectory.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/horizon_crossover_accuracy_cost.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/horizon_crossover_accuracy_cost.png" alt="horizon_crossover_accuracy_cost.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>horizon_crossover_accuracy_cost.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/p50_vs_p95_latency_dumbbell.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/p50_vs_p95_latency_dumbbell.png" alt="p50_vs_p95_latency_dumbbell.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>p50_vs_p95_latency_dumbbell.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_byte0_cache_audit.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_byte0_cache_audit.png" alt="poc_byte0_cache_audit.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_byte0_cache_audit.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_memory_pytest_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_memory_pytest_receipt.png" alt="poc_memory_pytest_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_memory_pytest_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_rlm_budget_guard_trip.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_rlm_budget_guard_trip.png" alt="poc_rlm_budget_guard_trip.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_rlm_budget_guard_trip.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Full Context vs. Prompt-Cache-Safe Compaction vs. Recursive Language Models (RLMs): A 60-Turn P95 Cost &amp; Memory Benchmark</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Context Rot &amp; KV Prefix Caching] ──▶ [2. Lossless Lexical vs. Lossy Memory Layers] ──▶ [3. Server-Side Compaction Boundaries]
+                                                                                                         │
+                                                                                                         ▼
+[6. Production Decision Matrix &amp; Guardrails] ◀── [5. RLM Sandbox &amp; vLLM GPU Economics] ◀── [4. RLM REPLs &amp; Output-Token Inversion]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source File &amp; Line</th><th>Measured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td><strong>Deterministic 60-Turn Corpus &amp; Ground-Truth Probes</strong></td><td><a href="../app/corpus_builder.py" target="_blank" rel="noopener">corpus_builder.py</a> (<code>L94</code>, <code>L122</code>, <code>L237</code>)</td><td><a href="../data/incident_corpus_60turn.jsonl" target="_blank" rel="noopener">incident_corpus_60turn.jsonl</a> (<code>60</code> turns, <code>60</code> probes)</td></tr>
+<tr><td><strong>Prefix Byte-Diff &amp; Cache-Safe FTS5 Tail Retrieval</strong></td><td><a href="../app/arm2_fts5_prefix.py" target="_blank" rel="noopener">arm2_fts5_prefix.py</a> (<code>L30</code>, <code>L87</code>, <code>L193</code>)</td><td><a href="../outputs/prefix_cache_audit.json" target="_blank" rel="noopener">prefix_cache_audit.json</a> (<code>7.33×</code> / <code>11.57×</code> cliff)</td></tr>
+<tr><td><strong>Server-Side Tool Clearing &amp; Compaction Pairing</strong></td><td><a href="../app/arm3_anthropic_compaction.py" target="_blank" rel="noopener">arm3_anthropic_compaction.py</a> (<code>L27</code>, <code>L54</code>, <code>L88</code>)</td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> (<code>40K/80K/120K</code>, <code>0</code> pair errors)</td></tr>
+<tr><td><strong>Mem0 OSS &amp; Graphiti Bi-Temporal Write/Read Metering</strong></td><td><a href="../app/arm4_external_memory.py" target="_blank" rel="noopener">arm4_external_memory.py</a> (<code>L44</code>, <code>L101</code>, <code>L260</code>, <code>L464</code>)</td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> (<code>36.45%</code> &amp; <code>41.73%</code> write tax)</td></tr>
+<tr><td><strong>RLM <code>LocalREPL</code>/<code>DockerREPL</code> + Mid-Dispatch Budget Guard</strong></td><td><a href="../app/arm5_rlm_repl.py" target="_blank" rel="noopener">arm5_rlm_repl.py</a> (<code>L52</code>, <code>L76</code>, <code>L190</code>)</td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a> (<code>57.7%</code> output share, <code>80%</code> overshoot)</td></tr>
+<tr><td><strong>Cross-Cloud AWS/GCP vLLM Break-Even Modeling</strong></td><td><a href="../app/run_benchmark.py" target="_blank" rel="noopener">run_benchmark.py</a> (<code>L182</code>) &amp; <a href="../app/pricing_and_tokens.py" target="_blank" rel="noopener">pricing_and_tokens.py</a> (<code>L150</code>)</td><td><a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">arch_cost_comparison.json</a> (<code>0.33</code> L4 / <code>0.47</code> A10G sess/hr)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: The KV-Cache Prefix Invalidation Cliff (<code>0.10x</code> Read vs. <code>1.25x</code>/<code>2.0x</code> Write)</h2>
+<ul>
+<li><strong>Audience &amp; Cluster</strong>: <code>reach: broad-swe</code>, <code>series_cluster: agent-harnesses-mcp</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Transformer prefill computes key (<code>K</code>) and value (<code>V</code>) attention tensors sequentially from token <code>0</code> to token <code>N</code>. Because attention is causal, changing even <strong>one byte</strong> at token <code>k</code> alters the KV state for every token <code>&gt;= k</code>.</li>
+<li>Provider prompt caching (Anthropic <code>cache_control</code>, OpenAI automatic prefix caching, vLLM Prefix Caching) hashes prefix token blocks to reuse KV tensors at a <code>90%</code> discount (<code>0.10x</code> read vs. <code>1.0x</code> uncached input).</li>
+<li>On Anthropic, creating a new cache entry costs <code>1.25x</code> (5-minute TTL) or <code>2.0x</code> (1-hour TTL). If an agent mutates a dynamic memory block inside the system prompt at token <code>0</code> (or injects a live timestamp on every turn), every single turn misses the cache and pays <code>1.25x</code>–<code>2.0x</code> on the entire prompt history—a <code>12.5x–20x</code> per-token jump over cached reads.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Injecting retrieved memories into the system prompt keeps the model focused.&quot;</em> — Doing so at token <code>0</code> destroys byte-identical prefix matching for all downstream tool schemas and conversation history.</li>
+<li><em>&quot;5-minute TTL is always enough for coding agents.&quot;</em> — Long CI builds, Docker pulls, or human approval pauses frequently exceed 5 minutes, silently expiring the <code>1.25x</code> cache unless refreshed or upgraded to <code>2.0x</code> 1-hr TTL.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Cache-Safe Pattern</strong>: Freeze <code>[System Prompt + Tool Schemas + Static Repo Rules]</code> byte-for-byte; append dynamic timestamps, retrieved FTS5 snippets, and memory updates strictly to the <strong>tail</strong> (current user/tool turn).</li>
+<li><strong>Trade-Off</strong>: Append-only prefixes preserve <code>&gt;85%</code> cache hits early on, but eventually collide with context rot and total context limits—requiring deliberate compaction boundaries (Topic 3).</li>
+<li><strong>Theory vs. Measured PoC Reality</strong>: On our 60-turn corpus (<a href="../outputs/prefix_cache_audit.json" target="_blank" rel="noopener">prefix_cache_audit.json</a>), <code>Arm 2a</code> holds <strong><code>98.33%</code></strong> prefix hits at <strong><code>$598.58/1k</code></strong> sessions, whereas mutating byte 0 (<code>Arm 2b</code>) causes <strong><code>59</code></strong> invalidations (<code>0.0%</code> hit rate) and spikes cost to <strong><code>$4,386.00/1k</code></strong> (<code>7.33×</code> on 5-min TTL) and <strong><code>$6,927.82/1k</code></strong> (<code>11.57×</code> on 1-hr TTL). Even serializing an append-only message list with <code>json.dumps(messages)</code> broke Arm 3 caching (<code>0.0%</code> hits) because the trailing <code>&quot;]&quot;</code> byte mutated to <code>&quot;,&quot;</code> on append!</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/scenario_byte0_cache_cliff.png" target="_blank" rel="noopener">Byte-0 Cache Cliff Scenario</a> | <a href="./assets/charts/cache_cliff_trajectory.png" target="_blank" rel="noopener">Turn 1–60 Cumulative Spend Curve</a> | <a href="./assets/animations/prefix_cache_vs_rlm_repl.gif" target="_blank" rel="noopener">Animated Prefix vs. RLM Walkthrough</a> | <a href="./assets/equations/long_horizon_cache_rlm_eq.png" target="_blank" rel="noopener">Cost Math Equation Card</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Causal attention means every KV tensor depends on all preceding tokens, so mutating a single byte near token <code>0</code> invalidates the entire cached prefix downstream. Keeping static instructions frozen at the top and appending retrieved memory at the tail preserves <code>0.10x</code> cache reads instead of triggering <code>1.25x</code>/<code>2.0x</code> cache-write re-bills every turn.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Lossless Lexical Logs (SQLite FTS5) vs. Lossy Write-Time Memory Layers (Mem0 &amp; Graphiti)</h2>
+<ul>
+<li><strong>Audience &amp; Cluster</strong>: <code>reach: broad-swe</code>, <code>series_cluster: agent-memory-finops</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>SQLite FTS5</strong> writes raw event text verbatim into an embedded inverted index (<code>CREATE VIRTUAL TABLE ... USING fts5(...)</code>) with zero LLM calls at write time. Configuring <code>unicode61 tokenchars &#x27;-_./:&#x27;</code> preserves exact commit SHAs, CLI flags (<code>--max-wal-senders</code>), and CVE IDs as single searchable tokens ranked via <code>bm25()</code>.</li>
+<li><strong>Mem0 OSS</strong> intercepts conversation turns on <code>.add()</code>, runs an extraction LLM call to summarize candidate facts, compares them against existing vector embeddings (e.g., Qdrant), and updates or deduplicates the store.</li>
+<li><strong>Graphiti/Zep (<code>v1.0.0rc1</code>)</strong> runs episodic LLM entity/relationship extraction into a <strong>bi-temporal knowledge graph</strong> (Neo4j/FalkorDB/Neptune) scoped by <code>group_ids</code>, recording both <em>valid time</em> (<code>t_valid</code> -&gt; <code>t_invalid</code>) and <em>ingestion time</em> so superseded facts are edge-invalidated rather than overwritten.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Mem0/Zep cut token costs by 90% with no hidden bill.&quot;</em> — Vendor headline numbers measure <em>retrieval-side</em> tokens (<code>~1.6K</code> Zep / <code>~6.8K</code> Mem0) while omitting <em>write-time</em> LLM extraction + embedding tokens incurred on every ingested turn.</li>
+<li><em>&quot;Semantic vector/graph memory strictly supersedes keyword search.&quot;</em> — Lossy summarization systematically drops or corrupts high-entropy exact identifiers (40-char git SHAs, port numbers, error codes) where SQLite FTS5 retains near-100% fidelity.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Where FTS5 wins</strong>: Exact-ID lookup, <code>$0</code> write cost, sub-5ms local latency, zero external database ops.</li>
+<li><strong>Where Graphiti/Zep wins</strong>: Superseding temporal contradictions (&quot;we moved failover from <code>us-east-1</code> to <code>eu-west-1</code> at Turn 34&quot;) where raw FTS5 returns both old and new records with similar BM25 scores.</li>
+<li><strong>Engineering Synthesis</strong>: High-reliability agents pair a <strong>lossless raw-ID FTS5/Postgres ledger</strong> with a <strong>temporal validity layer</strong> rather than choosing only one.</li>
+<li><strong>Theory vs. Measured PoC Reality</strong>: In <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a>, SQLite FTS5 (<code>Arm 2a</code>) achieves <strong><code>100.0%</code></strong> Exact-ID Recall at <code>$0.00</code> write cost, whereas <code>Mem0 OSS</code> (<code>Arm 4a</code>) drops to <strong><code>58.33%</code></strong> (<code>-41.67 pp</code>, burning <strong><code>36.45%</code></strong> of its <code>$565.68/1k</code> bill on write-time extraction) and <code>Graphiti v1.0.0rc1</code> (<code>Arm 4b</code>) scores <strong><code>83.33%</code></strong> Exact-ID (<code>-16.67 pp</code>, <strong><code>41.73%</code></strong> write-time graph cost on <code>$703.36/1k</code>) while nailing <strong><code>100.0%</code></strong> Temporal Update Accuracy via 12 real SQL edge invalidations.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/scenario_lossless_vs_lossy_memory.png" target="_blank" rel="noopener">Lossless FTS5 vs. Lossy Memory Scenario</a> | <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">Master Benchmark Summary Table</a> | <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">Unit Economics Cost Breakdown</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Write-time LLM memory layers (Mem0, Graphiti) trade extra ingestion tokens and exact-identifier fidelity for compact semantic and temporal reasoning over evolving facts. Conversely, SQLite FTS5 preserves exact commit hashes and CLI flags at <code>$0</code> write cost, but needs a temporal layer or recency filter to resolve superseded state changes.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Server-Side Context Editing (<code>clear_tool_uses</code>) &amp; Boundary Compaction (<code>compact-2026-01-12</code>)</h2>
+<ul>
+<li><strong>Audience &amp; Cluster</strong>: <code>reach: ai-specialist</code>, <code>series_cluster: agent-harnesses-mcp</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Rather than waiting for context overflow or running ad-hoc client summarization every turn, Anthropic&#x27;s server-side primitives operate in two tiers:</li>
+</ul>
+<ol>
+<li><strong><code>clear_tool_uses_20250919</code></strong> (<code>context-management-2025-06-27</code>): Strips bulky historical tool outputs (e.g., 10KB stack traces or <code>git diff</code> dumps) while leaving lightweight placeholders and preserving valid <code>tool_use</code>/<code>tool_result</code> message pairing.</li>
+<li><strong><code>compact-2026-01-12</code></strong>: Fires only when prompt tokens cross an explicit threshold (e.g., <code>80K</code> or <code>120K</code>), emitting a typed compaction summary block that resets the active prefix boundary once rather than mutating the prefix every turn.</li>
+</ol>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;More frequent compaction always saves money.&quot;</em> — Compacting every 5 turns destroys KV-cache amortization because each compaction shifts the prefix boundary and triggers a fresh <code>1.25x</code>/<code>2.0x</code> cache write.</li>
+<li><em>&quot;Clearing tool outputs is safe to do blindly on the client.&quot;</em> — Dropping a <code>tool_use</code> without its paired <code>tool_result</code> (or vice versa) causes immediate API schema rejections or hallucinated tool state.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Amortization Rule</strong>: Compaction only pays for itself when the prefix stays stable long enough after a reset for <code>0.10x</code> reads to repay the <code>1.25x</code> write penalty.</li>
+<li><strong>Lossy Boundary Risk</strong>: Any unreferenced commit hash or CLI flag sitting strictly before a compaction boundary is vulnerable to summary omission unless persisted in an external FTS5/file ledger.</li>
+<li><strong>Theory vs. Measured PoC Reality</strong>: Sweeping <code>40K / 80K / 120K</code> thresholds at 128K (<a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a>) fires <code>4 / 2 / 1</code> compactions (<code>91.67% / 95.0% / 96.67%</code> cache hits, <code>$1,574 / $1,747 / $2,014</code> per 1k sessions, <code>0</code> tool-pair violations). Ordering matters critically: clearing tool outputs <em>before</em> running the compaction summarizer cratered Exact-ID Recall to <code>4.2%</code> in our build journal until reversed (<code>62.5%–70.8%</code>).</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Overview Blueprint</a> | <a href="./assets/charts/cache_cliff_trajectory.png" target="_blank" rel="noopener">Turn 1–60 Cumulative Spend Curve</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Server-side tool clearing and spaced boundary compaction trim context bloat without breaking prefix caching on every turn, provided compaction triggers are spaced wide enough to amortize each <code>1.25x</code> cache re-write. Because compaction summaries remain lossy, critical exact identifiers must still be backed by an immutable external store.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Recursive Language Models (RLMs), Output-Token Cost Inversion &amp; P95 Tail Latency</h2>
+<ul>
+<li><strong>Audience &amp; Cluster</strong>: <code>reach: ai-specialist</code>, <code>series_cluster: agent-memory-finops</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>In MIT CSAIL&#x27;s RLM architecture (<code>alexzhang13/rlm==0.1.4</code>), the massive prompt (<code>P</code>, e.g., 512K–10M tokens) is <strong>never stuffed directly into the root LLM&#x27;s context window</strong>. Instead, <code>P</code> is loaded into a Python REPL variable (<code>context</code>), and the root LM sees only short metadata plus a system prompt teaching it to inspect slices (<code>context[:2000]</code>), run regex/Python filters, and invoke recursive <code>llm_query(sub_prompt)</code> calls (<code>max_depth &gt;= 1</code>) before emitting <code>FINAL(answer)</code>.</li>
+<li>Because the root LM inspects only compact programmatic views, it avoids transformer attention dilution (&quot;context rot&quot;) and excels at OOLONG-Pairs (<code>58.00%</code> vs. <code>&lt;0.1%</code>) and BrowseComp-Plus (<code>91.33%</code>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;RLMs are always cheaper because they read fewer input tokens.&quot;</em> — <strong>Output-token cost inversion</strong> (demonstrated in LangChain&#x27;s 128K AgNews test): LLM output tokens typically bill at <code>3x–5x</code> uncached input and <code>30x–50x</code> cached input! Writing multi-iteration Python code + recursive sub-call responses can cost <em>more</em> dollars at 64K–128K than reading a <code>0.10x</code> cached full context.</li>
+<li><em>&quot;Median (<code>P50</code>) latency tells the story.&quot;</em> — MIT Appendix B (Figs. 11–13) shows severe <strong>P95 tail-latency spikes</strong> whenever a trajectory decomposes into dozens of synchronous sequential <code>llm_query()</code> loops instead of batched/parallel sub-calls.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Premature <code>FINAL()</code> Exits</strong>: Frontier and reasoning models sometimes emit <code>FINAL(&quot;Plan: inspect turns 1-20...&quot;)</code> prematurely or exhaust <code>max_output_tokens</code> mid-thinking.</li>
+<li><strong>Iteration-Boundary <code>max_budget</code> Lag</strong>: <code>rlms==0.1.4</code> evaluates <code>max_budget</code> and <code>max_timeout</code> only <em>between</em> outer REPL iterations—a single iteration spawning 25 <code>llm_query()</code> calls can overshoot the cap before the check fires.</li>
+<li><strong><code>Speculative PTC</code> (<code>experimental_spec_ptc=True</code>)</strong>: Reduces latency via speculative execution (Python 3.12+ <code>local</code> REPL only), but discarded speculative sub-calls still bill tokens.</li>
+<li><strong>Theory vs. Measured PoC Reality</strong>: At <code>32K</code>, <code>Arm 5a DockerREPL</code> costs <strong><code>$2,093.52/1k</code></strong> (<code>58.11%</code> output share) vs. <code>Arm 1</code> <code>$680.81/1k</code> (<code>3.07×</code> output-token cost inversion!). At <code>256K–512K</code>, it holds <strong><code>96.67%</code></strong> composite (<code>100.0%</code> MultiHop) at <code>$2,333–$2,790/1k</code> while Arm 1 collapses to <code>49.44%</code> at <code>$12,823/1k</code>. Parallel sub-calls cut P95 from <strong><code>20,701 ms</code> to <code>9,969 ms</code></strong> (<code>-51.8%</code>); <code>Speculative PTC</code> adds <strong><code>+$103.11/1k</code></strong> discard waste; unwrapped <code>max_budget=$0.50</code> overshoots by <strong><code>+$0.40</code> (<code>+80%</code>)</strong> vs. <strong><code>$0.00</code></strong> with <code>MidDispatchBudgetGuard</code>.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/scenario_rlm_inversion_and_crossover.png" target="_blank" rel="noopener">RLM Inversion &amp; 512K Crossover Scenario</a> | <a href="./assets/charts/horizon_crossover_accuracy_cost.png" target="_blank" rel="noopener">32K–512K Accuracy &amp; Cost Crossover Chart</a> | <a href="./assets/charts/p50_vs_p95_latency_dumbbell.png" target="_blank" rel="noopener">P50 vs. P95 Latency Dumbbell</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>RLMs defeat context rot on massive multi-hop workloads by offloading the prompt into a Python REPL variable and programmatically recursing over filtered slices. However, because generated code and recursive sub-calls bill at 3x–5x output-token rates and often execute sequentially, RLMs can cost more and spike P95 latency at 64K–128K horizons compared to cache-safe retrieval.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 5: Sandbox Isolation (<code>LocalREPL</code> vs. <code>DockerREPL</code>) &amp; Self-Hosted <code>RLM-Qwen3-8B-v0.1</code> vLLM Economics</h2>
+<ul>
+<li><strong>Audience &amp; Cluster</strong>: <code>reach: broad-swe</code>, <code>series_cluster: local-llm-economics</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Execution Isolation</strong>: <code>LocalREPL</code> calls Python <code>exec()</code> in the host process (and <code>Prime Agent</code> runs IPython workers with full user OS permissions). <code>DockerREPL</code> isolates code execution inside a container and bridges <code>llm_query()</code> calls back through a host HTTP proxy—adding container startup + JSON serialization overhead and preventing raw host Python callables from crossing the boundary.</li>
+<li><strong>Self-Hosted Open-Weights RLM</strong>: <code>mit-oasys/rlm-qwen3-8b-v0.1</code> is post-trained specifically on 1,000 filtered RLM trajectories (<code>+28.3%</code> median gain over base Qwen3-8B) and served via <code>vllm serve</code> (<code>/v1/chat/completions</code>) on a single 24GB GPU (AWS <code>g5.xlarge</code> A10G or GCP <code>g2-standard-4</code> L4, <code>~$0.80–$1.20/hr</code>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Self-hosting an 8B RLM is always cheaper than frontier APIs.&quot;</em> — Fixed hourly GPU rent dominates at low QPS; a GPU sitting idle 95% of the day costs far more per session than serverless frontier API calls until utilization crosses a concrete sessions/hour break-even threshold.</li>
+<li><em>&quot;You can swap any custom prompt onto <code>RLM-Qwen3-8B-v0.1</code>.&quot;</em> — The checkpoint is tightly coupled to its trained MIT RLM system prompt and REPL formatting; drifting from that scaffold degrades accuracy.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>AWS vs. GCP Ephemeral GPU Math</strong>: Ephemeral Terraform spin-up + immediate teardown (<code>poc-infra.ps1 -Action destroy</code>) keeps batch/benchmark GPU spend under <code>$1–$2</code> while verifying exact break-even throughput curves for production capacity planning.</li>
+<li><strong>Theory vs. Measured PoC Reality</strong>: Modeling separate vLLM prefill (<code>4,200 tok/s</code> L4 / <code>5,800 tok/s</code> A10G) and PagedAttention batched decode (<code>410 tok/s</code> L4 / <code>540 tok/s</code> A10G) yields <code>6.83</code> safe sessions/hr on GCP <code>g2-standard-4</code> (<code>$159.48/1k</code> at 65% util; break-even <strong><code>0.33 sess/hr</code> / <code>243 sess/mo</code></strong>) and <code>9.12</code> safe sessions/hr on AWS <code>g5.xlarge</code> (break-even <strong><code>0.47 sess/hr</code> / <code>345 sess/mo</code></strong>). Drifting from the canonical <code>RLM-Qwen3-8B-v0.1</code> REPL scaffold drops composite accuracy by <strong><code>14.5 pp</code></strong> (<code>92.88% -&gt; 78.38%</code>).</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">Serverless API vs. Self-Hosted vLLM GPUs Table</a> | <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">Hero Cover Summary</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Default RLM REPLs (<code>LocalREPL</code>, Prime Agent) execute generated code with host OS privileges, so production workloads require container or microVM isolation (<code>DockerREPL</code>/Modal/E2B) despite proxy serialization overhead. Self-hosting <code>RLM-Qwen3-8B-v0.1</code> on vLLM eliminates output-token cost inversion at high utilization, but only beats serverless APIs above its hourly GPU break-even traffic threshold.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 6: The 5-Architecture Decision Matrix &amp; Production Guardrails</h2>
+<ul>
+<li><strong>Audience &amp; Cluster</strong>: <code>reach: broad-swe</code>, <code>series_cluster: agent-harnesses-mcp</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>No single memory architecture wins across every axis (exact-ID fidelity, temporal mutation resolution, multi-hop aggregation, P95 latency, and <code>$/1k</code> sessions).</li>
+<li><strong>Decision Heuristic (Hypothesis to Validate in <code>/article-poc</code>)</strong>:</li>
+<li><strong>&lt;128K coding/incident sessions needing exact IDs</strong>: Static Prefix + SQLite FTS5 tail retrieval + <code>clear_tool_uses_20250919</code>.</li>
+<li><strong>Multi-session evolving user/incident state</strong>: Bi-temporal Graphiti/Zep (<code>group_ids</code> isolated) paired with a lossless FTS5 raw-ID fallback.</li>
+<li><strong>&gt;256K–10M dense multi-hop analysis</strong>: Containerized <code>DockerREPL</code> RLM (or high-utilization self-hosted <code>RLM-Qwen3-8B-v0.1</code> on vLLM) wrapped in a hard mid-dispatch budget circuit breaker and batched sub-call concurrency.</li>
+</ul>
+<h3>2. Essential Engineering Guardrails</h3>
+<ul>
+<li><strong>SHA-256 Prefix Byte-Diff Unit Test</strong>: Fails CI if dynamic memory or timestamps leak before the static <code>cache_control</code> breakpoint.</li>
+<li><strong><code>tool_use</code>/<code>tool_result</code> Pairing Validator</strong>: Prevents Arm 3 compaction/pruning from corrupting message history.</li>
+<li><strong>Graphiti <code>v1.0.0rc1</code> Schema Check</strong>: Enforces explicit <code>group_ids</code> and <code>graphiti.nodes</code>/<code>edges</code> namespace usage.</li>
+<li><strong>Mid-Dispatch RLM Budget &amp; AST Guard</strong>: Intercepts every <code>llm_query()</code> call inside the proxy before dispatch (solving iteration-boundary overshoot) and blocks <code>FINAL()</code> responses that fail schema/non-plan validation.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">Practitioner Decision &amp; Production Guardrails Matrix</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Choosing between prompt-cache-safe retrieval, server-side compaction, temporal graphs, and RLMs depends on three concrete axes: token horizon, exact-ID vs. temporal-update mix, and P95 latency/cost tolerance. Production reliability requires deterministic guardrails—byte-diff prefix tests, tool-pair validators, container isolation, and mid-dispatch budget caps—around whichever layer you adopt.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Full Context vs. Prompt-Cache-Safe Compaction vs. Recursive Language Models (RLMs): A 60-Turn P95 Cost &amp; Memory Benchmark</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Anthropic Prompt Cache Multipliers</strong></td><td><code>0.10x</code> read / <code>1.25x</code> 5-min write / <code>2.0x</code> 1-hr write</td><td>One byte changed at token 0 converts a 90% discount into a 12.5x–20x higher per-token input bill.</td></tr>
+<tr><td><strong>Static-Prefix FTS5 vs. Top-of-Prompt Mutation</strong></td><td><strong><code>$598.58/1k</code></strong> (<code>Arm 2a</code>, <code>98.33%</code> hit) vs. <strong><code>$4,386.00/1k</code></strong> (<code>7.33×</code> 5m) &amp; <strong><code>$6,927.82/1k</code></strong> (<code>11.57×</code> 1h)</td><td>Mutating byte 0 of an 18K-token system prefix wastes <code>+$3,787</code> to <code>+$6,329</code> per 1,000 sessions for zero accuracy gain.</td></tr>
+<tr><td><strong>Context Rot Decay (<code>Arm 1</code>, <code>32K -&gt; 512K</code>)</strong></td><td>Composite <strong><code>92.78% -&gt; 49.44%</code></strong>; MultiHop <strong><code>81.48% -&gt; 25.93%</code></strong>; Cost <strong><code>$680.81 -&gt; $12,822.67/1k</code></strong></td><td>Raw long contexts degrade steeply beyond 128K while quadratic prefill &amp; linear token growth explode costs.</td></tr>
+<tr><td><strong>Hidden Write-Time Extraction Tax (<code>Arm 4a/4b</code>)</strong></td><td>Mem0 <strong><code>36.45%</code></strong> (<code>58.33%</code> ExactID); Graphiti <strong><code>41.73%</code></strong> (<code>83.33%</code> ExactID, <strong><code>100.0%</code></strong> Temp)</td><td>External memory layers hide ~40% of total spend on the write path and drop exact SHAs unless paired with FTS5 (<code>100.0%</code>).</td></tr>
+<tr><td><strong>RLM Output-Token Inversion &amp; Tail-Latency Cliff</strong></td><td><code>32K</code>: <strong><code>$2,093.52/1k</code></strong> (<code>58.11%</code> output share vs. Arm 1 <code>$680.81</code>); P95 <strong><code>20,701 ms</code></strong> -&gt; <strong><code>9,969 ms</code></strong> parallel; <strong><code>+80%</code></strong> budget overshoot</td><td>RLMs lose on cost at 32K–128K due to 5x output pricing, then dominate 256K–512K (<code>96.67%</code> composite) once parallelized &amp; guarded.</td></tr>
+<tr><td><strong>Self-Hosted <code>RLM-Qwen3-8B-v0.1</code> vLLM Break-Even</strong></td><td>GCP L4 <strong><code>0.33 sess/hr</code></strong> (<code>243 sess/mo</code>, <code>$159.48/1k</code> at 65% util); AWS A10G <strong><code>0.47 sess/hr</code></strong> (<code>345 sess/mo</code>)</td><td>Dedicated 24GB vLLM GPU eliminates frontier output-token cost inversion above ~250–350 sessions/month.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>Prompt-Cache Prefix Invalidation vs. Context Compaction</strong></td><td>Prefix caching requires byte-for-byte identical leading tokens up to a <code>cache_control</code> breakpoint; compaction rewrites older turns into a shorter summary block, shifting the prefix boundary.</td><td>Firing naive compaction every few turns or mutating system memory at token 0 triggers repeated <code>1.25x</code>/<code>2.0x</code> cache writes instead of <code>0.10x</code> cache reads.</td></tr>
+<tr><td><strong>SQLite FTS5 Lexical Retrieval vs. Write-Time LLM Memory (Mem0/Graphiti)</strong></td><td>FTS5 indexes raw immutable strings (exact commit SHAs, CLI flags, CVEs) with zero LLM extraction; Mem0/Graphiti invoke LLMs at write time to summarize facts or build entity edges.</td><td>Relying solely on lossy write-time extraction causes silent hallucinations on exact hex hashes and flags while hiding write-side token bills.</td></tr>
+<tr><td><strong>Recursive Language Model (RLM) vs. CodeAct / Tool-Use Loop</strong></td><td>CodeAct executes code snippets inside a growing chat transcript; an RLM holds the entire massive prompt <em>outside</em> the context window as a Python REPL variable and spawns recursive <code>llm_query()</code> sub-calls over slices.</td><td>Treating an RLM like a zero-cost drop-in ignores output-token cost inversion (3x–5x output pricing) and P95 sequential sub-call latency spikes.</td></tr>
+<tr><td><strong><code>LocalREPL</code> vs. <code>DockerREPL</code> (<code>alexzhang13/rlm</code>)</strong></td><td><code>LocalREPL</code> calls <code>exec()</code> directly inside the host Python process; <code>DockerREPL</code> executes model-generated code in an isolated container bridged via a host HTTP proxy.</td><td>Running untrusted repo/log data in <code>LocalREPL</code> (or enabling <code>experimental_spec_ptc</code>, which requires <code>local</code>) exposes host credentials and filesystem permissions.</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/agent-memory-vs-compaction-vs-rlms/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: The One-Byte Cache-Busting Cliff (<code>Arm 2a</code> vs. <code>Arm 2b</code>, <code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>In a 60-turn coding session with an 18K-token static prefix + tool definitions, if you inject a dynamic memory block at <strong>token 0</strong> (system prompt) instead of <strong>the turn tail</strong>, by what multiple do you expect total USD per 1,000 sessions to jump under 5-minute (<code>1.25x</code>) and 1-hour (<code>2.0x</code>) TTLs?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_benchmark.py --mode replay --arms arm2a,arm2b</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/prefix_cache_audit.json" target="_blank" rel="noopener">prefix_cache_audit.json</a> and compare <code>audits.arm2a_5m</code> (<code>98.33%</code> hit rate, <code>0</code> mutations) against <code>audits.arm2b_5m</code> (<code>0.0%</code> hit rate, <code>59</code> byte-0 mutations with <code>first_diff_byte</code>).</li>
+<li>Verify the measured dollar jump in <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a>: <strong><code>$598.58/1k</code></strong> (<code>Arm 2a</code>) -&gt; <strong><code>$4,386.00/1k</code></strong> (<code>Arm 2b</code> 5m TTL, <strong><code>7.33×</code></strong>) -&gt; <strong><code>$6,927.82/1k</code></strong> (<code>Arm 2b</code> 1h TTL, <strong><code>11.57×</code></strong>).</li>
+<li>Inspect <code>diagnose_fts5_tokenizer_trap()</code> in <a href="../app/arm2_fts5_prefix.py" target="_blank" rel="noopener">arm2_fts5_prefix.py</a> (<code>L87</code>) to see why <code>unicode61 tokenchars &#x27;-_./:&#x27;</code> prevents false positives on <code>--max-wal-senders=16</code> and <code>CVE-2026-41892</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Did the <code>7.33×</code> / <code>11.57×</code> multiplier surprise you more than the fact that even a trailing <code>&quot;]&quot;</code> in <code>json.dumps(messages)</code> caused a similar <code>0.0%</code> cache hit bug in Arm 3?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Exact-ID Recall vs. Temporal Contradiction Split (<code>FTS5</code> vs. <code>Compaction</code> vs. <code>Mem0</code> vs. <code>Graphiti</code>, <code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Across 24 exact commit-SHA/CLI-flag probes and 18 superseded failover-region updates, which architecture wins each bucket—and what percentage of Mem0 and Graphiti&#x27;s total bill comes from <strong>write-time extraction</strong> rather than retrieval?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_benchmark.py --mode replay --arms arm2a,arm3,arm4a,arm4b</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Compare <code>accuracy</code> in <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a>: <code>Arm 2a</code> (<code>100.0%</code> ExactID / <code>77.78%</code> Temp), <code>Arm 3 80K</code> (<code>62.5%</code> ExactID / <code>100.0%</code> Temp), <code>Arm 4a Mem0</code> (<code>58.33%</code> ExactID / <code>38.89%</code> Temp), and <code>Arm 4b Graphiti</code> (<code>83.33%</code> ExactID / <code>100.0%</code> Temp via <code>12</code> SQL edge invalidations).</li>
+<li>Inspect <code>write_time_extraction_share_pct</code> in <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a>: <strong><code>36.45%</code></strong> for Mem0 (<code>$565.68/1k</code>) and <strong><code>41.73%</code></strong> for Graphiti (<code>$703.36/1k</code>).</li>
+<li>Trace <code>validate_graphiti_config()</code> in <a href="../app/guardrails.py" target="_blank" rel="noopener">guardrails.py</a> (<code>L249</code>) and <code>validate_tool_pairs()</code> (<code>L191</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Seeing Graphiti hit <code>100.0%</code> Temporal while FTS5 hits <code>100.0%</code> Exact-ID at <code>$0</code> write cost, would you ever deploy a standalone lossy memory extractor on an SRE coding agent without a lossless FTS5 raw-ID fallback?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: RLM Output-Token Inversion, P95 Tail Spikes &amp; Iteration-Boundary Budget Overshoot (<code>Arm 5a/5b</code>, <code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At <code>32K</code> tokens, how much more expensive is Frontier RLM than cached Full Context—and if you set <code>max_budget=0.50</code> on an unwrapped <code>rlms==0.1.4</code> burst of 25 sub-calls, how much dollars past <code>$0.50</code> does it burn before stopping?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_benchmark.py --mode replay
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python -m pytest app -q</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>horizon_crossover_sweep</code> in <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a>: at <code>32K</code>, <code>Arm 5a</code> costs <strong><code>$2,093.52/1k</code></strong> (<code>58.11%</code> output share) vs. <code>Arm 1</code> <strong><code>$680.81/1k</code></strong> (<code>3.07×</code> output-token cost inversion!), before overtaking <code>Arm 1</code> at <code>128K</code> (<code>$2,129.64</code> vs. <code>$3,116.03/1k</code>) and crushing both <code>Arm 1</code> and <code>Arm 3</code> at <code>256K–512K</code>.</li>
+<li>Inspect <code>rlm_runtime_ablations</code> &amp; <code>budget_overshoot_experiment</code>: sequential <code>DockerREPL</code> P95 <strong><code>20,701 ms</code></strong> vs. parallel <strong><code>9,969 ms</code></strong> (<code>-51.8%</code>); unwrapped <code>max_budget=$0.50</code> spends <strong><code>$0.90</code> (<code>+$0.40</code> / <code>+80%</code> overshoot)</strong> vs. <code>MidDispatchBudgetGuard</code> stopping at <strong><code>$0.468</code> (<code>$0.00</code> overshoot)</strong>.</li>
+<li>Check <code>vllm_gpu_breakeven</code> in <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> and <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">arch_cost_comparison.json</a>: GCP <code>g2-standard-4</code> L4 breaks even at <strong><code>0.33 sess/hr</code> (<code>243 sess/mo</code>)</strong>; AWS <code>g5.xlarge</code> A10G breaks even at <strong><code>0.47 sess/hr</code> (<code>345 sess/mo</code>)</strong>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Knowing that a single GCP L4 GPU breaks even at just <code>243 sessions/month</code> against Frontier API RLM—but loses <code>14.5 pp</code> of accuracy (<code>92.88% -&gt; 78.38%</code>) if its REPL prompt scaffold drifts—what operational guardrails would you enforce before self-hosting <code>RLM-Qwen3-8B-v0.1</code>?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Full Context vs. Prompt-Cache-Safe Compaction vs. Recursive Language Models (RLMs): A 60-Turn P95 Cost &amp; Memory Benchmark</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td><strong>Anthropic <code>0.10x</code> cache reads vs. <code>1.25x</code> (5-min) / <code>2.0x</code> (1-hr) cache writes</strong></td><td><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt Caching — Claude Developer Platform</a></td><td>Pricing multipliers &amp; exact-prefix breakpoint rules</td></tr>
+<tr><td><strong>Server-side <code>compact-2026-01-12</code> &amp; <code>clear_tool_uses_20250919</code> mechanics</strong></td><td><a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">Compaction</a> &amp; <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener">Context Editing</a></td><td>Threshold trigger blocks &amp; <code>tool_use</code>/<code>tool_result</code> pair rules</td></tr>
+<tr><td><strong>Frontier models degrade before nominal window limits (&quot;context rot&quot;)</strong></td><td><a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener">Context Rot (Chroma Research)</a> &amp; <a href="https://arxiv.org/abs/2605.12493" target="_blank" rel="noopener">LongMemEval-V2</a></td><td>18-model decay curves; <code>14.1%</code> vs. <code>48.5%</code> vs. <code>72.5%</code> (25M–115M tokens)</td></tr>
+<tr><td><strong>Lossy write-time memory hallucinates exact hashes/flags vs. SQLite FTS5</strong></td><td><a href="https://www.alekseialeinikov.com/en/blog/topics/ai/ai-agent-memory-mem0-vs-letta-vs-zep-vs-postgres" target="_blank" rel="noopener">AI Agent Memory: Mem0 vs Letta vs Zep vs Postgres &amp; SQLite FTS5</a></td><td>5,000-event / 125-session exact-ID evaluation</td></tr>
+<tr><td><strong>RLM multi-hop gains (<code>58.00%</code> OOLONG-Pairs, <code>$0.99</code> BrowseComp-Plus) &amp; Appendix B P95/FINAL() cliffs</strong></td><td><a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener">Recursive Language Models (arXiv:2512.24601)</a></td><td>Main results Tables, Figs. 11–13 (P95 spikes), Appendix B failure modes</td></tr>
+<tr><td><strong>RLM output-token cost inversion at 128K despite higher accuracy (<code>0.79</code> vs <code>0.44</code>)</strong></td><td><a href="https://www.langchain.com/blog/how-to-use-rlms-in-deep-agents" target="_blank" rel="noopener">How to Use RLMs in Deep Agents (LangChain)</a></td><td>64K vs. 128K AgNews OOLONG accuracy &amp; output-token billing note</td></tr>
+<tr><td><strong><code>rlms==0.1.4</code> <code>DockerREPL</code>, <code>Speculative PTC</code>, and iteration-boundary <code>max_budget</code></strong></td><td><a href="https://github.com/alexzhang13/rlm" target="_blank" rel="noopener">alexzhang13/rlm (v0.1.4)</a></td><td><code>rlm.py</code>, <code>DockerREPL</code> proxy, and <code>spec-ptc.md</code> caveats</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading &amp; Watching Path (Start Here)</h2>
+<ol>
+<li><strong><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a></strong> — <em>Anthropic</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the canonical mental model separating append-only cache-safe prefixes, tool clearing, compaction, and external structured memory.</li>
+<li><strong>Exact Section to Focus On</strong>: Context compaction vs. structured note-taking (<code>NOTES.md</code>) and prefix stability.</li>
+<li><strong>Active Reading Question</strong>: <em>Which token mutation in a 60-turn loop turns a <code>0.10x</code> cache hit into a <code>1.25x</code> write re-bill?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener">Recursive Language Models (arXiv:2512.24601v3, NeurIPS 2026)</a></strong> — <em>Alex L. Zhang, Tim Kraska, Omar Khattab (MIT CSAIL)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary specification of RLMs, <code>RLM-Qwen3-8B</code> post-training (<code>+28.3%</code>), and the often-skipped Appendix B operational failure modes.</li>
+<li><strong>Exact Section to Focus On</strong>: REPL prompt-as-variable loop, Figures 11–13 (P95 cost/latency variance), and Appendix B (premature <code>FINAL()</code> exits &amp; prompt brittleness).</li>
+<li><strong>Active Reading Question</strong>: <em>Why do synchronous sequential <code>llm_query()</code> calls blow up P95 latency even when median cost looks cheap?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.langchain.com/blog/how-to-use-rlms-in-deep-agents" target="_blank" rel="noopener">How to Use RLMs in Deep Agents</a></strong> — <em>LangChain Team</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Independent empirical proof of output-token cost inversion at 128K (<code>0.79</code> vs <code>0.44</code> accuracy, yet slower and costlier per query).</li>
+<li><strong>Exact Section to Focus On</strong>: AgNews 64K/128K table and output-token pricing explanation.</li>
+<li><strong>Active Reading Question</strong>: <em>At what input-to-output price ratio does an RLM&#x27;s generated Python code cost more than cached long-context input?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=umbtFGPzdAM" target="_blank" rel="noopener">MIT CSAIL Explains: Recursive Language Models</a></strong> — <em>MIT CSAIL (YouTube)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Watch This</strong>: Visual walkthrough from the originating lab showing how REPL peeking/grepping defeats context rot.</li>
+<li><strong>Exact Section to Focus On</strong>: External variable slicing and recursive sub-call fan-out.</li>
+<li><strong>Active Reading Question</strong>: <em>Where does an RLM REPL outperform SQLite FTS5, and where is FTS5 strictly faster and cheaper?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers (3-Tier Learning Coverage)</h2>
+<h3>Tier 1 — Official Documentation &amp; Reference Repositories</h3>
+<ul>
+<li><strong><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt Caching — Claude Developer Platform</a></strong> — <em>Anthropic</em>: Exact <code>1.25x</code>/<code>2.0x</code> write vs. <code>0.10x</code> read pricing multipliers, 5-min/1-hr TTL rules, and <code>cache_control</code> prefix breakpoints.</li>
+<li><strong><a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">Compaction — Claude Developer Platform</a></strong> — <em>Anthropic</em>: Server-side <code>compact-2026-01-12</code> threshold-triggered compaction blocks and boundary shift mechanics.</li>
+<li><strong><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener">Context Editing — Claude Developer Platform</a></strong> — <em>Anthropic</em>: <code>clear_tool_uses_20250919</code> and <code>clear_thinking_20251015</code> rules plus <code>tool_use</code>/<code>tool_result</code> pair integrity.</li>
+<li><strong><a href="https://sqlite.org/fts5.html" target="_blank" rel="noopener">SQLite FTS5 Extension — Official Documentation</a></strong> — <em>SQLite Consortium</em>: Virtual table syntax, <code>unicode61</code> tokenizer <code>tokenchars</code> tuning for commit SHAs/CVEs/flags, and <code>bm25()</code> ranking.</li>
+<li><strong><a href="https://docs.mem0.ai/open-source/python-quickstart" target="_blank" rel="noopener">Mem0 Open-Source Python Quickstart Documentation</a></strong> &amp; <strong><a href="https://github.com/mem0ai/mem0" target="_blank" rel="noopener">mem0ai/mem0</a></strong> — <em>mem0ai</em>: Local <code>Memory.from_config()</code>, <code>.add()</code> write-time extraction flow, and <code>.search()</code> retrieval.</li>
+<li><strong><a href="https://help.getzep.com/graphiti/getting-started/welcome" target="_blank" rel="noopener">Graphiti Documentation — Getting Started</a></strong> &amp; <strong><a href="https://github.com/getzep/graphiti" target="_blank" rel="noopener">getzep/graphiti</a></strong> — <em>Zep / GetZep</em>: Bi-temporal knowledge graph ingestion, edge invalidation, hybrid retrieval, and <code>v1.0.0rc1</code> <code>group_ids</code> breaking changes.</li>
+<li><strong><a href="https://github.com/alexzhang13/rlm" target="_blank" rel="noopener">alexzhang13/rlm (v0.1.4)</a></strong> &amp; <strong><a href="https://alexzhang13.github.io/blog/2025/rlm/" target="_blank" rel="noopener">Recursive Language Models (MIT CSAIL Blogpost)</a></strong> — <em>MIT OASYS Lab</em>: Official <code>rlms</code> PyPI package (<code>LocalREPL</code>, <code>DockerREPL</code>, <code>experimental_spec_ptc=True</code>, and iteration-boundary <code>max_budget</code> behavior).</li>
+<li><strong><a href="https://huggingface.co/mit-oasys/rlm-qwen3-8b-v0.1" target="_blank" rel="noopener">mit-oasys/rlm-qwen3-8b-v0.1 Model Card</a></strong> &amp; <strong><a href="https://docs.vllm.ai/en/v0.8.5/serving/openai_compatible_server.html" target="_blank" rel="noopener">vLLM OpenAI-Compatible Server Documentation</a></strong> — <em>MIT OASYS / vLLM Project</em>: Self-hosted 8B RLM checkpoint requirements and <code>vllm serve</code> OpenAI-compatible API wiring.</li>
+<li><strong><a href="https://github.com/PrimeIntellect-ai/prime-agent" target="_blank" rel="noopener">PrimeIntellect-ai/prime-agent (v0.10.8)</a></strong> &amp; <strong><a href="https://www.primeintellect.ai/blog/prime-agent" target="_blank" rel="noopener">Prime Agent: A self-improving RLM agent</a></strong> — <em>Prime Intellect</em>: Persistent IPython REPL, async GC sub-agent, <code>/refine</code> snapshots, and explicit non-sandboxed OS execution security warning.</li>
+<li><strong><a href="https://github.com/letta-ai/letta" target="_blank" rel="noopener">letta-ai/letta</a></strong> — <em>letta-ai</em>: Stateful core/archival memory tiers illustrating why top-of-prompt self-editing blocks conflict with static-prefix KV caching.</li>
+</ul>
+<h3>Tier 2 — Verified Peer Medium Practitioner Articles (<code>@handle</code> Cited)</h3>
+<ul>
+<li><strong><a href="https://levelup.gitconnected.com/a-bigger-context-window-wont-fix-your-agent-073ee853c078" target="_blank" rel="noopener">A Bigger Context Window Won&#x27;t Fix Your Agent</a></strong> — <em>Jaroslaw Wasowski (<a href="https://medium.com/@wasowski.jarek" target="_blank" rel="noopener">@wasowski.jarek</a>)</em>: Explains why huge windows fail without context engineering and flags how aggressive compaction breaks <code>90%</code> prompt-cache discounts.</li>
+<li><strong><a href="https://medium.com/data-science-collective/mem0-vs-letta-choosing-the-right-ai-agent-memory-layer-4458712d22a6" target="_blank" rel="noopener">Mem0 vs Letta in Production: Two Ways to Build Agent Memory</a></strong> — <em>Udaykiran Estari (<a href="https://medium.com/@UdaykiranEstari" target="_blank" rel="noopener">@UdaykiranEstari</a>)</em>: Contrasts external memory utilities against agent-managed runtimes and surfaces tenancy/contradiction failure modes.</li>
+<li><strong><a href="https://pub.towardsai.net/we-read-20-agent-harnesses-15-compact-your-context-automatically-10-let-you-set-when-a61fba96b51c" target="_blank" rel="noopener">We Read 20 Agent Harnesses. 15 Compact Your Context Automatically — 10 Let You Set When.</a></strong> — <em>Decoding AI / Nueravi (Towards AI)</em>: Empirical code audit of automatic context compaction triggers across 20 open-source harnesses.</li>
+<li><strong><a href="https://medium.com/@shashikant.jagtap/prime-agent-in-superqode-second-rlm-based-coding-harness-after-rlm-code-b903f8839014" target="_blank" rel="noopener">Prime Agent in SuperQode: Second RLM based coding harness after RLM Code</a></strong> — <em>Shashi Jagtap (<a href="https://medium.com/@shashikant.jagtap" target="_blank" rel="noopener">@shashikant.jagtap</a>)</em>: Compares strict out-of-window REPL variables (<code>RLM Code</code>) with threshold-compacted <code>Prime Agent</code>.</li>
+<li><strong><a href="https://pub.towardsai.net/recursive-language-models-rlms-the-answer-to-context-rot-in-large-language-models-b5fb9d302cb4" target="_blank" rel="noopener">Recursive Language Models (RLMs): The Answer to Context Rot in Large Language Models</a></strong> — <em>Mustafa Genç (<a href="https://medium.com/@mustafa.gencc94" target="_blank" rel="noopener">@mustafa.gencc94</a>)</em>: Clear conceptual breakdown of attention-dilution context rot and RLM REPL regex filtering.</li>
+<li><strong><a href="https://medium.com/@can.demir/recursive-language-models-how-llms-learned-to-stop-memorizing-and-start-searching-9f6b8b1a953b" target="_blank" rel="noopener">Recursive Language Models: How LLMs Learned to Stop Memorizing and Start Searching</a></strong> — <em>Can Demir (<a href="https://medium.com/@can.demir" target="_blank" rel="noopener">@can.demir</a>)</em>: &quot;Librarian vs. speed-reader&quot; framing of RLM inference-time scaling.</li>
+<li><strong><a href="https://medium.com/@comeback01/recursive-language-models-rlms-a-technical-deep-dive-into-the-infinite-context-paradigm-85b5b43373fc" target="_blank" rel="noopener">Recursive Language Models (RLMs): A Technical Deep Dive into the Infinite Context Paradigm</a></strong> — <em>Stéphane (<a href="https://medium.com/@comeback01" target="_blank" rel="noopener">@comeback01</a>)</em>: Walkthrough of <code>rlm-minimal</code> REPL orchestration and peeking/grepping/map-reduce loops.</li>
+<li><strong><a href="https://ninza7.medium.com/mit-solved-ai-context-rot-with-recursive-language-models-49bf3b496cde" target="_blank" rel="noopener">MIT Solved AI Context Rot with Recursive Language Models</a></strong> — <em>Rohit Kumar Thakur (<a href="https://medium.com/@ninza7" target="_blank" rel="noopener">@ninza7</a>)</em>: Concise overview of MIT&#x27;s context-rot decomposition via REPL environments.</li>
+<li><strong><a href="https://medium.com/data-science-collective/beyond-bigger-context-windows-codeact-and-recursive-lms-are-rewriting-how-llms-think-c60d2f4552cc" target="_blank" rel="noopener">Beyond Bigger Context Windows: CodeAct and Recursive LMs Are Rewriting How LLMs Think</a></strong> — <em>Shreyansh Jain (<a href="https://medium.com/@shreyanshjain05" target="_blank" rel="noopener">@shreyanshjain05</a>)</em>: Bridges CodeAct programmatic execution with <code>max_depth=1</code> RLM recursive sub-calling.</li>
+</ul>
+<h3>Tier 3 — Verified YouTube Technical Talks &amp; Walkthroughs</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=kog7mwsDqnk" target="_blank" rel="noopener">Recursive Language Models — Alex Zhang, MIT PhD</a></strong> — <em>Latent Space</em>: Deep-dive interview with RLM first author Alex Zhang covering context offloading, why standard harnesses stall, and recursive sub-agent latency trade-offs.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=umbtFGPzdAM" target="_blank" rel="noopener">MIT CSAIL Explains: Recursive Language Models</a></strong> — <em>MIT CSAIL</em>: Official lab breakdown of how RLMs overcome context rot via external REPL environments.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=eVxta8H_DZg" target="_blank" rel="noopener">Prompt Caching for AI Agents: Design Context for Cost</a></strong> — <em>Coding with Preet</em>: Multi-turn prefix matching, cache-safe prompt layout ordering, and cache-safe compaction boundaries.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=Q_U4pRggC5I" target="_blank" rel="noopener">Why agents recompute the same prompt, and how prompt caching fixes it</a></strong> — <em>Efficient NLP</em>: Systems-level explainer comparing Anthropic prefix caching and RadixAttention/vLLM KV reuse.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=EmuD-kZyEQg" target="_blank" rel="noopener">Graphiti AI GitHub Tutorial: MCP, Temporal Graphs, and Agent Memory</a></strong> — <em>Alex Hitt</em>: Hands-on walkthrough of Graphiti temporal knowledge graph ingestion, edge invalidation, and MCP integration.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=K5Rku-wJtiA" target="_blank" rel="noopener">Best Memory Layers for AI Agents in 2026: past.dev, Mem0, Zep and Letta Compared</a></strong> — <em>DevTools Stack Review</em>: Side-by-side comparison of Mem0, Zep/Graphiti, and Letta across changing-fact handling and self-hosting overhead.</li>
+</ul>
+<h3>Tier 4 — Foundational Academic Papers &amp; Independent Practitioner Benchmarks</h3>
+<ul>
+<li><strong><a href="https://www.trychroma.com/research/context-rot" target="_blank" rel="noopener">Context Rot: How Increasing Input Tokens Impacts LLM Performance</a></strong> — <em>Chroma Research</em>: Empirical proof of context rot across 18 frontier models.</li>
+<li><strong><a href="https://arxiv.org/abs/2410.10813" target="_blank" rel="noopener">LongMemEval (arXiv:2410.10813)</a></strong> &amp; <strong><a href="https://arxiv.org/abs/2605.12493" target="_blank" rel="noopener">LongMemEval-V2 (arXiv:2605.12493)</a></strong> — <em>Wu et al.</em>: Multi-session interactive memory benchmarks up to 115M tokens (<code>14.1%</code> no-memory vs. <code>72.5%</code> coding-agent file memory).</li>
+<li><strong><a href="https://arxiv.org/abs/2501.13956" target="_blank" rel="noopener">Zep: A Temporal Knowledge Graph Architecture for Agent Memory (arXiv:2501.13956)</a></strong> — <em>Rasmussen et al.</em>: Bi-temporal graph retrieval (<code>~1.6K</code> tokens, <code>&lt;200ms</code>).</li>
+<li><strong><a href="https://arxiv.org/abs/2504.19413" target="_blank" rel="noopener">Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)</a></strong> — <em>Chhikara et al.</em>: Mem0 &amp; Mem0-g LoCoMo token/latency claims (note omitted write-time extraction cost).</li>
+<li><strong><a href="https://arxiv.org/abs/2510.00615" target="_blank" rel="noopener">ACON: Optimizing Context Compression for Long-horizon LLM Agents (arXiv:2510.00615)</a></strong> — <em>Kang et al.</em>: Trajectory-failure-guided context compression cutting peak tokens <code>26%–54%</code>.</li>
+<li><strong><a href="https://arxiv.org/abs/2602.22769" target="_blank" rel="noopener">AMA-Bench (arXiv:2602.22769)</a></strong> &amp; <strong><a href="https://arxiv.org/abs/2608.00009" target="_blank" rel="noopener">AgentMemBench (arXiv:2608.00009)</a></strong> — <em>Zhao et al.; Cherif</em>: Systematic 2026 benchmarks comparing windowing, KV stores, episodic graphs, and compression.</li>
+<li><strong><a href="https://arxiv.org/abs/2608.23552" target="_blank" rel="noopener">Prime Agent: A Self-Improving RLM Harness (arXiv:2608.23552)</a></strong> — <em>Karten, Zhang, Thomas, Müller et al.</em>: Persistent IPython RLM + Continual Harness formalization (<code>95.5%</code> ARC-AGI-3).</li>
+<li><strong><a href="https://www.alekseialeinikov.com/en/blog/topics/ai/ai-agent-memory-mem0-vs-letta-vs-zep-vs-postgres" target="_blank" rel="noopener">AI Agent Memory: Mem0 vs Letta vs Zep vs Postgres &amp; SQLite FTS5</a></strong> — <em>Aleksei Aleinikov</em>: Independent 5,000-event exact-identifier benchmark motivating our Arm 2a vs. Arm 4 design.</li>
+<li><strong><a href="https://modal.com/resources/best-code-execution-sandboxes-recursive-language-models" target="_blank" rel="noopener">Best Code Execution Sandboxes for Recursive Language Models (RLMs) in 2026</a></strong> — <em>Modal Team</em>: Comparative analysis of Docker, Modal gVisor, E2B Firecracker, and Daytona sandbox cold-starts and burst billing.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "agent-memory-vs-compaction-vs-rlms", "title": "One Byte-0 Memory Edit Raises LLM Bills 11.6x—and RLMs Invert Cost at 32K", "public_reader": true, "flashcards": [{"term": "Context Rot", "category": "Core Domain & Protocol Terms", "intuition": "Even if a model advertises a 200K–1M token window, its effective attention degrades sharply as distractors pile up—much like skimming a 500-page incident log at 3 a.m.", "definition": "Non-uniform empirical decay in retrieval, semantic matching, and multi-hop reasoning accuracy as input token length increases within a transformer's nominal context window (Chroma Research, 2025).", "relevance": "Explains why Arm 1 (Full Append-Only 128K–512K Context) loses multi-hop and exact-ID recall across 60 turns even before hitting hard context limits.", "contrast": "Hard context-window truncation (HTTP 400 token overflow).", "reach": "", "series_cluster": ""}, {"term": "Exact-Prefix Prompt Caching (KV-Cache Reuse)", "category": "Core Domain & Protocol Terms", "intuition": "Cloud LLM servers store the computed transformer key-value (KV) tensors for the unchanged beginning of your prompt so repeat turns cost `0.10x` instead of `1.0x`—until you edit a single character near the top.", "definition": "Byte-identical prefix matching up to provider `cache_control` breakpoints (Anthropic) or automatic prefix boundaries (OpenAI/vLLM), billed at `1.25x` (5-min TTL) or `2.0x` (1-hr TTL) on cache creation and `0.10x` on cache reads.", "relevance": "Drives our core H1 benchmark comparing Arm 2a (static prefix + tail-appended SQLite FTS5) against Arm 2b (top-of-prompt memory mutation).", "contrast": "Semantic response caching (returning a cached completion for a similar query).", "reach": "", "series_cluster": ""}, {"term": "Server-Side Context Compaction (`compact-2026-01-12` & `clear_tool_uses_20250919`)", "category": "Core Domain & Protocol Terms", "intuition": "Letting the model provider automatically clear stale tool outputs or compress older turns into a summary block once context crosses a token threshold.", "definition": "Anthropic server-side context-editing directives (`context-management-2025-06-27` with `clear_tool_uses_20250919`) and threshold-triggered boundary summarization (`compact-2026-01-12`) that emit typed compaction blocks while preserving `tool_use`/`tool_result` pairing.", "relevance": "Arm 3 tests whether spaced server-side compaction protects cache economics better than naive trimming—and where lossy summaries drop pre-compaction exact IDs.", "contrast": "Client-side sliding-window truncation that drops early messages without summary continuity or tool-pair validation.", "reach": "", "series_cluster": ""}, {"term": "SQLite FTS5 (Full-Text Search 5)", "category": "Core Domain & Protocol Terms", "intuition": "A zero-server, embedded inverted index inside SQLite that finds exact commit hashes, CLI flags, and error codes in milliseconds with `$0` LLM write cost.", "definition": "SQLite's virtual table full-text search extension supporting configurable tokenizers (e.g., `unicode61` with custom `tokenchars`), boolean/phrase `MATCH` queries, and BM25 relevance ranking.", "relevance": "Powers Arm 2a's lossless raw-event tail-retrieval baseline, proving that deterministic lexical lookup outperforms lossy LLM extractors on exact-identifier recall.", "contrast": "Dense vector embeddings (approximate semantic similarity that blurs visually similar hex hashes or version strings).", "reach": "", "series_cluster": ""}, {"term": "Mem0 OSS (Extract-and-Retrieve Memory Layer)", "category": "Core Domain & Protocol Terms", "intuition": "An open-source memory library that uses an LLM to distill chat turns into concise factual memories stored in a vector/graph database for compact retrieval later.", "definition": "The `mem0ai` Python memory layer performing write-time LLM fact extraction, deduplication/conflict resolution, embedding indexing (e.g., Qdrant), and scoped `.search()` retrieval across user/session/agent namespaces.", "relevance": "Arm 4a measures both Mem0's low retrieval token footprint AND its often-omitted write-time extraction token spend and exact-ID lossiness.", "contrast": "Raw append-only conversation logs or bi-temporal knowledge graphs.", "reach": "", "series_cluster": ""}, {"term": "Bi-Temporal Knowledge Graph (`Graphiti` / `Zep`)", "category": "Core Domain & Protocol Terms", "intuition": "A live entity-relationship graph that remembers *when a fact was true in reality* and *when the agent learned it*, invalidating outdated edges instead of deleting history.", "definition": "Real-time episodic knowledge graph architecture (`getzep/graphiti`, v1.0.0rc1 with mandatory `group_ids`) tracking dual timestamps (`valid_at`/`invalid_at` vs. ingestion time) over Neo4j/FalkorDB/Neptune with hybrid semantic, BM25, and graph traversal retrieval.", "relevance": "Arm 4b evaluates Graphiti's superior accuracy on our 18 temporal state-update probes against its graph-construction LLM spend and exact-hash recall trade-offs.", "contrast": "Static RAG knowledge graphs rebuilt in offline batch pipelines.", "reach": "", "series_cluster": ""}, {"term": "Recursive Language Model (RLM)", "category": "Core Domain & Protocol Terms", "intuition": "Instead of cramming a 500K-token log into the LLM prompt, you store the log as a Python variable inside a REPL and let the model write code to peek, regex-filter, and recursively call smaller sub-LMs on relevant slices.", "definition": "Inference-time scaling paradigm (MIT CSAIL, arXiv:2512.24601; `alexzhang13/rlm==0.1.4`) treating the input prompt as an external symbolic environment variable manipulated via Python code execution and recursive `llm_query()` sub-calls up to `max_depth`.", "relevance": "Arm 5a/5b tests whether RLM's multi-hop accuracy gains outweigh output-token cost inversion and P95 sequential sub-call latency across 32K–512K horizons.", "contrast": "Standard ReAct tool calling where full tool outputs keep accumulating inside a single monolithic prompt window.", "reach": "", "series_cluster": ""}, {"term": "`RLM-Qwen3-8B-v0.1` & `vLLM` OpenAI-Compatible Serving", "category": "Core Domain & Protocol Terms", "intuition": "A compact 8-billion-parameter open-weights model specifically post-trained to drive an RLM Python REPL, served on your own ephemeral cloud GPU via vLLM's OpenAI-style API.", "definition": "MIT-licensed Qwen3-8B checkpoint (`mit-oasys/rlm-qwen3-8b-v0.1`) trained on 1,000 filtered Qwen3-Coder-480B RLM trajectories (`+28.3%` median gain over base Qwen3-8B), served via `vllm serve` (`/v1/chat/completions`) coupled to the paper's fixed REPL prompt scaffold.", "relevance": "Arm 5b models self-hosted GPU break-even economics on ephemeral AWS `g5.xlarge` and GCP `g2-standard-4` instances versus pay-per-token frontier API RLM orchestration.", "contrast": "General-purpose chat fine-tunes that lack trained RLM REPL formatting discipline.", "reach": "", "series_cluster": ""}, {"term": "Output-Token Cost Inversion", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Cutting total tokens by 50% yet watching your API bill go *up* because the remaining tokens shifted from cheap cached inputs (`0.10x`) to expensive generated outputs (`3x–5x`).", "definition": "FinOps anomaly observed in RLM and multi-step agent harnesses (e.g., LangChain 128K AgNews test) where recursive REPL code generation and intermediate sub-call completions inflate output-token spend faster than reduced input tokens save money.", "relevance": "Directly instrumented in `poc/outputs/cost_report.json` by separating cached input, cache-write, uncached input, and output USD across all 5 arms.", "contrast": "Simple token-count reduction (which treats input and output tokens as equal cost).", "reach": "", "series_cluster": ""}, {"term": "Iteration-Boundary `max_budget` Overshoot & `Speculative PTC`", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Setting a `$1.00` safety cap on an RLM run and still getting billed `$1.80` because the library only checks your wallet *after* an expensive batch of sub-calls finishes.", "definition": "Runtime behavior in `alexzhang13/rlm==0.1.4` where `max_budget` and `max_timeout` evaluate exclusively at outer RLM iteration boundaries rather than mid-dispatch—compounded when `experimental_spec_ptc=True` (Python 3.12+ `local` REPL) bills discarded speculative sub-calls.", "relevance": "Arm 5a reproduces this overshoot and demonstrates a hardened mid-dispatch token/USD circuit breaker wrapper.", "contrast": "Hard HTTP-gateway rate limiting or provider-level monthly spend caps.", "reach": "", "series_cluster": ""}, {"term": "`DockerREPL` Host-Proxy Isolation Boundary", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Running model-generated Python inside a locked-down Docker container that talks back to the LLM through a controlled host HTTP bridge so rogue code cannot read your `.env` keys.", "definition": "Containerized execution backend in `alexzhang13/rlm` replacing unisolated `LocalREPL` (`exec()` in host process) with a Docker container and host-side HTTP callback proxy, requiring custom tools to cross the boundary as JSON-serializable specs or code strings.", "relevance": "Arm 5a measures the exact container startup and proxy serialization latency tax of `DockerREPL` vs. the security exposure of `LocalREPL` and non-sandboxed `Prime Agent`.", "contrast": "Firecracker microVMs (stronger kernel isolation, e.g., E2B/Prime Sandboxes) or unrestricted local subprocess execution.", "reach": "", "series_cluster": ""}, {"term": "P95 Tail Latency & Premature `FINAL()` Exit Rate", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Average speed looks great until 1 in 20 user queries triggers a 40-step sequential sub-call chain (P95 spike) or the model panics and emits `FINAL(\"I will check the logs\")` instead of the actual answer.", "definition": "95th-percentile wall-clock response duration (exposing MIT Appendix B synchronous sequential `llm_query()` variance) paired with the fraction of RLM trajectories terminating early by wrapping unexecuted plans or truncated thinking tokens inside `FINAL()`.", "relevance": "Headline median (`P50`) charts hide production SLA breaches; our Pareto chart (`assets/charts/p50_p95_pareto.png`) pairs both P50 and P95 with exact failure rates across all 5 arms.", "contrast": "Mean latency (which masks bimodal sequential-recursion outliers) or simple token-per-second decoding throughput.", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Why compare SQLite FTS5 and Anthropic server-side compaction against RLMs—aren't RLMs meant for 10M-token corpora while FTS5 is just keyword search?", "answer_html": "Practitioners today actively debate replacing context compaction and RAG/memory layers with RLM coding harnesses (like Prime Agent and LangChain Deep Agents) on 60-turn, 32K–512K engineering workloads. Benchmarking all 5 on one corpus (<code>poc/outputs/benchmark_results.json</code>) proves the exact crossover: at <code>32K</code>, <code>Arm 2a</code> FTS5 (<code>$598.99/1k</code>, <code>100.0%</code> Exact-ID, <code>2.29s</code> P95) crushes Frontier RLM (<code>$2,093.52/1k</code>, <code>20.70s</code> P95), whereas at <code>256K–512K</code>, Frontier RLM holds <code>96.67%</code> composite (<code>100.0%</code> Multi-Hop) at <code>$2,790.12/1k</code> while Full Context rots to <code>49.44%</code> at <code>$12,822.67/1k</code>."}, {"question": "Didn't Mem0 and Zep already publish 90%+ accuracy and >90% token savings in their papers? Why re-benchmark them?", "answer_html": "Both papers (<code>arXiv:2504.19413</code> and <code>arXiv:2501.13956</code>) use conversational benchmarks (LoCoMo/DMR) with LLM-as-a-judge scoring and omit write-time LLM extraction costs from headline retrieval token counts. Our 60-turn incident corpus grades 24 exact commit hashes/CLI flags/CVEs via strict exact-match regex (<code>guardrails.py:L342</code>) and logs write-time + read-time USD separately in <code>cost_report.json</code>—exposing <code>36.45%</code> write-time extraction burn on Mem0 (<code>58.33%</code> Exact-ID) and <code>41.73%</code> on Graphiti (<code>83.33%</code> Exact-ID, <code>100.0%</code> Temporal)."}, {"question": "Can't you just fix RLM P95 latency by calling `llm_query()` in parallel with `asyncio.gather`?", "answer_html": "Parallel fan-out cuts wall-clock P95 latency by <code>-51.8%</code> (<code>20.70s -&gt; 9.97s</code>), but it does <strong>not</strong> fix output-token cost inversion (<code>57.7%</code> of <code>Arm 5a</code>&#x27;s <code>$2,129.64/1k</code> bill still comes from <code>5×</code> output tokens) and actually <em>worsens</em> <code>max_budget</code> iteration-boundary overshoot (<code>+$0.40</code> / <code>+80%</code> on a <code>$0.50</code> cap) unless every sub-call passes through a thread-safe <code>MidDispatchBudgetGuard</code> (<code>guardrails.py:L292</code>, halting cleanly at <code>$0.468</code> / <code>$0.00</code> overshoot)."}, {"question": "Your primary receipts use a `$0.00` deterministic replay harness—why should engineers trust replay numbers for vLLM GPU break-even and cache cliffs?", "answer_html": "Every structural mechanism that drives the cliffs executes <strong>live locally</strong>: real <code>tiktoken</code> (<code>cl100k_base</code>) token counting, real SQLite WAL+FTS5 <code>unicode61 tokenchars &#x27;-_./:&#x27;</code> indexing, real SHA-256 prefix byte-diffing (<code>first_diff_byte: 29</code>), real SQL bi-temporal edge invalidation (<code>12</code> edges), and real AST-checked Python REPL <code>exec()</code>. Only provider token rates (<code>0.10×/1.25×/2.0×/5.0×</code>) and calibrated vLLM prefill/decode rates (<code>4,200 / 410 tok/s</code> L4) are modeled—and any reader can verify live cache multipliers directly via <code>--mode live-smoke --max-usd 0.50</code>."}], "readings": [{"title": "Effective context engineering for AI agents", "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "meta": "Anthropic* (`~10 min`)"}, {"title": "Recursive Language Models (arXiv:2512.24601v3, NeurIPS 2026)", "url": "https://arxiv.org/abs/2512.24601", "meta": "Alex L. Zhang, Tim Kraska, Omar Khattab (MIT CSAIL)* (`~15 min`)"}, {"title": "How to Use RLMs in Deep Agents", "url": "https://www.langchain.com/blog/how-to-use-rlms-in-deep-agents", "meta": "LangChain Team* (`~8 min`)"}, {"title": "MIT CSAIL Explains: Recursive Language Models", "url": "https://www.youtube.com/watch?v=umbtFGPzdAM", "meta": "MIT CSAIL (YouTube)* (`~12 min`)"}, {"title": "Prompt Caching — Claude Developer Platform", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "meta": "Anthropic*: Exact `1.25x`/`2.0x` write vs. `0.10x` read pricing multipliers, 5-min/1-hr TTL rules, and `cache_control` prefix breakpoints."}, {"title": "Compaction — Claude Developer Platform", "url": "https://platform.claude.com/docs/en/build-with-claude/compaction", "meta": "Anthropic*: Server-side `compact-2026-01-12` threshold-triggered compaction blocks and boundary shift mechanics."}, {"title": "Context Editing — Claude Developer Platform", "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing", "meta": "Anthropic*: `clear_tool_uses_20250919` and `clear_thinking_20251015` rules plus `tool_use`/`tool_result` pair integrity."}, {"title": "SQLite FTS5 Extension — Official Documentation", "url": "https://sqlite.org/fts5.html", "meta": "SQLite Consortium*: Virtual table syntax, `unicode61` tokenizer `tokenchars` tuning for commit SHAs/CVEs/flags, and `bm25()` ranking."}, {"title": "Mem0 Open-Source Python Quickstart Documentation", "url": "https://docs.mem0.ai/open-source/python-quickstart", "meta": "& **[mem0ai/mem0](https://github.com/mem0ai/mem0)** — *mem0ai*: Local `Memory.from_config()`, `.add()` write-time extraction flow, and `.search()` retrieval."}, {"title": "Graphiti Documentation — Getting Started", "url": "https://help.getzep.com/graphiti/getting-started/welcome", "meta": "& **[getzep/graphiti](https://github.com/getzep/graphiti)** — *Zep / GetZep*: Bi-temporal knowledge graph ingestion, edge invalidation, hybrid retrieval, and `v1.0.0rc1` `group_ids` breaking changes."}, {"title": "alexzhang13/rlm (v0.1.4)", "url": "https://github.com/alexzhang13/rlm", "meta": "& **[Recursive Language Models (MIT CSAIL Blogpost)](https://alexzhang13.github.io/blog/2025/rlm/)** — *MIT OASYS Lab*: Official `rlms` PyPI package (`LocalREPL`, `DockerREPL`, `experimental_spec_ptc=True`, and iteration-boundary `max_budget` behavior)."}, {"title": "mit-oasys/rlm-qwen3-8b-v0.1 Model Card", "url": "https://huggingface.co/mit-oasys/rlm-qwen3-8b-v0.1", "meta": "& **[vLLM OpenAI-Compatible Server Documentation](https://docs.vllm.ai/en/v0.8.5/serving/openai_compatible_server.html)** — *MIT OASYS / vLLM Project*: Self-hosted 8B RLM checkpoint requirements and `vllm serve` OpenAI-compatible API wiring."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Cliff 1: Prompt-Cache Prefix Invalidation Tax (Static Prefix + FTS5 vs. Byte-0 Mutation)", "description": "Drag session volume, static prefix size, and turn count to see how mutating byte 0 of the system prompt converts 0.10x cached reads ($0.30/1M) into 1.25x (5-min) or 2.0x (1-hr) cache-write re-bills.", "sliders": [{"id": "sessions", "label": "Monthly 60-Turn Sessions", "min": 500, "max": 50000, "step": 500, "default": 5000, "unit": " sess/mo"}, {"id": "prefix_k", "label": "Static System + Runbook Prefix", "min": 4, "max": 40, "step": 2, "default": 18, "unit": "K tok"}, {"id": "turns", "label": "Turns per Session", "min": 10, "max": 100, "step": 5, "default": 60, "unit": " turns"}], "series": [{"label": "Static Prefix + SQLite FTS5 Tail (5m TTL)", "color": "#10b981", "format": "usd", "expr": "sessions * (((prefix_k * 1000 / 1e6) * 3.75) + ((turns - 1) * (prefix_k * 1000 / 1e6) * 0.30) + (turns * 0.0038))"}, {"label": "Byte-0 Mutation Control (5m TTL 1.25x Re-Bill)", "color": "#f59e0b", "format": "usd", "expr": "sessions * ((turns * (prefix_k * 1000 / 1e6) * 3.75) + (turns * 0.0038))"}, {"label": "Byte-0 Mutation Control (1h TTL 2.0x Re-Bill)", "color": "#ef4444", "format": "usd", "expr": "sessions * ((turns * (prefix_k * 1000 / 1e6) * 6.00) + (turns * 0.0038))"}], "insight_expr": "'Byte-0 mutation wastes $' + (sessions * ((turns - 1) * (prefix_k * 1000 / 1e6) * (3.75 - 0.30))).toFixed(0) + '/mo (5m TTL) or $' + (sessions * ((turns - 1) * (prefix_k * 1000 / 1e6) * (6.00 - 0.30))).toFixed(0) + '/mo (1h TTL) on redundant KV re-writes.'"}, {"title": "Cliff 2: Frontier API RLM vs. Self-Hosted RLM-Qwen3-8B-v0.1 vLLM GPU Break-Even", "description": "Compare measured 128K Frontier RLM DockerREPL ($2.13/session, 57.7% output-token share) against dedicated ephemeral GCP g2-standard-4 (L4, $0.708/hr) and AWS g5.xlarge (A10G, $1.006/hr) vLLM GPUs.", "sliders": [{"id": "sess_mo", "label": "Monthly 60-Turn RLM Sessions", "min": 50, "max": 10000, "step": 50, "default": 1000, "unit": " sess/mo"}, {"id": "spot", "label": "Use Spot GPU Pricing (0=On-Demand, 1=Spot)", "min": 0, "max": 1, "step": 1, "default": 0, "unit": ""}], "series": [{"label": "Frontier RLM (DockerREPL, $2.13/sess)", "color": "#38bdf8", "format": "usd", "expr": "sess_mo * 2.12964"}, {"label": "Self-Hosted RLM-Qwen3-8B (GCP L4 vLLM, max 4,986 sess/mo/GPU)", "color": "#10b981", "format": "usd", "expr": "Math.max(1, Math.ceil(sess_mo / 4986)) * (spot > 0.5 ? 204.40 : 516.84)"}, {"label": "Self-Hosted RLM-Qwen3-8B (AWS A10G vLLM, max 6,658 sess/mo/GPU)", "color": "#a855f7", "format": "usd", "expr": "Math.max(1, Math.ceil(sess_mo / 6658)) * (spot > 0.5 ? 277.40 : 734.38)"}], "insight_expr": "'GCP L4 breaks even vs Frontier API RLM above ' + (spot > 0.5 ? '96' : '243') + ' sessions/month (' + (spot > 0.5 ? '0.13' : '0.33') + ' sess/hr); AWS A10G breaks even above ' + (spot > 0.5 ? '130' : '345') + ' sessions/month.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

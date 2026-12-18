@@ -74,7 +74,7 @@ class LocalDockerSandboxBackend(SandboxBackend):
                 "--label",
                 "project=medium-poc",
                 "--label",
-                "article=coding-agent-sandbox-cost-cliff",
+                "article=coding-agent-sandbox-idle-wait-costs",
                 "--label",
                 "ephemeral=true",
                 "-e",

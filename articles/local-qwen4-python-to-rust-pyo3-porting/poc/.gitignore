@@ -1,0 +1,26 @@
+# Python & test artifacts
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+
+# Terraform local state & secret vars (ephemeral $0 hygiene)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Rust / Maturin build artifacts
+app/rust_hotpath/target/
+*.pyd
+*.so
+*.whl

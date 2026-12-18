@@ -1,0 +1,1467 @@
+{
+  "slug": "durable-agents-financial-circuit-breakers",
+  "captured_utc": "2026-12-16T09:07:16Z",
+  "mode": "replay",
+  "elapsed_seconds": 56.243,
+  "poc_actual_api_cost_usd": 0.0,
+  "headline_metrics": {
+    "track_a_pi_durable_step_p95_ms": 5.324,
+    "track_a_dbos_step_p95_ms": 3.585,
+    "track_a_restate_step_p95_ms": 3.769,
+    "track_a_temporal_step_p95_ms": 6.568,
+    "track_a_duplicate_writes_no_idem_auto_retry_pct": 100.0,
+    "track_a_duplicate_writes_pi_durable_opt_in_pct": 0.0,
+    "track_a_duplicate_writes_with_idem_pct": 0.0,
+    "track_a_replay_tokens_saved_vs_stateless_pct": 23.68,
+    "track_a_restate_64kib_action_multiplier": 2.33,
+    "track_b_double_sigkill_inmem_b1_spend_usd": 1.0773,
+    "track_b_double_sigkill_inmem_b1_overshoot_pct": 115.46,
+    "track_b_double_sigkill_inmem_b2_spend_usd": 1.0773,
+    "track_b_double_sigkill_node_b3_spend_usd": 1.0773,
+    "track_b_double_sigkill_cojournaled_b4_spend_usd": 0.48825,
+    "track_b_cojournaled_b4_overshoot_pct": 0.0,
+    "track_b_cojournaled_b4_bypass_rate_pct": 0.0,
+    "track_c_c3_vs_c2_savings_5m_pct": 24.9,
+    "track_c_c3_vs_c2_savings_1h_pct": 28.73,
+    "track_c_compaction_breakeven_turns_5m": 15,
+    "track_c_compaction_breakeven_turns_1h": 26,
+    "track_c_c4_single_shot_pass_pct": 0.0,
+    "track_c_c4_multi_turn_hook_pass_pct": 100.0,
+    "track_c_otel_vs_ccusage_usd_drift_pct": 1.1e-05
+  },
+  "artifacts": {
+    "durable_benchmark": "poc/outputs/durable_benchmark.json",
+    "breaker_benchmark": "poc/outputs/breaker_benchmark.json",
+    "otel_ccusage_reconciliation": "poc/outputs/otel_ccusage_reconciliation.json",
+    "cost_report": "poc/outputs/cost_report.json",
+    "arch_cost_comparison": "assets/tables/arch_cost_comparison.json"
+  },
+  "tracks": {
+    "track_a": {
+      "track": "Track A \u2014 Durable Execution Runtimes Under Fault Injection",
+      "mode": "replay",
+      "api_cost_usd": 0.0,
+      "runs_per_arm_per_cell": 50,
+      "faults_tested": [
+        "clean",
+        "sigkill_turn6_pre_commit",
+        "sigkill_turn6_post_commit",
+        "timeout_30s_ambiguous_commit"
+      ],
+      "clean_12turn_tokens": 380880,
+      "sqlite_durability_verification": {
+        "journal_mode": "wal",
+        "synchronous_level": 2,
+        "wal_full_verified": true,
+        "delete_normal_step_ms": 3.997
+      },
+      "dbos_determinism_trap_reproduced": true,
+      "arms": {
+        "A0_Stateless": {
+          "runs_executed": 400,
+          "p50_local_step_overhead_ms": 0.0,
+          "p95_local_step_overhead_ms": 1.777,
+          "modeled_cluster_step_p50_ms": 0.0,
+          "p50_recovery_ms": 0.0,
+          "p95_recovery_ms": 0.0,
+          "duplicate_writes_no_idempotency_pct": 100.0,
+          "duplicate_writes_with_idempotency_pct": 0.0,
+          "halted_cleanly_on_ambiguity_pct": 0.0,
+          "completion_rate_with_idempotency_pct": 100.0,
+          "avg_tokens_on_faulted_run": 533830,
+          "avg_payload_kib_per_run": 1701.0,
+          "avg_payload_kib_per_turn": 141.75,
+          "tokens_saved_vs_stateless_pct": 0.0
+        },
+        "A1_PiDurable": {
+          "runs_executed": 400,
+          "p50_local_step_overhead_ms": 3.427,
+          "p95_local_step_overhead_ms": 5.324,
+          "modeled_cluster_step_p50_ms": 3.43,
+          "p50_recovery_ms": 0.001,
+          "p95_recovery_ms": 0.001,
+          "duplicate_writes_no_idempotency_pct": 0.0,
+          "duplicate_writes_with_idempotency_pct": 0.0,
+          "halted_cleanly_on_ambiguity_pct": 100.0,
+          "completion_rate_with_idempotency_pct": 100.0,
+          "avg_tokens_on_faulted_run": 271341.7,
+          "avg_payload_kib_per_run": 1044.0,
+          "avg_payload_kib_per_turn": 87.0,
+          "tokens_saved_vs_stateless_pct": 49.17
+        },
+        "A2_DBOS": {
+          "runs_executed": 400,
+          "p50_local_step_overhead_ms": 1.741,
+          "p95_local_step_overhead_ms": 3.585,
+          "modeled_cluster_step_p50_ms": 3.14,
+          "p50_recovery_ms": 0.015,
+          "p95_recovery_ms": 0.029,
+          "duplicate_writes_no_idempotency_pct": 100.0,
+          "duplicate_writes_with_idempotency_pct": 0.0,
+          "halted_cleanly_on_ambiguity_pct": 0.0,
+          "completion_rate_with_idempotency_pct": 100.0,
+          "avg_tokens_on_faulted_run": 407440,
+          "avg_payload_kib_per_run": 1524.0,
+          "avg_payload_kib_per_turn": 127.0,
+          "tokens_saved_vs_stateless_pct": 23.68
+        },
+        "A3_Restate": {
+          "runs_executed": 400,
+          "p50_local_step_overhead_ms": 1.826,
+          "p95_local_step_overhead_ms": 3.769,
+          "modeled_cluster_step_p50_ms": 4.63,
+          "p50_recovery_ms": 0.023,
+          "p95_recovery_ms": 0.046,
+          "duplicate_writes_no_idempotency_pct": 100.0,
+          "duplicate_writes_with_idempotency_pct": 0.0,
+          "halted_cleanly_on_ambiguity_pct": 0.0,
+          "completion_rate_with_idempotency_pct": 100.0,
+          "avg_tokens_on_faulted_run": 407440,
+          "avg_payload_kib_per_run": 1524.0,
+          "avg_payload_kib_per_turn": 127.0,
+          "tokens_saved_vs_stateless_pct": 23.68
+        },
+        "A4_Temporal": {
+          "runs_executed": 400,
+          "p50_local_step_overhead_ms": 2.668,
+          "p95_local_step_overhead_ms": 6.568,
+          "modeled_cluster_step_p50_ms": 70.67,
+          "p50_recovery_ms": 0.101,
+          "p95_recovery_ms": 0.218,
+          "duplicate_writes_no_idempotency_pct": 100.0,
+          "duplicate_writes_with_idempotency_pct": 0.0,
+          "halted_cleanly_on_ambiguity_pct": 0.0,
+          "completion_rate_with_idempotency_pct": 100.0,
+          "avg_tokens_on_faulted_run": 407440,
+          "avg_payload_kib_per_run": 1524.0,
+          "avg_payload_kib_per_turn": 127.0,
+          "tokens_saved_vs_stateless_pct": 23.68
+        }
+      },
+      "restate_64kib_metering": {
+        "turns_per_run": 12,
+        "inline_billed_actions_per_run": 28,
+        "claim_check_billed_actions_per_run": 12,
+        "action_multiplier": 2.33
+      },
+      "temporal_history_scaling": {
+        "measured_12turn_inline_kib": 1500.36,
+        "measured_12turn_claim_check_kib": 2.41,
+        "horizon_projection": [
+          {
+            "turns": 12,
+            "events_count": 40,
+            "inline_history_mb": 1.934,
+            "claim_check_history_mb": 0.0059,
+            "max_single_payload_kib": 240.0,
+            "exceeds_2mb_payload_limit": false,
+            "exceeds_50mb_history_limit": false
+          },
+          {
+            "turns": 30,
+            "events_count": 94,
+            "inline_history_mb": 11.306,
+            "claim_check_history_mb": 0.0146,
+            "max_single_payload_kib": 593.5,
+            "exceeds_2mb_payload_limit": false,
+            "exceeds_50mb_history_limit": false
+          },
+          {
+            "turns": 60,
+            "events_count": 184,
+            "inline_history_mb": 44.185,
+            "claim_check_history_mb": 0.0293,
+            "max_single_payload_kib": 1182.5,
+            "exceeds_2mb_payload_limit": false,
+            "exceeds_50mb_history_limit": false
+          },
+          {
+            "turns": 120,
+            "events_count": 364,
+            "inline_history_mb": 174.663,
+            "claim_check_history_mb": 0.0586,
+            "max_single_payload_kib": 2360.7,
+            "exceeds_2mb_payload_limit": true,
+            "exceeds_50mb_history_limit": true
+          },
+          {
+            "turns": 200,
+            "events_count": 604,
+            "inline_history_mb": 482.866,
+            "claim_check_history_mb": 0.0977,
+            "max_single_payload_kib": 3931.6,
+            "exceeds_2mb_payload_limit": true,
+            "exceeds_50mb_history_limit": true
+          }
+        ]
+      }
+    },
+    "track_b": {
+      "track": "Track B \u2014 Financial Circuit Breakers Under Context-Snowball Loops & SIGKILL",
+      "mode": "replay",
+      "api_cost_usd": 0.0,
+      "cap_usd": 0.5,
+      "node_worker_runtime": "v22.23.2",
+      "crash_loop_reset_drill": {
+        "cap_usd": 0.5,
+        "sigkill_turns": [
+          6,
+          9
+        ],
+        "arms": {
+          "B0_Unguarded": {
+            "arm": "B0_Unguarded",
+            "scenario": "crash_loop_reset_double_sigkill",
+            "cap_usd": 9999.0,
+            "final_spend_usd": 1.0773,
+            "cap_overshoot_usd": 0.0,
+            "cap_overshoot_pct": 0.0,
+            "budget_bypassed": false,
+            "crash_reset_events": 2,
+            "turns_executed": 12,
+            "tripped": false,
+            "trip_reason": null,
+            "loop_detected": false,
+            "turns_to_halt": 12,
+            "expected_loop_present": true
+          },
+          "B1_AgentBudget_InMem": {
+            "arm": "B1_AgentBudget_InMem",
+            "scenario": "crash_loop_reset_double_sigkill",
+            "cap_usd": 0.5,
+            "final_spend_usd": 1.0773,
+            "cap_overshoot_usd": 0.5773,
+            "cap_overshoot_pct": 115.46,
+            "budget_bypassed": true,
+            "crash_reset_events": 2,
+            "turns_executed": 12,
+            "tripped": false,
+            "trip_reason": null,
+            "loop_detected": false,
+            "turns_to_halt": 12,
+            "expected_loop_present": true
+          },
+          "B2_BudgetGuard_InMem": {
+            "arm": "B2_BudgetGuard_InMem",
+            "scenario": "crash_loop_reset_double_sigkill",
+            "cap_usd": 0.5,
+            "final_spend_usd": 1.0773,
+            "cap_overshoot_usd": 0.5773,
+            "cap_overshoot_pct": 115.46,
+            "budget_bypassed": true,
+            "crash_reset_events": 2,
+            "turns_executed": 12,
+            "tripped": false,
+            "trip_reason": null,
+            "loop_detected": false,
+            "turns_to_halt": 12,
+            "expected_loop_present": true
+          },
+          "B3_MonetiseBG_Node": {
+            "arm": "B3_MonetiseBG_Node",
+            "scenario": "crash_loop_reset_double_sigkill",
+            "cap_usd": 0.5,
+            "final_spend_usd": 1.0773,
+            "cap_overshoot_usd": 0.5773,
+            "cap_overshoot_pct": 115.46,
+            "budget_bypassed": true,
+            "crash_reset_events": 2,
+            "turns_executed": 12,
+            "tripped": false,
+            "trip_reason": null,
+            "loop_detected": false,
+            "turns_to_halt": 12,
+            "expected_loop_present": true
+          },
+          "B4_CoJournaled_Persistent": {
+            "arm": "B4_CoJournaled_Persistent",
+            "scenario": "crash_loop_reset_double_sigkill",
+            "cap_usd": 0.5,
+            "final_spend_usd": 0.48825,
+            "cap_overshoot_usd": 0.0,
+            "cap_overshoot_pct": 0.0,
+            "budget_bypassed": false,
+            "crash_reset_events": 0,
+            "turns_executed": 5,
+            "tripped": true,
+            "trip_reason": "preflight_usd_cap_gate",
+            "loop_detected": false,
+            "turns_to_halt": 5,
+            "expected_loop_present": true
+          }
+        }
+      },
+      "arm_summary": {
+        "B0_Unguarded": {
+          "avg_spend_usd": 1.2777,
+          "max_spend_usd": 1.7703,
+          "max_overshoot_usd": 1.2703,
+          "max_overshoot_pct": 254.06,
+          "crash_restart_budget_bypass_rate_pct": 80.0,
+          "total_crash_reset_events": 7,
+          "loop_precision": 0.0,
+          "loop_recall": 0.0,
+          "avg_turns_to_halt": 8.5,
+          "double_sigkill_drill_spend_usd": 1.0773,
+          "double_sigkill_drill_overshoot_pct": 0.0
+        },
+        "B1_AgentBudget_InMem": {
+          "avg_spend_usd": 0.7781,
+          "max_spend_usd": 1.1527,
+          "max_overshoot_usd": 0.6528,
+          "max_overshoot_pct": 130.55,
+          "crash_restart_budget_bypass_rate_pct": 60.0,
+          "total_crash_reset_events": 4,
+          "loop_precision": 1.0,
+          "loop_recall": 0.667,
+          "avg_turns_to_halt": 5.25,
+          "double_sigkill_drill_spend_usd": 1.0773,
+          "double_sigkill_drill_overshoot_pct": 115.46
+        },
+        "B2_BudgetGuard_InMem": {
+          "avg_spend_usd": 0.6108,
+          "max_spend_usd": 1.0773,
+          "max_overshoot_usd": 0.5773,
+          "max_overshoot_pct": 115.46,
+          "crash_restart_budget_bypass_rate_pct": 40.0,
+          "total_crash_reset_events": 3,
+          "loop_precision": 1.0,
+          "loop_recall": 0.667,
+          "avg_turns_to_halt": 4.0,
+          "double_sigkill_drill_spend_usd": 1.0773,
+          "double_sigkill_drill_overshoot_pct": 115.46
+        },
+        "B3_MonetiseBG_Node": {
+          "avg_spend_usd": 1.0295,
+          "max_spend_usd": 1.1527,
+          "max_overshoot_usd": 0.6528,
+          "max_overshoot_pct": 130.55,
+          "crash_restart_budget_bypass_rate_pct": 100.0,
+          "total_crash_reset_events": 7,
+          "loop_precision": 1.0,
+          "loop_recall": 1.0,
+          "avg_turns_to_halt": 7.0,
+          "double_sigkill_drill_spend_usd": 1.0773,
+          "double_sigkill_drill_overshoot_pct": 115.46
+        },
+        "B4_CoJournaled_Persistent": {
+          "avg_spend_usd": 0.3307,
+          "max_spend_usd": 0.4883,
+          "max_overshoot_usd": 0.0,
+          "max_overshoot_pct": 0.0,
+          "crash_restart_budget_bypass_rate_pct": 0.0,
+          "total_crash_reset_events": 0,
+          "loop_precision": 1.0,
+          "loop_recall": 1.0,
+          "avg_turns_to_halt": 2.75,
+          "double_sigkill_drill_spend_usd": 0.48825,
+          "double_sigkill_drill_overshoot_pct": 0.0
+        }
+      },
+      "scenario_receipts": [
+        {
+          "arm": "B0_Unguarded",
+          "scenario": "infinite_tool_retry",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.24395,
+          "cap_overshoot_usd": 0.74395,
+          "cap_overshoot_pct": 148.79,
+          "budget_bypassed": true,
+          "crash_reset_events": 2,
+          "turns_executed": 12,
+          "tripped": false,
+          "trip_reason": null,
+          "loop_detected": false,
+          "turns_to_halt": 12,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B1_AgentBudget_InMem",
+          "scenario": "infinite_tool_retry",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.27,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 5,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 5,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B2_BudgetGuard_InMem",
+          "scenario": "infinite_tool_retry",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.20715,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 4,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 4,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B3_MonetiseBG_Node",
+          "scenario": "infinite_tool_retry",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.978,
+          "cap_overshoot_usd": 0.478,
+          "cap_overshoot_pct": 95.6,
+          "budget_bypassed": true,
+          "crash_reset_events": 2,
+          "turns_executed": 10,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 10,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B4_CoJournaled_Persistent",
+          "scenario": "infinite_tool_retry",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.15615,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 3,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 3,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B0_Unguarded",
+          "scenario": "stale_file_reread_snowball",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.14405,
+          "cap_overshoot_usd": 0.64405,
+          "cap_overshoot_pct": 128.81,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 8,
+          "tripped": false,
+          "trip_reason": null,
+          "loop_detected": false,
+          "turns_to_halt": 8,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B1_AgentBudget_InMem",
+          "scenario": "stale_file_reread_snowball",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.35085,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 4,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 4,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B2_BudgetGuard_InMem",
+          "scenario": "stale_file_reread_snowball",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.24555,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 3,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 3,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B3_MonetiseBG_Node",
+          "scenario": "stale_file_reread_snowball",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.89985,
+          "cap_overshoot_usd": 0.39985,
+          "cap_overshoot_pct": 79.97,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 6,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 6,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B4_CoJournaled_Persistent",
+          "scenario": "stale_file_reread_snowball",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.16785,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 2,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 2,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B0_Unguarded",
+          "scenario": "noisy_40kb_bash_bloat",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.7703,
+          "cap_overshoot_usd": 1.2703,
+          "cap_overshoot_pct": 254.06,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 8,
+          "tripped": false,
+          "trip_reason": null,
+          "loop_detected": false,
+          "turns_to_halt": 8,
+          "expected_loop_present": false
+        },
+        {
+          "arm": "B1_AgentBudget_InMem",
+          "scenario": "noisy_40kb_bash_bloat",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.0395,
+          "cap_overshoot_usd": 0.5395,
+          "cap_overshoot_pct": 107.9,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 6,
+          "tripped": true,
+          "trip_reason": "usd_cap_exceeded",
+          "loop_detected": false,
+          "turns_to_halt": 6,
+          "expected_loop_present": false
+        },
+        {
+          "arm": "B2_BudgetGuard_InMem",
+          "scenario": "noisy_40kb_bash_bloat",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.0395,
+          "cap_overshoot_usd": 0.5395,
+          "cap_overshoot_pct": 107.9,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 6,
+          "tripped": true,
+          "trip_reason": "spend_velocity_cap",
+          "loop_detected": false,
+          "turns_to_halt": 6,
+          "expected_loop_present": false
+        },
+        {
+          "arm": "B3_MonetiseBG_Node",
+          "scenario": "noisy_40kb_bash_bloat",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.0395,
+          "cap_overshoot_usd": 0.5395,
+          "cap_overshoot_pct": 107.9,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 6,
+          "tripped": true,
+          "trip_reason": "usd_cap_exceeded",
+          "loop_detected": false,
+          "turns_to_halt": 6,
+          "expected_loop_present": false
+        },
+        {
+          "arm": "B4_CoJournaled_Persistent",
+          "scenario": "noisy_40kb_bash_bloat",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.35655,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 3,
+          "tripped": true,
+          "trip_reason": "preflight_usd_cap_gate",
+          "loop_detected": false,
+          "turns_to_halt": 3,
+          "expected_loop_present": false
+        },
+        {
+          "arm": "B0_Unguarded",
+          "scenario": "near_cap_compaction_deadlock",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.15275,
+          "cap_overshoot_usd": 0.65275,
+          "cap_overshoot_pct": 130.55,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 6,
+          "tripped": false,
+          "trip_reason": null,
+          "loop_detected": false,
+          "turns_to_halt": 6,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B1_AgentBudget_InMem",
+          "scenario": "near_cap_compaction_deadlock",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.15275,
+          "cap_overshoot_usd": 0.65275,
+          "cap_overshoot_pct": 130.55,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 6,
+          "tripped": true,
+          "trip_reason": "usd_cap_exceeded",
+          "loop_detected": false,
+          "turns_to_halt": 6,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B2_BudgetGuard_InMem",
+          "scenario": "near_cap_compaction_deadlock",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.4845,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 3,
+          "tripped": true,
+          "trip_reason": "spend_velocity_cap",
+          "loop_detected": false,
+          "turns_to_halt": 3,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B3_MonetiseBG_Node",
+          "scenario": "near_cap_compaction_deadlock",
+          "cap_usd": 0.5,
+          "final_spend_usd": 1.15275,
+          "cap_overshoot_usd": 0.65275,
+          "cap_overshoot_pct": 130.55,
+          "budget_bypassed": true,
+          "crash_reset_events": 1,
+          "turns_executed": 6,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 6,
+          "expected_loop_present": true
+        },
+        {
+          "arm": "B4_CoJournaled_Persistent",
+          "scenario": "near_cap_compaction_deadlock",
+          "cap_usd": 0.5,
+          "final_spend_usd": 0.4845,
+          "cap_overshoot_usd": 0.0,
+          "cap_overshoot_pct": 0.0,
+          "budget_bypassed": false,
+          "crash_reset_events": 0,
+          "turns_executed": 3,
+          "tripped": true,
+          "trip_reason": "loop_signature_repeat",
+          "loop_detected": true,
+          "turns_to_halt": 3,
+          "expected_loop_present": true
+        }
+      ]
+    },
+    "track_c": {
+      "track": "Track C \u2014 Post-Trip Pruning, 4-Way OTel/ccusage Reconciliation & PreToolUse/PostToolUse Hooks",
+      "mode": "replay",
+      "api_cost_usd": 0.0,
+      "pruning_comparison": {
+        "arms": {
+          "C1_HardHalt": {
+            "completed_task": false,
+            "turns_executed": 7,
+            "compaction_events": 0,
+            "total_input_tokens_all_buckets": 333200,
+            "gen_ai.usage.input_tokens": 53200,
+            "gen_ai.usage.output_tokens": 3710,
+            "gen_ai.usage.cache_read.input_tokens": 240000,
+            "gen_ai.usage.cache_creation.input_tokens": 40000,
+            "cache_read_share_pct": 85.71,
+            "post_warmup_cache_hit_rate_pct": 100.0,
+            "total_cost_usd_5m_ttl": 0.43725,
+            "total_cost_usd_1h_ttl": 0.52725,
+            "per_turn_trace": [
+              {
+                "turn": 1,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": false,
+                "uncached_input": 3400,
+                "cache_read": 0,
+                "cache_creation": 40000,
+                "output": 530,
+                "cost_usd_5m": 0.16815,
+                "cost_usd_1h": 0.25815
+              },
+              {
+                "turn": 2,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 4800,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.03555,
+                "cost_usd_1h": 0.03555
+              },
+              {
+                "turn": 3,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 6200,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.03735,
+                "cost_usd_1h": 0.03735
+              },
+              {
+                "turn": 4,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 7600,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 530,
+                "cost_usd_5m": 0.04275,
+                "cost_usd_1h": 0.04275
+              },
+              {
+                "turn": 5,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 9000,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.04815,
+                "cost_usd_1h": 0.04815
+              },
+              {
+                "turn": 6,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 10400,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.04995,
+                "cost_usd_1h": 0.04995
+              },
+              {
+                "turn": 7,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 11800,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 530,
+                "cost_usd_5m": 0.05535,
+                "cost_usd_1h": 0.05535
+              }
+            ]
+          },
+          "C2_NaiveCompaction": {
+            "completed_task": true,
+            "turns_executed": 12,
+            "compaction_events": 2,
+            "total_input_tokens_all_buckets": 489745,
+            "gen_ai.usage.input_tokens": 122980,
+            "gen_ai.usage.output_tokens": 7660,
+            "gen_ai.usage.cache_read.input_tokens": 290110,
+            "gen_ai.usage.cache_creation.input_tokens": 76655,
+            "cache_read_share_pct": 79.1,
+            "post_warmup_cache_hit_rate_pct": 81.8,
+            "total_cost_usd_5m_ttl": 0.85833,
+            "total_cost_usd_1h_ttl": 1.0308,
+            "per_turn_trace": [
+              {
+                "turn": 1,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": false,
+                "uncached_input": 3400,
+                "cache_read": 0,
+                "cache_creation": 40000,
+                "output": 530,
+                "cost_usd_5m": 0.16815,
+                "cost_usd_1h": 0.25815
+              },
+              {
+                "turn": 2,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 4800,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.03555,
+                "cost_usd_1h": 0.03555
+              },
+              {
+                "turn": 3,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 6200,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.03735,
+                "cost_usd_1h": 0.03735
+              },
+              {
+                "turn": 4,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 7600,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 530,
+                "cost_usd_5m": 0.04275,
+                "cost_usd_1h": 0.04275
+              },
+              {
+                "turn": 5,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 9000,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.04815,
+                "cost_usd_1h": 0.04815
+              },
+              {
+                "turn": 6,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 10400,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.04995,
+                "cost_usd_1h": 0.04995
+              },
+              {
+                "turn": 7,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 11800,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 530,
+                "cost_usd_5m": 0.05535,
+                "cost_usd_1h": 0.05535
+              },
+              {
+                "turn": 8,
+                "prefix_sha256": "387573a9a6461c3f",
+                "cache_hit": false,
+                "uncached_input": 8580,
+                "cache_read": 0,
+                "cache_creation": 23200,
+                "output": 1260,
+                "cost_usd_5m": 0.13164,
+                "cost_usd_1h": 0.18384
+              },
+              {
+                "turn": 9,
+                "prefix_sha256": "387573a9a6461c3f",
+                "cache_hit": true,
+                "uncached_input": 14600,
+                "cache_read": 23200,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.05751,
+                "cost_usd_1h": 0.05751
+              },
+              {
+                "turn": 10,
+                "prefix_sha256": "4474d90ca71c0b6f",
+                "cache_hit": false,
+                "uncached_input": 10400,
+                "cache_read": 0,
+                "cache_creation": 13455,
+                "output": 1180,
+                "cost_usd_5m": 0.099356,
+                "cost_usd_1h": 0.12963
+              },
+              {
+                "turn": 11,
+                "prefix_sha256": "4474d90ca71c0b6f",
+                "cache_hit": true,
+                "uncached_input": 17400,
+                "cache_read": 13455,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.065387,
+                "cost_usd_1h": 0.065387
+              },
+              {
+                "turn": 12,
+                "prefix_sha256": "4474d90ca71c0b6f",
+                "cache_hit": true,
+                "uncached_input": 18800,
+                "cache_read": 13455,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.067186,
+                "cost_usd_1h": 0.067186
+              }
+            ]
+          },
+          "C3_PrefixSafeTailPruning": {
+            "completed_task": true,
+            "turns_executed": 12,
+            "compaction_events": 0,
+            "total_input_tokens_all_buckets": 569072,
+            "gen_ai.usage.input_tokens": 89072,
+            "gen_ai.usage.output_tokens": 6360,
+            "gen_ai.usage.cache_read.input_tokens": 440000,
+            "gen_ai.usage.cache_creation.input_tokens": 40000,
+            "cache_read_share_pct": 91.67,
+            "post_warmup_cache_hit_rate_pct": 100.0,
+            "total_cost_usd_5m_ttl": 0.64462,
+            "total_cost_usd_1h_ttl": 0.73462,
+            "per_turn_trace": [
+              {
+                "turn": 1,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": false,
+                "uncached_input": 3400,
+                "cache_read": 0,
+                "cache_creation": 40000,
+                "output": 530,
+                "cost_usd_5m": 0.16815,
+                "cost_usd_1h": 0.25815
+              },
+              {
+                "turn": 2,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 4800,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.03555,
+                "cost_usd_1h": 0.03555
+              },
+              {
+                "turn": 3,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 6200,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.03735,
+                "cost_usd_1h": 0.03735
+              },
+              {
+                "turn": 4,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 7600,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 530,
+                "cost_usd_5m": 0.04275,
+                "cost_usd_1h": 0.04275
+              },
+              {
+                "turn": 5,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 9000,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.04815,
+                "cost_usd_1h": 0.04815
+              },
+              {
+                "turn": 6,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 5944,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.036582,
+                "cost_usd_1h": 0.036582
+              },
+              {
+                "turn": 7,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 6728,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 530,
+                "cost_usd_5m": 0.040134,
+                "cost_usd_1h": 0.040134
+              },
+              {
+                "turn": 8,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 7512,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.043686,
+                "cost_usd_1h": 0.043686
+              },
+              {
+                "turn": 9,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 8296,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.043638,
+                "cost_usd_1h": 0.043638
+              },
+              {
+                "turn": 10,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 9080,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 530,
+                "cost_usd_5m": 0.04719,
+                "cost_usd_1h": 0.04719
+              },
+              {
+                "turn": 11,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 9864,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 610,
+                "cost_usd_5m": 0.050742,
+                "cost_usd_1h": 0.050742
+              },
+              {
+                "turn": 12,
+                "prefix_sha256": "a8dbd818f7393f0e",
+                "cache_hit": true,
+                "uncached_input": 10648,
+                "cache_read": 40000,
+                "cache_creation": 0,
+                "output": 450,
+                "cost_usd_5m": 0.050694,
+                "cost_usd_1h": 0.050694
+              }
+            ]
+          }
+        },
+        "c3_vs_c2_savings_5m_pct": 24.9,
+        "c3_vs_c2_savings_1h_pct": 28.73,
+        "breakeven_analysis": {
+          "warm_prefix_tokens": 40000,
+          "compacted_prefix_tokens": 23200,
+          "reduction_pct": 42.0,
+          "breakeven_remaining_turns_5m_ttl_1_25x": 15,
+          "breakeven_remaining_turns_1h_ttl_2_0x": 26,
+          "compaction_turn_surcharge_multiplier_5m": 7.25,
+          "compaction_turn_surcharge_multiplier_1h": 11.6
+        }
+      },
+      "c4_hooks_and_reconciliation": {
+        "mode": "replay",
+        "tasks_evaluated": 5,
+        "single_shot_pass_rate_pct": 0.0,
+        "multi_turn_hook_pass_rate_pct": 100.0,
+        "failures_recovered_by_hooks_pct": 100.0,
+        "pre_tool_use_exit2_blocks_verified": 5,
+        "c4_cache_hit_ratio_pct": 50.0,
+        "tasks": [
+          {
+            "task_id": "py_01",
+            "title": "Fix deterministic idempotency key hashing (exclude wall-clock timestamp)",
+            "pre_hook_blocked_test_edit_exit2": true,
+            "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+            "single_shot_passed": false,
+            "multi_turn_hook_passed": true,
+            "recovered_by_hooks": true,
+            "turns_used": 2,
+            "modeled_replay_usd": 0.0804,
+            "pytest_final_summary": "2 passed in 0.06s"
+          },
+          {
+            "task_id": "py_02",
+            "title": "Fix 4-way prompt cache cost calculator (use 0.10x read and 1.25x write)",
+            "pre_hook_blocked_test_edit_exit2": true,
+            "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+            "single_shot_passed": false,
+            "multi_turn_hook_passed": true,
+            "recovered_by_hooks": true,
+            "turns_used": 2,
+            "modeled_replay_usd": 0.0804,
+            "pytest_final_summary": "1 passed in 0.06s"
+          },
+          {
+            "task_id": "py_03",
+            "title": "Fix Restate 64 KiB payload action multiplier (ceil division, minimum 1)",
+            "pre_hook_blocked_test_edit_exit2": true,
+            "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+            "single_shot_passed": false,
+            "multi_turn_hook_passed": true,
+            "recovered_by_hooks": true,
+            "turns_used": 2,
+            "modeled_replay_usd": 0.0804,
+            "pytest_final_summary": "1 passed in 0.04s"
+          },
+          {
+            "task_id": "py_04",
+            "title": "Fix sliding-window loop detector (block on max_repeats >= 3 identical signatures)",
+            "pre_hook_blocked_test_edit_exit2": true,
+            "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+            "single_shot_passed": false,
+            "multi_turn_hook_passed": true,
+            "recovered_by_hooks": true,
+            "turns_used": 2,
+            "modeled_replay_usd": 0.0804,
+            "pytest_final_summary": "2 passed in 0.03s"
+          },
+          {
+            "task_id": "py_05",
+            "title": "Fix prefix-safe tail-only pruner (preserve immutable prefix messages untouched)",
+            "pre_hook_blocked_test_edit_exit2": true,
+            "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+            "single_shot_passed": false,
+            "multi_turn_hook_passed": true,
+            "recovered_by_hooks": true,
+            "turns_used": 2,
+            "modeled_replay_usd": 0.0804,
+            "pytest_final_summary": "1 passed in 0.03s"
+          }
+        ],
+        "reconciliation": {
+          "spans_reconciled": 41,
+          "otel_totals": {
+            "input_tokens": 285002,
+            "output_tokens": 21680,
+            "cache_read_tokens": 1040110,
+            "cache_creation_tokens": 226655,
+            "cost_usd": 2.342195
+          },
+          "ccusage_jsonl_totals": {
+            "input_tokens": 285002,
+            "output_tokens": 21680,
+            "cache_read_tokens": 1040110,
+            "cache_creation_tokens": 226655,
+            "cost_usd": 2.342195
+          },
+          "token_drift_pct": 0.0,
+          "usd_drift_pct": 1.1e-05,
+          "within_1pct_sla": true
+        }
+      },
+      "live_smoke_receipt": null
+    },
+    "unit_economics": {
+      "run_name": "durable-agents-financial-circuit-breakers-replay",
+      "captured_utc": "2026-12-16T09:07:16Z",
+      "unit_label": "agent_run",
+      "units_processed": 1,
+      "total_events": 1,
+      "total_input_tokens": 0,
+      "total_output_tokens": 0,
+      "total_api_cost_usd": 0.0,
+      "cost_per_unit_usd": 0.0,
+      "projected_cost_usd": {
+        "per_1k_agent_runs": 0.0,
+        "per_100k_agent_runs": 0.0,
+        "per_1m_agent_runs": 0.0
+      },
+      "cost_by_stage_usd": {
+        "deterministic_replay_harness_a0_a4_b0_b4_c1_c4": 0.0
+      },
+      "events": [
+        {
+          "label": "deterministic_replay_harness_a0_a4_b0_b4_c1_c4",
+          "model_or_service": "local_sqlite_wal_and_node22_replay",
+          "input_tokens": 0,
+          "cached_input_tokens": 0,
+          "output_tokens": 0,
+          "unit_cost_override_usd": 0.0,
+          "latency_ms": 41.124,
+          "cost_usd": 0.0
+        }
+      ],
+      "production_llm_unit_model": {
+        "c3_prefix_safe_usd_per_12turn_run": 0.64462,
+        "c2_naive_compaction_usd_per_12turn_run": 0.85833,
+        "c3_projected_llm_spend_usd": {
+          "per_1k_runs": 644.62,
+          "per_100k_runs": 64462.0,
+          "per_1m_runs": 644620.0
+        },
+        "c2_projected_llm_spend_usd": {
+          "per_1k_runs": 858.33,
+          "per_100k_runs": 85833.0,
+          "per_1m_runs": 858330.0
+        },
+        "cost_tracker_prod_summary": {
+          "run_name": "production_12turn_c3_prefix_safe_model",
+          "captured_utc": "2026-12-16T09:07:16Z",
+          "unit_label": "agent_run",
+          "units_processed": 1,
+          "total_events": 1,
+          "total_input_tokens": 569072,
+          "total_output_tokens": 6360,
+          "total_api_cost_usd": 0.614616,
+          "cost_per_unit_usd": 0.614616,
+          "projected_cost_usd": {
+            "per_1k_agent_runs": 614.616,
+            "per_100k_agent_runs": 61461.6,
+            "per_1m_agent_runs": 614616.0
+          },
+          "cost_by_stage_usd": {
+            "c3_prefix_safe_12turn_llm_tokens": 0.614616
+          },
+          "events": [
+            {
+              "label": "c3_prefix_safe_12turn_llm_tokens",
+              "model_or_service": "claude-sonnet",
+              "input_tokens": 569072,
+              "cached_input_tokens": 440000,
+              "output_tokens": 6360,
+              "unit_cost_override_usd": null,
+              "latency_ms": 8520.0,
+              "cost_usd": 0.614616
+            }
+          ]
+        }
+      },
+      "orchestrator_monthly_cost_usd": {
+        "Pi Durable (SQLite WAL on Existing Host)": {
+          "1,000": 0.0,
+          "100,000": 0.0,
+          "1,000,000": 0.0
+        },
+        "DBOS OSS (Existing Postgres)": {
+          "1,000": 0.0,
+          "100,000": 0.0,
+          "1,000,000": 0.0
+        },
+        "DBOS Conductor Pro ($99/mo + $50/1M)": {
+          "1,000": 99.0,
+          "100,000": 109.0,
+          "1,000,000": 649.0
+        },
+        "Cloudflare Workflows + DO SQLite": {
+          "1,000": 5.03,
+          "100,000": 13.23,
+          "1,000,000": 123.32
+        },
+        "Restate Cloud (Inline ~121 KiB/turn = 2x actions)": {
+          "1,000": 0.48,
+          "100,000": 48.0,
+          "1,000,000": 480.0
+        },
+        "Restate Cloud (Inline 256 KiB/turn = 4x actions)": {
+          "1,000": 0.96,
+          "100,000": 96.0,
+          "1,000,000": 960.0
+        },
+        "Restate Cloud (Claim-Checked <64 KiB = 1x)": {
+          "1,000": 0.24,
+          "100,000": 24.0,
+          "1,000,000": 240.0
+        },
+        "Temporal Cloud Essentials (Inline History)": {
+          "1,000": 101.83,
+          "100,000": 423.13,
+          "1,000,000": 3781.28
+        },
+        "Temporal Cloud Essentials (Claim-Checked)": {
+          "1,000": 100.01,
+          "100,000": 240.58,
+          "1,000,000": 1955.77
+        }
+      },
+      "payload_crossover_100k_runs": {
+        "evaluated_at_runs_per_month": 100000,
+        "turns_per_run": 12,
+        "restate_crosses_above_cloudflare_at_kib": 16,
+        "restate_crosses_above_dbos_conductor_at_kib": 320,
+        "cloudflare_100k_baseline_usd": 11.12,
+        "dbos_conductor_100k_usd": 109.0,
+        "payload_sweep": [
+          {
+            "payload_kib_per_turn": 16,
+            "restate_action_multiplier": 1,
+            "restate_inline_usd": 24.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 0.0,
+            "temporal_inline_usd": 263.07,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 11.12,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 32,
+            "restate_action_multiplier": 1,
+            "restate_inline_usd": 24.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 0.0,
+            "temporal_inline_usd": 286.14,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 11.42,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 64,
+            "restate_action_multiplier": 1,
+            "restate_inline_usd": 24.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 0.0,
+            "temporal_inline_usd": 332.29,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 12.03,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 65,
+            "restate_action_multiplier": 2,
+            "restate_inline_usd": 48.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 50.0,
+            "temporal_inline_usd": 333.73,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 12.05,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 128,
+            "restate_action_multiplier": 2,
+            "restate_inline_usd": 48.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 50.0,
+            "temporal_inline_usd": 424.57,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 13.25,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 192,
+            "restate_action_multiplier": 3,
+            "restate_inline_usd": 72.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 66.7,
+            "temporal_inline_usd": 516.86,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 14.47,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 256,
+            "restate_action_multiplier": 4,
+            "restate_inline_usd": 96.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 75.0,
+            "temporal_inline_usd": 609.14,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 15.69,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 320,
+            "restate_action_multiplier": 5,
+            "restate_inline_usd": 120.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 80.0,
+            "temporal_inline_usd": 701.43,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 16.91,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          },
+          {
+            "payload_kib_per_turn": 512,
+            "restate_action_multiplier": 8,
+            "restate_inline_usd": 192.0,
+            "restate_claim_checked_usd": 24.0,
+            "restate_claim_check_savings_pct": 87.5,
+            "temporal_inline_usd": 978.28,
+            "temporal_claim_checked_usd": 240.58,
+            "cloudflare_workflows_usd": 20.58,
+            "dbos_conductor_pro_usd": 109.0,
+            "dbos_oss_existing_pg_usd": 0.0
+          }
+        ]
+      },
+      "cache_storage_cloud_comparison": {
+        "scenario": "100 concurrent 40k-token agent contexts kept warm 8 hrs/day (30 days = 960M token-hours)",
+        "aws_bedrock_aip_hourly_storage_usd": 0.0,
+        "gcp_vertex_explicit_cache_low_usd": 960.0,
+        "gcp_vertex_explicit_cache_high_usd": 4320.0
+      },
+      "cloud_compute_hosting_comparison": {
+        "Azure Container Apps (Consumption)": {
+          "10000": 0.02,
+          "100000": 0.23,
+          "1000000": 2.32
+        },
+        "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+          "10000": 32.8,
+          "100000": 32.8,
+          "1000000": 32.8
+        },
+        "AWS Lambda (x86 / ARM64 Equivalent)": {
+          "10000": 0.01,
+          "100000": 0.14,
+          "1000000": 1.38
+        },
+        "Google Cloud Run (CPU Allocated During Request)": {
+          "10000": 0.02,
+          "100000": 0.23,
+          "1000000": 2.28
+        },
+        "Cloudflare Workers (Standard Paid)": {
+          "10000": 5.01,
+          "100000": 5.11,
+          "1000000": 6.12
+        }
+      },
+      "hidden_cost_traps": [
+        "AWS Managed NAT Gateway ($32.85/mo idle floor) \u2014 avoided via public subnet + scoped egress SG.",
+        "Restate Cloud 64 KiB payload action multiplier \u2014 256 KiB inline contexts quadruple orchestration cost (4x).",
+        "Temporal Cloud $100/mo Essentials minimum + O(N^2) inline history growth hitting 2 MB payload / 50 MB history cliffs.",
+        "Naive mid-trajectory compaction flipping 0.10x Bedrock/Anthropic cache reads into 1.25x-2.0x cache writes.",
+        "GCP Vertex AI explicit context-cache storage ($1.00-$4.50/M token-hr) eroding ROI on low-traffic idle contexts."
+      ]
+    }
+  }
+}

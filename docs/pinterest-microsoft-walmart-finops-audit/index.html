@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>ai-finops, cloud-finops</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/pinterest-microsoft-walmart-finops-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 5</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (11)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (5)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (1)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Planned Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Replicates three real 2026 Big Tech FinOps playbooks (Pinterest shared pools, Microsoft <code>TINY</code>/<code>MID</code>/<code>LARGE</code> SDLC routing, Walmart BigQuery <code>INFORMATION_SCHEMA</code> forensics) on a unified 50-engineer AI organization for <code>$0.00</code>, verifying both their published wins and three concrete operational boundary traps.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Deterministic Seeded Org + 200-Table SQLite Schema] ──▶ [app/finops_triad_audit.py] ──▶ [pytest Invariants] ──▶ [outputs/audit_results.json] ──▶ [PNGs + 3 Animated GIFs]</code></pre></div>
+<ul>
+<li><strong>Protocol &amp; Cloud Landmines Watched</strong>:</li>
+<li>TOCTOU race conditions in post-response spend metering when autonomous agents fan out parallel subagents.</li>
+<li>Model-scoped <code>0.10x</code> prompt-cache invalidation across mid-session tier switches.</li>
+<li>Write-only BigQuery <code>DROP TABLE</code> scripts and unbilled vs. billed <code>time_travel_physical_bytes</code> + <code>fail_safe_physical_bytes</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li>Core replay uses only Python <code>3.12+</code> standard library (<code>sqlite3</code>, <code>random</code>, <code>json</code>)—zero <code>pip</code> installs, zero API keys, and zero cloud credentials. We intentionally switched from optional DuckDB to stdlib <code>sqlite3</code> (see <code>../the companion engineering notes) so anyone can duplicate the audit in seconds for </code>$0.00`.</li>
+<li>On Windows, set <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;</code> so <code>pytest</code> starts instantaneously without scanning unrelated global plugins.</li>
+<li><strong>Step-by-Step Setup Commands (From PoC Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  python app/finops_triad_audit.py</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest app/test_finops_triad_audit.py -q</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/finops_triad_audit.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read <code>../outputs/audit_results.json</code> &amp; <code>cost_report.json</code></strong>:</li>
+<li><code>pillar1_pinterest_pools.v2_shared_pool_rolling_28d.escalation_reduction_pct</code>: confirms <code>-95.2%</code> (<code>400 -&gt; 19</code>).</li>
+<li><code>pillar1_pinterest_pools.inflight_concurrency_overrun[3]</code>: confirms 20 parallel calls spend <code>$37.00</code> against <code>$4.50</code> cap (<code>+722.2%</code> overrun) vs. <code>$3.70</code> (<code>$0.00</code> overrun) with pre-flight breaker.</li>
+<li><code>pillar2_microsoft_portfolio.prefix_cache_sweep</code>: confirms <code>54.4%</code> uncached win shrinking to <code>13.7%</code> at <code>80%</code> cache reuse (<code>$6.087</code> vs. <code>$7.056</code>) and <code>7.67%</code> defect-escape break-even at <code>70%</code> reuse.</li>
+<li><code>pillar3_walmart_bigquery</code>: confirms <code>28/80</code> (<code>35.0%</code>) live static tables dropped by verbatim SQL (<code>0</code> patched) and <code>8/16</code> (<code>50%</code>) physical-billing scenarios misclassified.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — <code>simulate_inflight_burst()</code> &amp; <code>simulate_pinterest_shared_pools()</code></strong> (<code>../app/finops_triad_audit.py</code>):</li>
+<li>Models 50 engineers over 84 days (three 28-day cycles) with heavy-tailed demand, then pits post-response metering against <code>int(remaining_guardrail_usd // cost_per_inflight_call)</code> pre-flight reservation.</li>
+<li><strong>Stop 2 — <code>compare_cached_vs_routed_session()</code></strong> (<code>../app/finops_triad_audit.py</code>):</li>
+<li>Sweeps shared prefix reuse from <code>0%</code> to <code>85%</code>, explicitly modeling <code>prev_tier is None and t == 0</code> cold write for warm single-<code>LARGE</code> and <code>cache_reuse_frac * 0.5</code> partial within-stage reuse after cross-tier cache busts.</li>
+<li><strong>Stop 3 — <code>audit_walmart_bigquery_sql_in_sqlite()</code></strong> (<code>../app/finops_triad_audit.py</code>):</li>
+<li>Seeds 200 synthetic BigQuery metadata rows (120 active, 28 static reference, 52 abandoned) in <code>:memory:</code> <code>sqlite3</code>, executes verbatim vs. read-guarded cleanup SQL, and evaluates the 16-cell compression × churn matrix with <code>14.0 * daily_churn</code> physical retention.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Teardown Verification</strong>: Zero cloud resources provisioned (<code>cloud_providers: []</code>) — teardown cost is <code>$0.00</code>.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/msft_cache_bust.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/msft_cache_bust.gif" alt="msft_cache_bust.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>msft_cache_bust.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/pinterest_burst_overrun.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/pinterest_burst_overrun.gif" alt="pinterest_burst_overrun.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pinterest_burst_overrun.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/walmart_drop_guard_replay.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/walmart_drop_guard_replay.gif" alt="walmart_drop_guard_replay.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>walmart_drop_guard_replay.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_walmart_churn_flip.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_walmart_churn_flip.png" alt="scenario_walmart_churn_flip.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_walmart_churn_flip.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cache_and_burst_cliffs.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cache_and_burst_cliffs.png" alt="cache_and_burst_cliffs.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cache_and_burst_cliffs.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/claim_vs_reality.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/claim_vs_reality.png" alt="claim_vs_reality.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>claim_vs_reality.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_triad_audit_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_triad_audit_summary.png" alt="poc_triad_audit_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_triad_audit_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_triad_pytest_pass.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_triad_pytest_pass.png" alt="poc_triad_pytest_pass.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_triad_pytest_pass.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_walmart_28_dropped_tables.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_walmart_28_dropped_tables.png" alt="poc_walmart_28_dropped_tables.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_walmart_28_dropped_tables.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Supply-Side Shared Pools] ──▶ [2. Demand-Side Prompt-Cache Routing] ──▶ [3. Downstream Warehouse Forensics] ──▶ [4. Coupled Guardrails]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Pinterest V1 vs. V2 Shared Pools &amp; Burst Breaker</td><td><code>../app/finops_triad_audit.py</code> (<code>simulate_inflight_burst</code>, <code>simulate_pinterest_shared_pools</code>)</td><td><code>../outputs/audit_results.json</code> (<code>pillar1_pinterest_pools</code>)</td></tr>
+<tr><td>Microsoft 3-Tier Router vs. <code>0.10x</code> Prefix Cache</td><td><code>../app/finops_triad_audit.py</code> (<code>compare_cached_vs_routed_session</code>, <code>simulate_microsoft_portfolio_cache_counterfactual</code>)</td><td><code>../outputs/audit_results.json</code> (<code>pillar2_microsoft_portfolio</code>)</td></tr>
+<tr><td>Walmart SQLite BigQuery Cleanup &amp; Churn Matrix</td><td><code>../app/finops_triad_audit.py</code> (<code>audit_walmart_bigquery_sql_in_sqlite</code>)</td><td><code>../outputs/audit_results.json</code> (<code>pillar3_walmart_bigquery</code>)</td></tr>
+<tr><td>Automated Invariant Verification</td><td><code>../app/test_finops_triad_audit.py</code> (3 tests)</td><td><code>../outputs/cost_report.json</code> (<code>$0.00</code> local replay)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Post-Response Metering vs. Pre-Flight Burst Reservations (Pinterest Pools)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Moving from per-seat fixed monthly buckets (V1) to a shared team pool with higher rolling 28-day individual guardrails (V2) leverages the central limit theorem: heavy-tailed developer variance cancels across 50 engineers, eliminating <code>$7,585.68</code> in stranded reservations and slashing escalation tickets <code>-95.2%</code> (<code>400 -&gt; 19</code>).</li>
+<li>However, checking balance pre-request and debiting tokens <em>post-response</em> creates a classic check-then-act race condition (<code>TOCTOU</code>): when an agent orchestrator dispatches <code>N</code> parallel subagent calls before any response returns, all <code>N</code> calls observe the same <code>$4.50</code> balance and get admitted.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Assuming a guardrail tuned for interactive IDE prompts bounds autonomous agent fan-outs.</li>
+<li>Treating fail-open auth + post-response metering as a small rounding error when parallel subagents cost <code>$1.50–$2.00</code> each.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Pre-flight reservation adds an atomic ledger write (<code>Redis DECRBY</code> / <code>Lua</code> or SQLite transaction) on request dispatch, plus reconciliation on response—negligible (<code>&lt;2 ms</code>) compared to multi-second LLM TTFT, and caps overrun at <code>$0.00</code> (<code>$3.70</code> spent vs. <code>$37.00</code> unguarded).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>At 20 parallel <code>$1.85</code> subagent calls against a <code>$4.50</code> remaining guardrail, post-response metering spent <code>$37.00</code> (<code>+722.2%</code> overrun), whereas <code>simulate_inflight_burst()</code>&#x27;s pre-flight breaker admitted <code>floor(4.50 / 1.85) = 2</code> calls (<code>$3.70</code>, <code>$0.00</code> overrun).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/animations/pinterest_burst_overrun.gif</code> and <code>./assets/charts/cache_and_burst_cliffs.png</code> (right panel).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Shared rolling pools eliminate stranded per-seat AI budgets because developer variance averages out across a team. Yet post-response accounting fails under parallel coding agents because every concurrent call reads the same un-decremented balance unless you reserve estimated cost pre-flight.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Model-Scoped <code>0.10x</code> Prompt Caching vs. Multi-Tier Routing (Microsoft SDLC)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: ai-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Provider prompt caches store KV tensors keyed to <code>(model_id, exact_token_prefix)</code>. A warm single-<code>LARGE</code> coding thread pays full input tokens once on turn 1, then <code>0.10x</code> on repeated repo/history tokens across turns <code>2..24</code>.</li>
+<li>Routing an 8-stage workflow across <code>MID -&gt; LARGE -&gt; MID -&gt; TINY</code> inside a shared context busts the model-scoped KV cache on every tier transition, forcing repeated cold input billing.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Multiplying estimated input tokens by list prices without modeling <code>0.10x</code> cached input reads.</li>
+<li>Treating equal pass rates on high-level acceptance checks (<code>9/9</code>) as quality parity when generated test counts drop from <code>41</code> to <code>17</code>.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Routing still wins big (<code>54.4%</code>) on stateless single-turn jobs or cleanly isolated short-lived stage threads where prefix reuse is low (<code>&lt;60%</code>).</li>
+<li>On deep multi-turn brownfield sessions (<code>80%</code> shared prefix reuse), the lead narrows to <code>13.7%</code> (<code>$6.09</code> vs. <code>$7.06</code>), and at <code>70%</code> reuse (<code>$2.01</code> saved/task) a <code>7.67%</code> defect-escape uptick (<code>$26.20</code> triage+repair) wipes out all token savings.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><code>compare_cached_vs_routed_session()</code> sweeps <code>0%</code> to <code>85%</code> prefix reuse, showing portfolio advantage dropping from <code>54.4%</code> (<code>$7.81</code> vs. <code>$17.10</code>) to <code>13.7%</code> at <code>80%</code> (<code>$6.09</code> vs. <code>$7.06</code>) and <code>7.0%</code> at <code>85%</code>.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/animations/msft_cache_bust.gif</code> and <code>./assets/charts/cache_and_burst_cliffs.png</code> (left panel).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Switching from a flagship model to a cheaper model mid-session throws away a 90% prompt-cache discount because KV caches are locked to one model endpoint. Only route SDLC stages to smaller models when each stage runs in an isolated context and will not drop test depth on critical paths.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: BigQuery Read-Guarded Cleanup &amp; Physical Time-Travel Billing (Walmart Forensics)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cloud-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>BigQuery separates write timestamps (<code>__TABLES__</code>) from query read logs (<code>INFORMATION_SCHEMA.JOBS_BY_PROJECT</code> / <code>JOBS_BY_ORGANIZATION</code>). Dropping tables on <code>days_since_write &gt; 180</code> alone deletes actively queried static reference tables.</li>
+<li>Switching a dataset from logical (<code>$0.02/GiB-mo</code>) to physical (<code>$0.04/GiB-mo</code>) storage bills not only <code>active_physical_bytes</code>, but also <code>time_travel_physical_bytes</code> (7 days default) and <code>fail_safe_physical_bytes</code> (7 days) at <code>$0.04/GiB-mo</code>. Physical storage wins only when <code>compression &gt; 2 * (1 + 14 * daily_churn)</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Assuming a table untouched by writes for 6 months is unused.</li>
+<li>Assuming <code>&gt;= 4x</code> columnar compression automatically makes BigQuery physical billing cheaper without checking daily DML/MERGE churn.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Even with SQL #4&#x27;s <code>LEFT JOIN</code> restored, <code>JOBS_BY_PROJECT</code> misses cross-project BI readers; multi-project organizations must audit <code>JOBS_BY_ORGANIZATION</code>.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In our 200-table SQLite mirror (<code>audit_walmart_bigquery_sql_in_sqlite()</code>), Walmart&#x27;s verbatim cleanup query flagged <code>80</code> tables—<code>28</code> (<code>35.0%</code>) live static reference tables—while the patched <code>LEFT JOIN</code> dropped false positives to <code>0</code>. Across 16 compression × churn scenarios, omitting time-travel + fail-safe misclassified <code>8/16</code> (<code>50%</code>) cases (at <code>4x</code> compression + <code>35%</code> churn: <code>$5,900/mo</code> true physical vs. <code>$1,000/mo</code> estimated and <code>$2,000/mo</code> logical).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/diagrams/scenario_walmart_churn_flip.png</code> and <code>./assets/tables/claim_vs_reality.png</code>.</li>
+</ul>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Pinterest V2 Escalation Drop</strong></td><td><code>-95.2%</code> (<code>400 -&gt; 19</code>)</td><td>Pooling variance across 50 engineers in a rolling 28-day window eliminates almost all budget-increase tickets (<code>$7,585.68</code> stranded in V1).</td></tr>
+<tr><td><strong>Post-Response 20-Call Burst Overrun</strong></td><td><code>+722.2%</code> (<code>$37.00</code> vs. <code>$4.50</code> cap)</td><td>Admitting 20 parallel <code>$1.85</code> subagent calls before ledger settlement blows past the cap; pre-flight reservation holds spend at <code>$3.70</code> (<code>$0.00</code> overrun).</td></tr>
+<tr><td><strong>Prompt-Cache Routing Erosion (<code>0% -&gt; 80%</code>)</strong></td><td><code>54.4% -&gt; 13.7%</code> (<code>$6.09</code> vs. <code>$7.06</code>)</td><td>Switching <code>MID</code>/<code>LARGE</code>/<code>TINY</code> mid-session busts model-scoped <code>0.10x</code> prefix caches, letting a warm single-<code>LARGE</code> session nearly catch up.</td></tr>
+<tr><td><strong>Defect-Escape Break-Even (<code>70%</code> Cache Reuse)</strong></td><td><code>7.67%</code> (<code>$2.01 / $26.20</code>)</td><td>At <code>$2.01</code> saved per task and <code>$26.20</code> per escaped defect, a <code>7.67%</code> higher escape rate from generating <code>17</code> vs. <code>41</code> tests erases all routing savings.</td></tr>
+<tr><td><strong>Walmart Cleanup False-Positive <code>DROP</code> Rate</strong></td><td><code>35.0%</code> (<code>28 / 80</code> tables)</td><td>Omitting SQL #4&#x27;s 180-day <code>JOBS_BY_PROJECT</code> read join flags 28 actively queried static lookup tables for deletion; restoring <code>LEFT JOIN</code> cuts false drops to <code>0</code>.</td></tr>
+<tr><td><strong>BigQuery Churn Billing Flip Boundary</strong></td><td><code>8 / 16</code> (<code>50%</code>) misclassified</td><td>Physical billing wins only when compression <code>&gt; 2 * (1 + 14 * daily_churn)</code>; at <code>4x</code> compression + <code>35%</code> churn, true physical cost is <code>$5,900/mo</code> vs. <code>$1,000/mo</code> estimated (<code>$2,000/mo</code> logical).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Post-Response Metering vs. Pre-Flight Reservation</strong></td><td>Post-response checks remaining balance before dispatch and debits after completion; pre-flight atomically reserves worst-case call cost before dispatch.</td><td>Single human prompts tolerate tiny post-response drift, but 20 parallel subagent calls read the same <code>$4.50</code> balance and spend <code>$37.00</code> (<code>+722.2%</code>).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Uncached Model Routing vs. Prefix-Cached Single Model</strong></td><td>Model routing cuts per-token base rates by hopping across tiers; prefix caching cuts repeated input token costs <code>90%</code> (<code>0.10x</code>) within a single model&#x27;s KV cache.</td><td>Switching tiers inside a shared coding thread invalidates model-scoped prefix caches, shrinking a <code>54.4%</code> uncached win down to <code>13.7%</code> at <code>80%</code> reuse.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>Write Staleness (<code>__TABLES__</code>) vs. Read Activity (<code>JOBS_BY_PROJECT</code>)</strong></td><td>Write staleness tracks the last <code>INSERT</code>/<code>UPDATE</code>/<code>MERGE</code>; read activity tracks <code>SELECT</code> queries executed against a table.</td><td>Static lookup tables (countries, SKU mappings, fiscal calendars) are rarely rewritten yet read every hour—write-only <code>DROP</code> scripts delete live dependencies.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Active Physical Bytes vs. Total Billable Physical Bytes</strong></td><td><code>active_physical_bytes</code> stores current compressed blocks; BigQuery physical billing also charges <code>time_travel_physical_bytes</code> (7d) + <code>fail_safe_physical_bytes</code> (7d) at <code>$0.04/GiB-mo</code>.</td><td>High-churn CDC/DML tables accumulate <code>14x</code> daily modified blocks in retention, flipping <code>4x</code>-compressed datasets from <code>$1,000/mo</code> estimated to <code>$5,900/mo</code> billed.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/pinterest-microsoft-walmart-finops-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Trigger Walmart&#x27;s Automated Cleanup Bug &amp; Pinterest&#x27;s <code>+722%</code> Burst Overrun (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: Out of 200 synthetic BigQuery tables (28 live static reference tables + 52 abandoned), how many live tables does Walmart&#x27;s verbatim Monthly Cleanup Script accidentally flag for <code>DROP TABLE</code>?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/finops_triad_audit.py</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Check <code>poc/outputs/audit_results.json</code> -&gt; <code>walmart_cleanup_script_false_positive_drops</code> (<code>28</code>), <code>post_response_overrun_pct</code> (<code>+722.2%</code>), and <code>portfolio_savings_vs_cached_pct</code> (<code>13.7%</code> at 80% prefix reuse).</li>
+</ol>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>: In <code>simulate_microsoft_portfolio_cache_counterfactual()</code>, drop <code>LARGE</code> output tokens per turn by 30% (simulating terse patch diffs) and re-run to see how fast cached single-<code>LARGE</code> closes the gap with 3-tier routing—then restore.</p>
+<ol>
+<li><strong>Lived-Note Reflection</strong>: Which of the three traps (in-flight burst overrun, cache-busting model switches, or unguarded <code>DROP TABLE</code> cleanup SQL) feels most dangerous in real production orgs?</li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Pinterest V2 shared 28-day rolling pools cut budget escalations <code>-85%</code> (PoC: <code>-95.2%</code>) but post-response accounting allows in-flight overruns</td><td><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a> (<a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a>)</td><td>V2 rollout metrics, post-response accounting note, and <em>Future Work</em></td></tr>
+<tr><td>Microsoft <code>TINY</code>/<code>MID</code>/<code>LARGE</code> SDLC routing cuts uncached cost <code>~55%</code> (PoC: <code>54.4%</code>) while omitting prompt-cache reads and dropping tests <code>41 -&gt; 17</code></td><td><a href="https://medium.com/data-science-at-microsoft/a-model-portfolio-for-cost-efficient-ai-across-the-software-development-lifecycle-f33295b38d80" target="_blank" rel="noopener">A Model Portfolio for cost-efficient AI across the software development lifecycle</a> (<a href="https://medium.com/@praveenkumarsidda" target="_blank" rel="noopener">@praveenkumarsidda</a>)</td><td>Cost counterfactual split (~89%/11%), prompt-cache caveat, and 41 vs. 17 test comparison</td></tr>
+<tr><td>Model-scoped <code>0.10x</code> prompt-cache reads shrink multi-tier routing gains when tiers switch mid-session</td><td><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching Documentation</a></td><td>Prefix matching rules, TTL windows, and <code>0.10x</code> cached input pricing</td></tr>
+<tr><td>Walmart SQL #4 protects static reference tables via <code>JOBS_BY_PROJECT</code>, but Monthly Cleanup drops that join and physical billing omits time-travel/fail-safe</td><td><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">A Practical Playbook for BigQuery Cost Forensics — Part 1</a> (<a href="https://medium.com/@nahian.sunny" target="_blank" rel="noopener">@nahian.sunny</a>)</td><td>SQL #1 Part C, SQL #4, SQL #5, and Monthly Cleanup Script</td></tr>
+<tr><td>BigQuery physical storage bills <code>active_physical_bytes</code>, <code>time_travel_physical_bytes</code> (7d), and <code>fail_safe_physical_bytes</code> (7d) at <code>$0.04/GiB-mo</code></td><td><a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">Google Cloud BigQuery Pricing</a> &amp; <a href="https://cloud.google.com/bigquery/docs/information-schema-table-storage" target="_blank" rel="noopener"><code>INFORMATION_SCHEMA.TABLE_STORAGE</code></a></td><td>Storage pricing table and physical-byte column definitions</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a></strong> — <em>Tan Wang / <a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a></em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Shows how variance pooling over a rolling 28-day UTC window eliminates stranded per-seat AI budgets without imposing artificial end-of-month resets.</li>
+<li><strong>Exact Section to Focus On</strong>: V1 -&gt; V2 transition, post-response accounting trade-off, and <em>Future Work</em>.</li>
+<li><strong>Active Reading Question</strong>: <em>What happens to post-response spend tracking when an autonomous agent dispatches 20 parallel subagent calls against a <code>$4.50</code> remaining balance?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/data-science-at-microsoft/a-model-portfolio-for-cost-efficient-ai-across-the-software-development-lifecycle-f33295b38d80" target="_blank" rel="noopener">A Model Portfolio for cost-efficient AI across the software development lifecycle</a></strong> — <em>Praveen Sidda (<a href="https://medium.com/@praveenkumarsidda" target="_blank" rel="noopener">@praveenkumarsidda</a>)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: One of the most candid enterprise routing experiments—explicitly calling out unmeasured prompt-cache reads and the <code>41</code> vs. <code>17</code> generated test gap.</li>
+<li><strong>Exact Section to Focus On</strong>: Gateway routing policy, counterfactual decomposition, and limitations.</li>
+<li><strong>Active Reading Question</strong>: <em>At what shared prefix-reuse percentage does a single warm cached flagship model nearly match a cache-busted 3-tier router?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">A Practical Playbook for BigQuery Cost Forensics — Part 1</a></strong> — <em>S M Nahian Al Sunny (<a href="https://medium.com/@nahian.sunny" target="_blank" rel="noopener">@nahian.sunny</a>)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Ships native <code>INFORMATION_SCHEMA</code> queries for zero-SaaS BigQuery storage forensics—and demonstrates why write-only cleanup scripts must carry forward read-activity joins.</li>
+<li><strong>Exact Section to Focus On</strong>: SQL #1 Part C, SQL #4 (<code>JOBS_BY_PROJECT</code> read join), SQL #5, and the Monthly Cleanup Script.</li>
+<li><strong>Active Reading Question</strong>: <em>How do 7 days of time travel plus 7 days of fail-safe change the physical-vs-logical break-even compression threshold on a 35% daily churn table?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching Documentation</a> — Prefix matching, model scoping, and <code>0.10x</code> cached input read pricing.</li>
+<li><a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">Google Cloud BigQuery Pricing</a> — Active vs. long-term logical (<code>$0.02</code>/<code>$0.01</code>) and physical (<code>$0.04</code>/<code>$0.02</code>) GiB-month billing rules.</li>
+<li><a href="https://cloud.google.com/bigquery/docs/information-schema-table-storage" target="_blank" rel="noopener">BigQuery <code>INFORMATION_SCHEMA.TABLE_STORAGE</code> Views</a> — Exact column definitions for <code>active_physical_bytes</code>, <code>time_travel_physical_bytes</code>, and <code>fail_safe_physical_bytes</code>.</li>
+<li><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python <code>sqlite3</code> Standard Library Documentation</a> — Zero-dependency embedded SQL engine used to mirror BigQuery metadata schemas locally for <code>$0.00</code>.</li>
+</ul>
+<h3>Tier 2 — Technical Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=uyW9Vsi7O5A" target="_blank" rel="noopener">Intelligent LLM Routing: Why Cost Savings Fail and How to Fix It</a> (<em>Kong</em>) — Examines why naive multi-model routing erodes cost savings and how gateway policies recover margin.</li>
+<li><a href="https://www.youtube.com/watch?v=rKC5XM3hqh8" target="_blank" rel="noopener">Claude Certified Developer: Ep 11 | Prompt Caching, Token Costs &amp; Error Handling Explained</a> (<em>Peace Of Code</em>) — Practical breakdown of <code>0.10x</code> cached read discounts and prefix invalidation traps.</li>
+<li><a href="https://www.youtube.com/watch?v=WnTCMyovq2c" target="_blank" rel="noopener">BigQuery time travel and pitfalls to be aware of</a> (<em>DoiT</em>) — Explains how BigQuery&#x27;s 7-day time-travel retention inflates physical storage bills under frequent DML updates.</li>
+</ul>
+<h3>Tier 3 — Practitioner Engineering Articles (Medium)</h3>
+<ul>
+<li><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a> by <a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a> — Rolling 28-day team budget pools, individual guardrails, and post-response metering.</li>
+<li><a href="https://medium.com/data-science-at-microsoft/a-model-portfolio-for-cost-efficient-ai-across-the-software-development-lifecycle-f33295b38d80" target="_blank" rel="noopener">A Model Portfolio for cost-efficient AI across the software development lifecycle</a> by <a href="https://medium.com/@praveenkumarsidda" target="_blank" rel="noopener">@praveenkumarsidda</a> in <a href="https://medium.com/data-science-at-microsoft" target="_blank" rel="noopener">Data Science + AI at Microsoft</a> — Multi-tier <code>TINY</code>/<code>MID</code>/<code>LARGE</code> SDLC gateway routing and quality trade-offs.</li>
+<li><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">A Practical Playbook for BigQuery Cost Forensics — Part 1</a> by <a href="https://medium.com/@nahian.sunny" target="_blank" rel="noopener">@nahian.sunny</a> — Native BigQuery <code>INFORMATION_SCHEMA</code> queries for stale tables and physical-vs-logical storage sizing.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "pinterest-microsoft-walmart-finops-audit", "title": "Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables", "public_reader": true, "flashcards": [{"term": "Rolling 28-Day Shared Budget Pool", "category": "Core Domain & Protocol Terms", "intuition": "One team-wide AI spending pool with higher per-engineer safety caps that roll forward day by day instead of resetting on the 1st of the month.", "definition": "Entitlements ledger summing org spend over `[d-27, d]` UTC alongside an individual rolling ceiling (`sum(guardrails) > team_pool`).", "relevance": "Cut escalation tickets `-95.2%` (`400 -> 19`) in `simulate_pinterest_shared_pools()`, replicating Pinterest's `-85%` rollout.", "contrast": "Fixed monthly personal buckets (V1), which strand unused budget (`$7,585.68` in our PoC) while forcing power users to file tickets.", "reach": "broad-swe", "series_cluster": "ai-finops"}, {"term": "Model-Scoped Prompt Prefix Cache (`0.10x` Read Multiplier)", "category": "Core Domain & Protocol Terms", "intuition": "Reusing the already-computed KV state of an identical system prompt and conversation history at 90% off input pricing—but only if you stay on the same model.", "definition": "Provider-side KV cache keyed on exact token prefix and model endpoint, billing cached input tokens at `0.10x` base input rate.", "relevance": "Compresses Microsoft's `54.4%` uncached routing win to `13.7%` at `80%` shared prefix reuse in `compare_cached_vs_routed_session()`.", "contrast": "Semantic response caching (which caches entire answers by embedding similarity rather than exact token prefixes).", "reach": "ai-specialist", "series_cluster": "ai-finops"}, {"term": "Pre-Flight Token-Reservation Circuit Breaker", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Putting a temporary hold on your credit card before launching each parallel subagent so concurrent workers cannot spend the same remaining dollar 20 times.", "definition": "Atomic admission controller reserving `estimated_call_cost_usd` against `remaining_guardrail_usd` before upstream LLM dispatch, reconciling actual usage on response.", "relevance": "Reduces 20-call concurrent burst spend from `$37.00` (`+722.2%` overrun) to `$3.70` (`$0.00` overrun) in `simulate_inflight_burst()`.", "contrast": "Post-response spend metering or passive budget-alert webhooks (which fire only after tokens are billed).", "reach": "broad-swe", "series_cluster": "ai-finops"}, {"term": "BigQuery Time-Travel & Fail-Safe Physical Bytes", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Deleted or overwritten data blocks kept in BigQuery's 7-day undo buffer plus 7-day disaster-recovery buffer—free under logical billing, billed at `$0.04/GiB-mo` under physical billing.", "definition": "`time_travel_physical_bytes` and `fail_safe_physical_bytes` columns in `INFORMATION_SCHEMA.TABLE_STORAGE`, billed at active physical storage rates on datasets opted into physical storage billing.", "relevance": "Causes `8/16` (`50%`) physical-vs-logical misclassifications in `audit_walmart_bigquery_sql_in_sqlite()` when omitted.", "contrast": "`active_physical_bytes` alone (which reflects only the live snapshot after DML overwrites).", "reach": "broad-swe", "series_cluster": "cloud-finops"}, {"term": "Defect-Escape Break-Even Delta", "category": "Evaluation, Security & Statistical Metrics", "intuition": "How tiny an increase in bugs slipping past tests wipes out every dollar you saved by routing code generation to a cheaper model.", "definition": "`per_task_routing_savings_usd / single_escaped_defect_cost_usd`, expressing the maximum tolerable defect-escape probability increase before routing goes net-negative.", "relevance": "At `70%` prefix reuse (`$2.01` saved/task) and `$26.20` modeled triage+repair cost, a `7.67%` escape delta erases 100% of routing savings.", "contrast": "Unit-test pass rate on synthetic acceptance checks (both Microsoft runs passed `9/9` checks despite `41` vs. `17` generated tests).", "reach": "ai-specialist", "series_cluster": "ai-finops"}], "defense_qa": [{"question": "Isn't a 50-engineer Python/SQLite simulation too synthetic to critique production Big Tech playbooks?", "answer_html": "The audit does not dispute Pinterest&#x27;s, Microsoft&#x27;s, or Walmart&#x27;s production wins—it reproduces all three (<code>-95.2%</code> escalations, <code>54.4%</code> uncached routing win, and SQL #4&#x27;s static-table protection) and tests structural boundary invariants that follow directly from provider pricing docs (<code>0.10x</code> model-scoped prompt caching, BigQuery&#x27;s 14-day time-travel + fail-safe billing) and verbatim SQL predicates (<code>WHERE days_since_write &gt; 180</code> without <code>LEFT JOIN last_queried</code>)."}, {"question": "Can't you reduce BigQuery's time-travel window from 7 days to 2 days to rescue physical storage?", "answer_html": "Yes, lowering <code>max_time_travel_hours</code> to 48 hours trims time-travel from 7 days to 2 days, but Google Cloud&#x27;s 7-day fail-safe window is non-configurable (<code>9</code> days total retention instead of <code>14</code>). At <code>4x</code> compression and <code>35%</code> daily churn, <code>(1 + 9 * 0.35) = 4.15x</code> physical multiplier still pushes true physical billing to <code>$4,150/mo</code>—over <code>2x</code> more expensive than <code>$2,000/mo</code> logical billing."}], "readings": [{"title": "Shared Pools, Individual Limits: How Pinterest Budgets AI Tools", "url": "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae", "meta": "Tan Wang / [@Pinterest_Engineering](https://medium.com/@Pinterest_Engineering)* (`~12 min`)"}, {"title": "A Model Portfolio for cost-efficient AI across the software development lifecycle", "url": "https://medium.com/data-science-at-microsoft/a-model-portfolio-for-cost-efficient-ai-across-the-software-development-lifecycle-f33295b38d80", "meta": "Praveen Sidda ([@praveenkumarsidda](https://medium.com/@praveenkumarsidda))* (`~15 min`)"}, {"title": "A Practical Playbook for BigQuery Cost Forensics — Part 1", "url": "https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4", "meta": "S M Nahian Al Sunny ([@nahian.sunny](https://medium.com/@nahian.sunny))* (`~12 min`)"}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "Unit-Economics & Crossover Explorer (pinterest-microsoft-walmart-finops-audit)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

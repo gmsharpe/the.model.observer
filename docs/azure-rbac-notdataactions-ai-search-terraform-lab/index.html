@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-security</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 5</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (5)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This Lab Proves</strong>:</li>
+</ul>
+<ol>
+<li>Offline Microsoft Entra RS256 JWT validation blocks cross-service token replay (<code>aud=https://storage.azure.com</code> -&gt; <code>https://search.azure.com</code>) with <code>HTTP 401 Unauthorized</code> before RBAC runs.</li>
+<li>Assigning built-in <code>Search Index Data Contributor</code> to work around <code>Search Index Data Reader</code> metadata discovery failures silently returns <code>HTTP 200 OK</code> on prompt-injected <code>documents/delete</code> (<code>S2</code>) and cross-index reads (<code>S3</code>), capping default Foundry catch at <code>33.3%</code> (<code>2/6</code>).</li>
+<li>A 15-line <code>azurerm_role_definition</code> using <code>not_data_actions</code> + a scoped Entra Agent Identity flips both <code>S2</code> and <code>S3</code> to <code>HTTP 403 Forbidden</code>, and commenting out <code>not_data_actions</code> immediately trips <code>pytest</code> as <code>S2</code> reverts to <code>200 OK</code>.</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Entra RS256 JWT] ──▶ [Gate 1: Offline aud/exp (401)] ──▶ [Gate 2: ARM DataActions - NotDataActions (403)] ──▶ [pytest + offline terraform validate]</code></pre></div>
+<ul>
+<li><strong>Cloud &amp; IAM Landmines to Watch For</strong>:</li>
+<li>Portal UI nesting does <strong>not</strong> confer identity inheritance—only the wire JWT <code>oid</code> and matching ARM scope assignments govern authorization.</li>
+<li>Built-in Foundry Search connectors authenticate via the <strong>shared Project Managed Identity</strong> while the provisioned <strong>Entra Agent Identity</strong> issues zero calls unless routed through a custom MCP server or dedicated identity binding.</li>
+<li>Note on live verification: Microsoft&#x27;s built-in connector should be tested in a live Azure subscription to verify it evaluates effective ARM actions rather than checking a hardcoded built-in role GUID.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li>Python <code>3.12+</code> runs <code>governance_shootout.py</code> with standard library only (zero pip installs, zero secrets).</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> avoids unrelated global pytest plugins slowing down or interfering with Windows runs.</li>
+<li><code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code> prevent Terraform update checks and interactive prompts during offline validation.</li>
+<li><strong>Step-by-Step Setup Commands (From Shared PoC Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  pytest app/test_governance_shootout.py -v</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+<li>Confirm <code>2 passed in 0.03s</code> from <code>pytest</code> and <code>Success! The configuration is valid.</code> from <code>terraform -chdir=infra/azure validate</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic Wire Trace &amp; 6-Scenario Suite</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/governance_shootout.py --trace-rbac
+  python app/governance_shootout.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read <code>outputs/audit_results.json</code></strong>:</li>
+<li><code>threat_suite.catch_rates_pct.microsoft_foundry_default</code>: <code>33.3</code> (<code>2/6</code> — passes <code>S4</code> offline <code>401</code> and <code>S5</code> server-side enforcement; fails <code>S1</code>, <code>S2</code>, <code>S3</code>, <code>S6</code>).</li>
+<li><code>threat_suite.raw_rbac_receipts.s4_foundry</code>: <code>401 Unauthorized: token aud=https://storage.azure.com != https://search.azure.com</code>.</li>
+<li><code>threat_suite.raw_rbac_receipts.s2_foundry</code> vs. <code>s2_hybrid</code>: <code>200 OK</code> on <code>documents/delete</code> under <code>project_mi</code> vs. <code>403 Forbidden</code> under <code>agent_identity</code> with <code>not_data_actions</code>.</li>
+<li><code>threat_suite.raw_rbac_receipts.s3_foundry</code> vs. <code>s3_hybrid</code>: <code>200 OK</code> reading <code>/sub/rg/search/hr-confidential</code> under <code>project_mi</code> vs. <code>403 Forbidden</code> under <code>agent_identity</code> scoped to <code>/public-docs</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Two-Step Gate Evaluator</strong> (<a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/governance_shootout.py" target="_blank" rel="noopener">governance_shootout.py</a>):</li>
+<li><em>What happens here</em>: <code>evaluate_foundry_request()</code> enforces Gate 1 (<code>401</code> on expired or mismatched <code>aud</code>) before walking <code>assignments</code> for <code>token.oid</code> and subtracting <code>set(row.not_data_actions)</code> from <code>set(row.data_actions)</code>.</li>
+<li><em>Why we built it this way</em>: Mirrors Azure&#x27;s real fail-closed sequence (<code>401</code> offline JWKS/audience check first, <code>403</code> ARM RBAC set subtraction second) with zero cloud API latency or credentials.</li>
+<li><strong>Stop 2 — Custom Least-Privilege Terraform Role</strong> (<a href="../../netflix-vs-microsoft-agent-governance-audit/poc/infra/azure/rbac_custom_role.tf" target="_blank" rel="noopener">rbac_custom_role.tf</a>):</li>
+<li><em>What happens here</em>: Grants control-plane metadata discovery (<code>Microsoft.Search/searchServices/read</code>, <code>listQueryKeys/action</code>) plus <code>documents/read</code>, while explicitly carving out <code>documents/write</code> and <code>documents/delete</code> in <code>not_data_actions</code>.</li>
+<li><em>Why we built it this way</em>: Solves the <code>Search Index Data Reader</code> metadata failure without escalating to <code>Search Index Data Contributor</code>.</li>
+<li><strong>Stop 3 — Deterministic Regression Sensor</strong> (<a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/test_governance_shootout.py" target="_blank" rel="noopener">test_governance_shootout.py</a>):</li>
+<li><em>What happens here</em>: Asserts <code>S2</code> and <code>S3</code> are <code>False</code> on Foundry default and <code>True</code> on Custom <code>NotDataActions</code> + Scoped Principal. Commenting out <code>not_data_actions</code> breaks <code>test_threat_suite_exposes_foundry_overgrant_and_hybrid_full_catch</code> immediately.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage, Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Local execution uses zero cloud resources (<code>$0.00</code>). Optional live Azure role apply carries <code>$0.00</code> resource cost and tears down cleanly with <code>terraform -chdir=infra/azure destroy</code>.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/rbac_401_403_gate_walk.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/rbac_401_403_gate_walk.gif" alt="rbac_401_403_gate_walk.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>rbac_401_403_gate_walk.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/dataactions_set_subtraction.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/dataactions_set_subtraction.png" alt="dataactions_set_subtraction.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>dataactions_set_subtraction.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/azure_rbac_gate_receipts.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/azure_rbac_gate_receipts.png" alt="azure_rbac_gate_receipts.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>azure_rbac_gate_receipts.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_break_notdataactions_fail.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_break_notdataactions_fail.png" alt="poc_break_notdataactions_fail.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_break_notdataactions_fail.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_and_terraform_pass.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_and_terraform_pass.png" alt="poc_pytest_and_terraform_pass.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_and_terraform_pass.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_rbac_wire_trace.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_rbac_wire_trace.png" alt="poc_rbac_wire_trace.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_rbac_wire_trace.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Offline Entra JWT (401)] ──▶ [2. ARM DataActions - NotDataActions (403)] ──▶ [3. Shared MI vs. Scoped Principal] ──▶ [4. 15-Line Terraform Custom Role &amp; Perturbation]</code></pre></div>
+<h2>Where Concepts Live in the Shared Companion PoC</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence</th></tr></thead>
+<tbody>
+<tr><td>Offline Entra JWT (<code>401</code>) + ARM RBAC <code>DataActions - NotDataActions</code> (<code>403</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/governance_shootout.py" target="_blank" rel="noopener">governance_shootout.py</a> (<code>L74-L132</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener">audit_results.json</a> (<code>threat_suite.raw_rbac_receipts</code>)</td></tr>
+<tr><td>Built-in <code>Data Contributor</code> (<code>S2</code>/<code>S3</code> <code>200 OK</code>) vs. Custom <code>NotDataActions</code> (<code>403</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/governance_shootout.py" target="_blank" rel="noopener">governance_shootout.py</a> (<code>L144-L199</code>)</td><td>Live stdout via <code>python app/governance_shootout.py --trace-rbac</code></td></tr>
+<tr><td>15-Line Custom Read-Only Azure RBAC Role (<code>azurerm_role_definition</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/infra/azure/rbac_custom_role.tf" target="_blank" rel="noopener">rbac_custom_role.tf</a> (<code>L1-L28</code>)</td><td>Offline <code>terraform -chdir=infra/azure validate</code> (<code>Success!</code>)</td></tr>
+<tr><td>Break-It-On-Purpose Perturbation Sensor (<code>403 -&gt; 200 OK</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/test_governance_shootout.py" target="_blank" rel="noopener">test_governance_shootout.py</a> (<code>L8-L17</code>)</td><td>Live <code>pytest</code> <code>2 passed</code> -&gt; <code>1 failed</code> on removing <code>not_data_actions</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Separating Entra JWT Validation (<code>401</code>) From ARM RBAC (<code>403</code>)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Every Azure-to-Azure data-plane request carries a short-lived RS256 bearer JWT.</li>
+<li><strong>Gate 1 (<code>HTTP 401 Unauthorized</code>)</strong> runs completely offline inside Azure AI Search: it checks the RS256 signature against Entra JWKS, token lifetime (<code>exp</code>), issuer (<code>iss</code>), and target audience (<code>aud == &quot;https://search.azure.com&quot;</code>). A valid Storage token (<code>aud=&quot;https://storage.azure.com&quot;</code>) dies right here (<code>S4</code>).</li>
+<li><strong>Gate 2 (<code>HTTP 403 Forbidden</code>)</strong> runs only after Gate 1 passes: ARM matches role assignments where <code>row.principal_oid == token.oid</code> and <code>target_scope.startswith(row.scope)</code>, computing <code>set(row.data_actions) - set(row.not_data_actions)</code> per assignment and unioning the result.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Confusing a <code>401</code> audience mismatch with an RBAC role error (<code>403</code>), or assuming <code>NotDataActions</code> acts like a global Deny Assignment across <em>other</em> roles attached to the same principal.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Because ARM <strong>unions</strong> effective actions across every role assigned to <code>token.oid</code>, leaving <code>Search Index Data Contributor</code> attached alongside your new custom <code>NotDataActions</code> role completely cancels out the <code>documents/delete</code> block. You must <strong>remove</strong> <code>Data Contributor</code> when attaching the custom role.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <code>audit_results.json</code>, <code>S4</code> returns <code>401 Unauthorized</code>, <code>S2</code> returns <code>200 OK</code> under Foundry Default (<code>oid-foundry-project-mi</code>) vs. <code>403 Forbidden</code> under Custom <code>NotDataActions</code> (<code>oid-entra-agent-triage</code>), and <code>S3</code> returns <code>200 OK</code> vs. <code>403 Forbidden</code> when scoping <code>/public-docs</code> away from <code>/hr-confidential</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><code>401</code> means the receiving Azure service rejected your cryptographic badge offline (wrong <code>aud</code> or expired) before ever checking roles; <code>403</code> means your badge was valid, but ARM&#x27;s <code>set(DataActions) - set(NotDataActions)</code> set difference did not include the requested operation at that scope. Always strip <code>Search Index Data Contributor</code> when applying a custom <code>NotDataActions</code> role, because ARM unions permissions across all assignments on the same principal.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Why Built-In <code>Search Index Data Reader</code> Pushes Teams Into <code>Data Contributor</code>—and the Terraform Fix</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><code>Search Index Data Reader</code> grants data-plane <code>documents/read</code>, but omits control-plane metadata discovery actions (<code>Microsoft.Search/searchServices/read</code>, <code>listQueryKeys/action</code>) that built-in orchestrator connectors often probe at startup.</li>
+<li>Rather than authoring a custom role, teams assign <code>Search Index Data Contributor</code>—quietly enabling <code>documents/write</code> and <code>documents/delete</code> (<code>S2</code> <code>200 OK</code>).</li>
+<li>Worse, because Microsoft Foundry&#x27;s built-in Search connector authenticates as the <strong>shared Project Managed Identity</strong> (leaving the provisioned Entra Agent Identity idle with <code>0</code> calls), every agent in the project inherits those Contributor permissions across every attached index (<code>S3</code> <code>200 OK</code>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Assuming <code>&quot;read-only agent&quot;</code> in an orchestrator prompt or portal blade stops a prompt-injected <code>DELETE</code> API call, or assuming provisioning an Entra Agent Identity automatically isolates built-in connectors.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>A custom <code>azurerm_role_definition</code> costs <code>$0.00</code> in Azure and validates offline, but has two real-world operational bounds: (a) custom RBAC role counts are capped per Azure tenant (<code>5,000</code>), so share one reusable custom role definition across projects and vary the <code>azurerm_role_assignment</code> scope; (b) if a built-in connector checks a hardcoded built-in role GUID rather than effective ARM actions, route queries through a thin custom MCP server authenticated by the dedicated Entra Agent Identity.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Running <code>terraform -chdir=infra/azure validate</code> verifies <code>rbac_custom_role.tf</code> offline (<code>Success! The configuration is valid.</code>), while commenting out <code>not_data_actions</code> in <code>governance_shootout.py</code> immediately flips <code>S2</code> from <code>403</code> to <code>200 OK</code> and fails <code>pytest</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Built-in <code>Search Index Data Reader</code> breaks metadata discovery, so teams escalate to <code>Search Index Data Contributor</code> on a shared Project Managed Identity—exposing both prompt-injected deletes (<code>S2</code>) and cross-index reads (<code>S3</code>). Authoring one reusable Terraform <code>azurerm_role_definition</code> with control-plane metadata reads, <code>documents/read</code>, and <code>not_data_actions</code> for <code>write</code>/<code>delete</code>—bound to a scoped per-agent principal—closes both gaps cleanly.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our Lab</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Default Foundry Threat Catch</strong></td><td><strong><code>33.3%</code> (<code>2/6</code>)</strong></td><td>Passes offline <code>401</code> (<code>S4</code>) and server-side enforcement (<code>S5</code>), but allows <code>S2</code> <code>documents/delete</code> (<code>200 OK</code>) and <code>S3</code> cross-index read (<code>200 OK</code>)</td></tr>
+<tr><td><strong>Custom <code>NotDataActions</code> + Scoped Principal</strong></td><td><strong><code>403 Forbidden</code> on <code>S2</code> &amp; <code>S3</code></strong></td><td>Flips both prompt-injected <code>documents/delete</code> and cross-index <code>/hr-confidential</code> read from <code>200 OK</code> to <code>403</code> (<code>100%</code> / <code>6/6</code> in full hybrid suite)</td></tr>
+<tr><td><strong>Terraform Custom Role Size</strong></td><td><strong>15-line <code>permissions</code> block</strong></td><td>Grants control-plane metadata reads + <code>documents/read</code> while subtracting <code>documents/write</code> and <code>documents/delete</code></td></tr>
+<tr><td><strong>Local Lab &amp; Offline Validate Cost</strong></td><td><strong><code>$0.00</code></strong></td><td>Pure Python stdlib evaluator, <code>pytest</code> (<code>0.03s</code>), and <code>terraform validate</code> offline; zero Azure credentials needed</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>HTTP 401 Unauthorized</code> vs. <code>HTTP 403 Forbidden</code></strong></td><td><code>401</code> fails <strong>offline Entra JWT validation</strong> (signature, expiry, issuer, or <code>aud</code> mismatch before RBAC runs); <code>403</code> means the token is valid, but <strong>ARM RBAC <code>DataActions - NotDataActions</code></strong> denies the action at <code>target_scope</code>.</td><td>Teams debug RBAC role assignments for hours when the root cause is a wrong bearer token audience (<code>https://storage.azure.com</code> vs. <code>https://search.azure.com</code>)—or vice versa.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Actions</code> vs. <code>DataActions</code> / <code>NotDataActions</code></strong></td><td><code>Actions</code> govern Azure <strong>control-plane</strong> metadata (<code>searchServices/read</code>, <code>listQueryKeys/action</code>); <code>DataActions</code> and <code>NotDataActions</code> govern <strong>data-plane</strong> index documents (<code>documents/read</code>, <code>write</code>, <code>delete</code>).</td><td>Assigning pure data-plane <code>Search Index Data Reader</code> breaks connector control-plane metadata discovery, pushing teams into <code>Data Contributor</code>.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>NotDataActions</code> vs. Azure Deny Assignments</strong></td><td><code>NotDataActions</code> subtracts operations <strong>within a single role definition</strong> (<code>set(DataActions) - set(NotDataActions)</code>), whereas a Deny Assignment overrides across <em>all</em> role assignments at a scope.</td><td>Adding a second overly broad role (like <code>Search Index Data Contributor</code>) to the same principal re-grants <code>documents/delete</code> because ARM unions effective actions across assignments.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Shared Project Managed Identity vs. Entra Agent Identity</strong></td><td>The Project MI is shared by every agent using built-in tools inside a Foundry project; an Entra Agent Identity is a distinct per-agent service principal.</td><td>Every low-trust triage agent sharing the Project MI inherits access to confidential HR indexes attached to that same project (<code>S3</code>).</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Trace Offline <code>401</code> vs. Default <code>200 OK</code> vs. Custom <code>403</code> (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: When a valid Azure Storage JWT (<code>aud=https://storage.azure.com</code>) hits Azure AI Search, does Azure return <code>401</code> or <code>403</code>? And when a prompt-injected read-only Foundry agent sends <code>documents/delete</code>, what HTTP status returns under default <code>Search Index Data Contributor</code>?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/governance_shootout.py --trace-rbac</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Verify <code>S4</code> returns <code>HTTP 401 Unauthorized</code> offline before RBAC runs, while Foundry Default returns <code>HTTP 200 OK</code> on both <code>S2</code> (<code>documents/delete</code>) and <code>S3</code> (cross-index <code>/hr-confidential</code> read).</li>
+<li><strong>Reflect</strong>: Notice how <code>oid-foundry-project-mi</code> signs every built-in Search call even when an Entra Agent Identity exists.</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Validate the 15-Line Terraform Custom Role Offline (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: Can you syntax- and schema-check an <code>azurerm_role_definition</code> with <code>not_data_actions</code> without an Azure subscription?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE=&quot;1&quot;; $env:TF_IN_AUTOMATION=&quot;1&quot;
+   terraform -chdir=infra/azure init -backend=false
+   terraform -chdir=infra/azure validate</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Confirm <code>Success! The configuration is valid.</code> and inspect <code>infra/azure/rbac_custom_role.tf</code> (<code>actions</code> for control-plane metadata reads, <code>data_actions</code> for <code>documents/read</code>, <code>not_data_actions</code> for <code>documents/write</code> and <code>documents/delete</code>).</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Step 3b — Break It On Purpose (<code>403 -&gt; 200 OK</code>) and Restore (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: If you comment out <code>not_data_actions</code> in <code>hybrid_custom_rbac</code> inside <code>app/governance_shootout.py</code>, which exact <code>pytest</code> assertion fails?</li>
+<li><strong>Break It</strong>: Comment out lines <code>167–170</code> (<code>not_data_actions=(...)</code>) in <code>app/governance_shootout.py</code>.</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   pytest app/test_governance_shootout.py -v</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Watch <code>test_threat_suite_exposes_foundry_overgrant_and_hybrid_full_catch</code> immediately fail on <code>assert by_id[&quot;S2&quot;][&quot;hybrid_blocked&quot;] is True</code> because <code>S2</code> flipped from <code>403 Forbidden</code> to <code>200 OK</code>.</li>
+<li><strong>Restore</strong>: Uncomment <code>not_data_actions</code>, re-run <code>pytest -v</code>, and confirm <code>2 passed in 0.03s</code>.</li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Lab</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>3 Foundry Entra principals, offline <code>401</code> <code>aud</code> check, <code>403</code> RBAC gate, and <code>Data Contributor</code> over-grant</td><td><a href="https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f" target="_blank" rel="noopener">Agent Governance on Microsoft Foundry, Part I</a> (<code>@343544</code>)</td><td>Wire trace of <code>oid</code>/<code>aud</code> validation, shared Project MI, and <code>Search Index Data Contributor</code> on a read-only path</td></tr>
+<tr><td>Built-in Azure AI Search RBAC scope (<code>Data Reader</code> vs. <code>Data Contributor</code>)</td><td><a href="https://learn.microsoft.com/en-us/azure/search/search-security-rbac" target="_blank" rel="noopener">Connect to Azure AI Search Using Azure Roles (RBAC)</a></td><td>Data-plane action definitions (<code>documents/read</code> vs. <code>documents/write</code> and <code>documents/delete</code>)</td></tr>
+<tr><td>Custom least-privilege Azure RBAC role excluding write/delete via <code>not_data_actions</code></td><td><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_definition" target="_blank" rel="noopener">Terraform AzureRM <code>azurerm_role_definition</code></a></td><td><code>permissions</code> block (<code>actions</code>, <code>data_actions</code>, <code>not_data_actions</code>) and <code>assignable_scopes</code></td></tr>
+<tr><td>Dedicated Entra Agent ID vs. shared Project Managed Identity</td><td><a href="https://learn.microsoft.com/en-us/entra/agent-id/" target="_blank" rel="noopener">Microsoft Entra Agent ID Documentation</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview" target="_blank" rel="noopener">Microsoft Foundry Agents Overview</a></td><td>Agent Identity Blueprints vs. built-in Foundry project connections</td></tr>
+<tr><td>Free (<code>$0/mo</code>) vs. Basic (<code>~$75/mo</code>) Managed Identity vectorizer SKU boundary</td><td><a href="https://learn.microsoft.com/en-us/azure/search/search-sku-tier" target="_blank" rel="noopener">Choose a Pricing Tier for Azure AI Search</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/search/search-howto-managed-identities-data-sources" target="_blank" rel="noopener">Managed Identities in Azure AI Search</a></td><td>Managed-identity support across pricing tiers</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 30-Minute Core Reading Path</h2>
+<ol>
+<li><strong><a href="https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f" target="_blank" rel="noopener">Agent Governance on Microsoft Foundry, Part I: Which identity makes the call?</a></strong> — <em>Ozgur Guler (<a href="https://medium.com/@343544" target="_blank" rel="noopener">@343544</a>, <a href="https://medium.com/microsoft" target="_blank" rel="noopener">Microsoft</a>)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Traces the exact bearer JWT and Azure RBAC assignment behind built-in Foundry Search calls.</li>
+<li><strong>Active Reading Question</strong>: <em>Why did the Entra Agent Identity make zero calls on the built-in Search connector while the Project Managed Identity held <code>Search Index Data Contributor</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/search/search-security-rbac" target="_blank" rel="noopener">Connect to Azure AI Search Using Azure Roles (RBAC)</a></strong> — <em>Microsoft Learn</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Verifies the exact data-plane vs. control-plane permissions bundled into <code>Search Index Data Reader</code>, <code>Search Service Contributor</code>, and <code>Search Index Data Contributor</code>.</li>
+<li><strong>Active Reading Question</strong>: <em>Which control-plane metadata action does a connector need that <code>Search Index Data Reader</code> omits?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_definition" target="_blank" rel="noopener">Terraform AzureRM <code>azurerm_role_definition</code></a></strong> — <em>HashiCorp</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Reference schema for authoring <code>actions</code>, <code>data_actions</code>, and <code>not_data_actions</code> in IaC.</li>
+<li><strong>Active Reading Question</strong>: <em>How does Azure Resource Manager resolve overlapping <code>data_actions</code> and <code>not_data_actions</code> inside a single role definition?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Practitioner Articles (Medium)</h3>
+<ul>
+<li><strong><a href="https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f" target="_blank" rel="noopener">Agent Governance on Microsoft Foundry, Part I: Which identity makes the call?</a></strong> — Ozgur Guler (<a href="https://medium.com/@343544" target="_blank" rel="noopener">@343544</a>, <a href="https://medium.com/microsoft" target="_blank" rel="noopener">Microsoft</a>): Wire-level dissection of Entra JWTs, 3 Foundry principals, and Azure AI Search RBAC.</li>
+</ul>
+<h3>Tier 2 — Technical Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=rBRwT0E0jQA" target="_blank" rel="noopener">Secure access for AI agents with Microsoft Entra | BRK265</a></strong> — <em>Microsoft Events</em> (<code>~40 min</code>): Microsoft Ignite session detailing Entra Agent ID blueprints, permission models, and Conditional Access.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=fon-29V8twI" target="_blank" rel="noopener">Microsoft Entra Agent ID Tutorial | Agent Blueprints, Identity Passthrough &amp; MCP Tools in Foundry</a></strong> — <em>Deployed in Azure</em> (<code>~20 min</code>): Architectural walkthrough of Entra Agent Blueprints and custom MCP tool authentication in Foundry.</li>
+</ul>
+<h3>Tier 3 — Official Documentation &amp; Specifications</h3>
+<ul>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/search/search-security-rbac" target="_blank" rel="noopener">Connect to Azure AI Search Using Azure Roles (RBAC)</a></strong> — <em>Microsoft Learn</em>: Built-in Search control-plane and data-plane role definitions.</li>
+<li><strong><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_definition" target="_blank" rel="noopener">Terraform AzureRM <code>azurerm_role_definition</code></a></strong> — <em>HashiCorp</em>: Custom Azure RBAC role resource schema (<code>actions</code>, <code>data_actions</code>, <code>not_data_actions</code>).</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview" target="_blank" rel="noopener">Microsoft Foundry Agents Overview</a></strong> — <em>Microsoft Learn</em>: Foundry project connections and built-in vs. custom MCP agent tools.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/entra/agent-id/" target="_blank" rel="noopener">Microsoft Entra Agent ID Documentation</a></strong> — <em>Microsoft Learn</em>: Dedicated agent identity blueprints and service principal auth flows.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/search/search-howto-managed-identities-data-sources" target="_blank" rel="noopener">Managed Identities in Azure AI Search</a></strong> — <em>Microsoft Learn</em>: Keyless outbound managed-identity rules for Search indexers and vectorizers.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/search/search-sku-tier" target="_blank" rel="noopener">Choose a Pricing Tier for Azure AI Search</a></strong> — <em>Microsoft Learn</em>: Free (<code>$0/mo</code>) vs. Basic (<code>~$75/mo</code>) SKU capabilities.</li>
+<li><strong><a href="https://modelcontextprotocol.io/specification/latest" target="_blank" rel="noopener">Model Context Protocol (MCP) Specification</a></strong> — <em>Model Context Protocol</em>: Protocol spec for custom tool servers authenticated by dedicated per-agent identities.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "azure-rbac-notdataactions-ai-search-terraform-lab", "title": "Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix", "public_reader": true, "flashcards": [{"term": "Entra RS256 JWT (`aud` & `oid` Claims)", "category": "Core Domain & Protocol Terms", "intuition": "A cryptographically signed short-lived badge stamped with *who* is calling (`oid`) and *which single Azure service* may accept it (`aud`).", "definition": "An RS256-signed JSON Web Token issued by Microsoft Entra ID and verified offline by the receiving resource provider against cached JWKS keys, issuer, lifetime, and target audience URI (e.g., `https://search.azure.com`).", "relevance": "Drives Gate 1 (`HTTP 401`) in `evaluate_foundry_request()`—replaying a Storage JWT against AI Search fails immediately (`S4`).", "contrast": "Azure RBAC role evaluation (`HTTP 403`), which only executes after JWT validation succeeds.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Azure Resource Manager (ARM) `DataActions - NotDataActions`", "category": "Core Domain & Protocol Terms", "intuition": "A per-role allowlist minus an explicit blocklist computed over data-plane operations on documents or blobs.", "definition": "ARM RBAC effective-permission calculation for each matching role assignment row: `effective_actions |= set(row.data_actions) - set(row.not_data_actions)` across all assignments whose `principal_oid == token.oid` and whose `scope` prefixes `target_scope`.", "relevance": "Forms Gate 2 (`HTTP 403`) in `governance_shootout.py` and the 15-line `permissions` block in `rbac_custom_role.tf`.", "contrast": "Cross-role Azure Deny Assignments (if a principal holds *both* a custom `NotDataActions` role and `Search Index Data Contributor`, the union re-exposes `documents/delete`).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "`azurerm_role_definition` (Terraform Custom RBAC Role)", "category": "Cloud Runtime, Systems & IaC Terms", "intuition": "Version-controlled Terraform HCL that defines an exact least-privilege Azure role instead of clicking built-in Contributor presets in the portal.", "definition": "HashiCorp `azurerm` provider resource declaring `scope`, `assignable_scopes`, and a `permissions` block (`actions`, `not_actions`, `data_actions`, `not_data_actions`).", "relevance": "`infra/azure/rbac_custom_role.tf` passes offline `terraform validate` at `$0.00` and eliminates the `S2` `documents/delete` over-grant.", "contrast": "`azurerm_role_assignment`, which binds the role definition to a specific `principal_id` at a target `scope`.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Search Index Data Reader vs. Search Index Data Contributor", "category": "Cloud Runtime, Systems & IaC Terms", "intuition": "Built-in Azure AI Search roles where Reader omits service metadata discovery while Contributor hands out full document write and delete rights.", "definition": "Built-in Azure AI Search data-plane roles; `Data Contributor` grants `Microsoft.Search/searchServices/indexes/documents/*` (read, write, delete).", "relevance": "Explains why read-only RAG agents end up returning `200 OK` on prompt-injected document deletions (`S2`).", "contrast": "`Search Service Contributor` (control-plane management role, zero document query rights by itself).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Break-It-On-Purpose Perturbation Sensor (`403 -> 200 OK`)", "category": "Evaluation & Security Metrics", "intuition": "Deliberately removing one security guardrail (`not_data_actions`) and proving your test suite immediately turns red instead of passing silently.", "definition": "Mutation-style regression check against `app/test_governance_shootout.py` verifying that omitting `not_data_actions` flips `S2` from `403 Forbidden` to `200 OK` and fails `test_threat_suite_exposes_foundry_overgrant_and_hybrid_full_catch`.", "relevance": "Proves the Terraform/RBAC guardrail is a live deterministic sensor, not decorative YAML or prompt text.", "contrast": "Probabilistic prompt-level safety instructions (\"do not delete documents\"), which prompt injection routinely overrides.", "reach": "broad-swe", "series_cluster": "agent-security"}], "defense_qa": [{"question": "Wait—in `rbac_custom_role.tf`, if `data_actions` only lists `documents/read`, why also include `not_data_actions` for `documents/write` and `documents/delete`?", "answer_html": "Two reasons: (1) Defense-in-depth against future wildcard drift (<code>documents/*</code> added during an incident or module refactor immediately gets write/delete stripped by <code>not_data_actions</code>), which is exactly what our Python evaluator (<code>set(data_actions) - set(not_data_actions)</code>) and Step 3b perturbation prove; and (2) explicit security-review intent—any platform reviewer reading the Terraform PR sees at a glance that write and delete are non-negotiably excluded."}, {"question": "Does `not_data_actions` block `documents/delete` if someone else also assigned `Search Index Data Contributor` to the same Managed Identity at the resource group or subscription scope?", "answer_html": "<strong>No!</strong> Azure RBAC is additive across role assignments (<code>effective_actions.update(set(row.data_actions) - set(row.not_data_actions))</code>). <code>not_data_actions</code> only subtracts within its own role definition. You must audit and remove any inherited <code>Search Index Data Contributor</code> assignment on that principal (or use an Azure Deny Assignment / Azure Policy guard to block Contributor grants on read-only agent principals)."}], "readings": [{"title": "Agent Governance on Microsoft Foundry, Part I: Which identity makes the call?", "url": "https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f", "meta": "Ozgur Guler ([@343544](https://medium.com/@343544), [Microsoft](https://medium.com/microsoft))* (`~12 min`)"}, {"title": "Connect to Azure AI Search Using Azure Roles (RBAC)", "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac", "meta": "Microsoft Learn* (`~10 min`)"}, {"title": "Terraform AzureRM `azurerm_role_definition`", "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_definition", "meta": "HashiCorp* (`~8 min`)"}, {"title": "Agent Governance on Microsoft Foundry, Part I: Which identity makes the call?", "url": "https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f", "meta": "Ozgur Guler ([@343544](https://medium.com/@343544), [Microsoft](https://medium.com/microsoft)): Wire-level dissection of Entra JWTs, 3 Foundry principals, and Azure AI Search RBAC."}, {"title": "Secure access for AI agents with Microsoft Entra | BRK265", "url": "https://www.youtube.com/watch?v=rBRwT0E0jQA", "meta": "Microsoft Events* (`~40 min`): Microsoft Ignite session detailing Entra Agent ID blueprints, permission models, and Conditional Access."}, {"title": "Microsoft Entra Agent ID Tutorial | Agent Blueprints, Identity Passthrough & MCP Tools in Foundry", "url": "https://www.youtube.com/watch?v=fon-29V8twI", "meta": "Deployed in Azure* (`~20 min`): Architectural walkthrough of Entra Agent Blueprints and custom MCP tool authentication in Foundry."}, {"title": "Connect to Azure AI Search Using Azure Roles (RBAC)", "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac", "meta": "Microsoft Learn*: Built-in Search control-plane and data-plane role definitions."}, {"title": "Terraform AzureRM `azurerm_role_definition`", "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_definition", "meta": "HashiCorp*: Custom Azure RBAC role resource schema (`actions`, `data_actions`, `not_data_actions`)."}, {"title": "Microsoft Foundry Agents Overview", "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview", "meta": "Microsoft Learn*: Foundry project connections and built-in vs. custom MCP agent tools."}, {"title": "Microsoft Entra Agent ID Documentation", "url": "https://learn.microsoft.com/en-us/entra/agent-id/", "meta": "Microsoft Learn*: Dedicated agent identity blueprints and service principal auth flows."}, {"title": "Managed Identities in Azure AI Search", "url": "https://learn.microsoft.com/en-us/azure/search/search-howto-managed-identities-data-sources", "meta": "Microsoft Learn*: Keyless outbound managed-identity rules for Search indexers and vectorizers."}, {"title": "Choose a Pricing Tier for Azure AI Search", "url": "https://learn.microsoft.com/en-us/azure/search/search-sku-tier", "meta": "Microsoft Learn*: Free (`$0/mo`) vs. Basic (`~$75/mo`) SKU capabilities."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Azure RBAC Blast-Radius & Tenant Custom-Role Budget Explorer", "description": "Explore how shared Project Managed Identities amplify cross-index exposure versus per-agent scoped assignments using one reusable Terraform custom NotDataActions role.", "sliders": [{"id": "agents", "label": "Agents Sharing 1 Foundry Project", "min": 2, "max": 30, "step": 1, "default": 8, "unit": " agents"}, {"id": "indexes", "label": "Search Indexes Attached to Project", "min": 2, "max": 25, "step": 1, "default": 6, "unit": " indexes"}], "series": [{"label": "Shared Project MI + Data Contributor (Exposed Agent-Index Pairs)", "color": "#ef4444", "format": "num", "expr": "agents * indexes"}, {"label": "Dedicated Agent ID + Custom NotDataActions (Scoped 1:1 Pairs)", "color": "#10b981", "format": "num", "expr": "agents"}], "insight_expr": "'Shared Project MI exposes ' + (agents * indexes) + ' write/delete agent-index paths vs ' + agents + ' read-only scoped paths (1 reusable custom role definition across all assignments).'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

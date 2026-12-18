@@ -1,0 +1,186 @@
+{
+  "duckdb_version": "2.0.1",
+  "date_format_traps_executed": [
+    {
+      "id": "trino_pct_M_month_vs_minute",
+      "input_timestamp": "2026-12-16 14:35:09",
+      "trino_format": "%Y-%M-%d",
+      "trino_expected": "2026-December-16",
+      "duckdb_2_0_actual": "2026-35-16",
+      "raised_exception": false,
+      "exception_message": "",
+      "silent_corruption": true,
+      "duckdb_fixed_format": "%Y-%B-%d",
+      "duckdb_fixed_output": "2026-December-16",
+      "severity": "CRITICAL_SILENT_CORRUPTION",
+      "explanation": "Trino %M = full month name ('December'); DuckDB %M = minutes ('35') with zero error."
+    },
+    {
+      "id": "trino_pct_M_readable_date",
+      "input_timestamp": "2026-12-16 14:35:09",
+      "trino_format": "%M %d, %Y",
+      "trino_expected": "December 16, 2026",
+      "duckdb_2_0_actual": "35 16, 2026",
+      "raised_exception": false,
+      "exception_message": "",
+      "silent_corruption": true,
+      "duckdb_fixed_format": "%B %d, %Y",
+      "duckdb_fixed_output": "December 16, 2026",
+      "severity": "CRITICAL_SILENT_CORRUPTION",
+      "explanation": "Trino %M month-name header silently turns into minute integer ('35 16, 2026') in DuckDB."
+    },
+    {
+      "id": "trino_pct_c_numeric_month",
+      "input_timestamp": "2026-12-16 14:35:09",
+      "trino_format": "%Y-%c-%d",
+      "trino_expected": "2026-12-16",
+      "duckdb_2_0_actual": "2026-2026-12-16 14:35:09-16",
+      "raised_exception": false,
+      "exception_message": "",
+      "silent_corruption": true,
+      "duckdb_fixed_format": "%Y-%-m-%d",
+      "duckdb_fixed_output": "2026-12-16",
+      "severity": "CRITICAL_SILENT_CORRUPTION",
+      "explanation": "Trino %c = numeric month (1..12); DuckDB %c = full timestamp string with zero error."
+    },
+    {
+      "id": "trino_pct_i_minutes",
+      "input_timestamp": "2026-12-16 14:35:09",
+      "trino_format": "%Y-%m-%d %H:%i",
+      "trino_expected": "2026-12-16 14:35",
+      "duckdb_2_0_actual": null,
+      "raised_exception": true,
+      "exception_message": "InvalidInputException: Invalid Input Error: Failed to parse format specifier %Y-%m-%d %H:%i: Unrecognized format for strftime/strptime: %i",
+      "silent_corruption": false,
+      "duckdb_fixed_format": "%Y-%m-%d %H:%M",
+      "duckdb_fixed_output": "2026-12-16 14:35",
+      "severity": "LOUD_RUNTIME_ERROR",
+      "explanation": "Trino %i = minutes; DuckDB raises InvalidInputException because minutes use %M."
+    },
+    {
+      "id": "trino_pct_s_seconds",
+      "input_timestamp": "2026-12-16 14:35:09",
+      "trino_format": "%H:%M:%s",
+      "trino_expected": "14:35:09",
+      "duckdb_2_0_actual": null,
+      "raised_exception": true,
+      "exception_message": "InvalidInputException: Invalid Input Error: Failed to parse format specifier %H:%M:%s: Unrecognized format for strftime/strptime: %s",
+      "silent_corruption": false,
+      "duckdb_fixed_format": "%H:%M:%S",
+      "duckdb_fixed_output": "14:35:09",
+      "severity": "LOUD_RUNTIME_ERROR",
+      "explanation": "Trino %s = 2-digit seconds; DuckDB rejects %s in strftime (requires uppercase %S)."
+    }
+  ],
+  "silent_corruptions_proven": 3,
+  "loud_errors_proven": 2,
+  "linter_audit": {
+    "total_cases": 6,
+    "caught_cases": 6,
+    "catch_rate_pct": 100.0,
+    "cases": [
+      {
+        "case": "trino_month_name_query",
+        "snippet": "SELECT strftime(event_ts, '%Y-%M-%d') FROM traces;",
+        "findings": [
+          {
+            "rule_id": "SILENT_PCT_M_DRIFT",
+            "severity": "CRITICAL",
+            "recommendation": "Verify `%M`: Trino `%M` is Month Name (`%B` in DuckDB), whereas DuckDB `%M` is Minutes (`%i` in Trino)."
+          }
+        ],
+        "caught": true
+      },
+      {
+        "case": "trino_minute_query",
+        "snippet": "SELECT date_format(event_ts, '%Y-%m-%d %H:%i') FROM traces;",
+        "findings": [
+          {
+            "rule_id": "TRINO_DATE_FORMAT_CALL",
+            "severity": "HIGH",
+            "recommendation": "Replace Trino `date_format(ts, fmt)` with DuckDB `strftime(ts, fmt)` and audit specifiers."
+          },
+          {
+            "rule_id": "TRINO_PCT_I_OR_S",
+            "severity": "HIGH",
+            "recommendation": "Replace Trino `%i` -> `%M` (minutes) and `%s` -> `%S` (seconds) for DuckDB strftime."
+          }
+        ],
+        "caught": true
+      },
+      {
+        "case": "trino_numeric_month",
+        "snippet": "SELECT strftime(event_ts, '%Y-%c-%d') FROM traces;",
+        "findings": [
+          {
+            "rule_id": "SILENT_PCT_C_DRIFT",
+            "severity": "CRITICAL",
+            "recommendation": "Replace Trino `%c` (numeric month) with DuckDB `%-m`; DuckDB `%c` prints full timestamp."
+          }
+        ],
+        "caught": true
+      },
+      {
+        "case": "unsupported_merge",
+        "snippet": "MERGE INTO s3_tables.traces t USING staging s ON t.id = s.id WHEN MATCHED THEN DELETE;",
+        "findings": [
+          {
+            "rule_id": "UNSUPPORTED_PREVIEW_DDL_DML",
+            "severity": "HIGH",
+            "recommendation": "Athena-on-DuckDB Preview does not support MERGE INTO, OPTIMIZE, or VACUUM; route to Athena v3 / S3 Tables."
+          }
+        ],
+        "caught": true
+      },
+      {
+        "case": "iceberg_v3_upgrade",
+        "snippet": "ALTER TABLE traces SET TBLPROPERTIES ('format-version' = '3');",
+        "findings": [
+          {
+            "rule_id": "ONE_WAY_ICEBERG_V3_UPGRADE",
+            "severity": "CRITICAL",
+            "recommendation": "Iceberg v3 table upgrades are one-way and permanently unreadable by Athena Engine v3. Pin format-version=2."
+          }
+        ],
+        "caught": true
+      },
+      {
+        "case": "ignored_athena_cutoff",
+        "snippet": "bytes_scanned_cutoff_per_query = 10737418240",
+        "findings": [
+          {
+            "rule_id": "IGNORED_BYTES_SCANNED_CUTOFF",
+            "severity": "CRITICAL",
+            "recommendation": "Athena-on-DuckDB Preview accepts but silently ignores BytesScannedCutoffPerQuery; enforce MaxDPU + CloudWatch DPU alarms."
+          }
+        ],
+        "caught": true
+      }
+    ]
+  },
+  "microquery_latency": {
+    "files_in_uncompacted_set": 200,
+    "total_rows": 2000,
+    "queries_executed_per_layout": 200,
+    "uncompacted_small_parquet": {
+      "mean_ms": 38.17,
+      "p50_ms": 37.883,
+      "p95_ms": 44.038,
+      "projected_10k_queries_wall_s": 381.7
+    },
+    "compacted_single_parquet": {
+      "mean_ms": 2.536,
+      "p50_ms": 2.349,
+      "p95_ms": 3.625,
+      "projected_10k_queries_wall_s": 25.36
+    },
+    "ducklake_inlined_sql": {
+      "mean_ms": 13.687,
+      "p50_ms": 13.836,
+      "p95_ms": 16.15,
+      "projected_10k_queries_wall_s": 136.87
+    },
+    "compacted_vs_uncompacted_speedup_x": 16.13,
+    "inlined_vs_uncompacted_speedup_x": 2.74
+  }
+}

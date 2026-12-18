@@ -1,0 +1,79 @@
+{
+  "switches_measured": 1000,
+  "merge_switches_measured": 40,
+  "num_tenants": 16,
+  "slice_shape": [
+    512,
+    2048
+  ],
+  "deletion_bitwise_restored_after_1000_switches": true,
+  "base_dense_forward_p50_ms": 0.4313,
+  "mechanisms": {
+    "deletion_bitmask_inplace_xor": {
+      "display_name": "Deletion Tuning (<0.05% In-Place XOR/Restore)",
+      "local_swap_ms": {
+        "mean_ms": 0.0356,
+        "p50_ms": 0.0348,
+        "p95_ms": 0.0428,
+        "p99_ms": 0.0688,
+        "min_ms": 0.0269,
+        "max_ms": 0.1014
+      },
+      "per_step_extra_gemm_p50_ms": 0.0,
+      "extra_gemm_overhead_pct": 0.0,
+      "qwen25_7b_disk_mb": 8.74,
+      "qwen25_7b_swap_buffer_mb": 20.92,
+      "qwen25_7b_l4_hbm_swap_est_ms": 0.139,
+      "heterogeneous_batch_note": "Zero additive matmul per token for homogeneous micro-batches; mixed-tenant batching requires tenant-grouped micro-batches or a custom fused mask kernel."
+    },
+    "lora_r1_dynamic_swap": {
+      "display_name": "Multi-LoRA Rank-1 (Dynamic Unmerged)",
+      "local_swap_ms": {
+        "mean_ms": 0.0018,
+        "p50_ms": 0.0017,
+        "p95_ms": 0.002,
+        "p99_ms": 0.0033,
+        "min_ms": 0.0013,
+        "max_ms": 0.0492
+      },
+      "per_step_extra_gemm_p50_ms": 0.0692,
+      "extra_gemm_overhead_pct": 16.04,
+      "qwen25_7b_disk_mb": 4.88,
+      "qwen25_7b_l4_pcie_load_est_ms": 0.305,
+      "heterogeneous_batch_note": "Native vLLM Punica/SGMV mixed-tenant batching supported with minimal rank-1 compute tax."
+    },
+    "lora_r32_dynamic_swap": {
+      "display_name": "Multi-LoRA Rank-32 (Dynamic Unmerged)",
+      "local_swap_ms": {
+        "mean_ms": 0.0133,
+        "p50_ms": 0.0126,
+        "p95_ms": 0.0158,
+        "p99_ms": 0.0282,
+        "min_ms": 0.0101,
+        "max_ms": 0.0846
+      },
+      "per_step_extra_gemm_p50_ms": 0.2792,
+      "extra_gemm_overhead_pct": 64.75,
+      "qwen25_7b_disk_mb": 154.06,
+      "qwen25_7b_l4_pcie_load_est_ms": 9.629,
+      "heterogeneous_batch_note": "Supports mixed-tenant batching but consumes 32x VRAM/PCIe budget vs. Rank-1 and higher SGMV kernel overhead."
+    },
+    "full_merge_and_unload": {
+      "display_name": "PEFT merge_and_unload() (Rank-32)",
+      "local_swap_ms": {
+        "mean_ms": 8.9791,
+        "p50_ms": 8.9825,
+        "p95_ms": 9.6407,
+        "p99_ms": 10.007,
+        "min_ms": 8.1031,
+        "max_ms": 10.0378
+      },
+      "per_step_extra_gemm_p50_ms": 0.0,
+      "extra_gemm_overhead_pct": 0.0,
+      "qwen25_7b_disk_mb": 154.06,
+      "qwen25_7b_l4_merge_est_ms": 107.8,
+      "heterogeneous_batch_note": "Locks entire GPU replica to 1 tenant during serving; unmerge/re-merge is orders of magnitude too slow for per-request switching."
+    }
+  },
+  "qwen25_7b_sft_r16_disk_mb": 77.06
+}

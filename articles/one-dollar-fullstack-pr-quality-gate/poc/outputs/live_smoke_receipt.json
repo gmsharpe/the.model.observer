@@ -1,0 +1,32 @@
+{
+  "mode": "live_smoke",
+  "scope": "single_shot_aria_triage",
+  "captured_utc": "2026-12-16T01:44:14Z",
+  "preflight": {
+    "preflight_ok": true,
+    "checked_models": [
+      "claude-sonnet-4-6",
+      "claude-haiku-4-5-20251001"
+    ],
+    "missing_models": [],
+    "available_count": 14
+  },
+  "model": "claude-haiku-4-5-20251001",
+  "usage": {
+    "input_tokens": 69,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 120,
+    "service_tier": "standard",
+    "inference_geo": "not_available",
+    "speed": "standard"
+  },
+  "cost_usd": 0.000669,
+  "budget_cap_usd": 0.5,
+  "within_budget": true,
+  "response_preview": "[{'type': 'text', 'text': '```json\\n{\\n  \"defect_detected\": true,\\n  \"wcag_rule\": \"WCAG 2.1 Level A - 1.4.3 Contrast (Minimum) & 4.1.2 Name, Role, Value\"\\n}\\n```\\n\\n**Reasoning:**\\n1. **Missing accessible name**: The button has an empty `name` attribute and empty text content (`\"\"`), violating WCAG 4.1.2 which requires all interactive elements to have an accessible name.\\n2'}]"
+}

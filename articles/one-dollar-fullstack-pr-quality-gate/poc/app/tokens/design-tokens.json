@@ -1,0 +1,120 @@
+{
+  "$schema": "https://www.designtokens.org/TR/2025.10/format/",
+  "color": {
+    "$type": "color",
+    "neutral": {
+      "50": {
+        "$value": "#f8fafc",
+        "$description": "Canvas background light surface"
+      },
+      "100": {
+        "$value": "#f1f5f9",
+        "$description": "Subtle panel surface"
+      },
+      "200": {
+        "$value": "#e2e8f0",
+        "$description": "Hairline divider border"
+      },
+      "600": {
+        "$value": "#475569",
+        "$description": "Secondary body copy (>= 4.5:1 on neutral.50)"
+      },
+      "900": {
+        "$value": "#0f172a",
+        "$description": "Primary ink text (>= 15:1 on neutral.50)"
+      },
+      "950": {
+        "$value": "#020617",
+        "$description": "Deep obsidian surface"
+      }
+    },
+    "brand": {
+      "primary": {
+        "$value": "#0f766e",
+        "$description": "Editorial teal primary action (deliberately non-indigo/non-purple)"
+      },
+      "primaryHover": {
+        "$value": "#115e59",
+        "$description": "Darker teal hover state"
+      },
+      "accent": {
+        "$value": "#b45309",
+        "$description": "Warm amber highlight for warnings and badges"
+      }
+    },
+    "semantic": {
+      "surface": {
+        "$value": "{color.neutral.50}",
+        "$description": "Page surface alias"
+      },
+      "surfaceElevated": {
+        "$value": "{color.neutral.100}",
+        "$description": "Elevated card surface alias"
+      },
+      "border": {
+        "$value": "{color.neutral.200}",
+        "$description": "Default 1px structural border"
+      },
+      "textPrimary": {
+        "$value": "{color.neutral.900}",
+        "$description": "Primary readable body copy"
+      },
+      "textMuted": {
+        "$value": "{color.neutral.600}",
+        "$description": "Muted metadata copy meeting WCAG AA"
+      },
+      "action": {
+        "$value": "{color.brand.primary}",
+        "$description": "Interactive button and link color"
+      }
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "0.25rem"
+    },
+    "sm": {
+      "$value": "0.5rem"
+    },
+    "md": {
+      "$value": "1rem"
+    },
+    "lg": {
+      "$value": "1.5rem"
+    },
+    "xl": {
+      "$value": "2rem"
+    }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "sans": {
+      "$value": "\"IBM Plex Sans\", system-ui, sans-serif"
+    },
+    "mono": {
+      "$value": "\"IBM Plex Mono\", ui-monospace, monospace"
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": {
+      "$value": "0.25rem"
+    },
+    "md": {
+      "$value": "0.5rem"
+    },
+    "lg": {
+      "$value": "0.75rem"
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "subtle": {
+      "$value": "0 1px 2px 0 rgb(15 23 42 / 0.06)"
+    },
+    "card": {
+      "$value": "0 4px 12px -2px rgb(15 23 42 / 0.08)"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars for optional live AWS runs (NEVER commit terraform.tfvars).
+article_slug            = "one-tool-harnesses-frontier-vs-local-llms"
+aws_region              = "us-west-2"
+allowed_operator_cidr   = "203.0.113.10/32" # Replace with your own /32 IP before live apply
+enable_gpu_runner       = true
+enable_cpu_runner       = false
+gpu_instance_type       = "g6.xlarge" # 24GB NVIDIA L4 (~$0.805/hr On-Demand, ~$0.32/hr Spot)
+cpu_instance_type       = "c7i.xlarge" # 4 vCPU Sapphire Rapids AVX-512 (~$0.179/hr On-Demand)
+use_spot_instances      = true
+root_volume_gb          = 100
+enable_ecr_sandbox_repo = true

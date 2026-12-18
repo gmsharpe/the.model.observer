@@ -5,5 +5,5 @@ variable "environment" {
 
 variable "article_slug" {
   type    = string
-  default = "agents-md-skills-hooks-benchmark"
+  default = "agents-md-claude-md-skills-hooks-benchmark"
 }

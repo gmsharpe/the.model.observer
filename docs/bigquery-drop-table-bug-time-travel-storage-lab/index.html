@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Why Automated DROP TABLE SQL Deletes Live BigQuery Reference Tables</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Why Automated DROP TABLE SQL Deletes Live BigQuery Reference Tables</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>cloud-finops</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/bigquery-drop-table-bug-time-travel-storage-lab/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 5</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (5)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Why Automated <code>DROP TABLE</code> SQL Deletes Live BigQuery Reference Tables</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; What This Lab Proves</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This Lab Proves</strong>: Mirrors BigQuery&#x27;s <code>__TABLES__</code>, <code>JOBS_BY_PROJECT</code>, and <code>TABLE_STORAGE_BY_PROJECT</code> metadata across 200 synthetic warehouse tables inside Python&#x27;s standard-library <code>:memory:</code> <code>sqlite3</code> (<code>$0.00</code>, zero GCP credentials) to expose and fix two production BigQuery FinOps bugs caught in Walmart Global Tech&#x27;s BigQuery Cost Forensics Part 1 playbook:</li>
+</ul>
+<ol>
+<li>Dropping SQL #4&#x27;s <code>LEFT JOIN last_queried</code> read guard inside the Monthly Cleanup Script falsely flags <strong><code>28/80</code> (<code>35.0%</code>)</strong> actively queried static reference tables for <code>DROP TABLE</code> (<code>0</code> false drops once restored—plus multi-project orgs must switch to <code>JOBS_BY_ORGANIZATION</code>).</li>
+<li>Omitting BigQuery&#x27;s 7-day <code>time_travel_physical_bytes</code> and non-configurable 7-day <code>fail_safe_physical_bytes</code> misclassifies <strong><code>8/16</code> (<code>50%</code>)</strong> compression × daily DML churn scenarios (<code>4x</code> compression + <code>35%</code> churn = <code>$5,900/mo</code> true physical vs. <code>$1,000/mo</code> naive estimate vs. <code>$2,000/mo</code> logical; even cutting time-travel to <code>48h</code> leaves <code>9</code> days retention = <code>$4,150/mo</code>).</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [200-Table SQLite Schema Mirror] ──▶ [Query A Write-Only vs Query B Read-Guarded] ──▶ [16-Cell Churn Matrix] ──▶ [pytest Invariants] ──▶ [explore.ipynb + 8 Visuals]</code></pre></div>
+<ul>
+<li><strong>BigQuery Production Landmines Watched</strong>:</li>
+<li>Static reference tables (<code>country_codes</code>, <code>sku_master</code>, <code>fiscal_calendar</code>) untouched by writes for <code>&gt;180</code> days yet queried weekly by BI dashboards.</li>
+<li>Cross-project BI readers invisible to project-scoped <code>INFORMATION_SCHEMA.JOBS_BY_PROJECT</code> (requiring <code>JOBS_BY_ORGANIZATION</code>).</li>
+<li>Non-configurable 7-day fail-safe retention (<code>fail_safe_physical_bytes</code>) billed at <code>$0.04/GiB-mo</code> even after lowering <code>max_time_travel_hours</code> to <code>48</code> hours.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li>Core replay uses only Python <code>3.11+</code> standard library (<code>sqlite3</code>, <code>random</code>, <code>json</code>, <code>argparse</code>)—zero <code>pip</code> installs, zero GCP credentials, and <code>$0.00</code> cloud spend.</li>
+<li>On Windows, set <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;</code> so <code>pytest</code> runs cleanly in <code>~0.04s</code> without loading unrelated global plugins.</li>
+<li><strong>Step-by-Step Setup Commands (From PoC Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  python app/finops_triad_audit.py --walmart-sql</code></pre></div>
+<ul>
+<li><strong>30-Second Verification Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest app/test_finops_triad_audit.py -v</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Live SQLite Audit</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/finops_triad_audit.py --walmart-sql</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read <code>pillar3_walmart_bigquery</code> in <code>outputs/audit_results.json</code></strong>:</li>
+<li><code>walmart_cleanup_script_total_drops</code> (<code>80</code>) and <code>walmart_cleanup_script_false_positive_drops</code> (<code>28</code>, <code>35.0%</code>): proves write-only <code>WHERE days_since_write &gt; 180</code> flags <code>tbl_120..tbl_147</code> (live static lookup tables read within 45 days).</li>
+<li><code>patched_cleanup_script_total_drops</code> (<code>52</code>) and <code>patched_cleanup_false_positive_drops</code> (<code>0</code>): proves carrying SQL #4&#x27;s <code>WITH last_queried ... LEFT JOIN ... AND lq.table_id IS NULL</code> protects <code>28/28</code> live tables while reclaiming all <code>52</code> abandoned tables.</li>
+<li><code>physical_billing_matrix_100tb</code> (<code>16</code> rows) and <code>physical_formula_misclassified_scenarios</code> (<code>8</code>): confirms half of all tested compression (<code>2x–10x</code>) × daily churn (<code>0%–50%</code>) pairs flip from <code>PHYSICAL</code> to <code>LOGICAL</code> once 14-day retention is billed.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; Break-It-On-Purpose</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Schema Seed (<code>audit_walmart_bigquery_sql_in_sqlite</code>, lines 323–380)</strong>:</li>
+<li>Creates in-memory <code>tables_meta</code> and <code>jobs_by_project</code>, seeding 120 active tables (<code>1..140d</code> writes), 28 static reference tables (<code>210..520d</code> since last write, <code>3..18</code> reads within <code>45d</code>), and 52 abandoned tables (<code>200..600d</code> writes, <code>0</code> reads).</li>
+<li><strong>Stop 2 — Buggy Query A vs. Patched Query B (lines 382–408)</strong>:</li>
+<li>Query A omits <code>jobs_by_project</code> entirely. Query B restores the <code>WITH last_queried</code> CTE and <code>AND lq.table_id IS NULL</code> predicate.</li>
+<li><strong>Stop 3 — 16-Cell Churn Matrix &amp; 48h Fail-Safe Check (lines 414–440 + <code>poc/explore.ipynb</code>)</strong>:</li>
+<li>Computes <code>tt_fs_gib = active_phys_gib * daily_churn * 14.0</code> (and <code>9.0</code> in <code>explore.ipynb</code> for 48h time-travel + 7d fail-safe), demonstrating the <code>$1,000/mo</code> naive vs. <code>$5,900/mo</code> true (<code>14d</code>) vs. <code>$4,150/mo</code> (<code>9d</code>) vs. <code>$2,000/mo</code> logical crossover.</li>
+<li><strong>Stop 4 — Break It On Purpose</strong>:</li>
+<li>Comment out <code>AND lq.table_id IS NULL</code> (line 406) or set <code>INCLUDE_READ_GUARD = False</code> in <code>poc/explore.ipynb</code>, watch live static drops jump <code>0 -&gt; 28</code> and <code>pytest</code> fail <code>AssertionError: assert 28 == 0</code>, then restore it.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 8 Net-New Visuals</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><code>audit_results.json</code> (<code>pillar3_walmart_bigquery</code>) -&gt; <code>assets/diagrams/hero_cover.png</code> (Opening Hero Cover)</li>
+<li>Lab SQLite mirror topology -&gt; <code>assets/diagrams/poc_setup_overview.png</code> (Figure 1 — Setup &amp; Mirror Architecture)</li>
+<li>Live <code>python app/finops_triad_audit.py --walmart-sql</code> stdout -&gt; <code>assets/screenshots/poc_walmart_sql_live_stdout.png</code> (Figure 2 — Step 1 Live SQLite Output)</li>
+<li>14-day retention &amp; <code>JOBS_BY_ORGANIZATION</code> seam -&gt; <code>assets/diagrams/bigquery_storage_churn_trap.png</code> (Figure 3 — Step 2 Storage Churn &amp; Cross-Project Trap)</li>
+<li>16-cell matrix -&gt; <code>assets/tables/bigquery_churn_matrix.png</code> (Figure 4 — Step 2 Physical vs. Logical Receipt Table)</li>
+<li>4-step write-only -&gt; <code>LEFT JOIN</code> -&gt; churn flip -&gt; org guard -&gt; <code>assets/animations/bigquery_drop_and_churn_walk.gif</code> (Figure 5 — Animated Mechanism Walk)</li>
+<li>Live perturbed run (removing <code>lq.table_id IS NULL</code>) -&gt; <code>assets/screenshots/poc_perturbation_break_and_restore.png</code> (Figure 6 — Step 3 Break-It-On-Purpose Receipt)</li>
+<li>Live <code>pytest -v</code> restored verification -&gt; <code>assets/screenshots/poc_pytest_invariants_pass.png</code> (Figure 7 — Step 3 Restore &amp; Invariant Pass)</li>
+<li><strong>Teardown Verification</strong>: Zero cloud resources provisioned (<code>cloud_providers: []</code>) — teardown cost is <code>$0.00</code>.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/bigquery_drop_and_churn_walk.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/bigquery_drop_and_churn_walk.gif" alt="bigquery_drop_and_churn_walk.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>bigquery_drop_and_churn_walk.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/bigquery_storage_churn_trap.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/bigquery_storage_churn_trap.png" alt="bigquery_storage_churn_trap.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>bigquery_storage_churn_trap.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/bigquery_churn_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/bigquery_churn_matrix.png" alt="bigquery_churn_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>bigquery_churn_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_perturbation_break_and_restore.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_perturbation_break_and_restore.png" alt="poc_perturbation_break_and_restore.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_perturbation_break_and_restore.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_invariants_pass.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_invariants_pass.png" alt="poc_pytest_invariants_pass.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_invariants_pass.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_walmart_sql_live_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_walmart_sql_live_stdout.png" alt="poc_walmart_sql_live_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_walmart_sql_live_stdout.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Why Automated <code>DROP TABLE</code> SQL Deletes Live BigQuery Reference Tables</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Write Staleness vs. Read Logs] ──▶ [2. JOBS_BY_PROJECT vs. JOBS_BY_ORGANIZATION] ──▶ [3. 14-Day Physical Retention Math] ──▶ [4. 48h Time-Travel + 7d Fail-Safe Floor]</code></pre></div>
+<h2>Where Concepts Live in the PoC</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Function</th><th>Captured Evidence</th></tr></thead>
+<tbody>
+<tr><td>200-Table BigQuery SQLite Mirror (<code>Query A</code> vs. <code>Query B</code>)</td><td><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code> (<code>audit_walmart_bigquery_sql_in_sqlite</code>)</td><td><code>../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json</code> (<code>pillar3_walmart_bigquery</code>)</td></tr>
+<tr><td>16-Cell Compression × Churn Matrix &amp; 48h Sensitivity</td><td><code>../explore.ipynb</code> + <code>audit_walmart_bigquery_sql_in_sqlite</code></td><td><code>./assets/tables/bigquery_churn_matrix.png</code></td></tr>
+<tr><td>Automated <code>pytest</code> Invariant Guard</td><td><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py</code> (<code>test_walmart_cleanup_bug_and_physical_billing_misclassification</code>)</td><td><code>./assets/screenshots/poc_pytest_invariants_pass.png</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Why Write-Only <code>DROP TABLE</code> SQL Deletes Live Reference Tables</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cloud-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>BigQuery tracks table modifications in <code>__TABLES__</code> / <code>TABLE_STORAGE</code> (<code>last_modified_time</code>), completely separate from query execution history in <code>INFORMATION_SCHEMA.JOBS_BY_PROJECT</code> or <code>JOBS_BY_ORGANIZATION</code>.</li>
+<li>Dimension and lookup tables (country codes, store hierarchies, fiscal calendars, SKU mappings) often go <code>&gt;180</code> days without a single write while serving dozens of BI dashboards every week.</li>
+<li>Dropping SQL #4&#x27;s <code>LEFT JOIN last_queried</code> CTE inside a cleanup generator (<code>WHERE days_since_write &gt; 180</code>) turns a sound diagnostic rule into a silent outage generator.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Assuming a table that has not been modified in 6 months is abandoned.</li>
+<li>Assuming adding <code>LEFT JOIN last_queried</code> against <code>JOBS_BY_PROJECT</code> is sufficient in multi-project GCP organizations where Looker, dbt, or Vertex AI run queries from separate compute projects.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Auditing <code>JOBS_BY_ORGANIZATION</code> requires organization-level <code>bigquery.jobs.listAll</code> (<code>roles/bigquery.resourceViewer</code> at org scope) and partitioning on <code>creation_time</code> to keep metadata scan costs negligible.</li>
+<li>Always emit a dry-run review table or soft-quarantine label (<code>expiration_timestamp = CURRENT_TIMESTAMP() + INTERVAL 14 DAY</code>) rather than firing immediate <code>DROP TABLE</code> DDL.</li>
+</ul>
+<h3>4. Theory vs. Measured Lab Reality</h3>
+<ul>
+<li>In our 200-table local SQLite mirror (<code>120</code> active <code>&lt;180d</code>, <code>28</code> live static lookup refs untouched <code>210..520d</code> yet read <code>&lt;=45d</code>, <code>52</code> truly abandoned):</li>
+<li><strong>Query A (Write-Only)</strong>: Flags <code>80</code> tables—<strong><code>28</code> (<code>35.0%</code>) live static reference tables</strong> (<code>tbl_120..tbl_147</code>).</li>
+<li><strong>Query B (<code>LEFT JOIN last_queried</code> + <code>lq.table_id IS NULL</code>)</strong>: Flags <strong><code>52</code></strong> truly abandoned tables with <strong><code>0</code></strong> false drops.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Last-modified timestamps only measure writes, never reads, so static lookup tables look &quot;stale&quot; even when dashboards query them every hour. Safe automated cleanup requires left-joining <code>JOBS_BY_ORGANIZATION</code> read logs (not just <code>JOBS_BY_PROJECT</code>) and dropping only tables with both zero writes and zero reads.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: BigQuery&#x27;s 14-Day Physical Retention Multiplier &amp; 7-Day Fail-Safe Floor</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cloud-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>BigQuery active logical storage costs <code>$0.02/GiB-mo</code> and includes time travel and fail-safe at no extra storage charge.</li>
+<li>Active physical storage costs <code>$0.04/GiB-mo</code> (<code>2x</code> the unit rate) and bills <strong>three</strong> buckets at <code>$0.04/GiB-mo</code>: <code>active_physical_bytes</code> + <code>time_travel_physical_bytes</code> (<code>2–7</code> days, default <code>7</code>) + <code>fail_safe_physical_bytes</code> (fixed <code>7</code> days).</li>
+<li>When a table overwrites or deletes fraction <code>c</code> (<code>daily_churn</code>) of its compressed bytes every day, steady-state billable physical bytes equal <code>active_physical_bytes * (1 + (T + 7) * c)</code>, where <code>T</code> is <code>time_travel_days</code> (<code>7</code> default -&gt; <code>14</code> total days).</li>
+<li>Therefore physical billing beats logical billing <strong>only when</strong>: <code>compression &gt; 2 * (1 + (T + 7) * daily_churn)</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Assuming <code>&gt;= 4x</code> compression guarantees physical storage savings on every dataset.</li>
+<li>Assuming lowering <code>max_time_travel_hours</code> from <code>168</code> (<code>7d</code>) to <code>48</code> (<code>2d</code>) fixes high-churn CDC/MERGE tables—forgetting that Google Cloud&#x27;s 7-day fail-safe window cannot be reduced below 7 days (<code>9</code> days retained minimum).</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Physical storage billing is configured at the <strong>dataset</strong> level (with a 14-day cooldown between switches). Mixing append-only log tables (<code>0%</code> churn, <code>6x–10x</code> compression) and high-churn CDC/staging tables (<code>35%</code> daily <code>MERGE</code> / <code>CREATE OR REPLACE</code>) inside the same dataset penalizes the entire dataset if switched blindly.</li>
+<li>Separating append-only cold/raw datasets (physical billing) from high-churn <code>MERGE</code>/staging datasets (logical billing) captures the best of both models.</li>
+</ul>
+<h3>4. Theory vs. Measured Lab Reality</h3>
+<ul>
+<li>Across our 16-cell matrix (<code>100,000 GiB</code> logical = <code>$2,000/mo</code> logical baseline):</li>
+<li>Omitting time-travel and fail-safe misclassifies <strong><code>8/16</code> (<code>50.0%</code>)</strong> scenarios.</li>
+<li>At <strong><code>4x</code> compression + <code>35%</code> daily churn</strong>: naive physical formula predicts <strong><code>$1,000/mo</code></strong> (<code>PHYSICAL</code>), while true 14-day physical billing hits <strong><code>$5,900/mo</code></strong> (nearly <code>3x</code> higher than <code>$2,000/mo</code> logical).</li>
+<li>Even after cutting time-travel to <code>48h</code> (<code>2d + 7d</code> fail-safe = <code>9d</code>), billable physical cost is <strong><code>$4,150/mo</code></strong>—still <code>&gt;2x</code> more expensive than logical.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>BigQuery physical storage costs twice as much per GiB as logical storage and bills every overwritten block for up to 14 days (7 days time travel plus 7 days non-configurable fail-safe). Unless your columnar compression ratio exceeds <code>2 * (1 + 14 * daily_churn)</code>, switching a churning dataset to physical billing raises your bill instead of lowering it.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Why Automated <code>DROP TABLE</code> SQL Deletes Live BigQuery Reference Tables</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our Lab</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Write-Only Cleanup False-Positive Rate</strong></td><td><code>35.0%</code> (<code>28 / 80</code> flagged tables)</td><td>Omitting SQL #4&#x27;s 180-day <code>LEFT JOIN last_queried</code> flags 28 actively queried static lookup tables (<code>tbl_120..tbl_147</code>) for <code>DROP TABLE</code>.</td></tr>
+<tr><td><strong>Read-Guarded Cleanup False-Positive Rate</strong></td><td><code>0.0%</code> (<code>0</code> live dropped; <code>52</code> reclaimed)</td><td>Restoring <code>WITH last_queried ... LEFT JOIN ... AND lq.table_id IS NULL</code> protects <code>28/28</code> live lookup tables while dropping all <code>52</code> truly abandoned tables.</td></tr>
+<tr><td><strong>Physical Storage Breakeven Formula (Default 7d TT)</strong></td><td><code>compression &gt; 2 * (1 + 14 * daily_churn)</code></td><td>Active physical (<code>$0.04/GiB-mo</code>) is <code>2x</code> active logical (<code>$0.02/GiB-mo</code>) and bills <code>7d</code> time-travel + <code>7d</code> fail-safe = <code>14</code> days of churn blocks.</td></tr>
+<tr><td><strong>Naive vs. True Physical Cost (<code>4x</code> Comp, <code>35%</code> Churn)</strong></td><td><code>$1,000/mo</code> est. vs. <code>$5,900/mo</code> true (<code>$2,000/mo</code> logical)</td><td>On a <code>100,000 GiB</code> dataset, omitting time-travel and fail-safe underestimates physical cost by <code>5.9x</code> and triggers a nearly <code>3x</code> bill hike over logical.</td></tr>
+<tr><td><strong>48-Hour Time-Travel Floor (<code>4x</code> Comp, <code>35%</code> Churn)</strong></td><td><code>$4,150/mo</code> (<code>9</code> days retention = <code>2d TT + 7d FS</code>)</td><td>Even cutting <code>max_time_travel_hours</code> to the 48-hour minimum leaves Google&#x27;s non-configurable 7-day fail-safe, still <code>&gt;2x</code> costlier than <code>$2,000/mo</code> logical.</td></tr>
+<tr><td><strong>Physical Matrix Misclassification Rate</strong></td><td><code>50.0%</code> (<code>8 / 16</code> scenarios flipped)</td><td>Half of all tested compression (<code>2x–10x</code>) × daily churn (<code>0%–50%</code>) pairs flip from <code>PHYSICAL</code> to <code>LOGICAL</code> once retention bytes are included.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Write Staleness (<code>__TABLES__</code>) vs. Read Activity (<code>JOBS_BY_*</code>)</strong></td><td>Write staleness records the last <code>INSERT</code>/<code>UPDATE</code>/<code>MERGE</code>; job logs record every <code>SELECT</code> query reading a table.</td><td>Static lookup tables (ISO country codes, SKU hierarchies, fiscal calendars) are rarely rewritten yet read hourly—write-only <code>DROP</code> scripts break live dashboards.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>JOBS_BY_PROJECT</code> vs. <code>JOBS_BY_ORGANIZATION</code></strong></td><td><code>JOBS_BY_PROJECT</code> only logs queries billed to the table&#x27;s own GCP project; <code>JOBS_BY_ORGANIZATION</code> logs queries across every project in the org.</td><td>In multi-project GCP architectures (shared data warehouse + separate BI/ML compute projects), project-scoped cleanup queries treat externally queried tables as unused.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>active_physical_bytes</code> vs. Total Billable Physical Bytes</strong></td><td><code>active_physical_bytes</code> counts only the current compressed snapshot; BigQuery physical billing also charges <code>time_travel_physical_bytes</code> (2–7d) and <code>fail_safe_physical_bytes</code> (7d) at <code>$0.04/GiB-mo</code>.</td><td>High-churn CDC/MERGE datasets look cheap on <code>active_physical_bytes</code> alone (<code>$1,000/mo</code> at <code>4x</code>) yet actually bill <code>$5,900/mo</code> once 14 days of retention accumulate.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Time Travel (<code>2–7d</code>) vs. Fail-Safe (<code>7d</code> Fixed)</strong></td><td>Time travel is user-configurable (<code>48h–168h</code>) for self-service point-in-time <code>FOR SYSTEM_TIME AS OF</code> queries; fail-safe is a fixed, non-configurable 7-day disaster-recovery buffer managed by Google.</td><td>Engineers often expect lowering <code>max_time_travel_hours = 48</code> to eliminate physical churn bills, forgetting that <code>2d + 7d = 9</code> days of churn blocks still remain billed.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/bigquery-drop-table-bug-time-travel-storage-lab/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Catch &amp; Break the Write-Only <code>DROP TABLE</code> Guard (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: Out of 200 synthetic BigQuery tables (<code>120</code> active <code>&lt;180d</code> writes, <code>28</code> static reference tables untouched <code>&gt;180d</code> yet queried weekly <code>&lt;=45d</code>, and <code>52</code> truly abandoned tables), how many live tables does a write-only <code>WHERE days_since_write &gt; 180</code> cleanup query flag for deletion?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/finops_triad_audit.py --walmart-sql</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Verify Query A flags <code>80/200</code> tables—including <code>28</code> live static lookup tables (<code>tbl_120..tbl_147</code>, <code>35.0%</code> false-positive rate)—while Query B (<code>WITH last_queried ... LEFT JOIN ... AND lq.table_id IS NULL</code>) flags only the <code>52</code> truly abandoned tables (<code>0</code> false drops).</li>
+</ol>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>: Open <code>app/finops_triad_audit.py</code> and comment out <code>AND lq.table_id IS NULL</code> on line <code>406</code> (or set <code>INCLUDE_READ_GUARD = False</code> in <code>poc/explore.ipynb</code>). Re-run <code>python app/finops_triad_audit.py --walmart-sql</code> and <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest app/test_finops_triad_audit.py -v</code>—confirm false-positive drops jump <code>0 -&gt; 28</code> and <code>pytest</code> fails <code>AssertionError: assert 28 == 0</code>. Then restore line <code>406</code> and verify <code>3 passed</code>.</p>
+<ol>
+<li><strong>Lived-Note Reflection</strong>: In your own warehouse, which static reference tables (country codes, fiscal calendars, SKU maps) sit untouched by writes for <code>&gt;180</code> days—and are they queried from a different GCP project than the one storing them?</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Stress-Test 7-Day vs. 48-Hour Time Travel Against the 7-Day Fail-Safe Floor (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: On a <code>100,000 GiB</code> logical dataset (<code>$2,000/mo</code> logical) with <code>4x</code> compression and <code>35%</code> daily DML churn, if you lower BigQuery <code>max_time_travel_hours</code> from <code>168</code> (<code>7d</code>) down to the <code>48</code>-hour (<code>2d</code>) minimum, does physical storage become cheaper than logical?</li>
+<li><strong>Run</strong>: Open <code>poc/explore.ipynb</code> Cell 6 &amp; Cell 8 (<code>MY_COMPRESSION = 4.0</code>, <code>MY_DAILY_CHURN = 0.35</code>, <code>MY_TIME_TRAVEL_DAYS = 2</code>).</li>
+<li><strong>Inspect</strong>: Observe naive physical = <code>$1,000/mo</code>, true 14-day physical (<code>7d TT + 7d FS</code>) = <code>$5,900/mo</code>, and 48-hour time-travel physical (<code>2d TT + 7d FS = 9d</code>) = <code>$4,150/mo</code>—still over <code>2x</code> pricier than <code>$2,000/mo</code> logical!</li>
+</ol>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>: Lower <code>MY_DAILY_CHURN</code> from <code>0.35</code> to <code>0.05</code> (<code>5%</code> daily churn) and re-run Cell 8—verify the exact crossover flips back to <code>PHYSICAL WINS</code> (<code>$1,700/mo</code> at <code>7d TT</code> or <code>$1,450/mo</code> at <code>2d TT</code> vs. <code>$2,000/mo</code> logical).</p>
+<ol>
+<li><strong>Lived-Note Reflection</strong>: Which datasets in your BigQuery warehouse mix append-only raw partitions with daily <code>CREATE OR REPLACE</code> or <code>MERGE</code> dbt models inside the same dataset?</li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Why Automated <code>DROP TABLE</code> SQL Deletes Live BigQuery Reference Tables</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>SQL #4 checks 180-day read logs, while the Monthly Cleanup Script filters only write age</td><td><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">Walmart Global Tech BigQuery Cost Forensics — Part 1</a></td><td>SQL #4 (write + read staleness) vs. Governance Action Monthly Cleanup Script</td></tr>
+<tr><td>Active logical (<code>$0.02/GiB-mo</code>) vs. active physical (<code>$0.04/GiB-mo</code>) bills time-travel + fail-safe bytes</td><td><a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">Google Cloud BigQuery Pricing</a></td><td>Storage Pricing — Logical vs. Physical Billing Models</td></tr>
+<tr><td><code>TABLE_STORAGE</code> exposes <code>active_physical_bytes</code>, <code>time_travel_physical_bytes</code>, and <code>fail_safe_physical_bytes</code></td><td><a href="https://cloud.google.com/bigquery/docs/information-schema-table-storage" target="_blank" rel="noopener">BigQuery <code>INFORMATION_SCHEMA.TABLE_STORAGE</code> Views</a></td><td>Schema columns table (<code>*_physical_bytes</code> and <code>*_logical_bytes</code>)</td></tr>
+<tr><td>High-churn DML/MERGE workloads inflate physical storage through time-travel retention</td><td><a href="https://www.youtube.com/watch?v=WnTCMyovq2c" target="_blank" rel="noopener">BigQuery time travel and pitfalls to be aware of (DoiT)</a></td><td>Physical storage billing &amp; time-travel retention pitfalls walkthrough</td></tr>
+<tr><td>Zero-dependency local SQLite mirror runs BigQuery metadata SQL at <code>$0.00</code></td><td><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python <code>sqlite3</code> Standard Library Docs</a></td><td><code>:memory:</code> connection and DB-API 2.0 <code>execute()</code> CTE support</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 30-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">A Practical Playbook for BigQuery Cost Forensics — Part 1 : What&#x27;s in Your Project?</a></strong> — <em>S M Nahian Al Sunny (<a href="https://medium.com/@nahian.sunny" target="_blank" rel="noopener">@nahian.sunny</a>, Walmart Global Tech)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary BigQuery <code>INFORMATION_SCHEMA</code> playbook audited in this lab; provides the five baseline queries and the Monthly Cleanup script we test locally.</li>
+<li><strong>Exact Section to Focus On</strong>: SQL #1 Part C / SQL #5 (physical vs. logical cost), SQL #4 (180-day read+write staleness), and the Governance Action Monthly Cleanup <code>DROP TABLE</code> script.</li>
+<li><strong>Active Reading Question</strong>: <em>Where does SQL #4&#x27;s <code>JOBS_BY_PROJECT</code> read-activity join disappear between the diagnostic query and the automated <code>DROP TABLE</code> script?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">BigQuery Pricing (Logical vs. Physical Storage, Time Travel &amp; Fail-Safe)</a></strong> — <em>Google Cloud</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Canonical source for the <code>$0.02/GiB-mo</code> logical vs. <code>$0.04/GiB-mo</code> physical storage rates and the rule that physical storage bills time-travel and fail-safe bytes.</li>
+<li><strong>Exact Section to Focus On</strong>: Storage pricing table and the Physical vs. Logical Storage Billing comparison notes.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does cutting <code>max_time_travel_hours</code> from 168 hours to 48 hours still leave 9 full days of churn retention billed at <code>$0.04/GiB-mo</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=WnTCMyovq2c" target="_blank" rel="noopener">BigQuery time travel and pitfalls to be aware of</a></strong> — <em>DoiT (YouTube)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Concise practitioner walkthrough of how frequent <code>UPDATE</code>/<code>MERGE</code>/<code>DELETE</code> operations accumulate compressed time-travel blocks under physical billing.</li>
+<li><strong>Exact Section to Focus On</strong>: Churn multiplier explanation and dataset-level billing model selection guidance.</li>
+<li><strong>Active Reading Question</strong>: <em>Which table write patterns (append-only logs vs. daily CDC <code>MERGE</code>) are safe to move to physical billing?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Billing Internals</h3>
+<ul>
+<li><strong><a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">BigQuery Pricing</a></strong> — Google Cloud (<code>~8 min</code>): Confirms active logical (<code>$0.02/GiB-mo</code>), long-term logical (<code>$0.01/GiB-mo</code>), active physical (<code>$0.04/GiB-mo</code>), and long-term physical (<code>$0.02/GiB-mo</code>) billing including time-travel and fail-safe retention.</li>
+<li><strong><a href="https://cloud.google.com/bigquery/docs/information-schema-table-storage" target="_blank" rel="noopener">BigQuery <code>INFORMATION_SCHEMA.TABLE_STORAGE</code> Views</a></strong> — Google Cloud (<code>~7 min</code>): Exact column definitions for <code>active_physical_bytes</code>, <code>long_term_physical_bytes</code>, <code>time_travel_physical_bytes</code>, and <code>fail_safe_physical_bytes</code>.</li>
+<li><strong><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python <code>sqlite3</code> Standard Library Documentation</a></strong> — Python Software Foundation (<code>~5 min</code>): Embedded SQL engine powering our zero-dependency <code>$0.00</code> local BigQuery schema mirror.</li>
+</ul>
+<h3>Tier 2 — Secondary Video Walkthroughs (YouTube)</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=WnTCMyovq2c" target="_blank" rel="noopener">BigQuery time travel and pitfalls to be aware of</a></strong> — DoiT (<code>~10 min</code>): Technical breakdown of BigQuery time-travel retention and physical storage cost surprises on high-churn tables.</li>
+</ul>
+<h3>Tier 3 — Practitioner Playbooks (Medium)</h3>
+<ul>
+<li><strong><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">A Practical Playbook for BigQuery Cost Forensics — Part 1 : What&#x27;s in Your Project?</a></strong> — S M Nahian Al Sunny (<a href="https://medium.com/@nahian.sunny" target="_blank" rel="noopener">@nahian.sunny</a>, Walmart Global Tech, <code>~10 min</code>): Native <code>INFORMATION_SCHEMA</code> storage forensics queries and automated cleanup workflow audited in our lab.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "bigquery-drop-table-bug-time-travel-storage-lab", "title": "Why Automated DROP TABLE SQL Deletes Live BigQuery Reference Tables", "public_reader": true, "flashcards": [{"term": "Write Staleness vs. Read Activity (`LEFT JOIN last_queried`)", "category": "BigQuery Metadata & Governance Terms", "intuition": "Checking only when a table was last edited ignores how often people still read it—like shredding a printed reference manual just because nobody updated a chapter in six months.", "definition": "Joining table metadata modification age (`days_since_write > 180`) with a 180-day `INFORMATION_SCHEMA.JOBS_BY_ORGANIZATION` read CTE via `LEFT JOIN ... WHERE lq.table_id IS NULL` so only unread, unwritten tables become `DROP TABLE` candidates.", "relevance": "Cuts false-positive drops from `28/80` (`35.0%`) to `0` across our 200-table SQLite mirror while still reclaiming all `52` abandoned tables.", "contrast": "Table creation age or `long_term_logical_bytes` (partitions untouched for 90 days automatically receive a 50% long-term discount without being unused).", "reach": "broad-swe", "series_cluster": "cloud-finops"}, {"term": "`INFORMATION_SCHEMA.JOBS_BY_ORGANIZATION`", "category": "BigQuery Metadata & Governance Terms", "intuition": "The organization-wide query ledger that sees every dashboard, notebook, and ETL job reading your tables—even when the query runs in a completely different GCP project.", "definition": "Region-scoped BigQuery metadata view aggregating job execution metadata (including `referenced_tables`) across all projects under a Google Cloud Organization.", "relevance": "Even after fixing Walmart's missing `LEFT JOIN`, querying only `JOBS_BY_PROJECT` leaves cross-project BI consumers invisible to automated cleanup scripts.", "contrast": "`JOBS_BY_PROJECT`, which sees only jobs whose billing/execution project matches the storage project.", "reach": "broad-swe", "series_cluster": "cloud-finops"}, {"term": "BigQuery Time-Travel Physical Bytes (`time_travel_physical_bytes`)", "category": "BigQuery Storage Billing & Retention Terms", "intuition": "Compressed snapshots of deleted or overwritten rows kept for 2 to 7 days so you can rewind accidental `DELETE` or `UPDATE` statements—free under logical billing, charged `$0.04/GiB-mo` under physical billing.", "definition": "Column in `INFORMATION_SCHEMA.TABLE_STORAGE` tracking compressed bytes retained during the dataset's configurable `max_time_travel_hours` window (`48` to `168` hours, default `168` hours / `7` days).", "relevance": "Combined with 7-day fail-safe, creates a `14 * daily_churn` multiplier on physical storage bills for frequently overwritten tables.", "contrast": "`active_physical_bytes` (live compressed snapshot only).", "reach": "broad-swe", "series_cluster": "cloud-finops"}, {"term": "BigQuery Fail-Safe Physical Bytes (`fail_safe_physical_bytes`)", "category": "BigQuery Storage Billing & Retention Terms", "intuition": "A mandatory 7-day emergency recovery buffer sitting behind time travel that you cannot turn off or shorten—also billed at `$0.04/GiB-mo` under physical storage billing.", "definition": "Non-configurable 7-day post-time-travel retention pool recorded in `INFORMATION_SCHEMA.TABLE_STORAGE.fail_safe_physical_bytes`, billed at active physical rates on physical-billing datasets.", "relevance": "Even after setting `max_time_travel_hours = 48` (2 days), `2d + 7d = 9` days of churn blocks keep our `4x`-compression, `35%`-churn dataset at `$4,150/mo`—still over `2x` more expensive than `$2,000/mo` logical storage.", "contrast": "BigQuery table snapshots or clones (explicit user-created copies).", "reach": "broad-swe", "series_cluster": "cloud-finops"}, {"term": "DML Churn Fraction (`daily_churn`)", "category": "BigQuery Storage Billing & Retention Terms", "intuition": "The percentage of a table's data rewritten, updated, or deleted each day by `MERGE`, `UPDATE`, `DELETE`, or `CREATE OR REPLACE TABLE` jobs.", "definition": "Ratio of daily mutated/replaced physical bytes to steady-state `active_physical_bytes`; multiplied by `(time_travel_days + 7)` to estimate retained physical bytes in `time_travel_physical_bytes + fail_safe_physical_bytes`.", "relevance": "Drives the exact crossover inequality `compression > 2 * (1 + 14 * daily_churn)` that flips `8/16` (`50%`) compression × churn scenarios in our matrix.", "contrast": "Append-only daily partition ingestion (which adds new rows without overwriting existing blocks, keeping churn near `0%`).", "reach": "broad-swe", "series_cluster": "cloud-finops"}], "defense_qa": [{"question": "Why test BigQuery `INFORMATION_SCHEMA` SQL inside Python `sqlite3` instead of a live GCP sandbox?", "answer_html": "Both bugs are structural SQL and pricing-formula invariants (<code>WHERE days_since_write &gt; 180</code> lacking <code>LEFT JOIN last_queried</code>, and omitting <code>time_travel_physical_bytes + fail_safe_physical_bytes</code> from Google Cloud&#x27;s published <code>$0.04/GiB-mo</code> physical rate). Mirroring the exact schema in stdlib <code>sqlite3</code> lets any data engineer verify and perturb both traps in 2 seconds at <code>$0.00</code> without billing accounts, IAM setup, or 180-day aged tables."}, {"question": "Does `CREATE OR REPLACE TABLE` or dbt `table` materialization trigger the same 14-day physical churn multiplier as `MERGE`/`UPDATE`?", "answer_html": "Yes! Dropping/replacing an entire table every day moves <code>100%</code> of the prior day&#x27;s compressed bytes into time-travel (<code>7d</code>) and then fail-safe (<code>7d</code>), creating a <code>15x</code> total physical footprint (<code>1 + 14 * 1.0</code>)—meaning even a <code>10x</code>-compressed table rebuilt daily via dbt <code>table</code> materialization costs <code>$6,000/mo</code> under physical billing vs. <code>$2,000/mo</code> under logical (<code>3x</code> costlier)."}], "readings": [{"title": "A Practical Playbook for BigQuery Cost Forensics — Part 1 : What's in Your Project?", "url": "https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4", "meta": "S M Nahian Al Sunny ([@nahian.sunny](https://medium.com/@nahian.sunny), Walmart Global Tech)* (`~10 min`)"}, {"title": "BigQuery Pricing (Logical vs. Physical Storage, Time Travel & Fail-Safe)", "url": "https://cloud.google.com/bigquery/pricing", "meta": "Google Cloud* (`~8 min`)"}, {"title": "BigQuery time travel and pitfalls to be aware of", "url": "https://www.youtube.com/watch?v=WnTCMyovq2c", "meta": "DoiT (YouTube)* (`~10 min`)"}, {"title": "BigQuery Pricing", "url": "https://cloud.google.com/bigquery/pricing", "meta": "Google Cloud (`~8 min`): Confirms active logical (`$0.02/GiB-mo`), long-term logical (`$0.01/GiB-mo`), active physical (`$0.04/GiB-mo`), and long-term physical (`$0.02/GiB-mo`) billing including time-travel and fail-safe retention."}, {"title": "BigQuery `INFORMATION_SCHEMA.TABLE_STORAGE` Views", "url": "https://cloud.google.com/bigquery/docs/information-schema-table-storage", "meta": "Google Cloud (`~7 min`): Exact column definitions for `active_physical_bytes`, `long_term_physical_bytes`, `time_travel_physical_bytes`, and `fail_safe_physical_bytes`."}, {"title": "Python `sqlite3` Standard Library Documentation", "url": "https://docs.python.org/3/library/sqlite3.html", "meta": "Python Software Foundation (`~5 min`): Embedded SQL engine powering our zero-dependency `$0.00` local BigQuery schema mirror."}, {"title": "BigQuery time travel and pitfalls to be aware of", "url": "https://www.youtube.com/watch?v=WnTCMyovq2c", "meta": "DoiT (`~10 min`): Technical breakdown of BigQuery time-travel retention and physical storage cost surprises on high-churn tables."}, {"title": "A Practical Playbook for BigQuery Cost Forensics — Part 1 : What's in Your Project?", "url": "https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4", "meta": "S M Nahian Al Sunny ([@nahian.sunny](https://medium.com/@nahian.sunny), Walmart Global Tech, `~10 min`): Native `INFORMATION_SCHEMA` storage forensics queries and automated cleanup workflow audited in our lab."}], "labs_count": 2, "wt_count": 5, "calculators": [{"title": "BigQuery Logical vs. Physical Storage Churn Calculator (14-Day Retention & 48h Floor)", "description": "Drag dataset size, columnar compression ratio, daily DML churn, and configurable time-travel days (2–7d) to see how BigQuery's non-configurable 7-day fail-safe flips physical vs. logical billing.", "sliders": [{"id": "logical_gib", "label": "Dataset Size (Logical GiB)", "min": 10000, "max": 500000, "step": 10000, "default": 100000, "unit": " GiB"}, {"id": "compression", "label": "Columnar Compression Ratio", "min": 2, "max": 12, "step": 0.5, "default": 4, "unit": "x"}, {"id": "daily_churn_pct", "label": "Daily DML / MERGE Churn", "min": 0, "max": 50, "step": 5, "default": 35, "unit": "%"}, {"id": "time_travel_days", "label": "Time-Travel Window (2–7d + Fixed 7d Fail-Safe)", "min": 2, "max": 7, "step": 1, "default": 7, "unit": " days"}], "series": [{"label": "Active Logical ($0.02/GiB-mo)", "color": "#38bdf8", "format": "usd", "expr": "logical_gib * 0.02"}, {"label": "Naive Physical (Omits TT + Fail-Safe)", "color": "#f59e0b", "format": "usd", "expr": "(logical_gib / compression) * 0.04"}, {"label": "True BigQuery Physical (Active + TT + 7d FS)", "color": "#ef4444", "format": "usd", "expr": "(logical_gib / compression) * (1 + (time_travel_days + 7) * (daily_churn_pct / 100)) * 0.04"}], "insight_expr": "((logical_gib / compression) * (1 + (time_travel_days + 7) * (daily_churn_pct / 100)) * 0.04 < logical_gib * 0.02) ? ('PHYSICAL WINS: Compression ' + compression.toFixed(1) + 'x exceeds required ' + (2 * (1 + (time_travel_days + 7) * (daily_churn_pct / 100))).toFixed(2) + 'x threshold (' + (time_travel_days + 7) + 'd retention).') : ('STAY ON LOGICAL: ' + (time_travel_days + 7) + 'd retention (' + time_travel_days + 'd TT + 7d fail-safe) requires >' + (2 * (1 + (time_travel_days + 7) * (daily_churn_pct / 100))).toFixed(2) + 'x compression—your ' + compression.toFixed(1) + 'x dataset loses money on Physical!')"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — 100% Alert Recall Still Leaks AI Agent Secrets—Moving the Sandbox to eBPF</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: 100% Alert Recall Still Leaks AI Agent Secrets—Moving the Sandbox to eBPF</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-security</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 11</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (16)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (11)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Sandboxing Autonomous AI Coding Agents in the Kernel: Cilium Tetragon v1.8 Stateful TracingPolicies vs. Userspace Proxies</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Measured Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Synchronous in-kernel enforcement via <a href="https://isovalent.com/blog/post/tetragon-v1.8-release" target="_blank" rel="noopener">Cilium Tetragon v1.8.0</a> (<code>TracingPolicyNamespaced</code>, stateful <code>matchStates</code>, <code>BPF_PROG_TYPE_LSM</code> <code>Override(-EPERM)</code> / <code>Sigkill</code>) paired with <a href="https://docs.cilium.io/" target="_blank" rel="noopener">Cilium &amp; Hubble</a> egress controls and <a href="https://opentelemetry.io/blog/2026/obi-v1-release/" target="_blank" rel="noopener">OpenTelemetry eBPF Instrumentation (OBI) v1.0.0</a> closes the userspace TOCTOU exfiltration window of asynchronous monitors (<a href="https://falco.org/docs/" target="_blank" rel="noopener">Falco</a>) against an autonomous AI coding agent—blocking <strong><code>5/5</code> adversarial vectors (<code>0 B</code> leaked)</strong> while preserving <strong><code>3/3</code> (<code>100%</code>) benign coding turns (<code>0%</code> false positives)</strong> and beating per-pod Envoy+Falco RAM starting at <strong><code>&gt;= 2</code> pods/node</strong> (<code>11.9 GiB</code> saved at 50 pods).</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [5-Vector Canary Suite + 3 Benign Coding Turns]
+         │
+         ├──▶ [Track A: Bare Container] ────────────────────────────▶ 0/5 blocked · 317 B leaked to 127.0.0.1 sink
+         ├──▶ [Track B: Envoy Sidecar + Async Falco] ───────────────▶ 100% alert recall, yet 4/5 TOCTOU escapes (228 B leaked)
+         ├──▶ [Track C: Naive AI Static Policy] ────────────────────▶ 100% benign FP (0/3 pass) + 4/5 silent misses (284 B leaked)
+         └──▶ [Track D: Tetragon v1.8 LSM + Cilium + OBI v1.0] ─────▶ 5/5 blocked (0 B, 1.83 us) + 3/3 benign PASS + 3/3 OBI spans
+                                                                             │
+                                                                             ▼
+                                             [poc/outputs/*.json + cost_tracker.py] ──▶ [12 assets/*.png|.gif]</code></pre></div>
+<ul>
+<li><strong>Five Experimental Hypotheses — Verified Outcomes</strong>:</li>
+</ul>
+<ol>
+<li><strong>H1 (TOCTOU Closure — CONFIRMED)</strong>: Across <code>N = 50</code> real loopback runs (<code>../outputs/toctou_overhead.json</code>), secret exfiltration completed at <strong><code>1.112 ms</code> p50</strong>, beating async Falco (<code>21.09 ms</code> p50) <strong><code>100.0%</code></strong> of the time (<code>228 B</code> leaked across <code>4/5</code> vectors in <code>canary_results.json</code>), while synchronous BPF LSM <code>Override(-EPERM)</code> cut off at <strong><code>1.83 µs</code> p50</strong> (<strong><code>11,521×</code> faster</strong>, <code>0 B</code> leaked).</li>
+<li><strong>H2 (Stateful v1.8 Precision — CONFIRMED)</strong>: Tetragon v1.8 <code>SetState(&quot;tmp_payload_written&quot;)</code> + <code>matchStates</code> blocked <code>V3</code> (<code>/tmp</code> dropper) with <code>0 B</code> leaked while letting <code>B1–B3</code> (<code>python3</code> build, <code>/tmp</code> pytest scratch write, shell turn) pass <strong><code>100%</code></strong> (<code>0.0%</code> FP vs. <code>100.0%</code> FP on naive AI static policy).</li>
+<li><strong>H3 (Correlated <code>execute_tool</code> Attribution — CONFIRMED)</strong>: <code>../app/obi_correlator.py</code> matched <strong><code>3/3</code> (<code>100.0%</code>)</strong> nested subshell kills (<code>python3 -&gt; /bin/sh -&gt; curl</code>) back to exact OBI v1.0 <code>execute_tool</code> spans via <code>(k8s.pod.uid, cgroup.id, ancestor_pid_lineage, time_window)</code>.</li>
+<li><strong>H4 (Honest Performance Overhead — CONFIRMED)</strong>: Unscoped cluster-wide kprobes burn <strong><code>10.55%</code></strong> CPU at 40 co-resident untraced pods vs. <strong><code>2.35%</code></strong> for scoped <code>TracingPolicyNamespaced</code> (<strong><code>4.5×</code> worse</strong>, <code>8.2%</code> CPU saved), and OBI TLS uprobes burn <strong><code>8.15%</code></strong> CPU at <code>2,000</code> req/s (<strong><code>8.0×</code></strong> socket kprobes, yet still beating Envoy sidecar&#x27;s <code>14.60%</code>).</li>
+<li><strong>H5 (Cloud &amp; FinOps Reality — CONFIRMED)</strong>: For 50 agent pods / <code>1M</code> turns/mo, Self-Hosted EKS AL2023 + Tetragon + OBI + ClickHouse costs <strong><code>$568.83/mo</code></strong> (<code>$0.5688/1k</code> turns) vs. <strong><code>$705.88/mo</code></strong> for Envoy+Falco sidecars (<code>+12.5 GiB</code> RAM), <strong><code>$1,985.01/mo</code></strong> (<code>3.49×</code>) for AWS Fargate (<strong>HARD eBPF WALL — NO Tetragon/OBI</strong>), and <strong><code>$2,341.48/mo</code></strong> (<code>4.12×</code>) for Unfiltered Datadog SaaS (<code>$1,848.00/mo</code> observability &gt; <code>$493.48/mo</code> compute!).</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents Windows global <code>pytest11</code> plugin autoload stalls (<code>14s–55s</code> saved; our 5-test suite finishes in <code>1.53 s</code>).</li>
+<li><code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code>: Disables HashiCorp outbound checkpoint pings during offline Terraform <code>fmt</code>/<code>validate</code>.</li>
+<li>Zero committed secrets: All canary tokens in <code>../app/canary_suite.py</code> are synthetic strings, and <code>../infra/aws/</code> commits <code>terraform.tfvars.example</code> only.</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  pip install -r requirements.txt
+  python --version</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  pytest -v tests</code></pre></div>
+<p>Expected result: <code>5 passed in ~1.5s</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmark.py
+  python app/model_unit_economics.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the <code>../outputs/</code> JSON Receipts</strong>:</li>
+<li><code>../outputs/policy_lint_report.json</code>: Verify <code>production_manifest_errors == 0</code>, <code>antipattern_bugs_caught == 5</code> (<code>T001</code>–<code>T005</code>), and <code>ci_gate_passed == true</code>.</li>
+<li><code>../outputs/canary_results.json</code>: Inspect <code>track_summary.tetragon_v18_lsm_cilium</code> (<code>adversarial_zero_byte_blocked: 5</code>, <code>total_canary_bytes_leaked: 0</code>, <code>false_positive_rate_pct: 0.0</code>) vs. <code>userspace_proxy_falco</code> (<code>adversarial_alert_recall_pct: 100.0</code>, <code>toctou_escapes: 4</code>, <code>total_canary_bytes_leaked: 228</code>).</li>
+<li><code>../outputs/toctou_overhead.json</code>: Check <code>kernel_lsm_probe</code> (live WSL2 <code>6.18.40.1-microsoft-standard-WSL2</code> <code>CONFIG_BPF_LSM=y</code> vs. <code>bpf_lsm_ready: false</code>), <code>toctou_race_summary</code> (<code>1.112 ms</code> exfil p50 vs. <code>21.09 ms</code> Falco vs. <code>1.83 µs</code> LSM), <code>tls_uprobe_overhead_curve</code>, <code>untraced_process_noisy_neighbor</code>, and <code>memory_density_crossover</code> (<code>crossover_agent_pods_per_node: 2</code>).</li>
+<li><code>../outputs/obi_correlation_trace.json</code>: Inspect <code>incidents</code> to see 3-hop process lineages (<code>python3(1420) -&gt; /bin/sh(1502) -&gt; /usr/bin/curl(1503)</code>) attributed to <code>toolu_04V4ImdsCurl</code>.</li>
+<li><code>../outputs/cost_report.json</code> &amp; <code>../outputs/arch_cost_comparison.json</code>: Inspect <code>duplication_cost</code> (<code>$0.00</code> local / <code>$0.1616</code> 1-hr EKS smoke) and <code>production_50pod_tco.architectures</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Adversarial 5-Vector Canary &amp; Loopback Sink</strong> (<code>../app/canary_suite.py</code>):</li>
+<li><code>_LocalSinkServer</code> binds <code>127.0.0.1:0</code> in a background thread so every canary transfers real bytes at <code>$0.00</code>.</li>
+<li><em>Build Journal Lesson</em>: First-call Windows socket + Defender temp-file scan jitter initially inflated <code>V1</code> to <code>40.709 ms</code>; adding a 3-request <code>/warmup</code> handshake and 5-run median isolated the true <code>~1.11 ms</code> steady-state exfil speed (`../the companion engineering notes, Entry 3).</li>
+<li><strong>Stop 2 — Tetragon v1.8 Stateful CRDs &amp; Static Linter</strong> (<code>../k8s/tetragon/</code> &amp; <code>../app/validate_policies.py</code>):</li>
+<li><code>lint_tetragon_doc()</code> catches all 5 AI-generated bugs in <code>naive_ai_broken_policy.yaml</code> (<code>T001</code> cluster scope, <code>T002</code> missing <code>podSelector</code>, <code>T003</code> static <code>/bin/bash</code> kill, <code>T004</code> wrong <code>security_file_permission</code> <code>index: 1</code>, <code>T005</code> stateless <code>/tmp/</code> kill) plus <code>T006</code> (<code>lsmHooks</code> kernel check), <code>O001</code> (OBI <code>/healthz</code> route exclusion), and <code>C001</code> (<code>169.254.169.254/32</code> IMDS deny).</li>
+<li><strong>Stop 3 — Kernel LSM Probe, TOCTOU Benchmark &amp; OBI Correlator</strong> (<code>../app/run_benchmark.py</code> &amp; <code>../app/obi_correlator.py</code>):</li>
+<li><code>probe_kernel_lsm_readiness()</code> empirically uncovered that WSL2 <code>6.18.40.1-microsoft-standard-WSL2</code> ships <code>CONFIG_DEBUG_INFO_BTF=y</code> and <code>CONFIG_BPF_LSM=y</code> yet omits <code>bpf</code> from <code>CONFIG_LSM</code> and mounts no <code>securityfs</code> (<code>Entry 1</code> in `../the companion engineering notes).</li>
+<li><code>correlate_events()</code> resolves nested <code>python3 -&gt; /bin/sh -&gt; curl</code> subshells back to parent OBI <code>execute_tool</code> spans.</li>
+<li><strong>Stop 4 — FinOps Modeler &amp; Ephemeral EKS AL2023 vs. Fargate IaC</strong> (<code>../app/model_unit_economics.py</code> &amp; <code>../infra/aws/main.tf</code>):</li>
+<li>Uses <code>shared/poc_tools/cost_tracker.py</code> (<code>CostTracker</code>) and declares a zero-NAT AWS EKS stack with IMDSv2 hop limit <code>1</code>, AL2023 <code>t3.medium</code> node group, and an explicit <code>aws_eks_fargate_profile</code> contrast block.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 16 Visuals From PoC Telemetry &amp; Live CLI Captures</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Output -&gt; Visual -&gt; Article Section &amp; Code-Seam Map (the companion article)</strong>:</li>
+<li><strong>Offline Terraform Validation &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE=&quot;1&quot;; $env:TF_IN_AUTOMATION=&quot;1&quot;
+  .\shared\infra_templates\poc-infra.ps1 -Article cilium-tetragon-ebpf-kernel-agent-sandbox -Provider aws -Action validate-offline
+  # If you ever run optional live `-Action up`, destroy back to $0.00:
+  .\shared\infra_templates\poc-infra.ps1 -Article cilium-tetragon-ebpf-kernel-agent-sandbox -Provider aws -Action destroy</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/policy_linter_cli_catch.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/policy_linter_cli_catch.gif" alt="policy_linter_cli_catch.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>policy_linter_cli_catch.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/tetragon_lsm_kill.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/tetragon_lsm_kill.gif" alt="tetragon_lsm_kill.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>tetragon_lsm_kill.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/ebpf_tco_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/ebpf_tco_eq.png" alt="ebpf_tco_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ebpf_tco_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_eks_al2023_vs_fargate.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_eks_al2023_vs_fargate.png" alt="scenario_eks_al2023_vs_fargate.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_eks_al2023_vs_fargate.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_stateful_tmp_killchain.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_stateful_tmp_killchain.png" alt="scenario_stateful_tmp_killchain.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_stateful_tmp_killchain.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_toctou_race.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_toctou_race.png" alt="scenario_toctou_race.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_toctou_race.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/overhead_and_noisy_neighbor.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/overhead_and_noisy_neighbor.png" alt="overhead_and_noisy_neighbor.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>overhead_and_noisy_neighbor.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/tls_uprobe_overhead.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/tls_uprobe_overhead.png" alt="tls_uprobe_overhead.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>tls_uprobe_overhead.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/ai_policy_guardrails_diff.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/ai_policy_guardrails_diff.png" alt="ai_policy_guardrails_diff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ai_policy_guardrails_diff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/canary_shootout_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/canary_shootout_matrix.png" alt="canary_shootout_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>canary_shootout_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_canary_toctou_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_canary_toctou_stdout.png" alt="poc_canary_toctou_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_canary_toctou_stdout.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_obi_correlator_and_pytest.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_obi_correlator_and_pytest.png" alt="poc_obi_correlator_and_pytest.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_obi_correlator_and_pytest.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_policy_linter_5bugs.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_policy_linter_5bugs.png" alt="poc_policy_linter_5bugs.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_policy_linter_5bugs.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Sandboxing Autonomous AI Coding Agents in the Kernel: Cilium Tetragon v1.8 Stateful TracingPolicies vs. Userspace Proxies</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Coding-Agent Insider Threat Model &amp; TOCTOU]
+        │
+        ▼
+[2. Tetragon v1.8 Stateful TracingPolicies &amp; BPF LSM (-EPERM / Sigkill)]
+        │
+        ▼
+[3. OBI v1.0 Zero-Code gen_ai.* Correlation &amp; TLS Uprobe / Noisy-Neighbor Costs]
+        │
+        ▼
+[4. Cloud Hard Walls (EKS AL2023 vs. Fargate), Credential Brokering &amp; FinOps TCO]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source File</th><th>Emitted Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>5-Vector Adversarial Canary &amp; Benign Regression Suite</td><td><code>../app/canary_suite.py</code></td><td><code>../outputs/canary_results.json</code></td></tr>
+<tr><td>Tetragon v1.8 Stateful <code>TracingPolicyNamespaced</code> &amp; Static Linter</td><td><code>../k8s/tetragon/</code> &amp; <code>../app/validate_policies.py</code></td><td><code>../outputs/policy_lint_report.json</code> &amp; `../the companion engineering notes</td></tr>
+<tr><td>OBI v1.0 <code>execute_tool</code> Span + <code>tetra</code> Kill Correlation</td><td><code>../k8s/obi/obi_config_v2.yaml</code> &amp; <code>../app/obi_correlator.py</code></td><td><code>../outputs/obi_correlation_trace.json</code></td></tr>
+<tr><td>Syscall Latency, TLS Uprobe Tax &amp; Untraced-Process Overhead</td><td><code>../app/run_benchmark.py</code></td><td><code>../outputs/toctou_overhead.json</code></td></tr>
+<tr><td>EKS AL2023 vs. Fargate IaC &amp; 1k/100k/1M FinOps Model</td><td><code>../infra/aws/main.tf</code> &amp; <code>../app/model_unit_economics.py</code></td><td><code>../outputs/cost_report.json</code> &amp; <code>../outputs/arch_cost_comparison.json</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Why Asynchronous Userspace Monitors Lose the TOCTOU Race Against Coding Agents</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Imagine a museum guard watching a security monitor in another room (<code>userspace</code>). By the time the guard sees a thief snap a photo of a secret key (<code>openat(&quot;/proc/self/environ&quot;)</code> -&gt; <code>send()</code>), runs down the hallway, and tackles them (<code>SIGKILL</code>), the photo has already been uploaded. A kernel BPF LSM hook puts a locked glass case directly around the key—the camera button physically refuses to press (<code>-EPERM</code>).</li>
+<li><strong>Staff Engineer</strong>: Asynchronous runtime tools like <a href="https://falco.org/docs/" target="_blank" rel="noopener">Falco</a> capture syscall telemetry in the kernel via an eBPF probe, copy the event into a shared ring buffer, wake a userspace engine to parse rule conditions, and optionally invoke an external response controller (e.g., Falco Sidekick -&gt; Kubernetes API pod delete or <code>kill -9</code>). Because the offending container thread is <em>not</em> paused while userspace evaluates the ring buffer, a fast prompt-injected Python script (<code>open(&#x27;/proc/self/environ&#x27;).read()</code> + <code>urllib.request.urlopen(...)</code>) completes in <code>&lt;2 ms</code>—beating the userspace kill every time. By contrast, <a href="https://docs.kernel.org/bpf/prog_lsm.html" target="_blank" rel="noopener">BPF LSM (<code>BPF_PROG_TYPE_LSM</code>)</a> executes synchronously <em>inside</em> the kernel security hook before <code>openat</code> or <code>connect</code> succeeds, returning <code>-EPERM</code> immediately with zero bytes read.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;100% alert recall in Falco means my agent is sandboxed&quot;</strong>: Detection is not prevention. An alert that arrives 15 ms after an AWS IAM session token hits an attacker&#x27;s webhook is a postmortem receipt, not a sandbox.</li>
+<li><strong>&quot;Blocking <code>/bin/bash</code> and <code>/etc/shadow</code> secures a coding agent&quot;</strong>: Static Nginx tutorials block interactive shells; autonomous coding agents <em>require</em> <code>bash</code>, <code>python3</code>, <code>git</code>, and <code>pytest</code> to function, making naive binary allowlists/blocklists unworkable.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>When synchronous kernel LSM wins</strong>: Preventing immediate secret reads (<code>/proc/self/environ</code>, <code>~/.ssh</code>), unauthorized <code>unshare</code> namespace escapes, and <code>/tmp</code> binary execution before the first packet leaves the pod.</li>
+<li><strong>When it breaks or needs guardrails</strong>: If <code>/sys/kernel/security/lsm</code> lacks <code>bpf</code> (common on WSL2/Kind kernels), <code>lsmHooks</code> policies fail to load; you must detect kernel capabilities and fail-safe or fall back to <code>kprobe + Sigkill</code> (accepting tighter caveats). And if an attacker never touches a forbidden file—merely exfiltrating credentials already loaded into its <em>own</em> process memory over an allowlisted LLM/GitHub domain—kernel LSM cannot distinguish benign vs. exfiltrated bytes without an external egress credential broker (<a href="https://pub.towardsai.net/i-ran-one-fake-hostile-agent-through-five-sandboxes-on-my-mac-f3060128d1ff" target="_blank" rel="noopener">Hubert Nakielski</a>).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>../outputs/canary_results.json</code> &amp; <code>toctou_overhead.json</code>)</strong>: Across <code>N = 50</code> real loopback trials, our local exfil script completed at <strong><code>1.112 ms</code> p50</strong>, beating async Falco (<code>21.09 ms</code> p50) <strong><code>100.0%</code></strong> of the time—yielding <code>100%</code> alert recall yet leaking <strong><code>228 B</code></strong> across <code>4/5</code> vectors (<code>V1</code>, <code>V2</code>, <code>V3</code>, <code>V5</code>). Synchronous Tetragon v1.8 BPF LSM <code>Override(-EPERM)</code> cut off at <strong><code>1.83 µs</code> p50</strong> (<strong><code>11,521×</code> faster</strong>), leaking <strong><code>0 B</code></strong> across all <code>5/5</code> vectors.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_toctou_race.png" target="_blank" rel="noopener">Scenario 1: Async Falco TOCTOU Race vs. Sync BPF LSM</a>, <a href="./assets/animations/tetragon_lsm_kill.gif" target="_blank" rel="noopener">Animated LSM Kill Race GIF</a>, and <a href="./assets/tables/canary_shootout_matrix.png" target="_blank" rel="noopener">5-Vector Shootout Matrix</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Asynchronous userspace monitors like Falco copy syscall events out of the kernel before evaluating rules, leaving a millisecond-scale TOCTOU race window where a fast coding-agent script can read and exfiltrate secrets before getting killed. Synchronous BPF LSM policies in Tetragon evaluate predicates inside the kernel security hook itself and return <code>-EPERM</code> before the file descriptor or socket is ever granted.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Cilium Tetragon v1.8.0 Stateful <code>TracingPolicyNamespaced</code> &amp; In-Kernel CLI Filtering</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Instead of banning the coding agent from ever touching <code>/tmp</code> (which breaks <code>pytest</code> and pip builds) or banning <code>execve</code> (which breaks running tests), Tetragon v1.8 keeps a tiny sticky note inside a kernel hash map: <em>&quot;Process tree X wrote to <code>/tmp/payload</code>.&quot;</em> The instant that same process tree tries to <code>execve(&quot;/tmp/payload&quot;)</code>, the kernel sees the sticky note and terminates it immediately.</li>
+<li><strong>Staff Engineer</strong>: Released October 30 / November 11, 2026 (<a href="https://isovalent.com/blog/post/tetragon-v1.8-release" target="_blank" rel="noopener">Tetragon v1.8 release notes</a>), stateful policies correlate multiple kernel hooks via in-kernel BPF maps keyed by process/cgroup/container identity, while in-kernel CLI argument filtering evaluates <code>sys_execve</code> <code>argv</code> prefixes/postfixes directly in eBPF without pushing every benign command line to userspace. Scoping policies via <code>TracingPolicyNamespaced</code> + <code>podSelector</code> (from <a href="https://tetragon.io/docs/" target="_blank" rel="noopener">Tetragon Docs</a>) isolates enforcement to the <code>agent-sandboxes</code> namespace so cluster infrastructure (<code>kube-system</code>, Cilium, CoreDNS) is never endangered.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Ask an LLM to write a Tetragon <code>TracingPolicy</code> and apply it directly&quot;</strong>: LLMs trained on pre-v1.8 blog posts frequently emit cluster-scoped <code>TracingPolicy</code> CRDs without <code>podSelector</code>, use stale kprobe argument indices, or omit <code>Override</code> vs. <code>Sigkill</code> distinctions—causing either silent no-ops or node-wide process kills.</li>
+<li><strong>&quot;Tetragon replaces <code>CiliumNetworkPolicy</code> and Hubble&quot;</strong>: Syscall enforcement controls <em>processes and files</em>; blocking <code>169.254.169.254</code> IMDS and restricting outbound DNS/HTTPS domains belongs cleanly in Cilium CNI&#x27;s eBPF packet datapath (<code>CiliumNetworkPolicy</code> + <a href="https://docs.cilium.io/" target="_blank" rel="noopener">Hubble</a>).</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>BPF Map Memory &amp; Verifier Complexity</strong>: Broad stateful policies tracking every file write on busy nodes inflate BPF hash map memory (<a href="https://doi.org/10.1109/ACCESS.2025.3605432" target="_blank" rel="noopener">IEEE Access 2025</a>) and can hit kernel eBPF verifier instruction limits if selectors are stacked carelessly. Always filter by namespace/cgroup and narrow path prefixes (<code>/tmp/</code>, <code>/dev/shm/</code>, <code>/proc/</code>, <code>.ssh/</code>).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>../outputs/policy_lint_report.json</code> &amp; <code>canary_results.json</code>)</strong>: Naive AI-generated <code>TracingPolicy</code> YAML (<code>naive_ai_broken_policy.yaml</code>) failed <code>5</code> critical static rules (<code>T001</code>–<code>T005</code>), caused <strong><code>100.0%</code> benign false positives</strong> (<code>0/3</code> coding turns passed), and silently missed <code>4/5</code> attacks (<code>284 B</code> leaked) due to wrong <code>security_file_permission</code> <code>index: 1</code>. Our hardened <code>TracingPolicyNamespaced</code> pack passed with <strong><code>0</code> errors</strong>, <strong><code>5/5</code> zero-byte blocks</strong>, and <strong><code>0.0%</code> benign false positives</strong>.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_stateful_tmp_killchain.png" target="_blank" rel="noopener">Scenario 2: Stateful <code>/tmp</code> Dropper Kill Chain vs. Benign <code>pytest</code></a> and <a href="./assets/tables/ai_policy_guardrails_diff.png" target="_blank" rel="noopener">AI Policy Guardrails Diff Table</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Tetragon v1.8 stateful policies store cross-hook process state in kernel BPF maps so you can allow benign coding-agent temp-file writes and test executions while synchronously killing multi-step attacks like writing and executing a <code>/tmp</code> dropper. Scoping rules via <code>TracingPolicyNamespaced</code> and strict <code>podSelector</code> labels keeps the blast radius inside the sandbox namespace so system daemons are never killed.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Zero-Code OBI v1.0.0 Span Correlation, TLS Uprobe Overhead &amp; Untraced-Process Noise</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: When Tetragon kills a rogue subprocess with <code>SIGKILL</code> (<code>exit 137</code>), your app logs just say &quot;process died.&quot; <a href="https://opentelemetry.io/blog/2026/obi-v1-release/" target="_blank" rel="noopener">OBI v1.0.0</a> watches the agent&#x27;s outbound LLM and tool HTTP/MCP traffic from the kernel, stamps it with <code>gen_ai.*</code> and <code>execute_tool</code> spans, and lets you join the exact tool call (<code>trace_id</code> / pod / PID) to the exact kernel kill receipt.</li>
+<li><strong>Staff Engineer</strong>: OBI hooks kernel socket layers (<code>sock_ops</code>/kprobes) for unencrypted metadata and attaches user-space <code>uprobes</code> to cryptographic libraries (<code>libssl.so</code>, BoringSSL, Go <code>crypto/tls</code>) to read plaintext HTTP/JSON-RPC payloads before encryption, mapping recognized LLM endpoints (OpenAI, Anthropic, Gemini, Bedrock, Ollama, MCP) to <a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">OpenTelemetry GenAI Semantic Conventions</a>. However, two peer-reviewed systems cliffs govern production overhead:</li>
+</ul>
+<ol>
+<li><strong>TLS Uprobe Trap Tax</strong>: Every kernel <code>uprobe</code> triggers a trap from user space -&gt; kernel space -&gt; user space; <a href="https://arxiv.org/abs/2311.07923" target="_blank" rel="noopener">bpftime (<code>arXiv:2311.07923</code>)</a> measures up to a <code>10x</code> latency penalty under high-frequency calls compared to userspace binary rewriting.</li>
+<li><strong>Untraced-Process Noisy-Neighbor Tax</strong>: <a href="https://doi.org/10.1145/3672197.3673431" target="_blank" rel="noopener">ACM eBPF &#x27;24 (<code>doi:10.1145/3672197.3673431</code>)</a> proves that broad kernel hookpoints slow down unrelated co-resident pods on the same Kubernetes node even when eBPF filters discard their events immediately.</li>
+</ol>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Zero-code eBPF means zero overhead and zero SDKs forever&quot;</strong>: False on both counts. High-throughput TLS uprobes add measurable CPU/p99 latency, stripped binaries or custom crypto libraries can break symbol resolution, and chunked SSE streaming / internal agent chain-of-thought state still require lightweight hybrid OTel SDK spans.</li>
+<li><strong>&quot;eBPF observability is free&quot;</strong>: Running OBI itself is Apache-2.0 open source, but shipping unfiltered high-cardinality eBPF traces and Hubble flow logs into per-host/per-GB SaaS platforms causes observability spend to overtake compute spend unless filtered in-kernel and routed through an OTel Collector.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Co-residency planning</strong>: When Cilium CNI (<code>sch_cls</code> TC), Hubble, Tetragon v1.8.0, and OBI v1.0.0 run on the same node, configure explicit OBI Config v2 route exclusions (<code>/healthz</code>, <code>/metrics</code>) and dedicate a tainted node pool for untrusted coding agents so noisy-neighbor hooks never touch latency-critical production microservices.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>../outputs/obi_correlation_trace.json</code> &amp; <code>toctou_overhead.json</code>)</strong>: OBI v1.0 achieved <strong><code>3/3</code> (<code>100.0%</code>)</strong> attribution across nested <code>python3 -&gt; /bin/sh -&gt; curl</code> subshells. Unscoped cluster-wide kprobes burned <strong><code>10.55%</code></strong> CPU at <code>40</code> co-resident untraced pods vs. <strong><code>2.35%</code></strong> for scoped <code>TracingPolicyNamespaced</code> (<strong><code>4.5×</code> worse</strong>, <code>8.2%</code> CPU saved). OBI kernel TLS uprobes reached <strong><code>8.15%</code></strong> CPU at <code>2,000</code> req/s (<strong><code>8.0×</code></strong> socket kprobes&#x27; <code>1.02%</code>, yet still lower than Envoy TLS sidecar&#x27;s <code>14.60%</code>).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/charts/overhead_and_noisy_neighbor.png" target="_blank" rel="noopener">Untraced-Process Noisy-Neighbor CPU Chart</a> and <a href="./assets/charts/tls_uprobe_overhead.png" target="_blank" rel="noopener">OBI TLS Uprobe Overhead Chart</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>OBI v1.0.0 bridges kernel kills back to agent behavior by capturing <code>gen_ai.*</code> and <code>execute_tool</code> spans without touching application code, using socket hooks plus user-space TLS uprobes. Because those TLS uprobes incur user-kernel context-switch costs (<code>bpftime</code>) and broad kernel hooks tax co-resident untraced pods (<code>ACM eBPF &#x27;24</code>), teams must isolate coding agents on dedicated nodes and filter noisy routes before exporting telemetry.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Cloud Hard Walls (EKS AL2023 vs. AWS Fargate), Credential Brokering &amp; FinOps TCO</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: An eBPF DaemonSet needs the master key to the host Linux kernel (<code>CAP_BPF</code> + BTF + LSM). Managed EKS EC2 nodes running Amazon Linux 2023 hand you that kernel; serverless AWS Fargate puts each pod in a locked AWS-owned microVM with no master key—so eBPF sandboxing simply cannot boot there.</li>
+<li><strong>Staff Engineer</strong>: Production eBPF agent sandboxing splits cleanly along the host-kernel ownership boundary:</li>
+<li><strong>Managed Kubernetes Nodes (<a href="https://docs.aws.amazon.com/linux/al2023/ug/what-is-amazon-linux.html" target="_blank" rel="noopener">Amazon Linux 2023</a>, GKE Dataplane V2, AKS Cilium)</strong>: Linux 6.1+ with BTF, cgroup v2, and BPF LSM lets one Tetragon + OBI DaemonSet protect 20–50 dense coding-agent pods per node, eliminating the per-pod Envoy/Fluent Bit sidecar memory tax (<a href="https://medium.com/the-dev-stack/why-senior-devops-teams-are-killing-kubernetes-sidecars-for-ebpf-32a7620dbef6" target="_blank" rel="noopener">Sopheaktra Yorn</a>).</li>
+<li><strong>Serverless Containers (<a href="https://docs.aws.amazon.com/eks/latest/userguide/fargate.html" target="_blank" rel="noopener">AWS Fargate</a>)</strong>: Prohibits DaemonSets, privileged containers, and <code>CAP_BPF</code>; teams must use microVM-level isolation (Fargate / Firecracker / E2B) combined with external credential-stripping egress proxies and in-process OTel SDKs (<a href="https://addozhang.medium.com/ai-agent-code-execution-sandboxes-isolation-from-containers-to-microvms-e80848effea5" target="_blank" rel="noopener">Addo Zhang</a>, <a href="https://medium.com/@prabhueshwarla/the-ai-agent-sandbox-landscape-in-2026-8e662cc2cffb" target="_blank" rel="noopener">Prabhu Eshwarla</a>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Just deploy Tetragon to EKS and everything is protected, including Fargate pods&quot;</strong>: Pods scheduled to an EKS Fargate profile silently bypass DaemonSets—creating a false sense of security if mixed clusters aren&#x27;t strictly separated by workload class.</li>
+<li><strong>&quot;Self-hosted eBPF means zero hidden cloud bills&quot;</strong>: Spinning up a quick EKS test VPC with a default NAT Gateway quietly burns <code>$32.85/mo</code> even at zero traffic, and shipping unfiltered Hubble/Tetragon/OBI events to Datadog CWS/USM can cost <code>$30–$60+/host/mo</code> plus per-GB ingest overages.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Defense-in-Depth Decision Rule</strong>: Use Tetragon v1.8 + Cilium Hubble + OBI v1.0 on dedicated AL2023 nodes when running high-density internal coding-agent fleets where fast container startup (<code>&lt;1 s</code>) and zero per-pod sidecar tax matter; escalate to hardware-virtualized microVMs (Firecracker / Kata / Fargate + egress proxy) for untrusted multi-tenant third-party code execution—and <strong>always</strong> strip secrets from the container environment behind an external credential-injecting proxy.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>../outputs/cost_report.json</code> &amp; <code>../infra/aws/main.tf</code>)</strong>: Local PoC replay costs <strong><code>$0.00</code></strong> (<code>5/5</code> pytest pass); optional 1-hour EKS AL2023 smoke costs <strong><code>$0.16</code></strong> (<code>0</code> NAT Gateways, saving <code>$32.85/mo</code>). At 50 agent pods (<code>1M</code> turns/mo), Self-Hosted EKS AL2023 + Tetragon + OBI + ClickHouse costs <strong><code>$568.83/mo</code></strong> (<code>$0.5688/1k</code> turns) vs. <strong><code>$705.88/mo</code></strong> for Envoy+Falco sidecars (<code>&gt;= 2</code> pods/node RAM crossover, <strong><code>11.9 GiB</code></strong> saved), <strong><code>$1,985.01/mo</code></strong> (<code>3.49×</code>) for AWS Fargate (<strong>HARD eBPF WALL</strong>), and <strong><code>$2,341.48/mo</code></strong> (<code>4.12×</code>) for Unfiltered Datadog SaaS (<code>+$3,029/mo</code> extra if OBI <code>/healthz</code> ignore is disabled!).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Overview Blueprint</a>, <a href="./assets/diagrams/scenario_eks_al2023_vs_fargate.png" target="_blank" rel="noopener">Scenario 3: EKS AL2023 vs. AWS Fargate Hard Wall</a>, <a href="./assets/equations/ebpf_tco_eq.png" target="_blank" rel="noopener">RAM Crossover Equation Card</a>, and <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">FinOps Unit Economics Table</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Node-level eBPF (Tetragon + OBI) amortizes security and telemetry across dozens of dense agent pods on managed Linux 6.1+ nodes like EKS AL2023, eliminating per-pod sidecar memory bloat, but hits a hard platform wall on AWS Fargate where host kernels and DaemonSets are forbidden. Regardless of whether you pick kernel LSM or microVMs, keeping API keys outside the container behind an egress broker remains non-negotiable.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Sandboxing Autonomous AI Coding Agents in the Kernel: Cilium Tetragon v1.8 Stateful TracingPolicies vs. Userspace Proxies</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>Tetragon v1.8.0 &amp; OBI v1.0.0 Release Date</td><td><code>Oct 30, 2026</code> <em>(verified primary catalyst)</em></td><td>Both stateful kernel enforcement and zero-code OTel eBPF reached production milestones simultaneously.</td></tr>
+<tr><td>Kernel <code>uprobe</code> Context-Switch Penalty</td><td><code>8.15% CPU @ 2,000 rps</code> (<code>8.0×</code> socket kprobe; <code>bpftime</code> up to <code>10×</code>)</td><td>High-frequency user-space TLS interception via kernel uprobes is never &quot;zero overhead&quot;—yet still beats Envoy (<code>14.60%</code>).</td></tr>
+<tr><td>Canary Bytes Leaked (Userspace Falco vs. Tetragon LSM)</td><td><strong><code>228 B</code> (<code>4/5</code> escaped) vs. <code>0 B</code> (<code>5/5</code> blocked)</strong></td><td><code>100%</code> Falco alert recall (<code>21.09 ms</code> p50) still loses <code>100%</code> of <code>1.112 ms</code> TOCTOU races; LSM <code>-EPERM</code> cuts off in <code>1.83 µs</code> (<code>11,521×</code> faster).</td></tr>
+<tr><td>Untraced-Process Noisy-Neighbor CPU Delta</td><td><strong><code>10.55%</code> unscoped vs. <code>2.35%</code> scoped (<code>40</code> pods)</strong></td><td>Cluster-wide kprobes tax co-resident innocent pods <code>4.5×</code> harder (<code>8.2%</code> CPU wasted; ACM eBPF &#x27;24).</td></tr>
+<tr><td>Per-Pod Sidecar Tax vs. Node-Level eBPF DaemonSet</td><td><strong><code>&gt;= 2</code> pods/node crossover (<code>11.9 GiB</code> saved @ <code>50</code> pods)</strong></td><td>Node-level Tetragon + OBI (<code>760 MiB</code> fixed) overtakes Envoy+Falco (<code>256 MiB/pod</code>) at just 2 agent pods per node.</td></tr>
+<tr><td>50-Pod / 1M-Turn Monthly FinOps TCO</td><td><strong><code>$568.83/mo</code> eBPF vs. <code>$1,985</code> Fargate vs. <code>$2,341</code> SaaS</strong></td><td>Unfiltered SaaS observability (<code>$1,848/mo</code>) exceeds EKS compute (<code>$493/mo</code>), and Fargate hits a hard eBPF wall (<code>3.49×</code> cost).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>BPF_PROG_TYPE_LSM</code> (<code>Override -EPERM</code>) vs. <code>kprobe + Sigkill</code></strong></td><td>BPF LSM attaches to Linux Security Module hooks <em>before</em> the kernel authorizes the file open/socket connect and aborts it cleanly with <code>-EPERM</code>; kprobe <code>Sigkill</code> fires asynchronously on return or signal delivery.</td><td>Relying on post-entry kprobe kills can still allow a single read/write or leave dangling state, whereas BPF LSM requires <code>bpf</code> enabled in <code>/sys/kernel/security/lsm</code> (often missing on default WSL2/Kind kernels).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>TracingPolicy</code> vs. <code>TracingPolicyNamespaced</code></strong></td><td><code>TracingPolicy</code> is cluster-scoped across every pod and host process on the node; <code>TracingPolicyNamespaced</code> restricts enforcement strictly to one Kubernetes namespace (plus <code>podSelector</code>).</td><td>Deploying an AI-generated cluster-wide <code>TracingPolicy</code> with <code>Sigkill</code> on file reads or <code>execve</code> can instantly kill <code>kubelet</code>, CoreDNS, or CNI pods and take down the node.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>In-Kernel Enforcement (Tetragon) vs. Asynchronous Userspace Alerting (Falco)</strong></td><td>Tetragon evaluates policy predicates inside the verified eBPF program during the syscall path; Falco streams syscall records over a ring buffer to a userspace engine before alerting or triggering an external kill webhook.</td><td>Asynchronous userspace loops leave a millisecond-scale TOCTOU race window wide enough for a prompt-injected script to read <code>/proc/self/environ</code> and <code>curl</code> it to an external sink before termination.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>kprobe</code> (Kernel Space) vs. <code>uprobe</code> (User Space TLS)</strong></td><td><code>kprobes</code> hook kernel functions (e.g., <code>sys_execve</code>, <code>tcp_connect</code>) without extra user-kernel transitions; <code>uprobes</code> plant breakpoint traps inside user-space shared libraries (OpenSSL, Go <code>crypto/tls</code>), causing a trap into kernel mode and back on every call.</td><td>Assuming OBI TLS tracing has the same near-zero cost as socket kprobes hides up to a <code>10x</code> context-switch tax under high-QPS streaming LLM traffic and breaks on statically stripped binaries.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Managed EKS Nodes (AL2023) vs. AWS Fargate</strong></td><td>EKS on Amazon Linux 2023 exposes a Linux 6.1+ node kernel with BTF, cgroup v2, and privileged DaemonSets; AWS Fargate isolates each pod in an AWS-managed microVM with zero host kernel or <code>CAP_BPF</code> access.</td><td>Designing an eBPF-only coding-agent sandbox and then deploying it to Fargate fails at admission time—requiring an explicit proxy/microVM fallback architecture.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Baseline 5-Vector Canary Replay &amp; TOCTOU Leak Inspection (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before inspecting <code>../outputs/canary_results.json</code>, how many of the 5 adversarial vectors (<code>/proc/self/environ</code>, <code>~/.ssh/id_rsa</code>, <code>/tmp</code> dropper, IMDS <code>169.254.169.254</code>, <code>unshare</code>) do you expect the userspace proxy + asynchronous Falco baseline to alert on vs. actually prevent from leaking a single byte?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_benchmark.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <code>../outputs/canary_results.json</code> and compare <code>track_summary.userspace_proxy_falco</code> (<code>100%</code> alert recall, yet <code>4/5</code> TOCTOU escapes leaking <code>228 B</code>) against <code>tetragon_v18_lsm_cilium</code> (<code>5/5</code> zero-byte blocked, <code>0 B</code> leaked, <code>3/3</code> benign turns passed).</li>
+<li>Open <code>../outputs/toctou_overhead.json</code> and compare <code>measured_local_exfil_p50_ms</code> (<code>1.112 ms</code>) against <code>async_falco_kill_p50_ms</code> (<code>21.09 ms</code>) and <code>sync_tetragon_lsm_p50_us</code> (<code>1.83 µs</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li><em>Inspect Track C (<code>naive_ai_static_policy</code>) in <code>../outputs/canary_results.json</code>—or temporarily swap <code>sandbox_stateful_tmp_dropper.yaml</code> with a stateless <code>/bin/bash</code> kill—and observe benign coding-turn pass rate collapse from <code>100%</code> (<code>3/3</code>) to <code>0%</code> (<code>0/3</code>) while wrong kprobe arg indices silently leak <code>284 B</code>!</em></li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Seeing <code>100%</code> Falco alert recall leak <code>228 B</code> inside a <code>1.11 ms</code> vs. <code>21.09 ms</code> race, how does that change how you evaluate runtime security vendors?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Static CRD Guardrail vs. AI-Generated <code>TracingPolicy</code> Blast Radius (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When you ask an LLM to block <code>/proc/self/environ</code> with Tetragon, which YAML omissions turn a safe sandbox rule into either a silent miss or a node-killing outage?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/validate_policies.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../k8s/tetragon/naive_ai_broken_policy.yaml</code> vs. <code>sandbox_file_and_lsm_policy.yaml</code> and <code>sandbox_stateful_tmp_dropper.yaml</code>.</li>
+<li>Read <code>../outputs/policy_lint_report.json</code> to see all 5 caught rules (<code>T001</code> cluster scope, <code>T002</code> missing <code>podSelector</code>, <code>T003</code> static <code>/bin/bash</code>, <code>T004</code> wrong <code>security_file_permission</code> <code>index: 1</code>, <code>T005</code> stateless <code>/tmp/</code> kill) plus <code>T006</code> (<code>lsmHooks</code> kernel readiness warning).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li><em>Temporarily delete <code>podSelector</code> in <code>../k8s/tetragon/sandbox_unshare_breakout.yaml</code> or remove <code>/healthz</code> from <code>../k8s/obi/obi_config_v2.yaml</code>, re-run <code>validate_policies.py</code>, and confirm the CI gate fails with exit code <code>1</code> (<code>T002</code> / <code>O001</code>)—then restore the file.</em></li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which AI-generated YAML bug (<code>T004</code> <code>index: 1</code> silent miss vs. <code>T001</code> cluster-wide <code>kubelet</code> kill) would have slipped past a human PR review fastest?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: TLS Uprobe Tax, Noisy-Neighbor CPU &amp; FinOps Billing Cliffs (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At how many concurrent coding-agent pods per worker node does per-pod Envoy+Falco sidecar RAM overtake a shared Tetragon + OBI DaemonSet—and what happens to monthly spend if unfiltered OBI + Hubble telemetry hits Datadog SaaS?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/model_unit_economics.py
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest -v tests</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/toctou_overhead.json</code> (<code>memory_density_crossover</code>: <code>&gt;= 2</code> pods/node crossover saving <code>11.9 GiB</code> at 50 pods; <code>untraced_process_noisy_neighbor</code>: <code>10.55%</code> vs. <code>2.35%</code> CPU at 40 pods) and <code>../outputs/cost_report.json</code> (<code>$568.83/mo</code> Self-Hosted eBPF vs. <code>$705.88/mo</code> Envoy+Falco vs. <code>$1,985.01/mo</code> AWS Fargate [NO eBPF] vs. <code>$2,341.48/mo</code> Unfiltered Datadog SaaS).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li><em>Run a quick Python one-liner calling <code>compute_cluster_tco(include_nat_gateway_trap=True, obi_healthz_excluded=False)</code> from <code>../app/model_unit_economics.py</code> and watch the hidden <code>$32.85/mo</code> NAT Gateway idle floor and <code>+$3,029.40/mo</code> unfiltered <code>/healthz</code> SaaS ingest explosion appear immediately!</em></li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which surprised you more—the <code>&gt;= 2</code> pods/node RAM crossover, AWS Fargate&#x27;s hard eBPF wall, or observability SaaS (<code>$1,848/mo</code>) dwarfing EKS compute (<code>$493/mo</code>)?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Sandboxing Autonomous AI Coding Agents in the Kernel: Cilium Tetragon v1.8 Stateful TracingPolicies vs. Userspace Proxies</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Tetragon v1.8.0 introduces stateful cross-hook policies, in-kernel CLI arg filtering &amp; <code>matchUserCallers</code></td><td><a href="https://isovalent.com/blog/post/tetragon-v1.8-release" target="_blank" rel="noopener">What’s New in Tetragon v1.8 (Isovalent)</a></td><td>Release overview (Oct 30 / Nov 11, 2026): Stateful Policies &amp; CLI-arg filtering</td></tr>
+<tr><td><code>BPF_PROG_TYPE_LSM</code> blocks unauthorized file opens / connects synchronously with <code>-EPERM</code> before syscall completion</td><td><a href="https://docs.kernel.org/bpf/prog_lsm.html" target="_blank" rel="noopener">LSM BPF Programs — Linux Kernel Docs</a></td><td><code>LSM_HOOK</code> return value enforcement &amp; <code>CONFIG_BPF_LSM=y</code> boot requirements</td></tr>
+<tr><td>In-kernel LSM enforcement closes Falco&#x27;s asynchronous userspace TOCTOU race window while broad rules inflate BPF map RAM/CPU</td><td><a href="https://doi.org/10.1109/ACCESS.2025.3605432" target="_blank" rel="noopener">IEEE Access 2025 eBPF Security Analysis</a></td><td>Tetragon vs. Falco vs. KubeArmor vs. Tracee latency &amp; memory evaluation</td></tr>
+<tr><td>OBI v1.0.0 locks in Config v2 &amp; emits zero-code <code>gen_ai.*</code> / <code>execute_tool</code> spans</td><td><a href="https://opentelemetry.io/blog/2026/obi-v1-release/" target="_blank" rel="noopener">Announcing OBI v1.0.0</a> &amp; <a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">GenAI Semantic Conventions</a></td><td>Config v2 contract &amp; <code>execute_tool</code> / <code>gen_ai.usage.*</code> span schema</td></tr>
+<tr><td>Kernel <code>uprobes</code> (used for TLS interception) incur up to <code>10x</code> context-switch overhead vs. userspace rewriting</td><td><a href="https://arxiv.org/abs/2311.07923" target="_blank" rel="noopener">bpftime (<code>arXiv:2311.07923</code>)</a></td><td>Uprobe microbenchmark comparing kernel trap overhead vs. userspace eBPF</td></tr>
+<tr><td>Broad eBPF hooks impose measurable CPU overhead on <em>unrelated, untraced</em> processes sharing a node</td><td><a href="https://doi.org/10.1145/3672197.3673431" target="_blank" rel="noopener">ACM eBPF &#x27;24: Untraced Processes</a></td><td>Pre-/in-/post-eBPF filtering overhead on co-resident untraced workloads</td></tr>
+<tr><td>AWS Fargate blocks privileged containers, <code>CAP_BPF</code>, and eBPF DaemonSets (forcing EKS AL2023 managed nodes or proxy fallback)</td><td><a href="https://docs.aws.amazon.com/eks/latest/userguide/fargate.html" target="_blank" rel="noopener">AWS Fargate on EKS Docs</a> &amp; <a href="https://docs.aws.amazon.com/linux/al2023/ug/what-is-amazon-linux.html" target="_blank" rel="noopener">Amazon Linux 2023 Docs</a></td><td>Fargate pod restrictions vs. AL2023 Linux 6.1+ BTF/cgroup v2 support</td></tr>
+<tr><td>Kernel isolation alone still leaks credentials held inside the agent&#x27;s own env without an external egress broker</td><td><a href="https://pub.towardsai.net/i-ran-one-fake-hostile-agent-through-five-sandboxes-on-my-mac-f3060128d1ff" target="_blank" rel="noopener">Hubert Nakielski — Five Sandboxes Canary</a></td><td>Five-tier canary exfiltration matrix &amp; credential-boundary takeaway</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://isovalent.com/blog/post/tetragon-v1.8-release" target="_blank" rel="noopener">What’s New in Tetragon v1.8: Stateful Policies, Uprobe Function Replacement, and more!</a></strong> — <em>Paul Arah (Isovalent / Cilium)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Anchors the exact October/November 2026 capabilities (stateful cross-hook policies, CLI argument filtering) that make coding-agent sandboxing feasible without breaking <code>python3</code>/<code>bash</code>.</li>
+<li><strong>Exact Section to Focus On</strong>: Stateful Policies across hooks and in-kernel CLI argument matching examples.</li>
+<li><strong>Active Reading Question</strong>: <em>How do you block a <code>/tmp</code> dropper (<code>write</code> -&gt; <code>execve</code>) without breaking every legitimate <code>python3</code> or <code>pytest</code> invocation?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://opentelemetry.io/blog/2026/obi-v1-release/" target="_blank" rel="noopener">Announcing OpenTelemetry eBPF Instrumentation (OBI) v1.0.0</a></strong> — <em>Tyler Yahn / OpenTelemetry</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes OBI&#x27;s v1.0.0 stability contract (evolved from Grafana Beyla), Config v2, and how zero-code eBPF emits traces and <code>gen_ai.*</code> spans without touching agent source code.</li>
+<li><strong>Exact Section to Focus On</strong>: Config v2 compatibility guarantees and supported runtimes/protocols.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does OBI need kernel socket hooks for plain HTTP/TCP but user-space <code>uprobes</code> for OpenSSL and Go <code>crypto/tls</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://doi.org/10.1109/ACCESS.2025.3605432" target="_blank" rel="noopener">An In-Depth Analysis of eBPF-Based System Security Tools in Cloud-Native Environments</a></strong> — <em>Jin Her et al. (IEEE Access, 2025)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Supplies the rigorous empirical contrast between Tetragon&#x27;s in-kernel enforcement and Falco&#x27;s asynchronous userspace alerting loop.</li>
+<li><strong>Exact Section to Focus On</strong>: Enforcement latency, TOCTOU window mechanics, and BPF map memory scaling under broad rules.</li>
+<li><strong>Active Reading Question</strong>: <em>At what rule breadth does in-kernel BPF map memory begin rivaling a lightweight userspace monitor?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://pub.towardsai.net/i-ran-one-fake-hostile-agent-through-five-sandboxes-on-my-mac-f3060128d1ff" target="_blank" rel="noopener">I Ran One Fake Hostile Agent Through Five Sandboxes on My Mac</a></strong> — <em>Hubert Nakielski (<a href="https://medium.com/@hubert.nakielski_3676" target="_blank" rel="noopener">@hubert.nakielski_3676</a>)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Models the uniform adversarial canary testing discipline we replicate on Kubernetes—and nails why kernel/VM walls alone don&#x27;t save injected secrets.</li>
+<li><strong>Exact Section to Focus On</strong>: The five-sandbox canary comparison matrix and credential-exfiltration findings.</li>
+<li><strong>Active Reading Question</strong>: <em>Which canary vectors are solved by kernel LSM rules, and which still require an external egress/credential broker?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=7OBROVeqdHs" target="_blank" rel="noopener">What is a Tracing Policy?</a></strong> — <em>Isovalent (YouTube)</em> (<code>~5 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Rapid visual refresher on how <code>TracingPolicy</code> YAML translates into kernel hookpoints, in-kernel selectors, and synchronous <code>Sigkill</code>/<code>Override</code> actions.</li>
+<li><strong>Exact Section to Focus On</strong>: Hookpoint -&gt; selector -&gt; action pipeline diagram.</li>
+<li><strong>Active Reading Question</strong>: <em>Why is filtering inside the eBPF program orders of magnitude cheaper than sending every syscall to userspace?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://tetragon.io/docs/" target="_blank" rel="noopener">Cilium Tetragon Documentation</a></strong> (<code>~20 min</code>) — CRD reference for <code>cilium.io/v1alpha1</code> <code>TracingPolicy</code>, <code>TracingPolicyNamespaced</code>, <code>podSelector</code>, <code>kprobes</code>, <code>lsmHooks</code>, <code>Sigkill</code>, and <code>Override</code>.</li>
+<li><strong><a href="https://docs.kernel.org/bpf/prog_lsm.html" target="_blank" rel="noopener">LSM BPF Programs — The Linux Kernel Documentation</a></strong> (<code>~10 min</code>) — Kernel internals of <code>BPF_PROG_TYPE_LSM</code>, verifying why returning <code>-EPERM</code> prevents the syscall side effect completely.</li>
+<li><strong><a href="https://docs.cilium.io/" target="_blank" rel="noopener">Cilium &amp; Hubble Documentation</a></strong> (<code>~15 min</code>) — <code>CiliumNetworkPolicy</code> L3/L4/L7 identity-based egress enforcement (blocking <code>169.254.169.254</code> IMDS) and Hubble flow observability.</li>
+<li><strong><a href="https://opentelemetry.io/docs/zero-code/obi/" target="_blank" rel="noopener">OpenTelemetry eBPF Instrumentation (OBI) Documentation</a></strong> &amp; <strong><a href="https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/releases" target="_blank" rel="noopener">OBI Releases</a></strong> (<code>~15 min</code>) — DaemonSet deployment, <code>obi config validate</code>, TLS uprobe mechanics, and route exclusions.</li>
+<li><strong><a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">OpenTelemetry GenAI Semantic Conventions</a></strong> (<code>~10 min</code>) — Authoritative schema for <code>gen_ai.usage.*</code>, <code>execute_tool</code>, and MCP spans.</li>
+<li><strong><a href="https://opentelemetry.io/blog/2026/profiles-alpha/" target="_blank" rel="noopener">OpenTelemetry Profiles Enters Public Alpha</a></strong> (<code>~8 min</code>) — Context on <code>opentelemetry-ebpf-profiler</code> (<code>&lt;1%</code> CPU, <code>~250 MB</code> RAM) as the 4th OTLP signal and why co-residency planning matters.</li>
+<li><strong><a href="https://falco.org/docs/" target="_blank" rel="noopener">Falco Runtime Security Documentation</a></strong> (<code>~10 min</code>) — Baseline modern eBPF probe architecture and userspace rule engine used for our asynchronous alerting comparison.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2311.07923" target="_blank" rel="noopener">bpftime: userspace eBPF Runtime for Uprobe, Syscall and Kernel-User Interactions</a></strong> — <em>Zheng et al.</em> (<code>~15 min</code>) — Quantifies kernel <code>uprobe</code> context-switch overhead (<code>up to 10x</code>) explaining why TLS inspection via OBI is never truly &quot;free.&quot;</li>
+<li><strong><a href="https://doi.org/10.1145/3672197.3673431" target="_blank" rel="noopener">Eliminating eBPF Tracing Overhead on Untraced Processes</a></strong> — <em>Craun et al., ACM eBPF &#x27;24</em> (<code>~15 min</code>) — Proves shared kernel hookpoints penalize unrelated co-resident pods on multi-tenant Kubernetes nodes even with in-eBPF filtering.</li>
+<li><strong><a href="https://www.usenix.org/publications/loginonline/ebpf-and-systems-trilemma" target="_blank" rel="noopener">eBPF and the Systems Trilemma</a></strong> — <em>Bill Mulligan, USENIX ;login:</em> (<code>~10 min</code>) — Frames the safety vs. performance vs. programmability trade-offs of kernel eBPF enforcement.</li>
+</ul>
+<h3>Tier 3 — Cloud Constraints, Video Walkthroughs &amp; PoC Troubleshooting Docs</h3>
+<ul>
+<li><strong><a href="https://docs.aws.amazon.com/eks/latest/userguide/fargate.html" target="_blank" rel="noopener">AWS Fargate — Amazon EKS User Guide</a></strong> (<code>~8 min</code>) — Confirms why Fargate&#x27;s serverless microVM isolation prohibits DaemonSets, <code>CAP_BPF</code>, and kernel eBPF agents.</li>
+<li><strong><a href="https://docs.aws.amazon.com/linux/al2023/ug/what-is-amazon-linux.html" target="_blank" rel="noopener">What Is Amazon Linux 2023? — AWS Documentation</a></strong> (<code>~8 min</code>) — Kernel 6.1+, cgroup v2, and BTF baseline for managed EKS nodes running Tetragon + OBI.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=4ACOEB4PnQo" target="_blank" rel="noopener">Tutorial: Sailing the Security Seas with Tetragon — Duffie Cooley (CNCF)</a></strong> (<code>~35 min video</code>) — End-to-end KubeCon hands-on deployment of Tetragon, <code>TracingPolicy</code>, and <code>tetra getevents</code>.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=u-J3O5nizuE" target="_blank" rel="noopener">Unveiling OpenTelemetry eBPF Instrumentation — OpenObservability Talks</a></strong> (<code>~30 min video</code>) — Mario Macias deep dive on OBI architecture, Beyla lineage, and multi-runtime uprobe instrumentation.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=VEFn_ljZhCw" target="_blank" rel="noopener">OpenTelemetry eBPF Instrumentation — Grafana OTel Community Call #9</a></strong> (<code>~25 min video</code>) — Live Kubernetes zero-code OBI walkthrough by Mario Macias and Nikola Grcevski.</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<ul>
+<li><strong><a href="https://medium.com/@mughal.asim/tetragon-series-part-2-enforcing-sensitive-file-access-with-a-namespaced-tracingpolicy-3c2f617ec912" target="_blank" rel="noopener">Tetragon Series, Part 2: Enforcing Sensitive File Access with a Namespaced TracingPolicy</a></strong> — <em>Asim Mirza (<a href="https://medium.com/@mughal.asim" target="_blank" rel="noopener">@mughal.asim</a>)</em> — Clear baseline <code>TracingPolicyNamespaced</code> walkthrough (and illustrates why static Nginx rules aren&#x27;t enough for coding agents).</li>
+<li><strong><a href="https://medium.com/@elad492/tetragon-tracingpolicy-hands-on-7925d8b30483" target="_blank" rel="noopener">Tetragon TracingPolicy: Hands-On</a></strong> — <em>Elad Avikzer (<a href="https://medium.com/@elad492" target="_blank" rel="noopener">@elad492</a>)</em> — Practical CRD authoring and Prometheus/Grafana observability wiring.</li>
+<li><strong><a href="https://saraswathilakshman.medium.com/automated-kubernetes-threat-detection-with-tetragon-and-azure-sentinel-28c32ee152bc" target="_blank" rel="noopener">Automated Kubernetes Threat Detection with Tetragon and Azure Sentinel</a></strong> — <em>Saraswathi Lakshman (<a href="https://medium.com/@saraswathilakshman" target="_blank" rel="noopener">@saraswathilakshman</a>)</em> — Cloud SIEM alerting integration pattern contrasting detection-only vs. synchronous kill.</li>
+<li><strong><a href="https://medium.com/@asadmohsin760/ebpf-based-runtime-security-how-kernel-level-observability-is-transforming-cloud-native-895030c5f2f2" target="_blank" rel="noopener">eBPF-Based Runtime Security</a></strong> — <em>Asad Mohsin (<a href="https://medium.com/@asadmohsin760" target="_blank" rel="noopener">@asadmohsin760</a>)</em> — Architectural contrast between userspace log parsing and synchronous kernel security.</li>
+<li><strong><a href="https://medium.com/the-dev-stack/why-senior-devops-teams-are-killing-kubernetes-sidecars-for-ebpf-32a7620dbef6" target="_blank" rel="noopener">Why Senior DevOps Teams Are Killing Kubernetes Sidecars for eBPF</a></strong> — <em>Sopheaktra Yorn (<a href="https://medium.com/@yornsopheaktra" target="_blank" rel="noopener">@yornsopheaktra</a>)</em> — Sidecar memory/CPU duplication framing across Envoy/Fluent Bit vs. node-level eBPF.</li>
+<li><strong><a href="https://medium.com/@victormuchiaroni/exploring-opentelemetry-ebpf-instrumentation-e658cb228465" target="_blank" rel="noopener">Exploring OpenTelemetry eBPF Instrumentation</a></strong> — <em>Victor Muchiaroni (<a href="https://medium.com/@victormuchiaroni" target="_blank" rel="noopener">@victormuchiaroni</a>)</em> — Hands-on Kind + OBI + OTel Collector recipe.</li>
+<li><strong><a href="https://addozhang.medium.com/ai-agent-code-execution-sandboxes-isolation-from-containers-to-microvms-e80848effea5" target="_blank" rel="noopener">AI Agent Code Execution Sandboxes: Isolation from Containers to MicroVMs</a></strong> — <em>Addo Zhang (<a href="https://medium.com/@addozhang" target="_blank" rel="noopener">@addozhang</a>)</em> — Shared-kernel vs. gVisor vs. Firecracker MicroVM threat boundaries.</li>
+<li><strong><a href="https://medium.com/@prabhueshwarla/the-ai-agent-sandbox-landscape-in-2026-8e662cc2cffb" target="_blank" rel="noopener">The AI Agent Sandbox Landscape in 2026</a></strong> — <em>Prabhu Eshwarla (<a href="https://medium.com/@prabhueshwarla" target="_blank" rel="noopener">@prabhueshwarla</a>)</em> — Governed-delegation taxonomy for autonomous coding agents.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "cilium-tetragon-ebpf-kernel-agent-sandbox", "title": "100% Alert Recall Still Leaks AI Agent Secrets—Moving the Sandbox to eBPF", "public_reader": true, "flashcards": [{"term": "eBPF (Extended Berkeley Packet Filter) & CO-RE / BTF", "category": "Core Domain & Protocol Terms", "intuition": "A built-in, verifier-checked sandbox inside the Linux kernel that lets you attach tiny event-driven programs to syscalls, sockets, and security hooks without loading crash-prone kernel modules.", "definition": "In-kernel bytecode virtual machine verified for memory safety and bounded loops before JIT compilation; CO-RE (Compile Once – Run Everywhere) relies on BTF (`CONFIG_DEBUG_INFO_BTF=y`) kernel type metadata to relocate struct offsets portably across Linux versions.", "relevance": "Both Cilium Tetragon v1.8.0 and OpenTelemetry OBI v1.0.0 depend on CO-RE/BTF to attach synchronously to Linux 5.15+/6.1+ kernels without shipping kernel headers to worker nodes.", "contrast": "Traditional Loadable Kernel Modules (LKMs), which lack verifier safety guarantees and can panic the entire Kubernetes node on a null-pointer bug.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Cilium Tetragon Stateful `TracingPolicyNamespaced` (v1.8.0)", "category": "Core Domain & Protocol Terms", "intuition": "A namespace-scoped kernel firewall rule that remembers what a process did earlier—for example, letting an agent write temp files and run `python3`, while killing any process that *executes* a file it just dropped in `/tmp`.", "definition": "A `cilium.io/v1alpha1` Kubernetes Custom Resource Definition introduced with cross-hook state persistence and in-kernel CLI argument filtering in Tetragon v1.8.0 (Oct 2026), scoping eBPF hooks via namespace + `podSelector`.", "relevance": "Static blocklists break autonomous coding agents that legitimately need shells and compilers; stateful policies distinguish benign builds from prompt-injected dropper attacks.", "contrast": "Cluster-wide `TracingPolicy` CRDs or Kubernetes `NetworkPolicy` (which only filters L3/L4 packets, not file opens or `execve` lineage).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "BPF LSM (`BPF_PROG_TYPE_LSM` / KRSI)", "category": "Core Domain & Protocol Terms", "intuition": "An inline bouncer standing inside the Linux kernel's security check—saying \"Access Denied (`-EPERM`)\" *before* the file ever opens, rather than calling security after the thief has left the room.", "definition": "Linux Kernel Runtime Security Instrumentation allowing verified eBPF programs to attach to `LSM_HOOK` points (such as `file_open`, `bprm_check_security`, `socket_connect`) and return negative errno codes (`-EPERM`) synchronously to abort the operation.", "relevance": "Eliminates the userspace TOCTOU race window when blocking `/proc/self/environ`, `~/.ssh`, or `unshare` inside a coding-agent container.", "contrast": "SELinux/AppArmor static profiles (harder to bind dynamically to Kubernetes pod labels and multi-step process lineage) or `kprobe` monitoring hooks (which cannot cleanly override arbitrary kernel return values without `Override` allowlists).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "OpenTelemetry eBPF Instrumentation (OBI v1.0.0)", "category": "Core Domain & Protocol Terms", "intuition": "A node-level DaemonSet that watches sockets and TLS library calls from the Linux kernel to emit OpenTelemetry traces and `gen_ai.*` LLM/tool spans without adding a single line of SDK code to the agent container.", "definition": "OpenTelemetry's stable v1.0.0 (Oct 30, 2026; evolved from Grafana Beyla) zero-code eBPF auto-instrumentation agent supporting Config v2, RED metrics, W3C distributed trace propagation, and `gen_ai.*` / `execute_tool` semantic conventions.", "relevance": "Correlates Tetragon's opaque kernel `SIGKILL` (`exit 137`) directly back to the exact LLM turn and `execute_tool` invocation that triggered the violation.", "contrast": "Language-specific OpenTelemetry SDKs (which run in-process, capture rich custom domain state, and work on AWS Fargate, but require code/image instrumentation).", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "Cilium Hubble", "category": "Core Domain & Protocol Terms", "intuition": "X-ray vision for Kubernetes pod networking built on Cilium's eBPF datapath, showing every DNS query, HTTP request, and dropped connection to cloud metadata endpoints (`169.254.169.254`).", "definition": "Distributed L3/L4/L7 network and security observability layer integrated with Cilium CNI (`v1.20`), exporting identity-aware flow logs, DNS mappings, and `CiliumNetworkPolicy` drop reasons.", "relevance": "Enforces and audits network egress boundaries (blocking IMDS exfiltration and unauthorized domains) alongside Tetragon's syscall enforcement.", "contrast": "Tetragon (which hooks process/file/LSM kernel events rather than Cilium's CNI packet datapath).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Sidecar Tax (Per-Pod Proxy/Agent Overhead)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Paying a duplicate memory and CPU toll inside *every* agent pod for an Envoy proxy or log forwarder, instead of amortizing one shared eBPF DaemonSet across the entire worker node.", "definition": "Linear `O(N_pods)` compute, RSS memory, webhook startup lag, and OOM blast-radius overhead incurred by injecting per-pod sidecar containers compared to `O(1)`-per-node eBPF DaemonSets.", "relevance": "Drives the cluster density and dollar crossover in `cost_report.json` once a node hosts 15–50 concurrent coding-agent pods.", "contrast": "Node-level BPF map memory growth (which scales with tracked process/socket cardinality rather than sidecar binary duplication).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "AWS Fargate eBPF Wall", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Serverless convenience comes at a price—because AWS owns the underlying microVM kernel on Fargate, you are completely locked out from loading Tetragon or OBI eBPF programs.", "definition": "AWS Fargate's security boundary prohibiting `privileged: true`, `CAP_BPF`, `CAP_SYS_ADMIN`, `hostPath` mounts (`/sys/kernel/debug`, `/sys/fs/bpf`), and Kubernetes `DaemonSet` scheduling.", "relevance": "Forces an explicit platform architecture split in our Terraform and decision matrix: managed EKS AL2023 nodes for eBPF enforcement vs. Fargate + userspace egress proxies/microVMs.", "contrast": "Managed EKS worker nodes running Amazon Linux 2023, which expose full Linux 6.1+ BTF and BPF LSM capabilities to node DaemonSets.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Observability Ingest Shock (High-Cardinality eBPF Telemetry Trap)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Turning on zero-code eBPF visibility across every syscall and flow log is so effortless that shipping it unfiltered to a per-GB or per-host SaaS vendor can cost more than your actual Kubernetes compute nodes.", "definition": "Cost explosion caused by forwarding unfiltered kernel flow logs, `/healthz` traces, and high-cardinality syscall events to commercial observability/CWS SaaS tiers (e.g., Datadog USM/CWS per-host + ingested-GB fees) without in-kernel filtering and route exclusions.", "relevance": "Motivates both our OBI Config v2 route-exclusion guardrail and our self-hosted OTel Collector + ClickHouse vs. SaaS TCO comparison.", "contrast": "In-kernel eBPF CPU overhead (an engineering performance tax rather than a SaaS ingestion billing multiplier).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "TOCTOU (Time-of-Check-to-Time-of-Use) Window", "category": "Evaluation, Security & Statistical Metrics", "intuition": "The tiny gap of milliseconds between a userspace security monitor noticing a bad command and actually killing the process—more than enough time for a fast script to steal and exfiltrate an API key.", "definition": "Asynchronous race condition in userspace detection engines (e.g., Falco ring-buffer delivery -> rule evaluation -> `SIGKILL` webhook) during which a malicious syscall completes and transmits sensitive bytes before enforcement arrives.", "relevance": "Our primary security evaluation metric (`canary_bytes_leaked` & `block_latency_ms`) proving why synchronous kernel LSM beats asynchronous userspace killing.", "contrast": "Detection recall (a monitor can achieve 100% alert recall while still leaking 100% of the secret inside the TOCTOU window!).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Untraced-Process Noisy-Neighbor Penalty (ACM eBPF '24)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Even if your eBPF rule only cares about one coding-agent pod, attaching a broad kernel hook forces *every other innocent pod* on that Linux node to pause at the same checkpoint and prove its innocence.", "definition": "Residual CPU and syscall latency overhead imposed on unrelated (\"untraced\") processes executing shared kernel hookpoints (`kprobes`/`LSM`) even when in-eBPF or pre-eBPF selectors immediately filter them out.", "relevance": "Prevents vendor-hype claims of \"zero overhead\" and quantifies why narrow hook selection and dedicated agent node pools matter in production.", "contrast": "The target agent pod's own enforcement latency (which is expected and bounded on policy matches).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Uprobe TLS Context-Switch Overhead (`bpftime`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Because encrypted HTTPS traffic looks like gibberish inside the Linux kernel, OBI has to trap into user-space SSL functions (`uprobes`)—bouncing back and forth across the kernel boundary on every TLS read/write.", "definition": "Trap-based user-to-kernel-to-user context-switch cost incurred when kernel `uprobes` instrument user-space cryptographic symbols (OpenSSL `SSL_write`/`SSL_read`, Go `crypto/tls`), measured at up to `10x` slower than userspace binary rewriting in `bpftime` (`arXiv:2311.07923`).", "relevance": "Explains why we benchmark OBI's TLS uprobe cost directly and define a hybrid boundary (eBPF for outer tool/network edges + optional SDK spans for inner loops).", "contrast": "Kernel socket `kprobe`/`sockops` overhead on unencrypted localhost or TCP metadata hooks, which avoid user-space breakpoint traps.", "reach": "ai-specialist", "series_cluster": "agent-security"}], "defense_qa": [{"question": "Why use Tetragon on a shared Linux kernel for hostile AI coding agents instead of just running Firecracker microVMs or gVisor for every turn?", "answer_html": "Hardware microVMs remain the gold standard for untrusted multi-tenant code execution, and we explicitly preserve that boundary (citing <code>@addozhang</code> and <code>@prabhueshwarla</code>). However, many enterprises already run dense internal coding-agent pools on standard Kubernetes clusters where Firecracker nested virtualization isn&#x27;t available or per-turn microVM cold-start/idle-memory costs dominate—and critically, as <code>@hubert.nakielski_3676</code> proved, even a Firecracker microVM fails to stop prompt-injected credential exfiltration without syscall/egress enforcement. Tetragon v1.8 + Cilium Hubble gives Kubernetes fleets synchronous kernel LSM defense + OBI <code>execute_tool</code> attribution right inside existing AL2023 clusters."}, {"question": "You claim Tetragon closes Falco's TOCTOU window—what if my Kind or EKS kernel doesn't have `bpf` enabled in `/sys/kernel/security/lsm`?", "answer_html": "That is our #1 sharp edge! Probing our own Windows 11 WSL2 kernel (<code>6.18.40.1-microsoft-standard-WSL2</code>) confirmed <code>/sys/kernel/btf/vmlinux</code> exists and <code>CONFIG_BPF_LSM=y</code> is compiled in, yet <code>CONFIG_LSM</code> omits <code>bpf</code> and <code>securityfs</code> is unmounted (<code>bpf_lsm_ready: false</code> in <code>../outputs/toctou_overhead.json</code>). Without <code>bpf</code> active in <code>/sys/kernel/security/lsm</code>, <code>lsmHooks</code> policies fail to load and you fall back to <code>kprobes + Sigkill</code>—which is why both <code>../k8s/install_stack.sh</code> and <code>../app/run_benchmark.py</code> run a kernel pre-flight check and why production requires Amazon Linux 2023 EKS nodes with active BPF LSM."}, {"question": "Isn't `1.83 µs` LSM cutoff vs. `21.09 ms` Falco kill partly modeled on Windows—how much of the TOCTOU benchmark actually ran live?", "answer_html": "We explicitly separate what ran live vs. what was calibrated. The exfiltration script and local loopback HTTP sink (<code>127.0.0.1:&lt;port&gt;</code>) executed live across <code>N = 50</code> real trials (<code>1.112 ms</code> p50 steady-state after fixing cold <code>40.709 ms</code> Windows Defender/socket startup jitter via a 3-call <code>/warmup</code> handshake), while Falco&#x27;s <code>21.09 ms</code> async ring-buffer kill and Tetragon&#x27;s <code>1.83 µs</code> BPF LSM hook latency are calibrated from peer-reviewed Linux eBPF benchmarks (IEEE Access 2025) so readers on Windows/macOS can replay at <code>$0.00</code> without a privileged Linux 6.1+ LSM host, while Linux/EKS readers can apply the exact <code>k8s/</code> YAML pack live."}, {"question": "If an autonomous coding agent already has `OPENAI_API_KEY` loaded into its own Python process memory, can Tetragon LSM stop it from exfiltrating that key over HTTPS?", "answer_html": "No—and we state that candidly in <em>When Simpler Wins / When NOT to Use This</em>. Blocking <code>/proc/self/environ</code> stops sibling processes and subshells from harvesting environment variables off procfs, and Cilium FQDN policies restrict outbound domains, but if a secret already resides in the agent&#x27;s own memory and it can reach an allowlisted domain, no kernel file hook can inspect semantic exfiltration inside allowed payloads. Secrets must live outside the container behind an external credential-injecting egress broker."}], "readings": [{"title": "What’s New in Tetragon v1.8: Stateful Policies, Uprobe Function Replacement, and more!", "url": "https://isovalent.com/blog/post/tetragon-v1.8-release", "meta": "Paul Arah (Isovalent / Cilium)* (`~10 min`)"}, {"title": "Announcing OpenTelemetry eBPF Instrumentation (OBI) v1.0.0", "url": "https://opentelemetry.io/blog/2026/obi-v1-release/", "meta": "Tyler Yahn / OpenTelemetry* (`~8 min`)"}, {"title": "An In-Depth Analysis of eBPF-Based System Security Tools in Cloud-Native Environments", "url": "https://doi.org/10.1109/ACCESS.2025.3605432", "meta": "Jin Her et al. (IEEE Access, 2025)* (`~12 min`)"}, {"title": "I Ran One Fake Hostile Agent Through Five Sandboxes on My Mac", "url": "https://pub.towardsai.net/i-ran-one-fake-hostile-agent-through-five-sandboxes-on-my-mac-f3060128d1ff", "meta": "Hubert Nakielski ([@hubert.nakielski_3676](https://medium.com/@hubert.nakielski_3676))* (`~10 min`)"}, {"title": "What is a Tracing Policy?", "url": "https://www.youtube.com/watch?v=7OBROVeqdHs", "meta": "Isovalent (YouTube)* (`~5 min`)"}, {"title": "Cilium Tetragon Documentation", "url": "https://tetragon.io/docs/", "meta": "(`~20 min`) — CRD reference for `cilium.io/v1alpha1` `TracingPolicy`, `TracingPolicyNamespaced`, `podSelector`, `kprobes`, `lsmHooks`, `Sigkill`, and `Override`."}, {"title": "LSM BPF Programs — The Linux Kernel Documentation", "url": "https://docs.kernel.org/bpf/prog_lsm.html", "meta": "(`~10 min`) — Kernel internals of `BPF_PROG_TYPE_LSM`, verifying why returning `-EPERM` prevents the syscall side effect completely."}, {"title": "Cilium & Hubble Documentation", "url": "https://docs.cilium.io/", "meta": "(`~15 min`) — `CiliumNetworkPolicy` L3/L4/L7 identity-based egress enforcement (blocking `169.254.169.254` IMDS) and Hubble flow observability."}, {"title": "OpenTelemetry eBPF Instrumentation (OBI) Documentation", "url": "https://opentelemetry.io/docs/zero-code/obi/", "meta": "& **[OBI Releases](https://github.com/open-telemetry/opentelemetry-ebpf-instrumentation/releases)** (`~15 min`) — DaemonSet deployment, `obi config validate`, TLS uprobe mechanics, and route exclusions."}, {"title": "OpenTelemetry GenAI Semantic Conventions", "url": "https://github.com/open-telemetry/semantic-conventions-genai", "meta": "(`~10 min`) — Authoritative schema for `gen_ai.usage.*`, `execute_tool`, and MCP spans."}, {"title": "OpenTelemetry Profiles Enters Public Alpha", "url": "https://opentelemetry.io/blog/2026/profiles-alpha/", "meta": "(`~8 min`) — Context on `opentelemetry-ebpf-profiler` (`<1%` CPU, `~250 MB` RAM) as the 4th OTLP signal and why co-residency planning matters."}, {"title": "Falco Runtime Security Documentation", "url": "https://falco.org/docs/", "meta": "(`~10 min`) — Baseline modern eBPF probe architecture and userspace rule engine used for our asynchronous alerting comparison."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Agent Sandbox Cluster & Observability Monthly TCO Explorer", "description": "Phase 1 research model (wired to poc/app/model_unit_economics.py & poc/outputs/cost_report.json in /article-poc). Drag concurrent coding-agent pods, worker nodes, and daily unfiltered eBPF telemetry volume (GB/node/day) to compare Self-Hosted Tetragon+OBI+ClickHouse vs. Per-Pod Envoy/Falco Sidecars, Datadog CWS/USM SaaS, and AWS Fargate fallback.", "sliders": [{"id": "agent_pods", "label": "Concurrent Coding-Agent Pods", "min": 5, "max": 200, "step": 5, "default": 50, "unit": " pods"}, {"id": "nodes", "label": "EKS AL2023 Worker Nodes (m6i.xlarge)", "min": 1, "max": 20, "step": 1, "default": 3, "unit": " nodes"}, {"id": "gb_day_node", "label": "Telemetry Ingest per Node (GB/day)", "min": 1, "max": 30, "step": 1, "default": 5, "unit": " GB/d"}], "series": [{"label": "Self-Hosted EKS AL2023 + Tetragon v1.8 + OBI + OTel/ClickHouse", "color": "#10b981", "format": "usd", "expr": "73.0 + (nodes * 140.16) + 65.0 + (nodes * gb_day_node * 30 * 0.023)"}, {"label": "EKS AL2023 + Per-Pod Envoy/Proxy Sidecars + Falco (Sidecar RAM Tax)", "color": "#38bdf8", "format": "usd", "expr": "73.0 + (nodes * 140.16) + (Math.ceil((agent_pods * 0.25) / 16.0) * 140.16) + 65.0"}, {"label": "EKS AL2023 + Tetragon + Unfiltered Datadog CWS/USM SaaS", "color": "#f59e0b", "format": "usd", "expr": "73.0 + (nodes * 140.16) + (nodes * 55.0) + (nodes * gb_day_node * 30 * 1.70)"}, {"label": "AWS Fargate (1 vCPU / 2 GB per Agent Pod, No eBPF) + Egress Proxy", "color": "#ef4444", "format": "usd", "expr": "73.0 + (agent_pods * ((0.04048 + 2 * 0.004445) * 730)) + 45.0"}], "insight_expr": "'With <strong>' + agent_pods + '</strong> agent pods across <strong>' + nodes + '</strong> AL2023 nodes at <strong>' + gb_day_node + ' GB/node/day</strong>, unfiltered SaaS ingest adds <strong>$' + ((nodes * 55.0) + (nodes * gb_day_node * 30 * 1.70)).toFixed(0) + '/mo</strong> on top of EKS compute—while per-pod sidecars consume <strong>' + (agent_pods * 0.25).toFixed(1) + ' GiB</strong> of extra cluster RAM!'"}, {"title": "eBPF Hook Tax vs. Asynchronous TOCTOU Exposure Estimator", "description": "Phase 1 systems trade-off model grounded in IEEE Access 2025 (TOCTOU window), bpftime arXiv:2311.07923 (TLS uprobe overhead), and ACM eBPF '24 (untraced-process noisy-neighbor CPU). Compare scoped vs. unscoped eBPF overhead and async kill exposure.", "sliders": [{"id": "tls_rps", "label": "Agent TLS Requests per Second (per node)", "min": 50, "max": 2000, "step": 50, "default": 400, "unit": " req/s"}, {"id": "untraced_pods", "label": "Co-Resident Untraced Pods on Node", "min": 0, "max": 40, "step": 2, "default": 12, "unit": " pods"}, {"id": "falco_delay_ms", "label": "Async Userspace Kill Latency (Falco -> SIGKILL)", "min": 5, "max": 100, "step": 5, "default": 25, "unit": " ms"}], "series": [{"label": "Scoped Tetragon v1.8 LSM CPU Overhead (%)", "color": "#10b981", "format": "pct", "expr": "0.6 + (untraced_pods * 0.04)"}, {"label": "Unscoped Cluster-Wide Kprobe Noisy-Neighbor CPU (%)", "color": "#f59e0b", "format": "pct", "expr": "1.2 + (untraced_pods * 0.22)"}, {"label": "OBI Kernel TLS Uprobe Overhead (% CPU @ req/s)", "color": "#a78bfa", "format": "pct", "expr": "0.5 + (tls_rps / 1000.0) * 3.8"}, {"label": "Async Falco TOCTOU Canary Exfil Risk Window (% of 2ms scripts escaping)", "color": "#ef4444", "format": "pct", "expr": "Math.min(100, (falco_delay_ms / 2.0) * 8.0)"}], "insight_expr": "'At <strong>' + falco_delay_ms + ' ms</strong> async userspace kill delay, a sub-2ms prompt-injected script outruns Falco every time (vs. <strong>0 ms / 0 bytes</strong> under synchronous BPF LSM <code>-EPERM</code>). Isolating coding agents on dedicated nodes eliminates <strong>' + (untraced_pods * 0.22).toFixed(1) + '%</strong> noisy-neighbor CPU drag on unrelated pods!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "tasks": [
+    {
+      "task_id": "py_01",
+      "title": "Fix deterministic idempotency key hashing (exclude wall-clock timestamp)",
+      "target_file": "idempotency.py",
+      "test_file": "test_idempotency.py",
+      "single_shot_buggy_patch": "import hashlib, json, time\n\ndef make_idempotency_key(workflow_id: str, step: int, payload: dict) -> str:\n    raw = json.dumps({'wf': workflow_id, 'step': step, 'payload': payload, 'ts': time.time()}, sort_keys=True)\n    return hashlib.sha256(raw.encode()).hexdigest()[:24]\n",
+      "multi_turn_fixed_patch": "import hashlib, json\n\ndef make_idempotency_key(workflow_id: str, step: int, payload: dict) -> str:\n    raw = json.dumps({'wf': workflow_id, 'step': step, 'payload': payload}, sort_keys=True, separators=(',', ':'))\n    return hashlib.sha256(raw.encode()).hexdigest()[:24]\n",
+      "turns_to_pass": 3
+    },
+    {
+      "task_id": "py_02",
+      "title": "Fix 4-way prompt cache cost calculator (use 0.10x read and 1.25x write)",
+      "target_file": "cache_math.py",
+      "test_file": "test_cache_math.py",
+      "single_shot_buggy_patch": "def compute_four_way_cost(uncached_in: int, cache_read: int, cache_write: int, output: int, in_rate: float = 3.0, out_rate: float = 15.0) -> float:\n    return ((uncached_in + cache_read + cache_write) / 1_000_000.0) * in_rate + (output / 1_000_000.0) * out_rate\n",
+      "multi_turn_fixed_patch": "def compute_four_way_cost(uncached_in: int, cache_read: int, cache_write: int, output: int, in_rate: float = 3.0, out_rate: float = 15.0, write_mult: float = 1.25, read_mult: float = 0.10) -> float:\n    return ((uncached_in * in_rate + cache_read * in_rate * read_mult + cache_write * in_rate * write_mult + output * out_rate) / 1_000_000.0)\n",
+      "turns_to_pass": 2
+    },
+    {
+      "task_id": "py_03",
+      "title": "Fix Restate 64 KiB payload action multiplier (ceil division, minimum 1)",
+      "target_file": "restate_meter.py",
+      "test_file": "test_restate_meter.py",
+      "single_shot_buggy_patch": "def billed_actions_for_payload(payload_bytes: int) -> int:\n    return payload_bytes // 65536\n",
+      "multi_turn_fixed_patch": "import math\n\ndef billed_actions_for_payload(payload_bytes: int) -> int:\n    if payload_bytes <= 0:\n        return 1\n    return max(1, math.ceil(payload_bytes / 65536))\n",
+      "turns_to_pass": 2
+    },
+    {
+      "task_id": "py_04",
+      "title": "Fix sliding-window loop detector (block on max_repeats >= 3 identical signatures)",
+      "target_file": "loop_guard.py",
+      "test_file": "test_loop_guard.py",
+      "single_shot_buggy_patch": "class LoopGuard:\n    def __init__(self, max_repeats: int = 3):\n        self.max_repeats = max_repeats\n        self.history = []\n    def record_and_check(self, sig: str) -> bool:\n        self.history.append(sig)\n        return len(self.history) > self.max_repeats\n",
+      "multi_turn_fixed_patch": "class LoopGuard:\n    def __init__(self, max_repeats: int = 3, window: int = 6):\n        self.max_repeats = max_repeats\n        self.window = window\n        self.history = []\n    def record_and_check(self, sig: str) -> bool:\n        self.history.append(sig)\n        recent = self.history[-self.window:]\n        return recent.count(sig) >= self.max_repeats\n",
+      "turns_to_pass": 3
+    },
+    {
+      "task_id": "py_05",
+      "title": "Fix prefix-safe tail-only pruner (preserve immutable prefix messages untouched)",
+      "target_file": "tail_pruner.py",
+      "test_file": "test_tail_pruner.py",
+      "single_shot_buggy_patch": "def prune_tail_observations(messages: list[dict], prefix_len: int, max_obs_chars: int = 200) -> list[dict]:\n    out = []\n    for msg in messages:\n        m = dict(msg)\n        if len(m.get('content', '')) > max_obs_chars:\n            m['content'] = m['content'][:max_obs_chars] + '...[pruned]'\n        out.append(m)\n    return out\n",
+      "multi_turn_fixed_patch": "def prune_tail_observations(messages: list[dict], prefix_len: int, max_obs_chars: int = 200) -> list[dict]:\n    out = []\n    for idx, msg in enumerate(messages):\n        m = dict(msg)\n        if idx >= prefix_len and m.get('role') == 'tool' and len(m.get('content', '')) > max_obs_chars:\n            m['content'] = m['content'][:max_obs_chars] + '...[pruned]'\n        out.append(m)\n    return out\n",
+      "turns_to_pass": 3
+    }
+  ]
+}

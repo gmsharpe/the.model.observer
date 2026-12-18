@@ -3,6 +3,7 @@
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 
 - **Setup, Replay & `$0` Teardown Runbook**: [`poc/RUNNING.md`](./poc/RUNNING.md)
+- **Interactive Replay Notebook**: [`poc/explore.ipynb`](./poc/explore.ipynb) · [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/fastmcp-code-mode-token-cliff/poc/explore.ipynb)
 - **Interactive Study Deck**: [Live Hosted Lab](https://gmsharpe.github.io/the.model.observer/fastmcp-code-mode-token-cliff/) (or open [`docs/fastmcp-code-mode-token-cliff/index.html`](../../docs/fastmcp-code-mode-token-cliff/index.html) locally)
 - **PoC Source & Terraform**: [`./poc/`](./poc/)
 

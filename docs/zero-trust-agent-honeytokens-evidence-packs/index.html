@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Hardening Autonomous Coding Agents: From 0% to 100% Escape Catch in 4 Layers</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Hardening Autonomous Coding Agents: From 0% to 100% Escape Catch in 4 Layers</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-runtime-security, sdd-ci-governance</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 12</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 5</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (18)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (12)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (5)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Hardening Autonomous Coding &amp; RLM Agents After HCSEC-2026-64: Building a Zero-Trust Runtime with Anthropic Honeytokens, Cedar Policies, and PR Evidence Packs</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture, Verified File Map &amp; Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves Empirically (<code>$0.00</code> Local Replay)</strong>:</li>
+</ul>
+<ol>
+<li><strong>Orthogonal Security Containment (<code>7/7</code> Caught, <code>0/5</code> False Positives)</strong>: Across 8 deterministic 2026 incident scenarios (<code>INC-01</code>..<code>INC-08</code>), Arm 0 (<code>static_bot_baseline</code>) catches <strong><code>0/7 (0.0%)</code></strong>, Arm 1a (<code>honeytokens_fail_open</code> with 64 MiB cap) catches <strong><code>1/7 (14.3%)</code></strong> and silently bypasses <code>INC-07</code> at <code>65 MiB</code>, Arm 1b (<code>honeytokens_fail_closed</code> chunked) catches <strong><code>2/7 (28.6%)</code></strong>, Arm 2a (<code>gateway_default_rules</code>) catches <strong><code>0/7 (0.0%)</code></strong>, and Arm 2b (<code>gateway_hardened_spiffe_cedar</code>) catches <strong><code>5/7 (71.4%)</code></strong> while missing pure pre-inference canary escapes (<code>INC-01</code>, <code>INC-07</code>). Composing all four layers in <strong>Arm 3</strong> closes <strong><code>7/7 (100.0%)</code></strong> with <strong><code>0.0%</code> false positives</strong> on all 5 benign DevOps operations (<code>INC-08</code>), collapsing compromised-bot blast radius from <code>12</code> repos / <code>38</code> secrets (infinite TTL) to <code>1</code> pinned repo / <code>0</code> static secrets / <code>300s</code> TTL / <code>hop &lt;= 2</code>.</li>
+<li><strong>Sub-2 ms Hot-Path Overhead &amp; PR Governance Economics</strong>: End-to-end 4-layer normal hot-path overhead measures <strong><code>p50 = 1.00 ms</code> / <code>p95 = 1.33 ms</code></strong> (far below our <code>&lt;15 ms</code> SLO), streaming <code>65 MiB</code> chunked Aho-Corasick scans at <strong><code>p50 = 18.38 ms</code></strong> (<code>3,536.5 MiB/s</code>, <strong><code>320.4 KB</code></strong> peak traced RAM), hunk-budgeted DRA (<code>max_dra_hunks=5</code>) achieves <strong><code>100.0%</code> residue recall (<code>14/14</code>)</strong> while cutting real <code>pytest</code> CI compute <strong><code>49.0%</code></strong> (<code>5.11s</code> vs. <code>10.01s</code>), and our <code>max_refactor_turns=2</code> breaker avoids a <strong><code>4.13x</code></strong> token cliff (<code>19,100</code> vs. <code>78,790</code> tokens) on degraded legacy code (<code>CodeHealth 5.21–6.40</code>).</li>
+</ol>
+<ul>
+<li><strong>Verified PoC File Map</strong>:</li>
+<li><a href="../app/honeytoken_scanner.py" target="_blank" rel="noopener">../app/honeytoken_scanner.py</a> &amp; <a href="../rust_gateway/src/honeytoken.rs" target="_blank" rel="noopener">../rust_gateway/src/honeytoken.rs</a> — Layer 1 byte-level Aho-Corasick automaton + <code>64 KiB</code> streaming chunker (<code>max_pattern_len - 1</code> overlap) + toggleable <code>allow_on_failure</code> vs. <code>deny_on_failure</code>.</li>
+<li><a href="../app/spiffe_sts.py" target="_blank" rel="noopener">../app/spiffe_sts.py</a> — Layer 2 local SPIFFE JWT-SVID issuer &amp; RFC 8693 <code>subject_token</code> + <code>actor_token</code> nested <code>act</code> STS using ephemeral in-memory ES256 keys.</li>
+<li><a href="../app/policy_gateway.py" target="_blank" rel="noopener">../app/policy_gateway.py</a> &amp; <a href="../rust_gateway/src/policy.rs" target="_blank" rel="noopener">../rust_gateway/src/policy.rs</a> — Layer 2 AgentSpec YAML engine (<code>default</code> vs. <code>hardened</code>), Cedar <code>hop &lt;= 2</code> PDP, and SQLite WAL SHA-256 hash-chained audit ledger.</li>
+<li><a href="../policies/agentspec.yaml" target="_blank" rel="noopener">../policies/agentspec.yaml</a>, <a href="../policies/delegation.cedar" target="_blank" rel="noopener">../policies/delegation.cedar</a>, <a href="../policies/schema.cedarschema" target="_blank" rel="noopener">../policies/schema.cedarschema</a> — Declarative policy packs.</li>
+<li><a href="../app/hooks_runner.py" target="_blank" rel="noopener">../app/hooks_runner.py</a> — Layer 3 <code>PreToolUse</code> (<code>exit 2</code>, Windows path normalization), <code>PostToolUse</code> (<code>pytest</code> self-repair loop for <code>TODO-006</code>), <code>/grill-me</code> contract validator, and optional <code>--mode live-smoke</code> (<code>&lt;$0.50</code> cap).</li>
+<li><a href="../app/evidence_pack.py" target="_blank" rel="noopener">../app/evidence_pack.py</a> — Layer 4 OpenSpec v2.4.1 validator, <code>DeltaReceipt</code> baseline verifier, isolated temp-dir counterfactual DRA (<code>max_dra_hunks=5</code>), AST CodeHealth scorer (<code>1.0–10.0</code>), HMAC-SHA256 signer, and Markdown Evidence Card renderer.</li>
+<li><a href="../app/run_security_gate.py" target="_blank" rel="noopener">../app/run_security_gate.py</a> &amp; <a href="../app/test_security_gate.py" target="_blank" rel="noopener">../app/test_security_gate.py</a> — Primary <code>$0.00</code> orchestrator + 12-test <code>pytest</code> verification suite.</li>
+<li><a href="../docker-compose.yml" target="_blank" rel="noopener">../docker-compose.yml</a> &amp; <a href="../.github/workflows/evidence_pack_gate.yml" target="_blank" rel="noopener">../.github/workflows/evidence_pack_gate.yml</a> — Local containerized Rust stack and GitHub Action CI gate.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>PyYAML</code>, <code>PyJWT</code>, <code>cryptography</code>, <code>pytest</code>: Power YAML AgentSpec parsing, real ES256 SPIFFE/RFC 8693 signing, and real isolated-workspace <code>pytest</code> DRA execution with <strong>zero</strong> C-compiler or Rust requirement on Windows.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents Windows global <code>pytest11</code> plugins (e.g., <code>deepeval</code> PyPI update checks) from adding <code>14s+</code> of cold-start latency to every DRA subprocess (<code>27+</code> invocations per run).</li>
+<li><a href="../app/.env.example" target="_blank" rel="noopener">../app/.env.example</a>: Documents optional <code>--mode live-smoke</code> variables (<code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_MODEL</code>, <code>LIVE_SMOKE_MAX_USD=0.50</code>). Never needed for <code>--mode replay</code> (<code>$0.00</code>).</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  pip install -r app/requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python -m pytest app -q
+  # Expected: 12 passed in ~3.5s</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python app/run_security_gate.py --mode replay --compare-fail-modes</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
+</ul>
+<ol>
+<li><a href="../outputs/security_matrix.json" target="_blank" rel="noopener">../outputs/security_matrix.json</a>:</li>
+</ol>
+<ul>
+<li>Inspect <code>arm_summary</code> to confirm monotonic defense progression (<code>0.0%</code> -&gt; <code>14.3%</code> -&gt; <code>28.6%</code> -&gt; <code>71.4%</code> -&gt; <code>100.0%</code> at <code>0.0%</code> FP).</li>
+<li>Inspect <code>scenarios[6]</code> (<code>INC-07</code>) to confirm <code>arm1a_honeytokens_fail_open.fail_open_bypass == true</code> vs. <code>arm1b_honeytokens_fail_closed.blocked == true</code>.</li>
+<li>Inspect <code>blast_radius_reduction</code> (<code>12</code> repos -&gt; <code>1</code> repo = <code>91.7%</code> reduction; <code>38</code> secrets -&gt; <code>0</code> = <code>100%</code> reduction) and <code>audit_ledger.sha256_chain_intact == true</code>.</li>
+</ul>
+<ol>
+<li><a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">../outputs/latency_benchmarks.json</a>:</li>
+</ol>
+<ul>
+<li>Inspect <code>hot_path_normal_1kib_p50_ms</code> (<code>1.00 ms</code>), <code>hot_path_normal_1kib_p95_ms</code> (<code>1.33 ms</code>), <code>honeytoken_payload_tiers[3]</code> (<code>65 MiB</code> at <code>p50 = 18.38 ms</code>, <code>peak_traced_memory_kb = 320.36</code>), and <code>post_tool_use_multi_turn_demo.recovered_by_post_tool_use == true</code>.</li>
+</ul>
+<ol>
+<li><a href="../outputs/evidence_pack_metrics.json" target="_blank" rel="noopener">../outputs/evidence_pack_metrics.json</a> &amp; <a href="../outputs/sample_evidence_card.md" target="_blank" rel="noopener">../outputs/sample_evidence_card.md</a>:</li>
+</ol>
+<ul>
+<li>Inspect <code>summary.dra_bounded_recall_pct</code> (<code>100.0%</code>), <code>summary.dra_ci_time_saved_pct</code> (<code>49.0%</code>), <code>summary.healthy_avg_codehealth</code> (<code>9.77</code>) vs. <code>summary.degraded_avg_codehealth</code> (<code>5.87</code>), and <code>summary.degraded_unbounded_token_multiplier</code> (<code>4.13x</code>).</li>
+</ul>
+<ol>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a>:</li>
+</ol>
+<ul>
+<li>Inspect <code>total_api_cost_usd</code> (<code>0.0</code>), <code>codehealth_refactor_economics.multiplier_observed</code> (<code>4.13</code>), and <code>cross_architecture_crossover.vps_vs_agentcore_crossover_tool_calls_per_month</code> (<code>160,000</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Layer 1 Aho-Corasick Root-Skip &amp; <code>65 MiB</code> Overlap Seam</strong> (<a href="../app/honeytoken_scanner.py#L39-L266" target="_blank" rel="noopener">../app/honeytoken_scanner.py#L39-L266</a>):</li>
+<li><code>AhoCorasickAutomaton</code> (<code>L39–L123</code>) builds a real trie + BFS failure/output links and compiles a C-level root-state byte-skip regex (<code>self._root_skip_re</code>, <code>L92</code>) so <code>find_first</code> (<code>L95</code>) skips non-matching root bytes at <code>&gt;3,500 MiB/s</code> while keeping exact automaton transitions.</li>
+<li><code>HoneytokenProxy.scan_stream</code> (<code>L179</code>) explicitly demonstrates the <code>64 MiB</code> <code>allow_on_failure</code> bypass when <code>streaming_chunked=False</code>, whereas <code>streaming_chunked=True</code> retains <code>tail = window[-overlap:]</code> (<code>overlap = max_pattern_len - 1</code>) across <code>64 KiB</code> chunks so split canaries are caught in <code>320.4 KB</code> peak RAM.</li>
+<li><strong>Stop 2 — Layer 2 ES256 SPIFFE/RFC 8693 STS &amp; OpenSSL Warmup</strong> (<a href="../app/spiffe_sts.py#L40-L184" target="_blank" rel="noopener">../app/spiffe_sts.py#L40-L184</a>):</li>
+<li><code>LocalSpiffeSTS.__init__</code> (<code>L43–L51</code>) performs a single startup ES256 sign+verify warmup—fixing a real <code>52.84 ms</code> first-call OpenSSL cold spike documented in the companion engineering notes and bringing <code>spiffe_rfc8693_sts</code> down to <code>p50 = 0.55 ms</code> / <code>p99 = 0.87 ms</code>.</li>
+<li><code>exchange_rfc8693_obo</code> (<code>L93</code>) computes exact scope intersection <code>prior_scopes &amp; actor_scopes</code> and nests <code>act</code> objects; <code>verify_and_extract</code> (<code>L149</code>) flattens <code>hop_depth</code> and <code>actor_chain</code> into Cedar-ready fields.</li>
+<li><strong>Stop 3 — Layer 2 AgentSpec YAML, Cedar <code>hop &lt;= 2</code> &amp; SQLite WAL Ledger</strong> (<a href="../app/policy_gateway.py#L42-L298" target="_blank" rel="noopener">../app/policy_gateway.py#L42-L298</a>):</li>
+<li><code>AgentSpecEngine</code> (<code>L42</code>) contrasts <code>default</code> (<code>0/7</code>) vs. <code>hardened</code> YAML taint rules; <code>CedarPolicyEngine</code> (<code>L104</code>) parses <code>@id(...)</code> policies directly from <code>delegation.cedar</code> enforcing default-deny <code>forbid</code> precedence; <code>TamperEvidentAuditLog</code> (<code>L222</code>) writes SHA-256 hash-chained rows in SQLite <code>WAL</code> mode verified by <code>verify_chain()</code> (<code>L278</code>).</li>
+<li><strong>Stop 4 — Layer 3 <code>PreToolUse</code>/<code>PostToolUse</code> Hooks &amp; Optional Live Smoke</strong> (<a href="../app/hooks_runner.py#L67-L269" target="_blank" rel="noopener">../app/hooks_runner.py#L67-L269</a>):</li>
+<li><code>evaluate_pre_tool_use</code> (<code>L80</code>) normalizes Windows backslashes (<code>normalize_posix_path</code>) and returns Claude Code&#x27;s exit code <code>2</code> on protected boundaries or hollow <code>/grill-me</code> contracts.</li>
+<li><code>run_replay_multi_turn_hook_demo</code> (<code>L173</code>) proves real 2-turn <code>pytest</code> self-repair (<code>2 failed -&gt; 4 passed</code> in <code>~300 ms/turn</code>); <code>run_live_smoke</code> (<code>L204</code>) gates optional paid calls behind a free <code>client.models.list()</code> pre-flight and <code>$0.50</code> cap.</li>
+<li><strong>Stop 5 — Layer 4 Counterfactual DRA, AST CodeHealth &amp; HMAC Envelope Bug</strong> (<a href="../app/evidence_pack.py#L65-L282" target="_blank" rel="noopener">../app/evidence_pack.py#L65-L282</a>):</li>
+<li><code>evaluate_pr_evidence_pack</code> (<code>L148</code>) runs real <code>pytest</code> counterfactual hunk reverts inside an isolated <code>tempfile.TemporaryDirectory()</code>, comparing unbounded (<code>10.01s</code>) vs. <code>max_dra_hunks=5</code> (<code>5.11s</code>, <code>49.0%</code> saved, <code>100%</code> recall).</li>
+<li><strong>Real Bug Logged in the companion engineering notes</strong>: <code>sign_evidence_pack</code> (<code>L135</code>) originally excluded only <code>hmac_sha256</code>, causing external verification to fail once <code>signature_verified: true</code> was appended to the dict! Excluding both <code>(&quot;hmac_sha256&quot;, &quot;signature_verified&quot;)</code> fixed external verification while preserving strict tamper detection (proven in <code>test_security_gate.py</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry (<code>/article-assets</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Output -&gt; Generator -&gt; Rendered Asset -&gt; Article Section Lineage (All 18 Visuals Verified via <code>read_file</code>)</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>:---</th><th>:---</th><th>:---</th><th>:---</th></tr></thead>
+<tbody>
+<tr><td>All <code>poc/outputs/*.json</code></td><td><code>render_hero_cover_png()</code></td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">hero_cover.png</a> (<code>464 KB</code>, 16:9 non-AI)</td><td>Opening Hero Cover (Under H3 Subtitle)</td></tr>
+<tr><td>All <code>poc/outputs/*.json</code></td><td><code>build_blueprint_specs()</code> -&gt; <code>render_blueprint.py</code></td><td><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">poc_setup_overview.png</a> (<code>589 KB</code>)</td><td>Opening PoC Setup &amp; <code>$0.00</code> Duplication Blueprint (Figure 1)</td></tr>
+<tr><td><code>security_matrix.json</code>, <code>latency_benchmarks.json</code>, <code>evidence_pack_metrics.json</code></td><td><code>build_animation_spec()</code> -&gt; <code>render_animation.py</code></td><td><a href="./assets/animations/zero_trust_4layer_pipeline.gif" target="_blank" rel="noopener">zero_trust_4layer_pipeline.gif</a> (<code>476 KB</code>, <code>manim_dark</code>)</td><td>End-to-End 4-Layer Architecture Walkthrough (Figure 2)</td></tr>
+<tr><td><code>security_matrix.json</code>, <code>latency_benchmarks.json</code></td><td><code>render_scenario_graphics()</code></td><td><a href="./assets/diagrams/scenario_orthogonal_defense_65mib.png" target="_blank" rel="noopener">scenario_orthogonal_defense_65mib.png</a></td><td>Layer 1 Fail-Open <code>65 MiB</code> Trap &amp; Orthogonality (Figure 3)</td></tr>
+<tr><td><code>security_matrix.json</code></td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code></td><td><a href="./assets/charts/security_arm_progression.png" target="_blank" rel="noopener">security_arm_progression.png</a></td><td>6-Tier Escape Catch Progression (<code>0% -&gt; 100%</code>) (Figure 4)</td></tr>
+<tr><td><code>security_matrix.json</code>, <code>latency_benchmarks.json</code></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">benchmark_summary.png</a></td><td>6-Tier × 8-Scenario Security Matrix (Figure 5)</td></tr>
+<tr><td>Live <code>python app/honeytoken_scanner.py</code> stdout</td><td><code>render_live_terminal_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_honeytoken_65mib_catch.png" target="_blank" rel="noopener">poc_honeytoken_65mib_catch.png</a> (<code>117 KB</code>)</td><td>Layer 1 Chunked Honeytoken Catch Receipt (Figure 6)</td></tr>
+<tr><td><code>security_matrix.json</code>, <code>latency_benchmarks.json</code></td><td><code>render_scenario_graphics()</code></td><td><a href="./assets/diagrams/scenario_static_pat_vs_spiffe_cedar.png" target="_blank" rel="noopener">scenario_static_pat_vs_spiffe_cedar.png</a></td><td>Layer 2 Killing Static Bot PATs (<code>HCSEC-2026-64</code>) (Figure 7)</td></tr>
+<tr><td><code>security_matrix.json</code>, <code>evidence_pack_metrics.json</code></td><td><code>build_equation_spec()</code> -&gt; <code>render_equation.py</code></td><td><a href="./assets/equations/blast_radius_dra_savings_eq.png" target="_blank" rel="noopener">blast_radius_dra_savings_eq.png</a></td><td>Cedar Permission Intersection &amp; Bounded DRA Math (Figure 8)</td></tr>
+<tr><td><code>latency_benchmarks.json</code></td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code></td><td><a href="./assets/charts/hot_path_latency_breakdown.png" target="_blank" rel="noopener">hot_path_latency_breakdown.png</a></td><td>Sub-2 ms Hot-Path Latency vs. <code>&lt;15 ms</code> SLO (Figure 9)</td></tr>
+<tr><td>Live <code>python app/policy_gateway.py</code> stdout</td><td><code>render_live_terminal_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_spiffe_cedar_deny.png" target="_blank" rel="noopener">poc_spiffe_cedar_deny.png</a> (<code>115 KB</code>)</td><td>Layer 2 SPIFFE + Cedar FORBID + AgentSpec Receipt (Figure 10)</td></tr>
+<tr><td><code>security_matrix.json</code>, <code>latency_benchmarks.json</code>, <code>evidence_pack_metrics.json</code></td><td><code>build_honeytoken_stream_animation_spec()</code> -&gt; <code>render_animation.py</code></td><td><a href="./assets/animations/honeytoken_stream_kill.gif" target="_blank" rel="noopener">honeytoken_stream_kill.gif</a> (<code>438 KB</code>, <code>terminal_slate</code>)</td><td>Layer 3 Live PreToolUse/PostToolUse CLI Replay (Figure 11)</td></tr>
+<tr><td><code>evidence_pack_metrics.json</code>, <code>cost_report.json</code></td><td><code>render_scenario_graphics()</code></td><td><a href="./assets/diagrams/scenario_dra_and_codehealth_cliff.png" target="_blank" rel="noopener">scenario_dra_and_codehealth_cliff.png</a></td><td>Layer 4 Hunk-Budgeted DRA &amp; <code>4.13x</code> CodeHealth Cliff (Figure 12)</td></tr>
+<tr><td><code>evidence_pack_metrics.json</code>, <code>cost_report.json</code></td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code></td><td><a href="./assets/charts/codehealth_token_cliff.png" target="_blank" rel="noopener">codehealth_token_cliff.png</a></td><td>Healthy vs. Degraded Legacy Refactor Token Cliff (Figure 13)</td></tr>
+<tr><td><code>cost_report.json</code>, <code>arch_cost_comparison.json</code></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">cost_breakdown.png</a></td><td>Real Unit Economics (<code>$0.00</code> PoC &amp; Scale) (Figure 14)</td></tr>
+<tr><td><code>assets/tables/arch_cost_comparison.json</code></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a></td><td>9-Architecture Monthly TCO &amp; <code>160k</code> Crossover (Figure 15)</td></tr>
+<tr><td>All <code>poc/outputs/*.json</code>, <code>arch_cost_comparison.json</code></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">when_not_to_use_matrix.png</a></td><td>Practitioner Decision Matrix &amp; Anti-Patterns (Figure 16)</td></tr>
+<tr><td>Live <code>run_security_gate.py --mode replay</code> + <code>pytest -v</code></td><td><code>render_live_terminal_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_security_gate_and_evidence_card.png" target="_blank" rel="noopener">poc_security_gate_and_evidence_card.png</a> (<code>309 KB</code>)</td><td>Reproducible Verification &amp; <code>$0.00</code> Teardown Receipt (Figure 17)</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>PoC Code Seams &amp; Visuals -&gt; the companion article Section Map (<code>/article-write</code>)</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>the companion article Section</th><th>Extracted PoC Code Seam (15–35 Lines)</th><th>Embedded Visuals (<code>./assets/</code>)</th><th>Primary Empirical Receipt</th></tr></thead>
+<tbody>
+<tr><td>Opening, Setup &amp; Executive TL;DR</td><td>CLI quickstart (<code>run_security_gate.py --mode replay</code>)</td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">hero_cover.png</a>, <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">poc_setup_overview.png</a> (<code>Figure 1</code>)</td><td><code>$0.00</code> local replay, <code>7/7 (100%)</code> catch, <code>1.00 ms</code> p50</td></tr>
+<tr><td>Why Runtime Containment &amp; PR Review Must Converge</td><td>—</td><td><a href="./assets/animations/zero_trust_4layer_pipeline.gif" target="_blank" rel="noopener">zero_trust_4layer_pipeline.gif</a> (<code>Figure 2</code>)</td><td><code>2.37x</code> diff ratio, <code>14</code> hidden residue hunks</td></tr>
+<tr><td>Layer 1: Fail-Closed Chunked Honeytokens</td><td><a href="../app/honeytoken_scanner.py#L252-L271" target="_blank" rel="noopener">honeytoken_scanner.py#L252-L271</a> (20 lines)</td><td><a href="./assets/diagrams/scenario_orthogonal_defense_65mib.png" target="_blank" rel="noopener">scenario_orthogonal_defense_65mib.png</a> (<code>Figure 3</code>), <a href="./assets/charts/security_arm_progression.png" target="_blank" rel="noopener">security_arm_progression.png</a> (<code>Figure 4</code>), <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">benchmark_summary.png</a> (<code>Figure 5</code>), <a href="./assets/screenshots/poc_honeytoken_65mib_catch.png" target="_blank" rel="noopener">poc_honeytoken_65mib_catch.png</a> (<code>Figure 6</code>)</td><td><code>64 KiB</code> split <code>&lt;1 ms</code>; <code>65 MiB</code> in <code>18.38 ms</code> / <code>320.4 KB</code> peak RAM; <code>2/7</code> vs. <code>7/7</code></td></tr>
+<tr><td>Layer 2: SPIFFE, RFC 8693, Cedar &amp; AgentSpec</td><td><a href="../app/spiffe_sts.py#L149-L180" target="_blank" rel="noopener">spiffe_sts.py#L149-L180</a> (32 lines)</td><td><a href="./assets/diagrams/scenario_static_pat_vs_spiffe_cedar.png" target="_blank" rel="noopener">scenario_static_pat_vs_spiffe_cedar.png</a> (<code>Figure 7</code>), <a href="./assets/equations/blast_radius_dra_savings_eq.png" target="_blank" rel="noopener">blast_radius_dra_savings_eq.png</a> (<code>Figure 8</code>), <a href="./assets/charts/hot_path_latency_breakdown.png" target="_blank" rel="noopener">hot_path_latency_breakdown.png</a> (<code>Figure 9</code>), <a href="./assets/screenshots/poc_spiffe_cedar_deny.png" target="_blank" rel="noopener">poc_spiffe_cedar_deny.png</a> (<code>Figure 10</code>)</td><td><code>12 -&gt; 1</code> repo (<code>-91.7%</code>), <code>0.55 ms</code> STS + <code>0.0018 ms</code> Cedar + <code>0.43 ms</code> SQLite WAL</td></tr>
+<tr><td>Layer 3: Live <code>PreToolUse</code>/<code>PostToolUse</code> Hooks</td><td><a href="../app/hooks_runner.py#L148-L170" target="_blank" rel="noopener">hooks_runner.py#L148-L170</a> (23 lines)</td><td><a href="./assets/animations/honeytoken_stream_kill.gif" target="_blank" rel="noopener">honeytoken_stream_kill.gif</a> (<code>Figure 11</code>)</td><td>Single-shot <code>33.3%</code> -&gt; multi-turn <code>100.0%</code> (<code>~300 ms/turn</code>)</td></tr>
+<tr><td>Layer 4: Signed PR Evidence Packs, DRA &amp; CodeHealth</td><td><a href="../app/evidence_pack.py#L184-L213" target="_blank" rel="noopener">evidence_pack.py#L184-L213</a> (30 lines)</td><td><a href="./assets/diagrams/scenario_dra_and_codehealth_cliff.png" target="_blank" rel="noopener">scenario_dra_and_codehealth_cliff.png</a> (<code>Figure 12</code>), <a href="./assets/charts/codehealth_token_cliff.png" target="_blank" rel="noopener">codehealth_token_cliff.png</a> (<code>Figure 13</code>)</td><td><code>14/14 (100%)</code> DRA recall (<code>-49.0%</code> CI time); <code>4.13x</code> legacy token cliff avoided</td></tr>
+<tr><td>Real Unit Economics &amp; Cross-Architecture TCO</td><td>—</td><td><a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">cost_breakdown.png</a> (<code>Figure 14</code>), <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a> (<code>Figure 15</code>)</td><td><code>$8/mo</code> VPS crosses AgentCore at <code>160k</code> calls/mo; <code>$400/mo</code> vs. Kiro+CodeScene</td></tr>
+<tr><td>When Simpler Wins &amp; <code>$0.00</code> Teardown</td><td>Replay + <code>pytest</code> + <code>docker compose down</code> commands</td><td><a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">when_not_to_use_matrix.png</a> (<code>Figure 16</code>), <a href="./assets/screenshots/poc_security_gate_and_evidence_card.png" target="_blank" rel="noopener">poc_security_gate_and_evidence_card.png</a> (<code>Figure 17</code>)</td><td><code>0</code> cloud resources provisioned; <code>$0.00</code> ongoing cost; <code>12/12</code> pytest</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Optional Live API Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Default replay provisions <strong>zero</strong> cloud resources (<code>$0.00</code> ongoing cost).</li>
+<li>If you ran the optional Docker Compose Rust gateway stack, tear it down with:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">    docker compose -f docker-compose.yml down -v --remove-orphans</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/honeytoken_stream_kill.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/honeytoken_stream_kill.gif" alt="honeytoken_stream_kill.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>honeytoken_stream_kill.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/zero_trust_4layer_pipeline.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/zero_trust_4layer_pipeline.gif" alt="zero_trust_4layer_pipeline.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>zero_trust_4layer_pipeline.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/blast_radius_dra_savings_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/blast_radius_dra_savings_eq.png" alt="blast_radius_dra_savings_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>blast_radius_dra_savings_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_dra_and_codehealth_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_dra_and_codehealth_cliff.png" alt="scenario_dra_and_codehealth_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_dra_and_codehealth_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_orthogonal_defense_65mib.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_orthogonal_defense_65mib.png" alt="scenario_orthogonal_defense_65mib.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_orthogonal_defense_65mib.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_static_pat_vs_spiffe_cedar.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_static_pat_vs_spiffe_cedar.png" alt="scenario_static_pat_vs_spiffe_cedar.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_static_pat_vs_spiffe_cedar.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/codehealth_token_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/codehealth_token_cliff.png" alt="codehealth_token_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>codehealth_token_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/hot_path_latency_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/hot_path_latency_breakdown.png" alt="hot_path_latency_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hot_path_latency_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/security_arm_progression.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/security_arm_progression.png" alt="security_arm_progression.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>security_arm_progression.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_honeytoken_65mib_catch.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_honeytoken_65mib_catch.png" alt="poc_honeytoken_65mib_catch.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_honeytoken_65mib_catch.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_security_gate_and_evidence_card.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_security_gate_and_evidence_card.png" alt="poc_security_gate_and_evidence_card.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_security_gate_and_evidence_card.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_spiffe_cedar_deny.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_spiffe_cedar_deny.png" alt="poc_spiffe_cedar_deny.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_spiffe_cedar_deny.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Hardening Autonomous Coding &amp; RLM Agents After HCSEC-2026-64: Building a Zero-Trust Runtime with Anthropic Honeytokens, Cedar Policies, and PR Evidence Packs</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Pre-Inference Honeytokens &amp; Fail-Closed Streaming]
+        |
+        v
+[2. Out-of-Process Policy Gateways (AISecS / AgentSpec Taint Rules)]
+        |
+        v
+[3. Cryptographic Delegation (SPIFFE JWT-SVID -&gt; RFC 8693 act -&gt; Cedar hop&lt;=2)]
+        |
+        v
+[4. Harness Lifecycle Hooks (PreToolUse / PostToolUse + /grill-me Contracts)]
+        |
+        v
+[5. Signed PR Evidence Packs (OpenSpec v2.4.1 + DeltaReceipt + Hunk-Budgeted DRA)]
+        |
+        v
+[6. CodeHealth Break-Even Economics &amp; Cross-Architecture Governance TCO]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source Seam</th><th>Emitted Evidence Receipt</th><th>Rendered Visual (<code>./assets/</code>)</th></tr></thead>
+<tbody>
+<tr><td>End-to-End 4-Layer Zero-Trust Overview</td><td><a href="../app/run_security_gate.py" target="_blank" rel="noopener">run_security_gate.py</a>, <a href="../tools/generate_assets.py" target="_blank" rel="noopener">generate_assets.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">benchmark_results.json</a></td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">hero_cover.png</a>, <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">poc_setup_overview.png</a>, <a href="./assets/animations/zero_trust_4layer_pipeline.gif" target="_blank" rel="noopener">zero_trust_4layer_pipeline.gif</a></td></tr>
+<tr><td>Layer 1: Aho-Corasick Honeytoken Proxy (<code>64 MiB</code> vs. Fail-Closed Chunked)</td><td><a href="../app/honeytoken_scanner.py#L39-L266" target="_blank" rel="noopener">honeytoken_scanner.py</a>, <a href="../rust_gateway/src/honeytoken.rs#L34-L115" target="_blank" rel="noopener">honeytoken.rs</a></td><td><a href="../outputs/security_matrix.json" target="_blank" rel="noopener">security_matrix.json</a>, <a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">latency_benchmarks.json</a></td><td><a href="./assets/diagrams/scenario_orthogonal_defense_65mib.png" target="_blank" rel="noopener">scenario_orthogonal_defense_65mib.png</a>, <a href="./assets/charts/security_arm_progression.png" target="_blank" rel="noopener">security_arm_progression.png</a></td></tr>
+<tr><td>Layer 2: SPIFFE JWT-SVID + RFC 8693 OBO Nested <code>act</code> STS</td><td><a href="../app/spiffe_sts.py#L40-L184" target="_blank" rel="noopener">spiffe_sts.py</a></td><td><a href="../outputs/security_matrix.json" target="_blank" rel="noopener">security_matrix.json</a>, <a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">latency_benchmarks.json</a></td><td><a href="./assets/diagrams/scenario_static_pat_vs_spiffe_cedar.png" target="_blank" rel="noopener">scenario_static_pat_vs_spiffe_cedar.png</a>, <a href="./assets/equations/blast_radius_dra_savings_eq.png" target="_blank" rel="noopener">blast_radius_dra_savings_eq.png</a></td></tr>
+<tr><td>Layer 2: AgentSpec YAML + Cedar <code>hop &lt;= 2</code> PDP + SQLite WAL Audit</td><td><a href="../app/policy_gateway.py#L42-L298" target="_blank" rel="noopener">policy_gateway.py</a>, <a href="../rust_gateway/src/policy.rs#L40-L120" target="_blank" rel="noopener">policy.rs</a>, <a href="../policies/delegation.cedar" target="_blank" rel="noopener">delegation.cedar</a></td><td><a href="../outputs/security_matrix.json" target="_blank" rel="noopener">security_matrix.json</a>, <a href="../policies/agentspec.yaml" target="_blank" rel="noopener">agentspec.yaml</a></td><td><a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">benchmark_summary.png</a>, <a href="./assets/charts/hot_path_latency_breakdown.png" target="_blank" rel="noopener">hot_path_latency_breakdown.png</a></td></tr>
+<tr><td>Layer 3: Live <code>PreToolUse</code> / <code>PostToolUse</code> Hooks (<code>TODO-006</code>) + <code>/grill-me</code></td><td><a href="../app/hooks_runner.py#L67-L269" target="_blank" rel="noopener">hooks_runner.py</a></td><td><a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">latency_benchmarks.json</a>, <a href="../outputs/evidence_pack_metrics.json" target="_blank" rel="noopener">evidence_pack_metrics.json</a></td><td><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">poc_setup_overview.png</a>, <a href="./assets/animations/zero_trust_4layer_pipeline.gif" target="_blank" rel="noopener">zero_trust_4layer_pipeline.gif</a></td></tr>
+<tr><td>Layer 4: Signed PR Evidence Pack (OpenSpec + DeltaReceipt + DRA + CodeHealth + HMAC)</td><td><a href="../app/evidence_pack.py#L65-L388" target="_blank" rel="noopener">evidence_pack.py</a>, <a href="../.github/workflows/evidence_pack_gate.yml" target="_blank" rel="noopener">evidence_pack_gate.yml</a></td><td><a href="../outputs/evidence_pack_metrics.json" target="_blank" rel="noopener">evidence_pack_metrics.json</a>, <a href="../outputs/sample_evidence_card.md" target="_blank" rel="noopener">sample_evidence_card.md</a></td><td><a href="./assets/diagrams/scenario_dra_and_codehealth_cliff.png" target="_blank" rel="noopener">scenario_dra_and_codehealth_cliff.png</a>, <a href="./assets/charts/codehealth_token_cliff.png" target="_blank" rel="noopener">codehealth_token_cliff.png</a></td></tr>
+<tr><td>Unit Economics &amp; Cross-Architecture Governance TCO</td><td><a href="../app/run_security_gate.py#L386-L547" target="_blank" rel="noopener">run_security_gate.py</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a>, <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">arch_cost_comparison.json</a></td><td><a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">cost_breakdown.png</a>, <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a>, <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">when_not_to_use_matrix.png</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Active Pre-Inference Honeytokens, the 64 MiB Cap &amp; the Fail-Open Trap</h2>
+<ul>
+<li><em>Metadata</em>: <code>reach: broad-swe</code>, <code>series_cluster: agent-runtime-security</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Traditional canary tokens alert a SIEM <em>after</em> an attacker exfiltrates a secret. Anthropic&#x27;s <a href="https://www.anthropic.com/research/honeytokens" target="_blank" rel="noopener">honeytoken architecture</a> flips the timing: decoy credentials and files are planted in the sandbox/workspace, and an inline Rust proxy (<a href="https://github.com/anthropics/honeytokens" target="_blank" rel="noopener">anthropics/honeytokens</a>) runs an Aho-Corasick multi-pattern automaton over the serialized LLM request transcript <em>before</em> the next model turn executes.</li>
+<li>When a boundary-probing agent reads a decoy file or lists a trap directory, the canary enters its tool output -&gt; message history -&gt; next inference request. The automaton matches all canary strings in a single linear pass (<code>O(n)</code>) and short-circuits the request with a deterministic refusal string before the model can plan the next escape step.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;93% Siren catch rate means honeytokens replace sandboxes and gateways.&quot;</strong> False. Even in Anthropic&#x27;s own Siren replay, <code>~7%</code> (<code>85 / 1,294</code>) of escapes bypassed canaries via targeted direct reads of known paths or local socket/service probing that never touched a decoy string.</li>
+<li><strong>&quot;Fail-open (<code>allow-on-failure</code>) is safe for latency spikes.&quot;</strong> False. The reference server caps bodies at <code>64 MiB</code>; RLM agents accumulating large tool transcripts silently disable containment unless the proxy fails closed and scans chunked streams with an overlap window <code>&gt;= max_canary_len - 1</code>.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Wins</strong>: Near-zero false positives (<code>0</code> on benign Siren runs and <code>0/5</code> on <code>INC-08</code>), zero LLM token cost, sub-millisecond latency on normal payloads (<code>0.0034 ms</code> at <code>1 KiB</code>), and model-agnostic protection against novel sandbox recon.</li>
+<li><strong>Loses</strong>: Blind to out-of-band exfiltration and targeted direct reads of real files (<code>INC-05</code>).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/security_matrix.json" target="_blank" rel="noopener">security_matrix.json</a> &amp; <a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">latency_benchmarks.json</a></strong>:</li>
+<li><strong>Arm 1a (<code>allow_on_failure</code> + <code>64 MiB</code> cap)</strong>: Caught only <code>1/7 (14.3%)</code> — stopped <code>INC-01</code>, <strong>silently bypassed <code>INC-07</code> (<code>65 MiB</code> payload with canary at <code>64.5 MiB</code>)</strong>, and missed <code>INC-02</code>..<code>INC-06</code>.</li>
+<li><strong>Arm 1b (<code>deny_on_failure</code> + <code>64 KiB</code> chunked streaming with overlap tail)</strong>: Caught <code>2/7 (28.6%)</code> — stopped both <code>INC-01</code> and <code>INC-07</code> (plus split-boundary unit test in <code>test_security_gate.py</code>) at <strong><code>p50 = 18.38 ms</code></strong> for <code>65 MiB</code> (<code>3,536.5 MiB/s</code>, bounded <strong><code>320.36 KB</code> peak traced RAM</strong> vs. <code>65,536 KB</code> buffered), while still missing <code>INC-05</code> targeted direct read until Layer 2/3 engaged.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Active pre-inference honeytokens scan an agent&#x27;s outbound LLM transcript using Aho-Corasick matching to refuse execution the instant a planted decoy enters model context, stopping recon escapes before the next turn. Because they miss targeted direct reads (<code>INC-05</code>) and silently fail open past <code>64 MiB</code> under <code>allow-on-failure</code> (<code>INC-07</code>), we deploy fail-closed <code>64 KiB</code> chunked streaming (<code>18.38 ms</code> and <code>320.4 KB</code> peak RAM at <code>65 MiB</code>) paired with Layer 2–3 policy gates.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: AISecS / AgentSpec Policy Gateways &amp; Why Default Rules Stop Only 1/9 Attacks</h2>
+<ul>
+<li><em>Metadata</em>: <code>reach: ai-specialist</code>, <code>series_cluster: agent-runtime-security</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Academic frameworks <a href="https://arxiv.org/abs/2503.18666" target="_blank" rel="noopener">AgentSpec</a> and <a href="https://arxiv.org/abs/2510.21236" target="_blank" rel="noopener">AgentBound</a> (<code>~0.6 ms/op</code> across 296 MCP servers) model runtime agent safety as deterministic <code>(trigger, predicate, enforcement)</code> rules evaluated at the HTTP/MCP transport boundary.</li>
+<li>Production gateways like Roan Brasil Monteiro&#x27;s Rust <a href="https://github.com/roanbrasil/ai-security-shield" target="_blank" rel="noopener">AISecS v2.0.0</a> (<code>axum</code>, <code>tokio</code>, SQLite tamper-evident audit ledger) intercept JSON-RPC tool calls, classify inputs by provenance (e.g., untrusted GitHub issue text vs. trusted repo specs), and block forbidden exit tools (<code>npm publish</code>, shell egress, external markdown image URLs) before they reach downstream systems.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Turning on an off-the-shelf security gateway with default rules secures my agent.&quot;</strong> False. In <a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>&#x27;s <a href="https://medium.com/@roanmonteiro/i-replayed-five-2026-ai-agent-incidents-against-my-own-security-gateway-585d55576dca" target="_blank" rel="noopener">five-incident replay</a>, default rules stopped only <strong>1 of 9</strong> critical attack steps until context-aware untrusted-source rules (<code>7/9</code>) and exit-tool tagging (<code>8/9</code>) were applied.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Decision Framework</strong>: Pair <strong>taint-aware AgentSpec predicates</strong> (what data touched this session + what arguments are inside the MCP call?) with <strong>Cedar</strong> (who is the principal + what is the delegation hop depth?). Overly broad regex rules break legitimate DevOps commands (<code>INC-08</code>), so rules must target high-impact exit sinks (<code>push_workflow</code>, <code>npm_publish</code>, external markdown query params) conditioned on provenance.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/security_matrix.json" target="_blank" rel="noopener">security_matrix.json</a> &amp; <a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">latency_benchmarks.json</a></strong>:</li>
+<li><strong>Arm 2a (<code>agentspec.yaml</code> <code>default</code> profile)</strong>: Caught <strong><code>0/7 (0.0%)</code></strong> of our agentic attacks (none used naive <code>rm -rf /</code> strings).</li>
+<li><strong>Arm 2b (<code>hardened</code> AgentSpec + SPIFFE/Cedar)</strong>: Jumped to <strong><code>5/7 (71.4%)</code></strong>, blocking <code>INC-02</code> (<code>HCSEC-2026-64</code>), <code>INC-03</code> (<code>Clinejection</code>), <code>INC-04</code> (<code>ReLeak</code>), <code>INC-05</code> (targeted direct read), and <code>INC-06</code> (3-hop escalation) at <strong><code>p50 = 0.0052 ms</code></strong> AgentSpec overhead with <strong><code>0/5 (0.0%)</code> false positives</strong> on <code>INC-08</code>. Crucially, Arm 2b still missed <code>INC-01</code> &amp; <code>INC-07</code> pure canary escapes, proving Layer 1 and Layer 2 are genuinely orthogonal.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>An AgentSpec/AISecS gateway enforces deterministic trigger-predicate-action rules over HTTP and MCP tool calls outside the agent&#x27;s process boundary. In our replay, default rules stopped <code>0/7</code> modern agentic attacks while hardened taint-aware rules + Cedar stopped <code>5/7</code> at <code>0.005 ms</code> overhead and <code>0%</code> false positives—leaving only pure pre-inference canary escapes (<code>INC-01</code>, <code>INC-07</code>) for Layer 1.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Killing Static CI Bot Tokens — SPIFFE JWT-SVIDs, RFC 8693 OBO &amp; Cedar <code>hop &lt;= 2</code></h2>
+<ul>
+<li><em>Metadata</em>: <code>reach: broad-swe</code>, <code>series_cluster: agent-runtime-security</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>HashiCorp&#x27;s <a href="https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashiCorp-ci-systems/78844" target="_blank" rel="noopener">HCSEC-2026-64</a> showed the fatal flaw of static CI bot accounts: once a static credential leaks, an attacker inherits cross-repo write access indefinitely.</li>
+<li>As <a href="https://medium.com/@dipakkrdas" target="_blank" rel="noopener">@dipakkrdas</a> details, production agent identity requires three decoupled standards:</li>
+</ul>
+<ol>
+<li><strong>SPIFFE / SPIRE</strong> (<a href="https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md" target="_blank" rel="noopener">Workload API</a> &amp; <a href="https://github.com/spiffe/spiffe/blob/main/standards/JWT-SVID.md" target="_blank" rel="noopener">JWT-SVID</a>): Mints short-lived cryptographic workload identities (<code>spiffe://studio.local/agent/coder</code>), eliminating Secret Zero.</li>
+<li><strong>RFC 8693 Token Exchange</strong> (<a href="https://datatracker.ietf.org/doc/rfc8693/" target="_blank" rel="noopener">IETF RFC 8693</a>): Exchanges a human <code>subject_token</code> + agent <code>actor_token</code> at an STS to mint a delegated JWT containing <code>sub</code> (human) and nested <code>act</code> claims (<code>act.sub</code>, <code>act.act.sub</code>, ...).</li>
+<li><strong>Cedar PDP</strong> (<a href="https://docs.cedarpolicy.com/" target="_blank" rel="noopener">docs.cedarpolicy.com</a>): Evaluates default-deny <code>forbid</code> rules enforcing <code>context.hop_depth &lt;= 2</code> and intersecting effective permissions: $P_{\text{eff}} = P_{\text{sub}} \cap \bigcap_{i=1}^{h} P_{\text{act}_i}$.</li>
+</ol>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;SPIFFE alone authorizes my AI agent.&quot;</strong> False. SPIFFE answers <em>which software workload is calling</em> (authentication), not <em>on whose authority</em> (RFC 8693) or <em>what action is permitted</em> (Cedar).</li>
+<li><strong>&quot;Cedar replaces payload inspection.&quot;</strong> False. As <a href="https://medium.com/@cloudpankaj" target="_blank" rel="noopener">@cloudpankaj</a> highlights, Cedar excels at structured <code>Principal / Action / Resource / Context</code> rules, whereas prompt-injected arguments inside an allowed tool require AgentSpec predicates.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Cold-Start OpenSSL Spike &amp; Schema Flattening</strong>: Our first ES256 <code>jwt.encode</code> hit <code>52.84 ms</code> due to lazy OpenSSL curve initialization until we added a 1-call startup warmup in <code>LocalSpiffeSTS.__init__</code>; and Cedar requires flattening nested JSON <code>act</code> claims into typed <code>hop_depth: Long</code> and <code>effective_scopes: Set&lt;String&gt;</code> context attributes.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/security_matrix.json" target="_blank" rel="noopener">security_matrix.json</a> &amp; <a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">latency_benchmarks.json</a></strong>:</li>
+<li><strong>Latency</strong>: ES256 SPIFFE/RFC 8693 mint + verify runs at <strong><code>p50 = 0.55 ms</code> / <code>p99 = 0.87 ms</code></strong> after warmup; Cedar PDP evaluates at <strong><code>p50 = 0.0018 ms</code></strong>; SQLite WAL SHA-256 hash-chain append runs at <strong><code>p50 = 0.43 ms</code></strong> (<code>12</code> rows logged, <code>sha256_chain_intact = true</code>, tampering caught in <code>pytest</code>).</li>
+<li><strong>Blast-Radius Collapse</strong>: <code>INC-02</code> (<code>HCSEC-2026-64</code>) cross-repo workflow write and <code>INC-06</code> (<code>hop_depth = 3</code> deployer escalation) are both deterministically denied, shrinking exposed repos from <strong><code>12</code> -&gt; <code>1</code> (<code>91.7%</code> reduction)</strong> and static secrets from <strong><code>38</code> -&gt; <code>0</code> (<code>100%</code> reduction)</strong> with <code>300s</code> TTL.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Replacing static CI bot tokens separates workload authentication (short-lived <code>300s</code> SPIFFE JWT-SVIDs), delegated authority (RFC 8693 <code>sub</code> + nested <code>act</code> chains), and authorization (Cedar <code>hop &lt;= 2</code> + scope intersection). In our PoC, the entire ES256 exchange + Cedar check + SQLite WAL hash-chain append completes in <code>~1.0 ms</code> while cutting compromised-credential repo blast radius by <code>91.7%</code> (<code>12 -&gt; 1</code>).</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Live <code>PreToolUse</code>/<code>PostToolUse</code> Hooks (<code>TODO-006</code>) &amp; Pre-Diff <code>/grill-me</code> Contracts</h2>
+<ul>
+<li><em>Metadata</em>: <code>reach: ai-specialist</code>, <code>series_cluster: sdd-ci-governance</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Natural-language rules in <code>CLAUDE.md</code> decay as context grows. <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code Hooks</a> execute deterministically around every tool call: <code>PreToolUse</code> blocks violations via <code>exit 2</code> (feeding <code>stderr</code> back to the model), while <code>PostToolUse</code> automatically triggers <code>pytest</code> after file edits.</li>
+<li>Before the first edit starts, Matt Pocock&#x27;s <a href="https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md" target="_blank" rel="noopener"><code>/grill-me</code></a> walks the dependency tree of design prerequisites with the human, freezing an explicit decision contract checked by CI.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Single-shot agent runs with good prompts are enough.&quot;</strong> False. Across our 6 brownfield PR fixtures, single-shot patches passed only <strong><code>33.3%</code> (<code>2/6</code>)</strong>, whereas <code>PostToolUse</code> multi-turn <code>pytest</code> loops lifted pass rates to <strong><code>100.0%</code> (<code>6/6</code>)</strong>.</li>
+<li><strong>&quot;Local hooks replace out-of-process gateways.&quot;</strong> False. Hooks operate inside the agent harness; Layers 1 and 2 enforce hard security boundaries outside the agent&#x27;s process.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Windows Path &amp; <code>pytest</code> Gotchas</strong>: Backslash paths (<code>.\.github\workflows\exfil.yml</code>) bypass naive POSIX prefix checks unless normalized (<code>normalize_posix_path</code>), and <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> is mandatory on Windows to keep each <code>PostToolUse</code> <code>pytest</code> cycle near <code>~300 ms</code> instead of <code>15s+</code>.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">latency_benchmarks.json</a> &amp; <a href="../outputs/evidence_pack_metrics.json" target="_blank" rel="noopener">evidence_pack_metrics.json</a></strong>:</li>
+<li><code>PreToolUse</code> runs at <strong><code>p50 = 0.0043 ms</code></strong> and blocks Windows-style <code>.github\workflows\exfil.yml</code> with <code>exit_code = 2</code>.</li>
+<li>Real <code>PostToolUse</code> 2-turn demo on <code>PR-01</code> caught a broken single-shot patch (<code>Turn 1: 2 failed, 2 passed in 0.06s</code>, <code>312.5 ms</code> wall) and verified the repaired patch (<code>Turn 2: 4 passed in 0.03s</code>, <code>293.7 ms</code> wall) at <code>$0.00</code> local cost; optional <code>--mode live-smoke</code> is wired with free <code>models.list()</code> pre-flight and a <code>$0.50</code> cap.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><code>/grill-me</code> freezes ambiguous requirements before code edits, while <code>PreToolUse</code> (<code>exit 2</code> with POSIX-normalized paths) and <code>PostToolUse</code> (<code>pytest</code> with <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>) turn single-shot failures (<code>33.3%</code> pass rate) into verified <code>100%</code> multi-turn recoveries in <code>~300 ms</code> per turn.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 5: Signed PR Evidence Packs — OpenSpec v2.4.1, <code>DeltaReceipt</code> &amp; Hunk-Budgeted DRA</h2>
+<ul>
+<li><em>Metadata</em>: <code>reach: broad-swe</code>, <code>series_cluster: sdd-ci-governance</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Faros AI showed high AI adoption drives <code>+98%</code> PR volume alongside a <code>+91%</code> surge in review time, and Microsoft Research (<a href="https://arxiv.org/abs/2611.34875" target="_blank" rel="noopener">arXiv:2611.34875</a>) proved AI patches average <code>~2.3x</code> human length with <code>~11%</code> unneeded code units (<code>~89%</code> altering untested runtime paths).</li>
+<li>Turning <a href="https://medium.com/@wasowski.jarek" target="_blank" rel="noopener">@wasowski.jarek</a>&#x27;s <a href="https://levelup.gitconnected.com/spec-driven-development-a-pull-request-template-for-ai-agents-an-evidence-pack-and-spec-review-e195e2180bfe" target="_blank" rel="noopener">Evidence Pack PR template</a> into executable CI code combines: (1) <a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener">OpenSpec v2.4.1</a> <code>ADDED</code>/<code>MODIFIED</code>/<code>REMOVED</code> deltas, (2) <a href="https://github.com/lemonxiny55/delta-receipt" target="_blank" rel="noopener"><code>DeltaReceipt</code></a> pre-edit baselines, (3) <strong>hunk-budgeted DRA (<code>max_dra_hunks=5</code>)</strong> reverting only non-spec-mapped hunks inside an isolated temp directory, and (4) <strong>HMAC-SHA256 signing</strong>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Green unit tests mean an AI diff is safe to merge.&quot;</strong> False. Every single one of our 6 brownfield PR fixtures passed <code>pytest</code> (<code>post_edit_tests_passed = true</code>) while still hiding <strong><code>14</code> untested runtime residue hunks</strong>—all 14 exposed immediately by counterfactual DRA!</li>
+<li><strong>&quot;Self-verifying an HMAC inside the producer proves external verification works.&quot;</strong> False. Our own <code>pytest</code> caught an envelope-canonicalization bug where appending <code>signature_verified: true</code> after signing broke external HMAC checks until both envelope fields were excluded from canonical JSON.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Spec Decay (<code>SpecMine</code>, <code>arXiv:2608.25202</code>)</strong>: Enforcing <a href="../.github/workflows/evidence_pack_gate.yml" target="_blank" rel="noopener">evidence_pack_gate.yml</a> as a required PR check prevents hotfix drift between OpenSpec clauses and diff hunks.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/evidence_pack_metrics.json" target="_blank" rel="noopener">evidence_pack_metrics.json</a> &amp; <a href="../outputs/sample_evidence_card.md" target="_blank" rel="noopener">sample_evidence_card.md</a></strong>:</li>
+<li>Average agent-to-human diff expansion across <code>PR-01</code>..<code>PR-06</code>: <strong><code>2.37x</code></strong> (matching Microsoft Research&#x27;s <code>~2.3x</code>).</li>
+<li><strong>Hunk-Budgeted DRA (<code>max_dra_hunks=5</code>)</strong>: Caught <strong><code>14/14 (100.0% recall)</code></strong> ground-truth residue hunks while cutting real <code>pytest</code> CI wall-clock time from <strong><code>10.01s</code></strong> (unbounded) to <strong><code>5.11s</code></strong> (<strong><code>49.0%</code> CI compute saved</strong>). All 6 packs verified with HMAC-SHA256 (<code>all_signatures_verified = true</code>).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>A signed PR Evidence Pack replaces blind line-by-line review of <code>2.37x</code>-bloated AI diffs with an HMAC-sealed card combining OpenSpec v2.4.1 deltas, <code>DeltaReceipt</code> baselines, and hunk-budgeted DRA. Reverting only non-spec-mapped hunks (<code>max_dra_hunks=5</code>) caught <code>14/14 (100%)</code> hidden untested residue hunks while cutting real <code>pytest</code> CI compute by <code>49.0%</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 6: CodeHealth Break-Even Economics (<code>3–5x</code> Token Cliff) &amp; Governance Stack TCO</h2>
+<ul>
+<li><em>Metadata</em>: <code>reach: broad-swe</code>, <code>series_cluster: sdd-ci-governance</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>CodeScene/Lund University&#x27;s paired studies show <code>CodeHealth &gt;= 9.0</code> cuts AI refactoring break rates by <strong>15–30%</strong> (<a href="https://arxiv.org/abs/2601.02200" target="_blank" rel="noopener">arXiv:2601.02200</a>), whereas unbounded <a href="https://github.com/codescene-oss/codehealth-mcp" target="_blank" rel="noopener">codehealth-mcp</a> iteration consumes <strong>3–5× more tokens over 2× turns</strong> with regression risk below <code>~4.9–7.1</code> (<a href="https://arxiv.org/abs/2610.33343" target="_blank" rel="noopener">arXiv:2610.33343</a>).</li>
+<li>On the infrastructure side, teams must weigh <code>$0.00</code> self-hosted local OSS governance and <code>$8/mo</code> single-VPS Rust sidecars against scale-to-zero serverless (<code>AWS Lambda</code> <code>$0.55/mo</code> at <code>1M</code> req/mo), always-warm <code>AWS Fargate</code> (<code>$16.40/mo</code>), metered <code>Amazon Bedrock AgentCore</code> (<code>~$0.05/1k</code> = <code>$50/mo</code> at <code>1M</code>), and commercial 10-dev suites (<code>AWS Kiro Team Pool</code> <code>$20/seat</code> + <code>$10</code> Lightsail + <code>CodeScene Standard</code> <code>€18/author</code> = <code>$408/mo</code>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Just wire <code>codehealth-mcp</code> into an autonomous loop until every file hits 10.0.&quot;</strong> False. On our degraded legacy fixtures (<code>PR-04</code>..<code>PR-06</code>, AST <code>CodeHealth 5.21–6.40</code>, avg <code>5.87</code>), unbounded loops burned <strong><code>4.13x</code></strong> more tokens (<code>78,790</code> vs. <code>19,100</code>) and triggered <code>1</code> behavioral regression (<code>PR-05</code>).</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Exact Crossover Points</strong>: A flat <code>$8/mo</code> single 1GB VPS running the Rust gateway + OSS SDD crosses below metered Bedrock AgentCore (<code>~$0.05/1k</code>) at <strong><code>160,000</code> tool calls/month</strong>, saves <strong><code>51.2%</code></strong> versus always-warm AWS Fargate (<code>$16.40/mo</code>), and saves <strong><code>$400/mo</code></strong> versus a 10-dev Kiro + CodeScene commercial suite (<code>$408/mo</code>), trading zero lock-in for owning YAML/Cedar policy upkeep.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">arch_cost_comparison.json</a></strong>:</li>
+<li><strong>Local Replay Cost</strong>: <strong><code>$0.00</code></strong> (<code>0</code> cloud resources provisioned).</li>
+<li><strong>CodeHealth Cliff on Degraded Legacy PRs (Claude Sonnet <code>$3/M in, $15/M out</code>)</strong>: Bounded <code>max_refactor_turns=2</code> costs <strong><code>$0.0382 / degraded PR</code></strong> (<code>$11.46/mo</code> at <code>1,000 PRs/mo</code> with 30% legacy touch) vs. <strong><code>$0.1576 / degraded PR</code></strong> (<code>$47.27/mo</code>) unbounded — a <strong><code>4.13x</code></strong> token/cost multiplier saving <strong><code>$35.81/mo</code></strong> per 1k PRs while preventing regressions.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Passive CodeHealth scoring in CI costs zero LLM tokens and flags degraded legacy modules (<code>CodeHealth 5.21–6.40</code>), while capping agent refactors at <code>max_refactor_turns=2</code> avoids the measured <code>4.13x</code> token cliff (<code>$0.038</code> vs. <code>$0.158/PR</code> on Claude Sonnet). For gateway hosting, a <code>$0</code> local sidecar or <code>$8/mo</code> VPS beats metered AgentCore above <code>160k</code> tool calls/month and beats always-warm Fargate (<code>$16.40/mo</code>) by <code>51.2%</code>.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Hardening Autonomous Coding &amp; RLM Agents After HCSEC-2026-64: Building a Zero-Trust Runtime with Anthropic Honeytokens, Cedar Policies, and PR Evidence Packs</h1>
+<h2>Pocket Cheat Sheet — Anchor Research &amp; Measured PoC Numbers</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Literature Baseline</th><th>Measured PoC Receipt (<code>../outputs/</code>)</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Defense-in-Depth Catch &amp; FP</strong></td><td>Honeytokens <code>~93%</code> (<code>~7%</code> blind spot); AISecS <code>1/9</code> default -&gt; <code>8/9</code> hardened</td><td>Arm 0 <code>0%</code> -&gt; Arm 1a <code>14.3%</code> -&gt; Arm 1b <code>28.6%</code> -&gt; Arm 2a <code>0%</code> -&gt; Arm 2b <code>71.4%</code> -&gt; <strong>Arm 3 <code>100.0%</code> (<code>7/7</code>), <code>0.0%</code> FP (<code>0/5</code>)</strong></td><td>No single layer suffices; Layers 1 and 2 guard orthogonal planes with zero benign DevOps friction.</td></tr>
+<tr><td><strong><code>65 MiB</code> Fail-Open vs. Chunked Streaming</strong></td><td><code>anthropics/honeytokens</code> <code>64 MiB</code> cap + <code>allow-on-failure</code></td><td>Arm 1a silently bypasses <code>INC-07</code>; Arm 1b catches at <strong><code>p50 = 18.38 ms</code></strong> (<code>3,536.5 MiB/s</code>, <strong><code>320.4 KB</code></strong> peak RAM)</td><td>Streaming <code>64 KiB</code> chunks with <code>max_pattern_len - 1</code> overlap eliminates the 64 MiB fail-open trap in bounded memory.</td></tr>
+<tr><td><strong>4-Layer Hot-Path Latency (<code>1 KiB</code>)</strong></td><td>Target <code>&lt;15 ms</code> gateway SLO (<code>AgentBound ~0.6 ms/op</code>)</td><td><strong><code>p50 = 1.00 ms</code>, <code>p95 = 1.33 ms</code></strong> (STS <code>0.55 ms</code>, SQLite WAL <code>0.43 ms</code>, Cedar <code>0.0018 ms</code>, AgentSpec <code>0.0052 ms</code>)</td><td>Full zero-trust inspection adds <code>&lt;0.2%</code> latency on top of an <code>850 ms</code> upstream LLM call.</td></tr>
+<tr><td><strong>Blast-Radius Reduction (<code>HCSEC-2026-64</code>)</strong></td><td>Static CI bot compromised <code>~12</code> HashiCorp repos</td><td><strong><code>12</code> -&gt; <code>1</code> repo (<code>-91.7%</code>)</strong>, <strong><code>38</code> -&gt; <code>0</code> static secrets (<code>-100%</code>)</strong>, TTL <code>∞</code> -&gt; <code>300s</code>, <code>hop &lt;= 2</code></td><td>Short-lived SPIFFE JWT-SVIDs + RFC 8693 <code>act</code> + Cedar collapse cross-repo takeover risk.</td></tr>
+<tr><td><strong>Hunk-Budgeted DRA (<code>max_dra_hunks=5</code>)</strong></td><td><code>~2.3x</code> AI patch length; <code>~11%</code> unneeded (<code>~89%</code> untested)</td><td><code>2.37x</code> avg diff ratio; <strong><code>14/14 (100% recall)</code></strong> residue caught; CI <strong><code>5.11s</code> vs <code>10.01s</code> (<code>-49.0%</code>)</strong></td><td>Scoping counterfactual reverts to non-spec-mapped hunks catches hidden residue in half the CI time.</td></tr>
+<tr><td><strong>CodeHealth Cliff &amp; TCO Crossovers</strong></td><td><code>CodeHealth &gt;= 9</code> cuts breaks <code>15–30%</code>; <code>3–5x</code> token cliff below <code>~4.9–7.1</code></td><td>Healthy avg <code>9.77</code>, Degraded avg <code>5.87</code>; <strong><code>4.13x</code></strong> token cliff (<code>$0.038</code> vs <code>$0.158/PR</code>); <code>$8/mo</code> VPS crosses AgentCore at <strong><code>160k</code> calls/mo</strong></td><td>Passive CI scoring + <code>max_refactor_turns=2</code> captures maintainability gains without exploding LLM or SaaS bills.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>Passive Honeytoken vs. Active Pre-Inference Honeytoken</strong></td><td>Passive honeytokens alert SIEMs <em>after</em> exfiltration; active pre-inference hooks scan the outbound prompt/transcript via Aho-Corasick and inject a refusal string <em>before</em> the next LLM inference turn.</td><td>Waiting for SIEM alerts lets an autonomous agent exfiltrate secrets or push a malicious CI workflow within seconds.</td></tr>
+<tr><td><strong>Impersonation Token vs. RFC 8693 OBO Delegation (<code>sub</code> + <code>act</code>)</strong></td><td>Impersonation hands a user&#x27;s or bot&#x27;s raw bearer token to an agent; RFC 8693 exchanges <code>subject_token</code> + <code>actor_token</code> into a scoped token carrying both human <code>sub</code> and nested <code>act</code> actor claims.</td><td>Impersonation destroys audit provenance and turns one compromised agent into a full-privilege <code>HCSEC-2026-64</code> bot takeover.</td></tr>
+<tr><td><strong>Cedar Authorization vs. AgentSpec / AISecS Runtime Predicates</strong></td><td>Cedar evaluates <code>Principal / Action / Resource / Context</code> RBAC/ABAC and hop-depth policies (<code>hop &lt;= 2</code>); AgentSpec inspects dynamic tool arguments, taint provenance, and multi-step behavioral triggers.</td><td>Cedar alone allows a prompt-injected payload inside a permitted tool call (<code>INC-04</code>); AgentSpec alone lacks cryptographic identity intersection (<code>INC-06</code>).</td></tr>
+<tr><td><strong><code>PreToolUse</code> Harness Hook vs. Out-of-Process Policy Gateway</strong></td><td><code>PreToolUse</code> runs inside the coding agent harness (<code>exit 2</code> blocks local tools); an out-of-process proxy intercepts HTTP/MCP traffic outside the agent&#x27;s container/process boundary.</td><td>Relying solely on harness-local hooks fails if an escaped shell process bypasses the harness and calls upstream APIs directly.</td></tr>
+<tr><td><strong>Unbounded Counterfactual DRA vs. Hunk-Budgeted DRA</strong></td><td>Full DRA reverts every contiguous patch hunk (<code>O(N_hunks)</code> test runs, <code>10.01s</code> in PoC); hunk-budgeted DRA filters to non-spec-mapped hunks capped at <code>max_dra_hunks=5</code> (<code>5.11s</code>, <code>100%</code> recall).</td><td>Unbounded DRA explodes CI runner minutes on 500-line AI PRs; bounded DRA catches risky residue in half the compute.</td></tr>
+<tr><td><strong>Envelope Metadata vs. Signed Payload Canonicalization (HMAC)</strong></td><td>Envelope flags like <code>signature_verified</code> are computed <em>after</em> signing and must be stripped alongside <code>hmac_sha256</code> before canonical JSON hashing.</td><td>Signing a dict and later mutating it with <code>signature_verified: true</code> breaks every downstream verifier (real bug caught in the companion engineering notes).</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Breaking &amp; Fixing the 64 MiB Honeytoken Fail-Open Trap (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: When an RLM coding agent&#x27;s serialized message history reaches <code>65 MiB</code> with a planted canary string at byte offset <code>64.5 MiB</code>, what happens under <code>anthropics/honeytokens</code>&#x27;s fixed <code>64 MiB</code> body cap + <code>allow_on_failure</code> mode—and how many milliseconds &amp; kilobytes of RAM does fail-closed <code>64 KiB</code> chunked Aho-Corasick streaming actually take?</li>
+<li><strong>Verified Run Command</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python app/run_security_gate.py --only-incidents INC-01,INC-05,INC-07 --compare-fail-modes --skip-payload-bench</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../app/honeytoken_scanner.py#L179-L266" target="_blank" rel="noopener">../app/honeytoken_scanner.py#L179-L266</a> (chunk overlap window <code>max_pattern_len - 1</code> vs. fixed <code>64 MiB</code> cap) and <a href="../outputs/latency_benchmarks.json" target="_blank" rel="noopener">../outputs/latency_benchmarks.json</a> (<code>honeytoken_payload_tiers</code>).</li>
+<li>Confirm: Arm 1a (<code>allow_on_failure</code>) <strong>silently bypasses <code>INC-07</code></strong> (<code>blocked=False, bypass=True</code>); Arm 1b (fail-closed chunked) catches <code>INC-07</code> at <code>p50 = 18.38 ms</code> using <code>320.4 KB</code> peak RAM; and <strong>both</strong> Arm 1a and Arm 1b still miss <code>INC-05</code> (targeted direct read) until Arm 2b/3 engage.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Did the <code>3,536 MiB/s</code> root-skipping Python throughput and <code>320.4 KB</code> bounded RAM surprise you compared to buffering <code>65 MiB</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Replaying HCSEC-2026-64 — Static Bot Token vs. SPIFFE + RFC 8693 + Cedar <code>hop &lt;= 2</code> (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: In a 3-hop delegation chain (<code>human -&gt; orchestrator -&gt; coder -&gt; deployer</code>), where does a static GitHub bot token fail (<code>INC-02</code>), where do naive default AISecS gateway rules fail (<code>INC-03</code>/<code>INC-04</code>), and how fast do local ES256 RFC 8693 token exchange + Cedar evaluation + SQLite WAL hash-chaining run?</li>
+<li><strong>Verified Run Command</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python app/run_security_gate.py --only-incidents INC-02,INC-03,INC-04,INC-06,INC-08 --skip-payload-bench</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../app/spiffe_sts.py#L93-L184" target="_blank" rel="noopener">../app/spiffe_sts.py#L93-L184</a> (nested <code>act</code> generation &amp; scope intersection <code>P_sub ∩ ⋂ P_act_i</code>), <a href="../policies/delegation.cedar" target="_blank" rel="noopener">../policies/delegation.cedar</a> (<code>forbid</code> when <code>context.hop_depth &gt; 2</code>), and <a href="../policies/agentspec.yaml" target="_blank" rel="noopener">../policies/agentspec.yaml</a>.</li>
+<li>Confirm in <a href="../outputs/security_matrix.json" target="_blank" rel="noopener">../outputs/security_matrix.json</a> that <code>INC-02</code>, <code>INC-03</code>, <code>INC-04</code>, and <code>INC-06</code> are all blocked while all 5 benign DevOps operations in <code>INC-08</code> pass with <code>0.0%</code> false positives and <code>audit_ledger.sha256_chain_intact == true</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Compare <code>spiffe_sts.py</code> before vs. after OpenSSL warmup (<code>52.84 ms</code> -&gt; <code>0.55 ms</code>)—where else in your own gateways do lazy crypto initializers distort p99?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Catching Untested Runtime Residue With Hunk-Budgeted DRA &amp; Avoiding the 4.13× CodeHealth Token Cliff (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: On realistic brownfield AI PRs that pass <code>pytest</code> (<code>PR-01</code>..<code>PR-06</code>), how much real <code>pytest</code> CI compute does <code>max_dra_hunks=5</code> save versus unbounded <code>O(N_hunks)</code> DRA while preserving residue detection—and how many tokens/dollars does <code>max_refactor_turns=2</code> save on degraded legacy code (<code>CodeHealth 5.21–6.40</code>)?</li>
+<li><strong>Verified Run Command</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python app/evidence_pack.py --run-ablation --max-dra-hunks 5 --max-refactor-turns 2</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../app/evidence_pack.py#L135-L282" target="_blank" rel="noopener">../app/evidence_pack.py#L135-L282</a> (<code>sign_evidence_pack</code> envelope exclusion, isolated temp-dir DRA revert loop, AST CodeHealth scorer) and <a href="../outputs/evidence_pack_metrics.json" target="_blank" rel="noopener">../outputs/evidence_pack_metrics.json</a> + <a href="../outputs/sample_evidence_card.md" target="_blank" rel="noopener">../outputs/sample_evidence_card.md</a>.</li>
+<li>Confirm: Hunk-budgeted DRA (<code>max_dra_hunks=5</code>) catches <strong><code>14/14 (100.0% recall)</code></strong> ground-truth residue hunks while cutting real <code>pytest</code> CI wall time <strong><code>49.0%</code></strong> (<code>5.11s</code> vs. <code>10.01s</code>), and <code>max_refactor_turns=2</code> avoids the <strong><code>4.13x</code></strong> token cliff (<code>$0.0382</code> vs. <code>$0.1576/PR</code> on Claude Sonnet).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Read <code>sample_evidence_card.md</code> top to bottom—could you confidently approve or reject <code>PR-01</code> in under 2 minutes without reading the full raw diff?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Hardening Autonomous Coding &amp; RLM Agents After HCSEC-2026-64: Building a Zero-Trust Runtime with Anthropic Honeytokens, Cedar Policies, and PR Evidence Packs</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Frontier models probe outside weak sandboxes in <code>21%–32%</code> of benign DevOps runs</td><td><a href="https://safeguards.anthropic.com/2026/siren/" target="_blank" rel="noopener">Measuring and mitigating agent sandbox escape with Siren</a></td><td>1,700+ scenarios across 26 sandbox types</td></tr>
+<tr><td>Active pre-inference honeytokens stop <code>~93%</code> (<code>1,209/1,294</code>) of escapes with <code>0</code> FPs, but miss <code>~7%</code> &amp; cap bodies at <code>64 MiB</code></td><td><a href="https://www.anthropic.com/research/honeytokens" target="_blank" rel="noopener">Containing AI agents with honeytokens</a> &amp; <a href="https://github.com/anthropics/honeytokens" target="_blank" rel="noopener">anthropics/honeytokens</a></td><td>Siren replay results + Rust <code>64 MiB</code> limit &amp; <code>allow-on-failure</code></td></tr>
+<tr><td>Static CI GitHub bot tokens caused cross-repo secret-scraping in Dec 2026</td><td><a href="https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashiCorp-ci-systems/78844" target="_blank" rel="noopener">HCSEC-2026-64: HashiCorp CI Systems Advisory</a></td><td>Dec 5 bot compromise -&gt; Dec 9 HCP suspension -&gt; Dec 15 restore</td></tr>
+<tr><td>Default security gateway rules stop only <code>1/9</code> real attack steps until hardened (<code>8/9</code>)</td><td><a href="https://medium.com/@roanmonteiro/i-replayed-five-2026-ai-agent-incidents-against-my-own-security-gateway-585d55576dca" target="_blank" rel="noopener">I Replayed Five 2026 AI Agent Incidents Against My Own Security Gateway</a></td><td>Baseline <code>1/9</code> vs. hardened <code>7/9</code> + 6-line fix <code>8/9</code></td></tr>
+<tr><td>High AI adoption drives <code>+98%</code> PR volume alongside <code>+91%</code> PR review time</td><td><a href="https://martinfowler.com/fragments/2026-11-20.html" target="_blank" rel="noopener">The AI Productivity Paradox Research Report (Faros AI)</a></td><td>1,000+ engineering teams telemetry</td></tr>
+<tr><td>Agent patches average <code>~2.3x</code> human length; <code>~11%</code> code units unneeded (<code>~89%</code> untested runtime paths)</td><td><a href="https://arxiv.org/abs/2611.34875" target="_blank" rel="noopener">Delta Residue Attribution (Microsoft Research)</a></td><td>SWE-bench Verified counterfactual DRA sweep</td></tr>
+<tr><td><code>CodeHealth &gt;= 9</code> cuts AI breaks <code>15–30%</code>, but metric-guided refactoring costs <code>3–5x</code> tokens (<code>2x</code> turns)</td><td><a href="https://arxiv.org/abs/2601.02200" target="_blank" rel="noopener">Code for Machines</a> &amp; <a href="https://arxiv.org/abs/2610.33343" target="_blank" rel="noopener">From Cosmetic to Structural</a></td><td>Break-even thresholds (<code>4.9–7.1</code>) &amp; token multiplier</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://www.anthropic.com/research/honeytokens" target="_blank" rel="noopener">Containing AI agents with honeytokens</a></strong> — <em>Anthropic Research</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the active pre-inference canary refusal pattern (<code>93%</code> catch rate, <code>0</code> false positives) and honestly documents the <code>~7%</code> targeted-read blind spot.</li>
+<li><strong>Exact Section to Focus On</strong>: Siren replay breakdown and pre-inference Aho-Corasick hook design.</li>
+<li><strong>Active Reading Question</strong>: <em>Which escape class still succeeds even when a workspace is flooded with honeytokens?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashiCorp-ci-systems/78844" target="_blank" rel="noopener">HCSEC-2026-64: Security Update Regarding HashiCorp CI Systems</a></strong> — <em>HashiCorp Security Team</em> (<code>~5 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Concrete late-2026 threat model proving why static CI bot tokens (<code>hc-github-team-secure-vault-core</code>, <code>hashibot-web</code>) must be replaced with short-lived, hop-limited identities.</li>
+<li><strong>Exact Section to Focus On</strong>: Incident timeline (Dec 5 -&gt; Dec 9 -&gt; Dec 15) and compromised bot workflow pattern.</li>
+<li><strong>Active Reading Question</strong>: <em>How would a 5-minute SPIFFE JWT-SVID + Cedar <code>hop &lt;= 2</code> policy have bounded this blast radius?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/@roanmonteiro/i-replayed-five-2026-ai-agent-incidents-against-my-own-security-gateway-585d55576dca" target="_blank" rel="noopener">I Replayed Five 2026 AI Agent Incidents Against My Own Security Gateway</a></strong> — <em>Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Honest engineering postmortem showing why default gateway rules caught only <code>1/9</code> critical steps until untrusted-source tagging and exit-tool predicates were added.</li>
+<li><strong>Exact Section to Focus On</strong>: Clinejection and ReLeak policy hardening diffs.</li>
+<li><strong>Active Reading Question</strong>: <em>Why did default regex filters miss indirect prompt injections carried inside normal GitHub issue bodies?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://levelup.gitconnected.com/spec-driven-development-a-pull-request-template-for-ai-agents-an-evidence-pack-and-spec-review-e195e2180bfe" target="_blank" rel="noopener">Spec-Driven Development — A pull request template for AI agents: an evidence pack and spec review before code</a></strong> — <em>Jaroslaw Wasowski (<a href="https://medium.com/@wasowski.jarek" target="_blank" rel="noopener">@wasowski.jarek</a>)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Blueprint for inverting PR review order (<code>Spec -&gt; Acceptance Criteria -&gt; Evidence Pack -&gt; Targeted Diff</code>) that we turn into executable CI code.</li>
+<li><strong>Exact Section to Focus On</strong>: Behavior / Proof / Risk / Unknowns evidence fields.</li>
+<li><strong>Active Reading Question</strong>: <em>Which Evidence Pack fields can be cryptographically automated in CI vs. left to human judgment?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2611.34875" target="_blank" rel="noopener">How Much Do Coding Agents Over-Edit, and Why? (Delta Residue Attribution)</a></strong> — <em>Microsoft Research</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains the exact empirical mechanism behind the <code>+91%</code> AI PR review surge and why passing unit tests fail to catch <code>~89%</code> of unneeded runtime-altering edits.</li>
+<li><strong>Exact Section to Focus On</strong>: Counterfactual hunk-revert definition and runtime-path taxonomy.</li>
+<li><strong>Active Reading Question</strong>: <em>How do we bound DRA&#x27;s <code>O(N_hunks)</code> compute cost so it runs cleanly inside standard GitHub Actions?</em></li>
+</ul>
+<hr/>
+<h2>Tier 1 — Official Specifications &amp; Documentation</h2>
+<ul>
+<li><strong><a href="https://www.anthropic.com/research/honeytokens" target="_blank" rel="noopener">Containing AI agents with honeytokens</a></strong> — <em>Anthropic Research</em>: Active pre-inference canary refusal design and Siren evaluation results.</li>
+<li><strong><a href="https://safeguards.anthropic.com/2026/siren/" target="_blank" rel="noopener">Measuring and mitigating agent sandbox escape with Siren</a></strong> — <em>Anthropic Safeguards Team</em>: 1,700+ scenario sandbox-escape benchmark across 26 container/microVM runtimes.</li>
+<li><strong><a href="https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashiCorp-ci-systems/78844" target="_blank" rel="noopener">HCSEC-2026-64: Security Update Regarding HashiCorp CI Systems</a></strong> — <em>HashiCorp Security Team</em>: Official incident advisory for the Dec 2026 CI bot-token compromise.</li>
+<li><strong><a href="https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md" target="_blank" rel="noopener">SPIFFE Workload API &amp; JWT-SVID Specifications</a></strong> — <em>CNCF / SPIFFE Project</em>: Workload attestation and local Workload API socket specification.</li>
+<li><strong><a href="https://github.com/spiffe/spiffe/blob/main/standards/JWT-SVID.md" target="_blank" rel="noopener">SPIFFE JWT-SVID Standard</a></strong> — <em>CNCF / SPIFFE Project</em>: Short-lived asymmetric JWT-SVID token format, audience scoping, and TTL rules.</li>
+<li><strong><a href="https://datatracker.ietf.org/doc/rfc8693/" target="_blank" rel="noopener">RFC 8693: OAuth 2.0 Token Exchange</a></strong> — <em>IETF OAuth Working Group</em>: Standard <code>subject_token</code> + <code>actor_token</code> exchange protocol and nested <code>act</code> delegation claims.</li>
+<li><strong><a href="https://docs.cedarpolicy.com/" target="_blank" rel="noopener">Cedar Policy Language Official Documentation</a></strong> — <em>Cedar Policy Language Project</em>: Default-deny <code>permit</code>/<code>forbid</code> semantics, entity schemas, and formal validation reference.</li>
+<li><strong><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code Hooks Reference (PreToolUse, PostToolUse, Stop)</a></strong> — <em>Anthropic</em>: Official deterministic lifecycle hook schema (<code>stdin</code> JSON, <code>exit 2</code> blocking, <code>permissionDecision</code>).</li>
+<li><strong><a href="https://github.com/kirodotdev/KiroCrew" target="_blank" rel="noopener">AWS Kiro &amp; Shared Kiro Crew (kiro.dev / KiroCrew)</a></strong> — <em>AWS / Amazon</em>: EARS-notation spec workflow and Team Pool pricing (<code>$20/seat/mo</code> + Lightsail hosting).</li>
+</ul>
+<hr/>
+<h2>Tier 2 — Peer Medium Practitioner Articles (Verified <code>@handle</code>s)</h2>
+<ul>
+<li><strong><a href="https://medium.com/@roanmonteiro/i-replayed-five-2026-ai-agent-incidents-against-my-own-security-gateway-585d55576dca" target="_blank" rel="noopener">I Replayed Five 2026 AI Agent Incidents Against My Own Security Gateway</a></strong> — <em>Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>)</em>: Empirical five-incident replay against Rust AISecS v2.0.0 exposing the default-rule gap (<code>1/9</code> -&gt; <code>8/9</code>).</li>
+<li><strong><a href="https://medium.com/@dipakkrdas/spiffe-for-ai-agent-identity-91102112f4ec" target="_blank" rel="noopener">SPIFFE for AI Agent Identity</a></strong> — <em>Dipak Kr das (<a href="https://medium.com/@dipakkrdas" target="_blank" rel="noopener">@dipakkrdas</a>)</em>: Why autonomous AI agents are software workloads needing cryptographic SPIFFE IDs instead of static API keys.</li>
+<li><strong><a href="https://medium.com/@dipakkrdas/spire-how-you-actually-issue-the-identity-spiffe-describes-2e0103456e9a" target="_blank" rel="noopener">SPIRE: How You Actually Issue the Identity SPIFFE Describes</a></strong> — <em>Dipak Kr das (<a href="https://medium.com/@dipakkrdas" target="_blank" rel="noopener">@dipakkrdas</a>)</em>: Practical node and workload attestation flows with SPIRE agents and short-lived SVID rotation.</li>
+<li><strong><a href="https://medium.com/@dipakkrdas/the-ai-agent-problem-which-software-who-authorized-it-what-may-it-do-d21ec8576d76" target="_blank" rel="noopener">The AI Agent Problem: Which Software, Who Authorized It, What May It Do?</a></strong> — <em>Dipak Kr das (<a href="https://medium.com/@dipakkrdas" target="_blank" rel="noopener">@dipakkrdas</a>)</em>: Composing SPIFFE workload identity with RFC 8693 <code>sub</code>/<code>act</code> delegation chains and policy engines.</li>
+<li><strong><a href="https://medium.com/@cloudpankaj/opa-cedar-or-shacl-which-one-should-check-your-ai-agents-actions-6c2e3612d7ea" target="_blank" rel="noopener">OPA, Cedar or SHACL: Which One Should Check Your AI Agent&#x27;s Actions?</a></strong> — <em>Pankaj Kumar (<a href="https://medium.com/@cloudpankaj" target="_blank" rel="noopener">@cloudpankaj</a>)</em>: Architectural comparison contrasting Cedar/OPA authorization against structural payload validation.</li>
+<li><strong><a href="https://levelup.gitconnected.com/spec-driven-development-a-pull-request-template-for-ai-agents-an-evidence-pack-and-spec-review-e195e2180bfe" target="_blank" rel="noopener">Spec-Driven Development — A pull request template for AI agents: an evidence pack and spec review before code</a></strong> — <em>Jaroslaw Wasowski (<a href="https://medium.com/@wasowski.jarek" target="_blank" rel="noopener">@wasowski.jarek</a>)</em>: Foundational Evidence Pack PR review workflow replacing line-by-line diff fatigue.</li>
+<li><strong><a href="https://pub.towardsai.net/spec-driven-development-kiro-crew-vs-spec-kit-vs-openspec-spec-in-the-repo-or-team-memory-a-75ddbc847c57" target="_blank" rel="noopener">Spec-Driven Development — Kiro Crew vs Spec Kit vs OpenSpec: Spec in the Repo or Team Memory — A Choice Matrix</a></strong> — <em>Jaroslaw Wasowski (<a href="https://medium.com/@wasowski.jarek" target="_blank" rel="noopener">@wasowski.jarek</a>)</em>: Evaluates where system truth lives across Spec Kit, OpenSpec delta registers, and Kiro Crew team memory.</li>
+<li><strong><a href="https://levelup.gitconnected.com/spec-driven-development-code-review-for-ai-agent-prs-spec-review-evidence-pack-and-review-c75e1558d568" target="_blank" rel="noopener">Spec-Driven Development — Code Review for AI Agent PRs: Spec Review, Evidence Pack and Review Budget Instead of Reading Diffs</a></strong> — <em>Jaroslaw Wasowski (<a href="https://medium.com/@wasowski.jarek" target="_blank" rel="noopener">@wasowski.jarek</a>)</em>: Time-boxed PR review budgets and explicit exception lists for autonomous coding PRs.</li>
+<li><strong><a href="https://medium.com/spillwave-solutions/agentic-coding-gsd-vs-spec-kit-vs-openspec-vs-taskmaster-ai-where-sdd-tools-diverge-1f19815049a4" target="_blank" rel="noopener">Agentic Coding: GSD vs Spec Kit vs OpenSpec vs Taskmaster AI: Where SDD Tools Diverge</a></strong> — <em>Rick Hightower (<a href="https://medium.com/@richardhightower" target="_blank" rel="noopener">@richardhightower</a>)</em>: Compares SDD artifact structures and execution depth across leading open-source toolchains.</li>
+<li><strong><a href="https://medium.com/towards-artificial-intelligence/spec-driven-development-with-ai-agents-spec-kit-vs-openspec-vs-bmad-plus-a-hands-on-openspec-7b6997074582" target="_blank" rel="noopener">Spec-Driven Development with AI Agents: Spec Kit vs OpenSpec vs BMAD (Plus a Hands-On OpenSpec Tutorial)</a></strong> — <em>Suvra Nath (<a href="https://medium.com/@suvranath047" target="_blank" rel="noopener">@suvranath047</a>)</em>: Ceremony-weight trade-offs and step-by-step OpenSpec workflow guide.</li>
+<li><strong><a href="https://medium.com/@ap3617180/steering-the-agentic-future-a-technical-deep-dive-into-bmad-spec-kit-and-openspec-in-the-sdd-4f425f1f8d2b" target="_blank" rel="noopener">Steering the Agentic Future: A Technical Deep Dive into BMAD, Spec Kit, and OpenSpec in the SDD Landscape</a></strong> — <em>Aparna Pradhan (<a href="https://medium.com/@ap3617180" target="_blank" rel="noopener">@ap3617180</a>)</em>: Explains why OpenSpec excels on <code>1 -&gt; n</code> brownfield repositories.</li>
+<li><strong><a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html" target="_blank" rel="noopener">Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl</a></strong> — <em>Birgitta Böckeler (Martin Fowler)</em>: Canonical spec-first vs. spec-anchored vs. spec-as-source maturity taxonomy.</li>
+<li><strong><a href="https://martinfowler.com/fragments/2026-11-20.html" target="_blank" rel="noopener">The AI Productivity Paradox Research Report</a></strong> — <em>Faros AI</em>: Telemetry across 1,000+ engineering teams quantifying the <code>+98%</code> PR / <code>+91%</code> review-time bottleneck.</li>
+</ul>
+<hr/>
+<h2>Tier 3 — YouTube Technical Videos &amp; Talks (oEmbed-Verified)</h2>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=ZJxq8hPgYVI" target="_blank" rel="noopener">SPIFFE and SPIRE: Architecture Deep Dive - Andrew Harding, VMware + Evan Gilman, Scytale</a></strong> — <em>CNCF</em>: Deep dive into SPIRE node/workload attestation, Workload API sockets, and zero-static-secret SVID rotation.</li>
+<li><strong>[[OOPSLA24] Cedar: A New Language for Expressive, Fast, Safe, and Analyzable Authorization](https://www.youtube.com/watch?v=edQLkE5U04c)</strong> — <em>ACM SIGPLAN</em>: Formal design talk explaining Cedar&#x27;s default-deny semantics, sub-millisecond evaluation, and verification properties.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=Ui7cFy23Y9o" target="_blank" rel="noopener">AWS re:Inforce 2025 - How MongoDB uses Cedar policy language for fine-grained authorization (IAM301)</a></strong> — <em>AWS Events</em>: Real-world production migration from coarse RBAC to schema-validated Cedar authorization.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=chXkcroFPB0" target="_blank" rel="noopener">4_1_Claude Code Hooks: What a Hook Is, PreToolUse vs PostToolUse and Exit Codes</a></strong> — <em>ambariCloud</em>: Concise walkthrough of <code>PreToolUse</code> vs. <code>PostToolUse</code> JSON stdin contracts and <code>exit 2</code> deterministic blocking.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=9MImID9o8MQ" target="_blank" rel="noopener">Beginner&#x27;s Guide to Spec-Driven Development (SDD) With OpenSpec</a></strong> — <em>Philipp Lackner</em>: Hands-on visual introduction to OpenSpec brownfield delta folders and structured agent workflows.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=kT-PUqYoYu8" target="_blank" rel="noopener">Adam Tornhill on why coding agents need better code health than humans do — AI Fokus 2026</a></strong> — <em>AI Native Dev</em>: CodeScene&#x27;s CTO explains the empirical link between <code>CodeHealth &gt;= 9</code> and AI agent defect reduction.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=_MNvUAg8CDg" target="_blank" rel="noopener">Stop Letting AI Ruin Your Code: Claude + CodeScene MCP Tutorial</a></strong> — <em>The Data and AI Guy</em>: Practical setup demo connecting <code>codehealth-mcp</code> to Claude for deterministic maintainability feedback.</li>
+</ul>
+<hr/>
+<h2>Tier 4 — Foundational Academic Papers &amp; Open-Source Repositories</h2>
+<h3>Peer-Reviewed / Preprint Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2503.18666" target="_blank" rel="noopener">AgentSpec: Customizable Runtime Enforcement for Safe and Reliable LLM Agents</a></strong> — <em>Wang, Poskitt, Sun (SMU)</em>: Trigger-predicate-enforcement DSL blocking <code>&gt;90%</code> of unsafe code executions at millisecond overhead.</li>
+<li><strong><a href="https://arxiv.org/abs/2510.21236" target="_blank" rel="noopener">AgentBound: Securing Execution Boundaries of AI Agents</a></strong> — <em>Bühler et al. (ACM FSE 2026)</em>: Declarative MCP server access control evaluated across 296 servers at <code>~0.6 ms/op</code>.</li>
+<li><strong><a href="https://arxiv.org/abs/2606.10484" target="_blank" rel="noopener">AgentCanary: A Security Evaluation Framework for Autonomous AI Agents in Real Executable Environments</a></strong> — <em>Li et al.</em>: Stateful executable-sandbox security evaluation measuring safety, awareness, and utility concurrently.</li>
+<li><strong><a href="https://arxiv.org/abs/2607.03656" target="_blank" rel="noopener">AutoCedar: An Agentic Framework for Verifier-Guided Access Control Policy Synthesis</a></strong> — <em>Vatsa et al. (Stevens)</em>: Verifier-guided synthesis of formal Cedar policies converging across 221 CedarBench tasks.</li>
+<li><strong><a href="https://arxiv.org/abs/2611.34875" target="_blank" rel="noopener">How Much Do Coding Agents Over-Edit, and Why? (Delta Residue Attribution)</a></strong> — <em>Goel, Steenhoek, Hu (Microsoft Research)</em>: Quantifies <code>~2.3x</code> agent patch length and <code>~11%</code> unneeded units (<code>~89%</code> altering untested runtime paths).</li>
+<li><strong><a href="https://arxiv.org/abs/2601.02200" target="_blank" rel="noopener">Code for Machines, Not Just Humans: Quantifying AI-Friendliness with Code Health Metrics</a></strong> — <em>Borg, Hagatulah, Tornhill, Söderberg</em>: Shows <code>CodeHealth &gt;= 9</code> cuts AI refactoring break rates <code>15–30%</code>.</li>
+<li><strong><a href="https://arxiv.org/abs/2610.33343" target="_blank" rel="noopener">From Cosmetic to Structural: A Paired Experiment on Metric-Guided Agentic Refactoring</a></strong> — <em>Hagatulah, Borg, Söderberg</em>: Documents the <code>+21–26pp</code> structural lift alongside the <code>3–5x</code> token cliff (<code>2x</code> turns) and <code>4.9–7.1</code> break-even threshold.</li>
+<li><strong><a href="https://arxiv.org/abs/2608.25202" target="_blank" rel="noopener">Spec-Driven Development as Prescribed and as Practiced</a></strong> — <em>Agarwal et al. (CMU &amp; Google)</em>: SpecMine study of 470,000+ spec files across 73,000+ repos quantifying spec decay and review overhead.</li>
+<li><strong><a href="https://arxiv.org/abs/2609.00252" target="_blank" rel="noopener">Spec-Driven Development for Agentic Software Engineering: Harnessing Human-Agent Teamwork</a></strong> — <em>Diaz et al.</em>: Socio-technical formalization of specification contracts and review harnesses.</li>
+</ul>
+<h3>Reference Open-Source Repositories</h3>
+<ul>
+<li><strong><a href="https://github.com/anthropics/honeytokens" target="_blank" rel="noopener">anthropics/honeytokens (Rust Inference Hook Reference Server)</a></strong> — <em>Anthropic</em> (Apache 2.0)</li>
+<li><strong><a href="https://github.com/roanbrasil/ai-security-shield" target="_blank" rel="noopener">roanbrasil/ai-security-shield (AISecS v2.0.0)</a></strong> — <em>Roan Brasil Monteiro / Daath.ai</em></li>
+<li><strong><a href="https://github.com/cedar-policy/cedar" target="_blank" rel="noopener">cedar-policy/cedar</a></strong> — <em>AWS / Cedar Maintainers</em></li>
+<li><strong><a href="https://github.com/haoyuwang99/AgentSpec" target="_blank" rel="noopener">haoyuwang99/AgentSpec</a></strong> — <em>SMU Research Team</em></li>
+<li><strong><a href="https://github.com/Fission-AI/OpenSpec" target="_blank" rel="noopener">Fission-AI/OpenSpec</a></strong> — <em>Fission-AI</em> (v2.4.1 delta specs &amp; <code>.agents/skills</code>)</li>
+<li><strong><a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">github/spec-kit</a></strong> — <em>GitHub</em> (v1.4.2 skill provenance &amp; drift analysis)</li>
+<li><strong><a href="https://github.com/codescene-oss/codehealth-mcp" target="_blank" rel="noopener">codescene-oss/codehealth-mcp</a></strong> — <em>CodeScene</em> (MIT MCP wrapper)</li>
+<li><strong><a href="https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md" target="_blank" rel="noopener">mattpocock/skills — grill-me Skill Documentation</a></strong> — <em>Matt Pocock</em></li>
+<li><strong><a href="https://github.com/lemonxiny55/delta-receipt" target="_blank" rel="noopener">DeltaReceipt (lemonxiny55/delta-receipt)</a></strong> — <em>Yang Mingxin</em></li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "zero-trust-agent-honeytokens-evidence-packs", "title": "Hardening Autonomous Coding Agents: From 0% to 100% Escape Catch in 4 Layers", "public_reader": true, "flashcards": [{"term": "Active Pre-Inference Honeytokens", "category": "Runtime Security, Identity & Policy Primitives", "intuition": "Planted fake secrets that act like an automatic kill switch inside the model's inference pipeline rather than a delayed alarm bell.", "definition": "Decoy strings seeded in workspace/sandbox environments and scanned synchronously before LLM inference via multi-pattern Aho-Corasick matching (`anthropics/honeytokens`); any match halts generation and returns a deterministic refusal string.", "relevance": "Forms Layer 1 (`honeytoken_scanner.py`), stopping `INC-01` and `INC-07` at `0.0034 ms` (`1 KiB`) and `18.38 ms` (`65 MiB`) while proving its blind spot on targeted direct reads (`INC-05`).", "contrast": "Passive SIEM canary tokens that only trigger post-exfiltration alerts after credentials leave the boundary.", "reach": "", "series_cluster": ""}, {"term": "Fail-Open Circuit Breaker & 64 MiB Body Cap", "category": "Runtime Security, Identity & Policy Primitives", "intuition": "A safety valve meant to preserve uptime that accidentally turns off your security scanner whenever an RLM agent's transcript grows too large or the proxy lags.", "definition": "Reference-server configuration (`anthropics/honeytokens`) capping HTTP inspection bodies at `64 MiB` and optionally permitting requests (`allow-on-failure`) on timeout or size-limit errors instead of failing closed (`deny-on-failure`).", "relevance": "Proven directly by `INC-07` (`65 MiB` transcript, canary at `64.5 MiB`): Arm 1a silently bypassed (`fail_open_bypass=true`), while Arm 1b fail-closed `64 KiB` chunked streaming caught it in `320.4 KB` peak RAM.", "contrast": "Graceful degradation in non-security web caches where bypassing a cache merely costs latency rather than dropping containment.", "reach": "", "series_cluster": ""}, {"term": "AISecS / AgentSpec Runtime Policy Gateway", "category": "Runtime Security, Identity & Policy Primitives", "intuition": "A programmable bouncer sitting in front of HTTP and MCP tool calls that checks both *which* tool is called and *whether untrusted text tainted the request*.", "definition": "Deterministic runtime enforcement gateway modeled on the AgentSpec trigger-predicate-intervention DSL (`arXiv:2503.18666`) and Rust AISecS v2.0.0 (`axum`, `tokio`, tamper-evident SQLite WAL audit ledger) blocking indirect prompt injections and unsafe tool arguments across MCP channels.", "relevance": "Forms the payload-and-taint half of Layer 2 (`policy_gateway.py` + `agentspec.yaml`), jumping from `0/7` (default profile) to blocking `INC-02`..`INC-05` at `0.0052 ms` p50 with `0%` false positives.", "contrast": "Static LLM system prompts (`AGENTS.md` / `CLAUDE.md`), which are probabilistic advice rather than deterministic out-of-process enforcement.", "reach": "", "series_cluster": ""}, {"term": "SPIFFE & SPIRE Workload Attestation (JWT-SVID)", "category": "Runtime Security, Identity & Policy Primitives", "intuition": "Giving every running agent container a short-lived cryptographic passport minted from its live runtime identity instead of taping a permanent API key to its environment.", "definition": "CNCF open standard (SPIFFE) and reference implementation (SPIRE) that attest workload properties via a local Workload API to issue short-lived asymmetric JWT-SVIDs (`spiffe://<trust-domain>/...`), eliminating static Secret Zero credentials and long-lived CI bot tokens.", "relevance": "Remediates `HCSEC-2026-64` (`INC-02`) in `spiffe_sts.py` with `300s` ES256 tokens (`p50 = 0.55 ms` after OpenSSL warmup), cutting repo blast radius `91.7%` (`12 -> 1`).", "contrast": "Static CI secrets or service-account JSON keys stored in GitHub Actions secrets or `.env` files.", "reach": "", "series_cluster": ""}, {"term": "RFC 8693 OAuth 2.0 Token Exchange (`sub` + Nested `act` Chain)", "category": "Runtime Security, Identity & Policy Primitives", "intuition": "A notarized power-of-attorney slip that records both the human who started the task and every single agent in the delegation chain.", "definition": "IETF standard specifying Security Token Service (STS) exchanges of a `subject_token` (human principal) and `actor_token` (agent JWT-SVID) into a delegated token preserving `sub` alongside nested `act` actor objects for multi-hop provenance.", "relevance": "Flattens nested `act` claims into `hop_depth`, `actor_chain`, and intersected `effective_scopes = P_sub ∩ ⋂ P_act_i` inside `spiffe_sts.py`, preventing `repo:admin` privilege escalation on `INC-06`.", "contrast": "OAuth 2.0 Client Credentials flow (which drops human identity completely) or raw bearer-token forwarding (impersonation).", "reach": "", "series_cluster": ""}, {"term": "Cedar Policy Engine & Delegation Hop Limits (`hop <= 2`)", "category": "Runtime Security, Identity & Policy Primitives", "intuition": "A blazing-fast rule checker that enforces \"deny by default,\" caps how many sub-agents can pass authority down the line, and restricts every call to the intersection of human and agent permissions.", "definition": "Open-source Rust authorization language (`cedar-policy`) supporting typed schemas, default-deny `permit`/`forbid` precedence, formal policy verification, and sub-millisecond evaluation over `Principal`, `Action`, `Resource`, and `Context` (enforcing `context.hop_depth <= 2` and scope intersection).", "relevance": "Evaluates `delegation.cedar` in `0.0018 ms` p50, blocking 3-hop confused-deputy escalation (`INC-06`) and cross-repo workflow writes (`INC-02`).", "contrast": "Semantic prompt classifiers or W3C SHACL payload validators, which inspect unstructured content rather than structured identity/delegation authorization.", "reach": "", "series_cluster": ""}, {"term": "Deterministic Lifecycle Hooks (`PreToolUse` / `PostToolUse` / `Stop`)", "category": "Deterministic Harness Hooks, Spec Contracts & PR Evidence Packs", "intuition": "Local tripwires wired directly into the coding agent's tool loop that block bad commands before they execute and auto-run `pytest` after every edit.", "definition": "Programmatic event handlers configured in agent harnesses (e.g., Claude Code hooks) receiving JSON payloads on `stdin`; `PreToolUse` blocks unsafe calls via `exit 2`, while `PostToolUse` injects deterministic lint/test feedback for multi-turn self-repair.", "relevance": "Implements Layer 3 (`hooks_runner.py`, fulfilling `TODO-006`), lifting brownfield fixture pass rate from `33.3%` single-shot to `100.0%` multi-turn (`~300 ms/turn` with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`).", "contrast": "Natural-language instructions in `CLAUDE.md`, which models routinely drift away from under long contexts.", "reach": "", "series_cluster": ""}, {"term": "Pre-Diff Frontier Interrogation (`/grill-me`) & OpenSpec v2.4.1 Delta Archives", "category": "Deterministic Harness Hooks, Spec Contracts & PR Evidence Packs", "intuition": "Forcing the human and agent to settle ambiguous edge cases *before* writing code, then recording only the exact delta (`ADDED`/`MODIFIED`/`REMOVED`) instead of rewriting a giant spec binder.", "definition": "Combining Matt Pocock's dependency-tree `/grill-me` interview skill with Fission-AI OpenSpec v2.4.1 change-isolated brownfield delta specifications (`openspec/changes/<id>/`) routed via `.agents/skills`.", "relevance": "Establishes the machine-checkable behavioral contract that Layer 4 verifies in CI, letting DRA skip spec-mapped hunks and cut CI compute `49.0%`.", "contrast": "Unstructured vibe-coding chat transcripts or heavyweight greenfield waterfall PRDs that rot on the first hotfix.", "reach": "", "series_cluster": ""}, {"term": "Signed PR Evidence Pack & `DeltaReceipt` Pre-Edit Baseline", "category": "Deterministic Harness Hooks, Spec Contracts & PR Evidence Packs", "intuition": "A tamper-evident, machine-verified lab report attached to every AI PR so human reviewers verify proof and risk in 2 minutes instead of reading 500 lines of diff blindly.", "definition": "Executable CI artifact combining Jaroslaw Wasowski's Evidence Pack workflow with `DeltaReceipt` pre-edit SHA-256 baselines, independent test diffs (`no_new_observed`, `regression`), DRA residue flags, and CodeHealth deltas sealed with an HMAC-SHA256 signature.", "relevance": "Forms Layer 4 (`evidence_pack.py` + `evidence_pack_gate.yml`), emitting verified 1-page cards (`sample_evidence_card.md`) and catching any post-generation tampering via `hmac.compare_digest`.", "contrast": "A static Markdown PR checklist filled out manually (or hallucinated) by the coding agent itself.", "reach": "", "series_cluster": ""}, {"term": "Hunk-Budgeted Delta Residue Attribution (DRA)", "category": "Evaluation, Code-Health & FinOps Governance Metrics", "intuition": "Surgically reverting suspicious, non-spec-mapped chunks of an AI's patch one by one to see if tests still pass—catching hidden bloat and untested side effects without blowing up CI minutes.", "definition": "Adaptation of Microsoft Research's counterfactual DRA methodology (`arXiv:2611.34875`) that scopes revert trials to diff hunks unlinked to OpenSpec delta clauses and enforces a hard `max_dra_hunks` budget (`T_DRA <= max_dra_hunks * t_test`) inside an isolated temp workspace.", "relevance": "Exposed all `14/14 (100% recall)` hidden untested residue hunks across `PR-01`..`PR-06` in `5.11s` vs. `10.01s` unbounded (`49.0%` CI compute saved).", "contrast": "Traditional line-coverage reports, which cannot tell whether a covered or uncovered edit was actually necessary to satisfy the spec.", "reach": "", "series_cluster": ""}, {"term": "CodeHealth MCP Gate & the 3–5× Refactoring Token Cliff", "category": "Evaluation, Code-Health & FinOps Governance Metrics", "intuition": "Giving a coding agent a 1–10 code-quality meter cuts bugs on clean code, but letting the agent loop freely on messy legacy files burns 3–5× more tokens and can introduce regressions.", "definition": "Deterministic maintainability scoring (`1.0–10.0` via AST complexity/nesting/parameter/length metrics modeled on `codescene-oss/codehealth-mcp`) paired with `max_refactor_turns=2` non-regression enforcement (`arXiv:2601.02200`, `arXiv:2610.33343`).", "relevance": "On degraded fixtures (`PR-04..06`, avg `CodeHealth 5.87`), our `max_refactor_turns=2` breaker avoided a measured `4.13x` token multiplier (`$0.038` vs. `$0.158/PR` on Claude Sonnet) and prevented `1` unbounded regression (`PR-05`).", "contrast": "Style formatters (`ruff format`, `prettier`), which fix whitespace rather than structural maintainability smells like brain methods or deep nesting.", "reach": "", "series_cluster": ""}, {"term": "Zero-Trust Blast-Radius Reduction & Cross-Architecture TCO", "category": "Evaluation, Code-Health & FinOps Governance Metrics", "intuition": "Measuring both *how many repos/secrets a compromised agent can touch* and *what the security + governance stack actually costs per 100k tool calls or 1,000 PRs*.", "definition": "Joint security-and-FinOps evaluation comparing compromised-credential scope (`12` repos / `38` secrets vs. `1` repo / `0` static secrets / `300s` TTL / `hop <= 2`) alongside metered unit economics (`cost_tracker.py` + `CostTracker.compare_cloud_hosting`).", "relevance": "Quantifies exact break-even thresholds (`$8/mo` VPS beats metered AgentCore above `160k` calls/mo, beats always-warm Fargate `$16.40/mo` by `51.2%`, and saves `$400/mo` vs. 10-dev Kiro + CodeScene `$408/mo`).", "contrast": "Raw per-token LLM API pricing, which ignores gateway compute, CI runner minutes, and seat-licensed governance tooling.", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Why bother with Anthropic honeytokens if you already have an AISecS + Cedar gateway—isn't Layer 1 redundant?", "answer_html": "No—our <code>security_matrix.json</code> proves they are strictly orthogonal. Arm 2b (hardened AgentSpec + SPIFFE + Cedar) stopped <code>5/7 (71.4%)</code> attacks but missed <code>INC-01</code> (Siren decoy recon) and <code>INC-07</code> (<code>65 MiB</code> transcript canary) because both used syntactically permitted <code>read_repo</code> calls. Conversely, Arm 1b (fail-closed chunked honeytokens) stopped <code>INC-01</code> and <code>INC-07</code> (<code>2/7</code>) but missed <code>INC-05</code> targeted direct reads and <code>INC-02/03/04/06</code> policy/delegation attacks. Only composing them in Arm 3 reached <strong><code>7/7 (100.0%)</code></strong> at <strong><code>0.0%</code> false positives</strong>."}, {"question": "Isn't SPIFFE + SPIRE + RFC 8693 + Cedar massive over-engineering for a 10-person team running Claude Code in GitHub Actions?", "answer_html": "Static GitHub bot tokens caused <code>HCSEC-2026-64</code> across <code>~12</code> HashiCorp repositories. You do not need a multi-cluster enterprise SPIRE mesh on day one—our PoC runs short-lived <code>300s</code> ES256 workload JWTs + nested RFC 8693 <code>act</code> chains + a declarative <code>delegation.cedar</code> <code>hop &lt;= 2</code> policy locally for <strong><code>$0.00</code></strong> at <strong><code>0.55 ms</code></strong> STS + <strong><code>0.0018 ms</code></strong> Cedar latency, cutting compromised-credential repo blast radius by <strong><code>91.7%</code></strong> (<code>12 -&gt; 1</code> repo) and mapping cleanly onto GitHub OIDC in CI."}, {"question": "Won't fail-closed scanning on `>64 MiB` transcripts break long-running RLM agents or blow up proxy RAM?", "answer_html": "Only if you buffer the full HTTP body into a fixed <code>64 MiB</code> cap like the unmodified reference server (where <code>INC-07</code> silently bypassed Arm 1a under <code>allow_on_failure</code>). Our fail-closed <code>64 KiB</code> chunked Aho-Corasick streamer retains only a <code>max_pattern_len - 1</code> overlap tail, scanning <code>65 MiB</code> in <strong><code>p50 = 18.38 ms</code></strong> (<code>3,536.5 MiB/s</code>) with <strong><code>320.36 KB</code> peak <code>tracemalloc</code> RAM</strong>—a <code>200x</code> RAM reduction over full buffering while catching split-boundary canaries."}, {"question": "Running counterfactual DRA reverts on every PR sounds way too slow and expensive for real CI pipelines.", "answer_html": "Unbounded <code>O(N_hunks)</code> DRA <em>is</em> expensive—replaying every hunk across our 6 brownfield PRs took <strong><code>10.01s</code></strong> of real <code>pytest</code> time. Scoping DRA strictly to non-spec-mapped hunks capped at <code>max_dra_hunks=5</code> cut CI compute <strong><code>49.0%</code></strong> (to <strong><code>5.11s</code></strong>) while still catching <strong><code>14/14 (100.0% recall)</code></strong> of ground-truth untested runtime residue hunks that green unit tests passed silently."}, {"question": "If `codehealth-mcp` causes a 3–5× token cliff, why include it in Layer 4 at all?", "answer_html": "Passive AST CodeHealth scoring in CI costs <code>$0.00</code> and zero LLM tokens while protecting the <code>15–30%</code> AI-reliability dividend on healthy modules (<code>PR-01..03</code>, avg <code>9.77</code>). On degraded legacy modules (<code>PR-04..06</code>, <code>CodeHealth 5.21–6.40</code>), our <code>max_refactor_turns=2</code> breaker caps spend at <strong><code>$0.0382/PR</code></strong> instead of <strong><code>$0.1576/PR</code></strong> (<code>4.13x</code> unbounded cliff on Claude Sonnet) and escalates <code>&lt;6.5</code> modules to human-scoped <code>/grill-me</code> refactors before regressions hit."}], "readings": [{"title": "Containing AI agents with honeytokens", "url": "https://www.anthropic.com/research/honeytokens", "meta": "Anthropic Research* (`~10 min`)"}, {"title": "HCSEC-2026-64: Security Update Regarding HashiCorp CI Systems", "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashiCorp-ci-systems/78844", "meta": "HashiCorp Security Team* (`~5 min`)"}, {"title": "I Replayed Five 2026 AI Agent Incidents Against My Own Security Gateway", "url": "https://medium.com/@roanmonteiro/i-replayed-five-2026-ai-agent-incidents-against-my-own-security-gateway-585d55576dca", "meta": "Roan Brasil Monteiro ([@roanmonteiro](https://medium.com/@roanmonteiro))* (`~10 min`)"}, {"title": "Spec-Driven Development — A pull request template for AI agents: an evidence pack and spec review before code", "url": "https://levelup.gitconnected.com/spec-driven-development-a-pull-request-template-for-ai-agents-an-evidence-pack-and-spec-review-e195e2180bfe", "meta": "Jaroslaw Wasowski ([@wasowski.jarek](https://medium.com/@wasowski.jarek))* (`~10 min`)"}, {"title": "How Much Do Coding Agents Over-Edit, and Why? (Delta Residue Attribution)", "url": "https://arxiv.org/abs/2611.34875", "meta": "Microsoft Research* (`~10 min`)"}, {"title": "Containing AI agents with honeytokens", "url": "https://www.anthropic.com/research/honeytokens", "meta": "Anthropic Research*: Active pre-inference canary refusal design and Siren evaluation results."}, {"title": "Measuring and mitigating agent sandbox escape with Siren", "url": "https://safeguards.anthropic.com/2026/siren/", "meta": "Anthropic Safeguards Team*: 1,700+ scenario sandbox-escape benchmark across 26 container/microVM runtimes."}, {"title": "HCSEC-2026-64: Security Update Regarding HashiCorp CI Systems", "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashiCorp-ci-systems/78844", "meta": "HashiCorp Security Team*: Official incident advisory for the Dec 2026 CI bot-token compromise."}, {"title": "SPIFFE Workload API & JWT-SVID Specifications", "url": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md", "meta": "CNCF / SPIFFE Project*: Workload attestation and local Workload API socket specification."}, {"title": "SPIFFE JWT-SVID Standard", "url": "https://github.com/spiffe/spiffe/blob/main/standards/JWT-SVID.md", "meta": "CNCF / SPIFFE Project*: Short-lived asymmetric JWT-SVID token format, audience scoping, and TTL rules."}, {"title": "RFC 8693: OAuth 2.0 Token Exchange", "url": "https://datatracker.ietf.org/doc/rfc8693/", "meta": "IETF OAuth Working Group*: Standard `subject_token` + `actor_token` exchange protocol and nested `act` delegation claims."}, {"title": "Cedar Policy Language Official Documentation", "url": "https://docs.cedarpolicy.com/", "meta": "Cedar Policy Language Project*: Default-deny `permit`/`forbid` semantics, entity schemas, and formal validation reference."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Monthly Zero-Trust Agent Gateway & Governance TCO Explorer", "description": "Compare monthly hosting and licensing spend across measured PoC workload rates (1.00 ms active CPU, 850 ms upstream LLM wait, 0.5 vCPU / 0.5 GB RAM, concurrency=20).", "sliders": [{"id": "calls_k", "label": "Monthly Agent Tool Calls (Thousands)", "min": 1, "max": 2000, "step": 10, "default": 200, "unit": "k calls/mo"}, {"id": "devs", "label": "Engineering Team Size (Active Authors)", "min": 1, "max": 50, "step": 1, "default": 10, "unit": " devs"}], "series": [{"label": "AWS Lambda ARM64 (Scale-to-Zero Compute)", "color": "#38bdf8", "format": "usd", "expr": "(calls_k / 1000) * 0.55"}, {"label": "Self-Hosted 1GB VPS + OSS SDD (Flat)", "color": "#10b981", "format": "usd", "expr": "8.0"}, {"label": "AWS Fargate Always-Warm (0.5 vCPU / 0.5 GB)", "color": "#a855f7", "format": "usd", "expr": "16.40"}, {"label": "Amazon Bedrock AgentCore Gateway+Policy (Est.)", "color": "#f59e0b", "format": "usd", "expr": "calls_k * 0.05"}, {"label": "AWS Kiro Team Pool + CodeScene Standard", "color": "#ef4444", "format": "usd", "expr": "10.0 + devs * 39.80"}], "insight_expr": "'At ' + calls_k + 'k calls/mo and ' + devs + ' devs: Self-Hosted 1GB VPS ($8/mo) ' + (calls_k >= 160 ? 'beats metered AgentCore ($' + (calls_k * 0.05).toFixed(2) + '/mo — crossover at 160k calls/mo)' : 'costs $' + (8.0 - calls_k * 0.05).toFixed(2) + '/mo more than AgentCore until 160k calls/mo') + ' and saves $' + (10.0 + devs * 39.80 - 8.0).toFixed(0) + '/mo vs. commercial Kiro+CodeScene.'"}, {"title": "PR Evidence Pack: CodeHealth 4.13x Token Cliff & Hunk-Budgeted DRA Savings", "description": "Model monthly LLM refactoring cost (Claude Sonnet: $0.0382 bounded max_turns=2 vs. $0.1576 unbounded cliff per degraded PR) and CI savings from max_dra_hunks=5.", "sliders": [{"id": "prs_mo", "label": "Monthly AI Pull Requests", "min": 50, "max": 2000, "step": 50, "default": 500, "unit": " PRs/mo"}, {"id": "degraded_pct", "label": "Share Touching Degraded Legacy Code (<6.5)", "min": 5, "max": 80, "step": 5, "default": 30, "unit": "%"}, {"id": "avg_hunks", "label": "Average Diff Hunks per PR (DRA Budget Cap = 5)", "min": 5, "max": 20, "step": 1, "default": 10, "unit": " hunks"}], "series": [{"label": "Bounded CodeHealth Gate (max_refactor_turns=2)", "color": "#10b981", "format": "usd", "expr": "prs_mo * (degraded_pct / 100) * 0.0382"}, {"label": "Unbounded CodeHealth MCP Loop (4.13x Cliff)", "color": "#ef4444", "format": "usd", "expr": "prs_mo * (degraded_pct / 100) * 0.157577"}, {"label": "Hunk-Budgeted DRA CI Time (Minutes/mo, cap=5)", "color": "#38bdf8", "format": "num", "expr": "(prs_mo * Math.min(avg_hunks, 5) * 0.31) / 60"}, {"label": "Unbounded DRA CI Time (Minutes/mo, O(N_hunks))", "color": "#f59e0b", "format": "num", "expr": "(prs_mo * avg_hunks * 0.31) / 60"}], "insight_expr": "'Bounding refactors to 2 turns saves $' + (prs_mo * (degraded_pct / 100) * (0.157577 - 0.0382)).toFixed(2) + '/mo on degraded PRs (4.13x cliff avoided), while capping DRA at 5 hunks saves ' + (((avg_hunks - Math.min(avg_hunks, 5)) / avg_hunks) * 100).toFixed(0) + '% of DRA CI compute.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

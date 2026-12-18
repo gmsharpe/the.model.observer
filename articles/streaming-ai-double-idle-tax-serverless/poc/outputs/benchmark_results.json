@@ -1,0 +1,766 @@
+{
+  "article_slug": "streaming-ai-double-idle-tax-serverless",
+  "captured_utc": "2026-12-16T22:47:49Z",
+  "execution_mode": "deterministic_local_replay",
+  "actual_run_cost_usd": 0.0,
+  "scenario_1_sse_compute": {
+    "scenario": "scenario_1_sse_compute_idle_wait",
+    "profiles": {
+      "5s": {
+        "stall_profile_s": 5.0,
+        "sessions_run": 200,
+        "concurrency": 16,
+        "propagate_abort": true,
+        "typed_recovery": true,
+        "avg_logical_wall_s": 4.984,
+        "p95_logical_wall_s": 5.35,
+        "avg_active_cpu_ms": 55.11,
+        "cpu_idle_wait_pct": 98.89,
+        "peak_harness_heap_mb": 3.74,
+        "workers_isolate_ram_cap_mb": 128.0,
+        "completion_rate_pct": 100.0,
+        "zombie_stream_seconds_total": 0.0,
+        "fault_breakdown": {
+          "rate_limited_429": 22,
+          "none": 139,
+          "schema_decode_error": 12,
+          "sse_stream_dropped": 10,
+          "client_abort": 17
+        },
+        "total_input_tokens": 305000,
+        "total_output_tokens": 64000
+      },
+      "15s": {
+        "stall_profile_s": 15.0,
+        "sessions_run": 200,
+        "concurrency": 16,
+        "propagate_abort": true,
+        "typed_recovery": true,
+        "avg_logical_wall_s": 14.725,
+        "p95_logical_wall_s": 15.35,
+        "avg_active_cpu_ms": 54.25,
+        "cpu_idle_wait_pct": 99.63,
+        "peak_harness_heap_mb": 4.01,
+        "workers_isolate_ram_cap_mb": 128.0,
+        "completion_rate_pct": 100.0,
+        "zombie_stream_seconds_total": 0.0,
+        "fault_breakdown": {
+          "rate_limited_429": 22,
+          "none": 138,
+          "schema_decode_error": 11,
+          "client_abort": 21,
+          "sse_stream_dropped": 8
+        },
+        "total_input_tokens": 301250,
+        "total_output_tokens": 64000
+      },
+      "30s": {
+        "stall_profile_s": 30.0,
+        "sessions_run": 200,
+        "concurrency": 16,
+        "propagate_abort": true,
+        "typed_recovery": true,
+        "avg_logical_wall_s": 29.712,
+        "p95_logical_wall_s": 30.35,
+        "avg_active_cpu_ms": 52.22,
+        "cpu_idle_wait_pct": 99.82,
+        "peak_harness_heap_mb": 3.32,
+        "workers_isolate_ram_cap_mb": 128.0,
+        "completion_rate_pct": 100.0,
+        "zombie_stream_seconds_total": 0.0,
+        "fault_breakdown": {
+          "rate_limited_429": 22,
+          "none": 146,
+          "schema_decode_error": 12,
+          "client_abort": 11,
+          "sse_stream_dropped": 9
+        },
+        "total_input_tokens": 303750,
+        "total_output_tokens": 64000
+      }
+    },
+    "zombie_abort_perturbation_15s": {
+      "stall_profile_s": 15.0,
+      "sessions_run": 200,
+      "concurrency": 16,
+      "propagate_abort": false,
+      "typed_recovery": false,
+      "avg_logical_wall_s": 15.356,
+      "p95_logical_wall_s": 18.75,
+      "avg_active_cpu_ms": 48.62,
+      "cpu_idle_wait_pct": 99.68,
+      "peak_harness_heap_mb": 2.57,
+      "workers_isolate_ram_cap_mb": 128.0,
+      "completion_rate_pct": 69.0,
+      "zombie_stream_seconds_total": 71.25,
+      "fault_breakdown": {
+        "rate_limited_429": 22,
+        "none": 138,
+        "schema_decode_error": 13,
+        "client_abort": 19,
+        "sse_stream_dropped": 8
+      },
+      "total_input_tokens": 250000,
+      "total_output_tokens": 50050
+    },
+    "concurrency_sweep_100k_mo": [
+      {
+        "concurrency": 1,
+        "workers_15s_usd": 5.0,
+        "fluid_2gb_15s_usd": 8.92,
+        "fluid_2gb_15s_active_cpu_usd": 0.1929,
+        "fluid_2gb_15s_prov_mem_usd": 8.6714,
+        "fluid_2gb_15s_idle_share_pct": 97.17,
+        "fluid_4gb_15s_usd": 17.6,
+        "cloud_run_req_15s_usd": 37.18,
+        "fluid_2gb_30s_usd": 17.74,
+        "cloud_run_req_30s_usd": 75.02,
+        "fluid_2gb_vs_workers_ratio_15s": 1.78,
+        "fluid_2gb_vs_workers_ratio_30s": 3.55
+      },
+      {
+        "concurrency": 4,
+        "workers_15s_usd": 5.0,
+        "fluid_2gb_15s_usd": 2.42,
+        "fluid_2gb_15s_active_cpu_usd": 0.1929,
+        "fluid_2gb_15s_prov_mem_usd": 2.1678,
+        "fluid_2gb_15s_idle_share_pct": 89.55,
+        "fluid_4gb_15s_usd": 4.59,
+        "cloud_run_req_15s_usd": 9.3,
+        "fluid_2gb_30s_usd": 4.62,
+        "cloud_run_req_30s_usd": 18.76,
+        "fluid_2gb_vs_workers_ratio_15s": 0.48,
+        "fluid_2gb_vs_workers_ratio_30s": 0.92
+      },
+      {
+        "concurrency": 16,
+        "workers_15s_usd": 5.0,
+        "fluid_2gb_15s_usd": 0.79,
+        "fluid_2gb_15s_active_cpu_usd": 0.1929,
+        "fluid_2gb_15s_prov_mem_usd": 0.542,
+        "fluid_2gb_15s_idle_share_pct": 68.18,
+        "fluid_4gb_15s_usd": 1.34,
+        "cloud_run_req_15s_usd": 2.32,
+        "fluid_2gb_30s_usd": 1.34,
+        "cloud_run_req_30s_usd": 4.69,
+        "fluid_2gb_vs_workers_ratio_15s": 0.16,
+        "fluid_2gb_vs_workers_ratio_30s": 0.27
+      },
+      {
+        "concurrency": 64,
+        "workers_15s_usd": 5.0,
+        "fluid_2gb_15s_usd": 0.39,
+        "fluid_2gb_15s_active_cpu_usd": 0.1929,
+        "fluid_2gb_15s_prov_mem_usd": 0.1355,
+        "fluid_2gb_15s_idle_share_pct": 34.89,
+        "fluid_4gb_15s_usd": 0.52,
+        "cloud_run_req_15s_usd": 0.58,
+        "fluid_2gb_30s_usd": 0.52,
+        "cloud_run_req_30s_usd": 1.17,
+        "fluid_2gb_vs_workers_ratio_15s": 0.08,
+        "fluid_2gb_vs_workers_ratio_30s": 0.1
+      }
+    ],
+    "volume_crossover_15s": [
+      {
+        "monthly_sessions": 10000,
+        "workers_paid_usd": 5.0,
+        "fluid_2gb_c1_usd": 0.89,
+        "fluid_2gb_c4_usd": 0.24,
+        "fluid_2gb_c16_usd": 0.08,
+        "cloud_run_req_c1_usd": 3.72,
+        "cloud_run_req_c16_usd": 0.23,
+        "cloud_run_inst_1min_usd": 49.93
+      },
+      {
+        "monthly_sessions": 100000,
+        "workers_paid_usd": 5.0,
+        "fluid_2gb_c1_usd": 8.92,
+        "fluid_2gb_c4_usd": 2.42,
+        "fluid_2gb_c16_usd": 0.79,
+        "cloud_run_req_c1_usd": 37.18,
+        "cloud_run_req_c16_usd": 2.32,
+        "cloud_run_inst_1min_usd": 49.93
+      },
+      {
+        "monthly_sessions": 500000,
+        "workers_paid_usd": 5.0,
+        "fluid_2gb_c1_usd": 44.62,
+        "fluid_2gb_c4_usd": 12.1,
+        "fluid_2gb_c16_usd": 3.97,
+        "cloud_run_req_c1_usd": 185.9,
+        "cloud_run_req_c16_usd": 11.62,
+        "cloud_run_inst_1min_usd": 49.93
+      },
+      {
+        "monthly_sessions": 1000000,
+        "workers_paid_usd": 5.49,
+        "fluid_2gb_c1_usd": 89.24,
+        "fluid_2gb_c4_usd": 24.21,
+        "fluid_2gb_c16_usd": 7.95,
+        "cloud_run_req_c1_usd": 371.81,
+        "cloud_run_req_c16_usd": 23.24,
+        "cloud_run_inst_1min_usd": 49.93
+      }
+    ],
+    "crossover_concurrency_2gb_vs_workers_100k": {
+      "stall_15s_c_star": 1.83,
+      "stall_30s_c_star": 3.68
+    },
+    "crossover_concurrency_2gb_vs_workers_1m": {
+      "stall_15s_c_star": 29.28,
+      "stall_30s_c_star": 58.65
+    }
+  },
+  "scenario_2_db_branching": {
+    "scenario": "scenario_2_cold_resume_and_cow_branching",
+    "cold_resume_latency_ms": {
+      "aurora_pg17_0acu": {
+        "p50_ms": 15058.6,
+        "p95_ms": 16143.7,
+        "auto_pause_s": 300
+      },
+      "neon_cow": {
+        "p50_ms": 525.2,
+        "p95_ms": 738.7,
+        "auto_pause_s": 300
+      },
+      "aurora_dsql_stateless": {
+        "p50_ms": 19.2,
+        "p95_ms": 26.7,
+        "auto_pause_s": 0
+      },
+      "cloudflare_d1_edge": {
+        "p50_ms": 9.8,
+        "p95_ms": 14.4,
+        "auto_pause_s": 0
+      }
+    },
+    "aurora_vs_neon_wake_ratio_x": 28.7,
+    "branch_depth_amplification": [
+      {
+        "branch_depth": 0,
+        "aurora_pg17_supported": true,
+        "avg_overlay_hops": 1.0,
+        "local_lookup_ratio_x": 1.0,
+        "cow_storage_read_amp_x": 1.0,
+        "simulated_p95_read_ms": 4.2
+      },
+      {
+        "branch_depth": 1,
+        "aurora_pg17_supported": true,
+        "avg_overlay_hops": 1.84,
+        "local_lookup_ratio_x": 1.29,
+        "cow_storage_read_amp_x": 1.35,
+        "simulated_p95_read_ms": 5.67
+      },
+      {
+        "branch_depth": 3,
+        "aurora_pg17_supported": false,
+        "avg_overlay_hops": 3.17,
+        "local_lookup_ratio_x": 1.74,
+        "cow_storage_read_amp_x": 4.8,
+        "simulated_p95_read_ms": 20.16
+      },
+      {
+        "branch_depth": 5,
+        "aurora_pg17_supported": false,
+        "avg_overlay_hops": 4.18,
+        "local_lookup_ratio_x": 2.09,
+        "cow_storage_read_amp_x": 18.4,
+        "simulated_p95_read_ms": 77.28
+      }
+    ],
+    "double_idle_coupling_100k_c1": {
+      "base_sse_wall_s": 15.0,
+      "aurora_coupled_wall_s": 30.0,
+      "fluid_2gb_warm_usd": 8.99,
+      "fluid_2gb_with_neon_wake_usd": 9.3,
+      "fluid_2gb_with_aurora_wake_usd": 17.83,
+      "fluid_aurora_tax_delta_usd": 8.84,
+      "cloud_run_warm_usd": 37.88,
+      "cloud_run_with_aurora_wake_usd": 75.75,
+      "workers_with_aurora_wake_usd": 5.0
+    },
+    "neon_health_ping_perturbation": {
+      "clean_scale_to_zero_monthly_usd": 12.15,
+      "health_ping_blocked_monthly_usd": 173.71,
+      "inflation_multiplier_x": 14.3
+    },
+    "sql_unit_economics_500k_txns_100_branches": {
+      "neon_launch": {
+        "engine": "Neon Launch (CoW Postgres)",
+        "compute_usd": 4.33,
+        "storage_usd": 3.5,
+        "branch_overhead_usd": 4.32,
+        "total_monthly_usd": 12.15,
+        "cost_per_100_pr_branches_usd": 6.53,
+        "cold_wake_ms": 520.0,
+        "cow_branching": true,
+        "hard_ceiling": "BranchBench 5x-4,000x read amp at deep trees; health pings block scale-to-zero"
+      },
+      "aurora_pg17_branching": {
+        "engine": "Aurora PG 17 Branching (0-ACU)",
+        "compute_usd": 9.8,
+        "storage_usd": 1.0,
+        "branch_overhead_usd": 0.0,
+        "total_monthly_usd": 10.8,
+        "cost_per_100_pr_branches_usd": 5.0,
+        "cold_wake_ms": 15000.0,
+        "cow_branching": true,
+        "hard_ceiling": "~15 s 0-ACU cold resume; max 50 branches; 1-level depth; 1h-90d TTL; single-AZ"
+      },
+      "aurora_dsql_single": {
+        "engine": "Aurora DSQL (Single-Region)",
+        "compute_usd": 23.2,
+        "storage_usd": 3.3,
+        "branch_overhead_usd": 0.0,
+        "total_monthly_usd": 26.5,
+        "cost_per_100_pr_branches_usd": null,
+        "cold_wake_ms": 0.0,
+        "cow_branching": false,
+        "hard_ceiling": "No CoW branching; 3,000-row / 10 MiB / 5-min txn cap; 40001/OC000 OCC aborts"
+      },
+      "aurora_dsql_multi": {
+        "engine": "Aurora DSQL (Multi-Region 2x Write)",
+        "compute_usd": 39.2,
+        "storage_usd": 3.3,
+        "branch_overhead_usd": 0.0,
+        "total_monthly_usd": 42.5,
+        "cost_per_100_pr_branches_usd": null,
+        "cold_wake_ms": 0.0,
+        "cow_branching": false,
+        "hard_ceiling": "2x MultiRegionWriteDPU + 3,000-row cap + 15-min IAM token / 1-hr conn cap"
+      },
+      "cloudflare_d1": {
+        "engine": "Cloudflare D1 (Sessions API)",
+        "compute_usd": 0.0,
+        "storage_usd": 0.0,
+        "branch_overhead_usd": 5.0,
+        "total_monthly_usd": 5.0,
+        "cost_per_100_pr_branches_usd": 0.0,
+        "cold_wake_ms": 0.0,
+        "cow_branching": false,
+        "hard_ceiling": "10 GB/DB hard cap; 1,000x read/write asymmetry; bills rows SCANNED not returned"
+      },
+      "turso_developer": {
+        "engine": "Turso / libSQL (Embedded Replicas)",
+        "compute_usd": 0.0,
+        "storage_usd": 0.0,
+        "branch_overhead_usd": 4.99,
+        "total_monthly_usd": 4.99,
+        "cost_per_100_pr_branches_usd": 0.0,
+        "cold_wake_ms": 0.5,
+        "cow_branching": true,
+        "hard_ceiling": "Single primary write RTT (50-200 ms); 25M write quota cliff on $4.99 Developer"
+      }
+    }
+  },
+  "scenario_3_occ_reliability": {
+    "scenario": "scenario_3_aurora_dsql_occ_and_effect4",
+    "parameters": {
+      "concurrent_writers": 50,
+      "trials_per_seed": 200,
+      "hot_keys": 12,
+      "seeds": [
+        20261216,
+        20261217,
+        20261218
+      ],
+      "dsql_max_rows_per_txn": 3000
+    },
+    "strategies": {
+      "async_await_naive": {
+        "label": "Baseline async/await (Outer Retry + Fixed 50ms + Unchunked)",
+        "retry_scope": "full_turn_with_llm",
+        "backoff_mode": "fixed_50ms",
+        "chunk_rows": 3500,
+        "bundle_delta_kb": 0.0,
+        "completion_rate_pct_mean": 80.5,
+        "completion_rate_pct_std": 2.5,
+        "occ_abort_rate_pct_mean": 63.74,
+        "occ_40001_aborts_mean": 283.33,
+        "failed_54000_quota_mean": 20,
+        "partial_corrupt_commits_mean": 9.67,
+        "dpu_multiplier_x_mean": 3.88,
+        "wasted_retry_tokens_mean": 544267,
+        "wasted_retry_token_ratio_pct_mean": 63.41,
+        "wasted_retry_token_usd_per_100k": 395.18,
+        "p50_commit_ms_mean": 111.52,
+        "p95_commit_ms_mean": 280.38,
+        "p99_commit_ms_mean": 293.77,
+        "seed_runs": [
+          {
+            "seed": 20261216,
+            "completed": 161,
+            "completion_rate_pct": 80.5,
+            "failed_occ_exhausted": 19,
+            "failed_54000_quota": 20,
+            "partial_corrupt_commits": 12,
+            "occ_40001_aborts": 274,
+            "sql_attempts_total": 435,
+            "occ_abort_rate_pct": 62.99,
+            "dpu_units_consumed": 3690.0,
+            "dpu_multiplier_x": 3.82,
+            "llm_calls_total": 538,
+            "llm_wasted_retry_calls": 338,
+            "wasted_retry_tokens": 530660,
+            "wasted_retry_token_ratio_pct": 62.83,
+            "wasted_retry_token_usd_per_200": 0.7706,
+            "p50_commit_ms": 111.64,
+            "p95_commit_ms": 281.51,
+            "p99_commit_ms": 289.97
+          },
+          {
+            "seed": 20261217,
+            "completed": 166,
+            "completion_rate_pct": 83.0,
+            "failed_occ_exhausted": 14,
+            "failed_54000_quota": 20,
+            "partial_corrupt_commits": 6,
+            "occ_40001_aborts": 275,
+            "sql_attempts_total": 441,
+            "occ_abort_rate_pct": 62.36,
+            "dpu_units_consumed": 3726.0,
+            "dpu_multiplier_x": 3.74,
+            "llm_calls_total": 543,
+            "llm_wasted_retry_calls": 343,
+            "wasted_retry_tokens": 538510,
+            "wasted_retry_token_ratio_pct": 63.17,
+            "wasted_retry_token_usd_per_200": 0.782,
+            "p50_commit_ms": 114.34,
+            "p95_commit_ms": 280.4,
+            "p99_commit_ms": 306.83
+          },
+          {
+            "seed": 20261218,
+            "completed": 156,
+            "completion_rate_pct": 78.0,
+            "failed_occ_exhausted": 24,
+            "failed_54000_quota": 20,
+            "partial_corrupt_commits": 11,
+            "occ_40001_aborts": 301,
+            "sql_attempts_total": 457,
+            "occ_abort_rate_pct": 65.86,
+            "dpu_units_consumed": 3822.0,
+            "dpu_multiplier_x": 4.08,
+            "llm_calls_total": 559,
+            "llm_wasted_retry_calls": 359,
+            "wasted_retry_tokens": 563630,
+            "wasted_retry_token_ratio_pct": 64.22,
+            "wasted_retry_token_usd_per_200": 0.8185,
+            "p50_commit_ms": 108.58,
+            "p95_commit_ms": 279.22,
+            "p99_commit_ms": 284.52
+          }
+        ]
+      },
+      "effect4_no_jitter": {
+        "label": "Effect 4.0 Scoped SQL Retry (No Jitter Perturbation)",
+        "retry_scope": "sql_only",
+        "backoff_mode": "exp_no_jitter",
+        "chunk_rows": 500,
+        "bundle_delta_kb": 7.1,
+        "completion_rate_pct_mean": 99.83,
+        "completion_rate_pct_std": 0.29,
+        "occ_abort_rate_pct_mean": 65.07,
+        "occ_40001_aborts_mean": 373,
+        "failed_54000_quota_mean": 0,
+        "partial_corrupt_commits_mean": 0,
+        "dpu_multiplier_x_mean": 2.17,
+        "wasted_retry_tokens_mean": 50240,
+        "wasted_retry_token_ratio_pct_mean": 13.78,
+        "wasted_retry_token_usd_per_100k": 36.47,
+        "p50_commit_ms_mean": 152.89,
+        "p95_commit_ms_mean": 1236.8,
+        "p99_commit_ms_mean": 1803.81,
+        "seed_runs": [
+          {
+            "seed": 20261216,
+            "completed": 200,
+            "completion_rate_pct": 100.0,
+            "failed_occ_exhausted": 0,
+            "failed_54000_quota": 0,
+            "partial_corrupt_commits": 0,
+            "occ_40001_aborts": 361,
+            "sql_attempts_total": 561,
+            "occ_abort_rate_pct": 64.35,
+            "dpu_units_consumed": 4086.0,
+            "dpu_multiplier_x": 2.13,
+            "llm_calls_total": 235,
+            "llm_wasted_retry_calls": 35,
+            "wasted_retry_tokens": 54950,
+            "wasted_retry_token_ratio_pct": 14.89,
+            "wasted_retry_token_usd_per_200": 0.0798,
+            "p50_commit_ms": 150.28,
+            "p95_commit_ms": 967.04,
+            "p99_commit_ms": 1799.34
+          },
+          {
+            "seed": 20261217,
+            "completed": 200,
+            "completion_rate_pct": 100.0,
+            "failed_occ_exhausted": 0,
+            "failed_54000_quota": 0,
+            "partial_corrupt_commits": 0,
+            "occ_40001_aborts": 350,
+            "sql_attempts_total": 550,
+            "occ_abort_rate_pct": 63.64,
+            "dpu_units_consumed": 4020.0,
+            "dpu_multiplier_x": 2.09,
+            "llm_calls_total": 228,
+            "llm_wasted_retry_calls": 28,
+            "wasted_retry_tokens": 43960,
+            "wasted_retry_token_ratio_pct": 12.28,
+            "wasted_retry_token_usd_per_200": 0.0638,
+            "p50_commit_ms": 149.28,
+            "p95_commit_ms": 957.57,
+            "p99_commit_ms": 1804.26
+          },
+          {
+            "seed": 20261218,
+            "completed": 199,
+            "completion_rate_pct": 99.5,
+            "failed_occ_exhausted": 1,
+            "failed_54000_quota": 0,
+            "partial_corrupt_commits": 0,
+            "occ_40001_aborts": 408,
+            "sql_attempts_total": 607,
+            "occ_abort_rate_pct": 67.22,
+            "dpu_units_consumed": 4362.0,
+            "dpu_multiplier_x": 2.28,
+            "llm_calls_total": 233,
+            "llm_wasted_retry_calls": 33,
+            "wasted_retry_tokens": 51810,
+            "wasted_retry_token_ratio_pct": 14.16,
+            "wasted_retry_token_usd_per_200": 0.0752,
+            "p50_commit_ms": 159.12,
+            "p95_commit_ms": 1785.8,
+            "p99_commit_ms": 1807.83
+          }
+        ]
+      },
+      "effect4_scoped_jitter": {
+        "label": "Effect 4.0 Typed + Jittered SQL Retry + 500-Row Chunking",
+        "retry_scope": "sql_only",
+        "backoff_mode": "exp_full_jitter",
+        "chunk_rows": 500,
+        "bundle_delta_kb": 7.1,
+        "completion_rate_pct_mean": 100.0,
+        "completion_rate_pct_std": 0.0,
+        "occ_abort_rate_pct_mean": 58.76,
+        "occ_40001_aborts_mean": 285,
+        "failed_54000_quota_mean": 0,
+        "partial_corrupt_commits_mean": 0,
+        "dpu_multiplier_x_mean": 1.89,
+        "wasted_retry_tokens_mean": 50240,
+        "wasted_retry_token_ratio_pct_mean": 13.78,
+        "wasted_retry_token_usd_per_100k": 36.47,
+        "p50_commit_ms_mean": 89.89,
+        "p95_commit_ms_mean": 313.85,
+        "p99_commit_ms_mean": 423.42,
+        "seed_runs": [
+          {
+            "seed": 20261216,
+            "completed": 200,
+            "completion_rate_pct": 100.0,
+            "failed_occ_exhausted": 0,
+            "failed_54000_quota": 0,
+            "partial_corrupt_commits": 0,
+            "occ_40001_aborts": 287,
+            "sql_attempts_total": 487,
+            "occ_abort_rate_pct": 58.93,
+            "dpu_units_consumed": 3642.0,
+            "dpu_multiplier_x": 1.9,
+            "llm_calls_total": 235,
+            "llm_wasted_retry_calls": 35,
+            "wasted_retry_tokens": 54950,
+            "wasted_retry_token_ratio_pct": 14.89,
+            "wasted_retry_token_usd_per_200": 0.0798,
+            "p50_commit_ms": 87.72,
+            "p95_commit_ms": 326.59,
+            "p99_commit_ms": 420.21
+          },
+          {
+            "seed": 20261217,
+            "completed": 200,
+            "completion_rate_pct": 100.0,
+            "failed_occ_exhausted": 0,
+            "failed_54000_quota": 0,
+            "partial_corrupt_commits": 0,
+            "occ_40001_aborts": 279,
+            "sql_attempts_total": 479,
+            "occ_abort_rate_pct": 58.25,
+            "dpu_units_consumed": 3594.0,
+            "dpu_multiplier_x": 1.87,
+            "llm_calls_total": 228,
+            "llm_wasted_retry_calls": 28,
+            "wasted_retry_tokens": 43960,
+            "wasted_retry_token_ratio_pct": 12.28,
+            "wasted_retry_token_usd_per_200": 0.0638,
+            "p50_commit_ms": 88.9,
+            "p95_commit_ms": 307.09,
+            "p99_commit_ms": 417.36
+          },
+          {
+            "seed": 20261218,
+            "completed": 200,
+            "completion_rate_pct": 100.0,
+            "failed_occ_exhausted": 0,
+            "failed_54000_quota": 0,
+            "partial_corrupt_commits": 0,
+            "occ_40001_aborts": 289,
+            "sql_attempts_total": 489,
+            "occ_abort_rate_pct": 59.1,
+            "dpu_units_consumed": 3654.0,
+            "dpu_multiplier_x": 1.9,
+            "llm_calls_total": 233,
+            "llm_wasted_retry_calls": 33,
+            "wasted_retry_tokens": 51810,
+            "wasted_retry_token_ratio_pct": 14.16,
+            "wasted_retry_token_usd_per_200": 0.0752,
+            "p50_commit_ms": 93.04,
+            "p95_commit_ms": 307.87,
+            "p99_commit_ms": 432.7
+          }
+        ]
+      }
+    },
+    "headline_deltas": {
+      "completion_rate_gain_pts": 19.5,
+      "wasted_retry_token_reduction_pct": 90.8,
+      "dpu_multiplier_naive_vs_effect": [
+        3.88,
+        1.89
+      ],
+      "jitter_abort_reduction_pct": 23.6,
+      "partial_corrupt_eliminated": true
+    },
+    "captured_utc": "2026-12-16T22:47:49Z"
+  },
+  "scenario_4_d1_scans": {
+    "scenario": "scenario_4_d1_scans_and_sessions",
+    "sqlite_wal_rows": 50000,
+    "queries_timed": 40,
+    "unindexed": {
+      "explain_query_plan": [
+        "SCAN agent_sessions",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "rows_scanned_per_query": 50000,
+      "rows_returned_per_query": 20,
+      "p50_ms": 4.943,
+      "p95_ms": 5.46
+    },
+    "indexed": {
+      "explain_query_plan": [
+        "SEARCH agent_sessions USING INDEX idx_tenant_updated (tenant_id=?)"
+      ],
+      "rows_scanned_per_query": 20,
+      "rows_returned_per_query": 20,
+      "p50_ms": 0.019,
+      "p95_ms": 0.028
+    },
+    "local_scan_reduction_factor": 2500.0,
+    "local_latency_speedup_x": 265.8,
+    "d1_250k_table_1m_queries_mo": {
+      "unindexed_rows_read_billions": 250.0,
+      "indexed_rows_read_billions": 0.02,
+      "unindexed_overage_usd": 225.0,
+      "indexed_overage_usd": 0.0,
+      "read_write_price_asymmetry_x": 1000
+    },
+    "sessions_bookmark_consistency_200_turns": {
+      "without_bookmark_stale_reads": 71,
+      "without_bookmark_stale_pct": 35.5,
+      "without_bookmark_p50_ms": 8.34,
+      "with_bookmark_stale_reads": 0,
+      "with_bookmark_stale_pct": 0.0,
+      "with_bookmark_p50_ms": 10.93,
+      "with_bookmark_p95_ms": 54.28,
+      "turso_embedded_p50_ms": 0.57,
+      "turso_async_sync_stale_pct": 43.0
+    }
+  },
+  "ts_effect_seam_verification": {
+    "executed": true,
+    "node_version": "v22.23.2",
+    "passed": true,
+    "chunk_check_3500_rows": {
+      "ok": true,
+      "chunksCommitted": 7,
+      "sqlAttempts": 10,
+      "occRetries": 3,
+      "llmInvocations": 1
+    },
+    "abort_signal_cleanup_verified": true,
+    "effect4_idioms_verified": true,
+    "tanstack_start_seam_verified": true
+  },
+  "full_stack_100k_sessions_mo": [
+    {
+      "stack": "Cloudflare Workers + D1 (Indexed + Sessions)",
+      "compute_usd": 5.0,
+      "db_usd": 0.0,
+      "total_100k_usd": 5.0,
+      "cold_wake_ms": 8.0,
+      "hard_limit": "128 MB isolate RAM; 10 GB/DB cap; single primary write"
+    },
+    {
+      "stack": "Cloudflare Workers + Neon Launch (CoW)",
+      "compute_usd": 5.0,
+      "db_usd": 12.15,
+      "total_100k_usd": 17.15,
+      "cold_wake_ms": 520.0,
+      "hard_limit": "128 MB isolate RAM; HTTP/WS driver; shallow CoW depth"
+    },
+    {
+      "stack": "Cloudflare Workers + Aurora DSQL (Effect 4 Jitter)",
+      "compute_usd": 5.0,
+      "db_usd": 47.86,
+      "total_100k_usd": 52.86,
+      "cold_wake_ms": 20.0,
+      "hard_limit": "No CoW branching; 3,000-row / 10 MiB cap; 40001 OCC retries"
+    },
+    {
+      "stack": "Vercel Fluid (2 GB, c=16) + Neon Launch",
+      "compute_usd": 0.79,
+      "db_usd": 12.15,
+      "total_100k_usd": 12.94,
+      "cold_wake_ms": 520.0,
+      "hard_limit": "Requires c>=16 sustained concurrency to amortize 2 GB RAM"
+    },
+    {
+      "stack": "Vercel Fluid (2 GB, c=1) + Neon Launch",
+      "compute_usd": 8.92,
+      "db_usd": 12.15,
+      "total_100k_usd": 21.07,
+      "cold_wake_ms": 520.0,
+      "hard_limit": "Provisioned Memory ticks at 2 GB across entire 15 s SSE wait"
+    },
+    {
+      "stack": "Vercel Fluid (2 GB, c=1) + Aurora PG 17 (0-ACU)",
+      "compute_usd": 17.76,
+      "db_usd": 10.8,
+      "total_100k_usd": 28.56,
+      "cold_wake_ms": 15000.0,
+      "hard_limit": "Double Idle Tax: 15s wake + 15s SSE doubles RAM bill & TTFT"
+    },
+    {
+      "stack": "Google Cloud Run (c=16) + Aurora DSQL (Effect 4)",
+      "compute_usd": 2.32,
+      "db_usd": 47.86,
+      "total_100k_usd": 50.18,
+      "cold_wake_ms": 20.0,
+      "hard_limit": "Container cold start; full POSIX/native addons supported"
+    },
+    {
+      "stack": "Google Cloud Run (c=1) + Aurora DSQL (Naive Retry)",
+      "compute_usd": 37.18,
+      "db_usd": 95.62,
+      "total_100k_usd": 132.8,
+      "cold_wake_ms": 20.0,
+      "hard_limit": "Unshared vCPU wall billing + OCC DPU & LLM retry amplification"
+    }
+  ]
+}

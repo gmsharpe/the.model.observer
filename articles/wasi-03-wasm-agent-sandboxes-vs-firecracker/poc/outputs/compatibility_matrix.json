@@ -1,0 +1,335 @@
+{
+  "summary": {
+    "total_tools_audited": 12,
+    "routed_to_wasi03_count": 8,
+    "routed_to_firecracker_count": 4,
+    "wasi03_traffic_share_pct": 85.0,
+    "firecracker_fallback_share_pct": 15.0,
+    "rust_tinygo_median_artifact_kb": 190,
+    "componentize_py_artifact_kb": 26500,
+    "componentize_py_bloat_ratio_x": 139.5
+  },
+  "wheel_inspections": [
+    {
+      "package": "json",
+      "installed_locally": true,
+      "native_binary_count": 0,
+      "sample_native_binaries": [],
+      "componentize_py_compatible": true,
+      "reason": "Pure Python / stdlib module compatible with componentize-py WASI bundling."
+    },
+    {
+      "package": "re",
+      "installed_locally": true,
+      "native_binary_count": 0,
+      "sample_native_binaries": [],
+      "componentize_py_compatible": true,
+      "reason": "Pure Python / stdlib module compatible with componentize-py WASI bundling."
+    },
+    {
+      "package": "hashlib",
+      "installed_locally": true,
+      "native_binary_count": 0,
+      "sample_native_binaries": [],
+      "componentize_py_compatible": true,
+      "reason": "Pure Python / stdlib module compatible with componentize-py WASI bundling."
+    },
+    {
+      "package": "numpy",
+      "installed_locally": true,
+      "native_binary_count": 19,
+      "sample_native_binaries": [
+        "core\\_multiarray_tests.cp312-win_amd64.pyd",
+        "core\\_multiarray_umath.cp312-win_amd64.pyd",
+        "core\\_operand_flag_tests.cp312-win_amd64.pyd",
+        "core\\_rational_tests.cp312-win_amd64.pyd"
+      ],
+      "componentize_py_compatible": false,
+      "reason": "BLOCKED for componentize-py: found 19+ native host binaries (e.g. core\\_multiarray_tests.cp312-win_amd64.pyd) incompatible with wasm32-wasip2/p3."
+    },
+    {
+      "package": "onnxruntime",
+      "installed_locally": true,
+      "native_binary_count": 3,
+      "sample_native_binaries": [
+        "capi\\onnxruntime.dll",
+        "capi\\onnxruntime_providers_shared.dll",
+        "capi\\onnxruntime_pybind11_state.pyd"
+      ],
+      "componentize_py_compatible": false,
+      "reason": "BLOCKED for componentize-py: found 3+ native host binaries (e.g. capi\\onnxruntime.dll) incompatible with wasm32-wasip2/p3."
+    }
+  ],
+  "routing_decisions": [
+    {
+      "tool_id": "json_schema_filter",
+      "category": "Data Transform",
+      "language": "Rust",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 18.0,
+      "estimated_artifact_kb": 145,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "sql_read_query_builder",
+      "category": "Data Query",
+      "language": "Rust",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 14.0,
+      "estimated_artifact_kb": 190,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "webhook_hmac_formatter",
+      "category": "API Connector",
+      "language": "Rust",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 11.0,
+      "estimated_artifact_kb": 165,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "streaming_log_parser",
+      "category": "Observability",
+      "language": "TinyGo",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 10.0,
+      "estimated_artifact_kb": 260,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "markdown_doc_chunker",
+      "category": "RAG Prep",
+      "language": "TinyGo",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 9.0,
+      "estimated_artifact_kb": 240,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "pii_redaction_guard",
+      "category": "Security Guard",
+      "language": "Rust + wasi:nn",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 12.0,
+      "estimated_artifact_kb": 210,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "pure_py_text_normalizer",
+      "category": "Text Cleanup",
+      "language": "Python (componentize-py)",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 6.0,
+      "estimated_artifact_kb": 26500,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "pure_py_csv_validator",
+      "category": "Data Validation",
+      "language": "Python (componentize-py)",
+      "target_runtime": "wasi03_wasmtime_aot",
+      "traffic_share_pct": 5.0,
+      "estimated_artifact_kb": 26800,
+      "expected_startup_band": "<1 ms warm InstancePre / 0.1-1.5 ms AoT",
+      "rationale": "Stateless WIT contract with zero ambient OS/C-extension requirements"
+    },
+    {
+      "tool_id": "numpy_matrix_pca",
+      "category": "Data Science",
+      "language": "Python (C-ext)",
+      "target_runtime": "firecracker_microvm_fallback",
+      "traffic_share_pct": 5.0,
+      "estimated_artifact_kb": null,
+      "expected_startup_band": "30-94 ms local KVM / 80-410 ms managed E2B",
+      "rationale": "requires native C/Rust PyPI wheel (.so/.pyd); multi-minute stateful filesystem session"
+    },
+    {
+      "tool_id": "pandas_dataframe_pivot",
+      "category": "Analytics",
+      "language": "Python (C-ext)",
+      "target_runtime": "firecracker_microvm_fallback",
+      "traffic_share_pct": 4.0,
+      "estimated_artifact_kb": null,
+      "expected_startup_band": "30-94 ms local KVM / 80-410 ms managed E2B",
+      "rationale": "requires native C/Rust PyPI wheel (.so/.pyd); multi-minute stateful filesystem session"
+    },
+    {
+      "tool_id": "x509_native_crypto_signer",
+      "category": "Cryptography",
+      "language": "Python (C-ext)",
+      "target_runtime": "firecracker_microvm_fallback",
+      "traffic_share_pct": 2.0,
+      "estimated_artifact_kb": null,
+      "expected_startup_band": "30-94 ms local KVM / 80-410 ms managed E2B",
+      "rationale": "requires native C/Rust PyPI wheel (.so/.pyd)"
+    },
+    {
+      "tool_id": "git_pytest_code_patcher",
+      "category": "Coding Agent",
+      "language": "Bash / POSIX",
+      "target_runtime": "firecracker_microvm_fallback",
+      "traffic_share_pct": 4.0,
+      "estimated_artifact_kb": null,
+      "expected_startup_band": "30-94 ms local KVM / 80-410 ms managed E2B",
+      "rationale": "requires POSIX shell / subprocesses; requires native C/Rust PyPI wheel (.so/.pyd); multi-minute stateful filesystem session"
+    }
+  ],
+  "catalog": [
+    {
+      "tool_id": "json_schema_filter",
+      "category": "Data Transform",
+      "language": "Rust",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [],
+      "estimated_wasm_kb": 145,
+      "traffic_share_pct": 18.0
+    },
+    {
+      "tool_id": "sql_read_query_builder",
+      "category": "Data Query",
+      "language": "Rust",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [],
+      "estimated_wasm_kb": 190,
+      "traffic_share_pct": 14.0
+    },
+    {
+      "tool_id": "webhook_hmac_formatter",
+      "category": "API Connector",
+      "language": "Rust",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [],
+      "estimated_wasm_kb": 165,
+      "traffic_share_pct": 11.0
+    },
+    {
+      "tool_id": "streaming_log_parser",
+      "category": "Observability",
+      "language": "TinyGo",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [],
+      "estimated_wasm_kb": 260,
+      "traffic_share_pct": 10.0
+    },
+    {
+      "tool_id": "markdown_doc_chunker",
+      "category": "RAG Prep",
+      "language": "TinyGo",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [],
+      "estimated_wasm_kb": 240,
+      "traffic_share_pct": 9.0
+    },
+    {
+      "tool_id": "pii_redaction_guard",
+      "category": "Security Guard",
+      "language": "Rust + wasi:nn",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [],
+      "estimated_wasm_kb": 210,
+      "traffic_share_pct": 12.0
+    },
+    {
+      "tool_id": "pure_py_text_normalizer",
+      "category": "Text Cleanup",
+      "language": "Python (componentize-py)",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [
+        "json",
+        "re",
+        "hashlib"
+      ],
+      "estimated_wasm_kb": 26500,
+      "traffic_share_pct": 6.0
+    },
+    {
+      "tool_id": "pure_py_csv_validator",
+      "category": "Data Validation",
+      "language": "Python (componentize-py)",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": false,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [
+        "csv",
+        "json"
+      ],
+      "estimated_wasm_kb": 26800,
+      "traffic_share_pct": 5.0
+    },
+    {
+      "tool_id": "numpy_matrix_pca",
+      "category": "Data Science",
+      "language": "Python (C-ext)",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": true,
+      "session_lifetime": "stateful_minutes",
+      "sample_imports": [
+        "numpy"
+      ],
+      "estimated_wasm_kb": null,
+      "traffic_share_pct": 5.0
+    },
+    {
+      "tool_id": "pandas_dataframe_pivot",
+      "category": "Analytics",
+      "language": "Python (C-ext)",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": true,
+      "session_lifetime": "stateful_minutes",
+      "sample_imports": [
+        "numpy",
+        "pandas"
+      ],
+      "estimated_wasm_kb": null,
+      "traffic_share_pct": 4.0
+    },
+    {
+      "tool_id": "x509_native_crypto_signer",
+      "category": "Cryptography",
+      "language": "Python (C-ext)",
+      "requires_posix_shell": false,
+      "requires_native_c_ext": true,
+      "session_lifetime": "stateless_ms",
+      "sample_imports": [
+        "cryptography"
+      ],
+      "estimated_wasm_kb": null,
+      "traffic_share_pct": 2.0
+    },
+    {
+      "tool_id": "git_pytest_code_patcher",
+      "category": "Coding Agent",
+      "language": "Bash / POSIX",
+      "requires_posix_shell": true,
+      "requires_native_c_ext": true,
+      "session_lifetime": "stateful_minutes",
+      "sample_imports": [
+        "subprocess"
+      ],
+      "estimated_wasm_kb": null,
+      "traffic_share_pct": 4.0
+    }
+  ]
+}

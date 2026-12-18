@@ -1,0 +1,93 @@
+# llm-d v1.0 Endpoint Picker (EPP) Configuration + Aligned vLLM Deployment Snippet
+# CRITICAL: `PYTHONHASHSEED` and `--block-size=16` MUST match between vLLM and EPP
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llmd-epp-config
+  namespace: llm-serving
+  labels:
+    project: medium-poc
+    article: kubernetes-inferencepool-llmd-vs-round-robin
+    ephemeral: "true"
+data:
+  epp-config.yaml: |
+    apiVersion: inference.networking.x-k8s.io/v1alpha1
+    kind: EndpointPickerConfig
+    plugins:
+      - type: prefix-cache-scorer
+        name: precise-prefix-scorer
+        parameters:
+          mode: precise
+          blockSize: 16
+          hashSeed: "42"
+          minStickyPrefixRatio: 0.35
+          autoTune: true
+      - type: kv-cache-utilization-scorer
+        name: kv-headroom-scorer
+        parameters:
+          saturationThreshold: 0.96
+          convexExponent: 1.5
+      - type: queue-scorer
+        name: queue-depth-scorer
+      - type: disagg-profile-handler
+        name: conditional-pd-handler
+        parameters:
+          # Bypass non-RDMA VPC TCP transfer on short or warm-cached agent turns
+          minUncachedPrefillTokens: 4096
+          transport: tcp-nixl
+    schedulingProfiles:
+      - name: multi-turn-agent-default
+        plugins:
+          - pluginRef: precise-prefix-scorer
+            weight: 0.60
+          - pluginRef: kv-headroom-scorer
+            weight: 0.45
+          - pluginRef: queue-depth-scorer
+            weight: 0.20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-l4-worker
+  namespace: llm-serving
+  labels:
+    app: vllm-l4-worker
+    model: qwen25-14b-instruct
+    project: medium-poc
+    article: kubernetes-inferencepool-llmd-vs-round-robin
+    ephemeral: "true"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vllm-l4-worker
+      model: qwen25-14b-instruct
+  template:
+    metadata:
+      labels:
+        app: vllm-l4-worker
+        model: qwen25-14b-instruct
+    spec:
+      nodeSelector:
+        cloud.google.com/gke-accelerator: nvidia-l4
+        cloud.google.com/gke-spot: "true"
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.11.0
+          env:
+            - name: PYTHONHASHSEED
+              value: "42"
+          args:
+            - --model=Qwen/Qwen2.5-14B-Instruct-AWQ
+            - --enable-prefix-caching
+            - --kv-cache-dtype=fp8
+            - --block-size=16
+            - --max-model-len=24576
+            - --gpu-memory-utilization=0.90
+            - --port=8000
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            limits:
+              nvidia.com/gpu: "1"

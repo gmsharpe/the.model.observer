@@ -1,0 +1,78 @@
+{
+  "summary": {
+    "wasmtime_version": "51.0.0",
+    "compact_wasm_bytes": 205,
+    "heavy_wasm_bytes": 184044,
+    "heavy_cwasm_bytes": 370520,
+    "heavy_function_count": 480,
+    "cold_jit_compile_p50_ms": 17.983,
+    "cold_jit_compile_p95_ms": 19.858,
+    "aot_deserialize_p50_ms": 0.413,
+    "aot_deserialize_p95_ms": 0.62,
+    "warm_instantiate_pre_p50_ms": 0.1179,
+    "warm_instantiate_pre_p95_ms": 0.1651,
+    "aot_speedup_over_cold_jit_x": 43.5,
+    "warm_speedup_over_cold_jit_x": 152.5,
+    "fuel_dos_trap_verified": true,
+    "fuel_dos_trap_message": "wasm trap: all fuel consumed by WebAssembly",
+    "fuel_dos_stop_ms": 0.1067,
+    "epoch_interrupt_verified": true,
+    "memory_ceiling_enforced": true,
+    "abi_payload_sweep": [
+      {
+        "payload_kb": 1,
+        "wasm_abi_copy_and_exec_p50_ms": 0.1162,
+        "wasm_abi_copy_and_exec_p95_ms": 0.283,
+        "native_in_process_p50_ms": 0.0009,
+        "boundary_overhead_ms": 0.1153
+      },
+      {
+        "payload_kb": 16,
+        "wasm_abi_copy_and_exec_p50_ms": 0.1828,
+        "wasm_abi_copy_and_exec_p95_ms": 0.4155,
+        "native_in_process_p50_ms": 0.0076,
+        "boundary_overhead_ms": 0.1752
+      },
+      {
+        "payload_kb": 64,
+        "wasm_abi_copy_and_exec_p50_ms": 0.425,
+        "wasm_abi_copy_and_exec_p95_ms": 0.6422,
+        "native_in_process_p50_ms": 0.0299,
+        "boundary_overhead_ms": 0.3951
+      },
+      {
+        "payload_kb": 256,
+        "wasm_abi_copy_and_exec_p50_ms": 0.8399,
+        "wasm_abi_copy_and_exec_p95_ms": 1.5092,
+        "native_in_process_p50_ms": 0.0956,
+        "boundary_overhead_ms": 0.7443
+      },
+      {
+        "payload_kb": 1024,
+        "wasm_abi_copy_and_exec_p50_ms": 5.1373,
+        "wasm_abi_copy_and_exec_p95_ms": 6.9591,
+        "native_in_process_p50_ms": 0.8778,
+        "boundary_overhead_ms": 4.2595
+      }
+    ],
+    "literature_reference_anchors": {
+      "cosmonic_warm_wasm_ms": 1.0,
+      "besozzi_arxiv_2509_09400_wasm_noop_ms": 5.6,
+      "besozzi_arxiv_2509_09400_wasm_heavy_init_ms": 188.0,
+      "besozzi_arxiv_2509_09400_firecracker_preconfig_ms": 30.1,
+      "besozzi_arxiv_2509_09400_firecracker_e2e_ms": 94.1,
+      "e2b_managed_same_region_ms": 80.0,
+      "e2b_managed_p50_ms": 410.0,
+      "cloudflare_container_cold_ms": 648.0,
+      "lumos_arxiv_2510_05118_interpreted_slowdown_x": "30-55x",
+      "lumos_arxiv_2510_05118_aot_io_overhead_x": 2.0
+    }
+  },
+  "raw_stats": {
+    "cold_jit_mean_ms": 18.242,
+    "aot_deser_mean_ms": 0.449,
+    "warm_inst_mean_ms": 0.1169,
+    "compile_iterations": 12,
+    "warm_iterations": 200
+  }
+}

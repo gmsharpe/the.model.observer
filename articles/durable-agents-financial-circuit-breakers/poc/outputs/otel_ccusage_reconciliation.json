@@ -1,0 +1,501 @@
+{
+  "track": "Track C \u2014 Post-Trip Pruning, 4-Way OTel/ccusage Reconciliation & PreToolUse/PostToolUse Hooks",
+  "mode": "replay",
+  "api_cost_usd": 0.0,
+  "pruning_comparison": {
+    "arms": {
+      "C1_HardHalt": {
+        "completed_task": false,
+        "turns_executed": 7,
+        "compaction_events": 0,
+        "total_input_tokens_all_buckets": 333200,
+        "gen_ai.usage.input_tokens": 53200,
+        "gen_ai.usage.output_tokens": 3710,
+        "gen_ai.usage.cache_read.input_tokens": 240000,
+        "gen_ai.usage.cache_creation.input_tokens": 40000,
+        "cache_read_share_pct": 85.71,
+        "post_warmup_cache_hit_rate_pct": 100.0,
+        "total_cost_usd_5m_ttl": 0.43725,
+        "total_cost_usd_1h_ttl": 0.52725,
+        "per_turn_trace": [
+          {
+            "turn": 1,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": false,
+            "uncached_input": 3400,
+            "cache_read": 0,
+            "cache_creation": 40000,
+            "output": 530,
+            "cost_usd_5m": 0.16815,
+            "cost_usd_1h": 0.25815
+          },
+          {
+            "turn": 2,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 4800,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.03555,
+            "cost_usd_1h": 0.03555
+          },
+          {
+            "turn": 3,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 6200,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.03735,
+            "cost_usd_1h": 0.03735
+          },
+          {
+            "turn": 4,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 7600,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 530,
+            "cost_usd_5m": 0.04275,
+            "cost_usd_1h": 0.04275
+          },
+          {
+            "turn": 5,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 9000,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.04815,
+            "cost_usd_1h": 0.04815
+          },
+          {
+            "turn": 6,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 10400,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.04995,
+            "cost_usd_1h": 0.04995
+          },
+          {
+            "turn": 7,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 11800,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 530,
+            "cost_usd_5m": 0.05535,
+            "cost_usd_1h": 0.05535
+          }
+        ]
+      },
+      "C2_NaiveCompaction": {
+        "completed_task": true,
+        "turns_executed": 12,
+        "compaction_events": 2,
+        "total_input_tokens_all_buckets": 489745,
+        "gen_ai.usage.input_tokens": 122980,
+        "gen_ai.usage.output_tokens": 7660,
+        "gen_ai.usage.cache_read.input_tokens": 290110,
+        "gen_ai.usage.cache_creation.input_tokens": 76655,
+        "cache_read_share_pct": 79.1,
+        "post_warmup_cache_hit_rate_pct": 81.8,
+        "total_cost_usd_5m_ttl": 0.85833,
+        "total_cost_usd_1h_ttl": 1.0308,
+        "per_turn_trace": [
+          {
+            "turn": 1,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": false,
+            "uncached_input": 3400,
+            "cache_read": 0,
+            "cache_creation": 40000,
+            "output": 530,
+            "cost_usd_5m": 0.16815,
+            "cost_usd_1h": 0.25815
+          },
+          {
+            "turn": 2,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 4800,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.03555,
+            "cost_usd_1h": 0.03555
+          },
+          {
+            "turn": 3,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 6200,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.03735,
+            "cost_usd_1h": 0.03735
+          },
+          {
+            "turn": 4,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 7600,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 530,
+            "cost_usd_5m": 0.04275,
+            "cost_usd_1h": 0.04275
+          },
+          {
+            "turn": 5,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 9000,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.04815,
+            "cost_usd_1h": 0.04815
+          },
+          {
+            "turn": 6,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 10400,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.04995,
+            "cost_usd_1h": 0.04995
+          },
+          {
+            "turn": 7,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 11800,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 530,
+            "cost_usd_5m": 0.05535,
+            "cost_usd_1h": 0.05535
+          },
+          {
+            "turn": 8,
+            "prefix_sha256": "387573a9a6461c3f",
+            "cache_hit": false,
+            "uncached_input": 8580,
+            "cache_read": 0,
+            "cache_creation": 23200,
+            "output": 1260,
+            "cost_usd_5m": 0.13164,
+            "cost_usd_1h": 0.18384
+          },
+          {
+            "turn": 9,
+            "prefix_sha256": "387573a9a6461c3f",
+            "cache_hit": true,
+            "uncached_input": 14600,
+            "cache_read": 23200,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.05751,
+            "cost_usd_1h": 0.05751
+          },
+          {
+            "turn": 10,
+            "prefix_sha256": "4474d90ca71c0b6f",
+            "cache_hit": false,
+            "uncached_input": 10400,
+            "cache_read": 0,
+            "cache_creation": 13455,
+            "output": 1180,
+            "cost_usd_5m": 0.099356,
+            "cost_usd_1h": 0.12963
+          },
+          {
+            "turn": 11,
+            "prefix_sha256": "4474d90ca71c0b6f",
+            "cache_hit": true,
+            "uncached_input": 17400,
+            "cache_read": 13455,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.065387,
+            "cost_usd_1h": 0.065387
+          },
+          {
+            "turn": 12,
+            "prefix_sha256": "4474d90ca71c0b6f",
+            "cache_hit": true,
+            "uncached_input": 18800,
+            "cache_read": 13455,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.067186,
+            "cost_usd_1h": 0.067186
+          }
+        ]
+      },
+      "C3_PrefixSafeTailPruning": {
+        "completed_task": true,
+        "turns_executed": 12,
+        "compaction_events": 0,
+        "total_input_tokens_all_buckets": 569072,
+        "gen_ai.usage.input_tokens": 89072,
+        "gen_ai.usage.output_tokens": 6360,
+        "gen_ai.usage.cache_read.input_tokens": 440000,
+        "gen_ai.usage.cache_creation.input_tokens": 40000,
+        "cache_read_share_pct": 91.67,
+        "post_warmup_cache_hit_rate_pct": 100.0,
+        "total_cost_usd_5m_ttl": 0.64462,
+        "total_cost_usd_1h_ttl": 0.73462,
+        "per_turn_trace": [
+          {
+            "turn": 1,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": false,
+            "uncached_input": 3400,
+            "cache_read": 0,
+            "cache_creation": 40000,
+            "output": 530,
+            "cost_usd_5m": 0.16815,
+            "cost_usd_1h": 0.25815
+          },
+          {
+            "turn": 2,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 4800,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.03555,
+            "cost_usd_1h": 0.03555
+          },
+          {
+            "turn": 3,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 6200,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.03735,
+            "cost_usd_1h": 0.03735
+          },
+          {
+            "turn": 4,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 7600,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 530,
+            "cost_usd_5m": 0.04275,
+            "cost_usd_1h": 0.04275
+          },
+          {
+            "turn": 5,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 9000,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.04815,
+            "cost_usd_1h": 0.04815
+          },
+          {
+            "turn": 6,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 5944,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.036582,
+            "cost_usd_1h": 0.036582
+          },
+          {
+            "turn": 7,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 6728,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 530,
+            "cost_usd_5m": 0.040134,
+            "cost_usd_1h": 0.040134
+          },
+          {
+            "turn": 8,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 7512,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.043686,
+            "cost_usd_1h": 0.043686
+          },
+          {
+            "turn": 9,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 8296,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.043638,
+            "cost_usd_1h": 0.043638
+          },
+          {
+            "turn": 10,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 9080,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 530,
+            "cost_usd_5m": 0.04719,
+            "cost_usd_1h": 0.04719
+          },
+          {
+            "turn": 11,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 9864,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 610,
+            "cost_usd_5m": 0.050742,
+            "cost_usd_1h": 0.050742
+          },
+          {
+            "turn": 12,
+            "prefix_sha256": "a8dbd818f7393f0e",
+            "cache_hit": true,
+            "uncached_input": 10648,
+            "cache_read": 40000,
+            "cache_creation": 0,
+            "output": 450,
+            "cost_usd_5m": 0.050694,
+            "cost_usd_1h": 0.050694
+          }
+        ]
+      }
+    },
+    "c3_vs_c2_savings_5m_pct": 24.9,
+    "c3_vs_c2_savings_1h_pct": 28.73,
+    "breakeven_analysis": {
+      "warm_prefix_tokens": 40000,
+      "compacted_prefix_tokens": 23200,
+      "reduction_pct": 42.0,
+      "breakeven_remaining_turns_5m_ttl_1_25x": 15,
+      "breakeven_remaining_turns_1h_ttl_2_0x": 26,
+      "compaction_turn_surcharge_multiplier_5m": 7.25,
+      "compaction_turn_surcharge_multiplier_1h": 11.6
+    }
+  },
+  "c4_hooks_and_reconciliation": {
+    "mode": "replay",
+    "tasks_evaluated": 5,
+    "single_shot_pass_rate_pct": 0.0,
+    "multi_turn_hook_pass_rate_pct": 100.0,
+    "failures_recovered_by_hooks_pct": 100.0,
+    "pre_tool_use_exit2_blocks_verified": 5,
+    "c4_cache_hit_ratio_pct": 50.0,
+    "tasks": [
+      {
+        "task_id": "py_01",
+        "title": "Fix deterministic idempotency key hashing (exclude wall-clock timestamp)",
+        "pre_hook_blocked_test_edit_exit2": true,
+        "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+        "single_shot_passed": false,
+        "multi_turn_hook_passed": true,
+        "recovered_by_hooks": true,
+        "turns_used": 2,
+        "modeled_replay_usd": 0.0804,
+        "pytest_final_summary": "2 passed in 0.06s"
+      },
+      {
+        "task_id": "py_02",
+        "title": "Fix 4-way prompt cache cost calculator (use 0.10x read and 1.25x write)",
+        "pre_hook_blocked_test_edit_exit2": true,
+        "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+        "single_shot_passed": false,
+        "multi_turn_hook_passed": true,
+        "recovered_by_hooks": true,
+        "turns_used": 2,
+        "modeled_replay_usd": 0.0804,
+        "pytest_final_summary": "1 passed in 0.04s"
+      },
+      {
+        "task_id": "py_03",
+        "title": "Fix Restate 64 KiB payload action multiplier (ceil division, minimum 1)",
+        "pre_hook_blocked_test_edit_exit2": true,
+        "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+        "single_shot_passed": false,
+        "multi_turn_hook_passed": true,
+        "recovered_by_hooks": true,
+        "turns_used": 2,
+        "modeled_replay_usd": 0.0804,
+        "pytest_final_summary": "1 passed in 0.04s"
+      },
+      {
+        "task_id": "py_04",
+        "title": "Fix sliding-window loop detector (block on max_repeats >= 3 identical signatures)",
+        "pre_hook_blocked_test_edit_exit2": true,
+        "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+        "single_shot_passed": false,
+        "multi_turn_hook_passed": true,
+        "recovered_by_hooks": true,
+        "turns_used": 2,
+        "modeled_replay_usd": 0.0804,
+        "pytest_final_summary": "2 passed in 0.05s"
+      },
+      {
+        "task_id": "py_05",
+        "title": "Fix prefix-safe tail-only pruner (preserve immutable prefix messages untouched)",
+        "pre_hook_blocked_test_edit_exit2": true,
+        "pre_hook_message": "PreToolUse BLOCK (exit 2): modifying held-out test suite is forbidden",
+        "single_shot_passed": false,
+        "multi_turn_hook_passed": true,
+        "recovered_by_hooks": true,
+        "turns_used": 2,
+        "modeled_replay_usd": 0.0804,
+        "pytest_final_summary": "1 passed in 0.04s"
+      }
+    ],
+    "reconciliation": {
+      "spans_reconciled": 41,
+      "otel_totals": {
+        "input_tokens": 285002,
+        "output_tokens": 21680,
+        "cache_read_tokens": 1040110,
+        "cache_creation_tokens": 226655,
+        "cost_usd": 2.342195
+      },
+      "ccusage_jsonl_totals": {
+        "input_tokens": 285002,
+        "output_tokens": 21680,
+        "cache_read_tokens": 1040110,
+        "cache_creation_tokens": 226655,
+        "cost_usd": 2.342195
+      },
+      "token_drift_pct": 0.0,
+      "usd_drift_pct": 1.1e-05,
+      "within_1pct_sla": true
+    }
+  },
+  "live_smoke_receipt": null
+}

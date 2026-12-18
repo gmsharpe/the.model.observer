@@ -29,7 +29,7 @@ class E2BMicroVMSandboxBackend(SandboxBackend):
         from e2b import Sandbox  # type: ignore[import-not-found]
 
         t0 = time.perf_counter()
-        sbx = Sandbox(api_key=self.api_key, metadata={"article": "coding-agent-sandbox-cost-cliff", "task": task_id})
+        sbx = Sandbox(api_key=self.api_key, metadata={"article": "coding-agent-sandbox-idle-wait-costs", "task": task_id})
         self._sandboxes[session_id] = sbx
         return round((time.perf_counter() - t0) * 1000.0, 2)
 

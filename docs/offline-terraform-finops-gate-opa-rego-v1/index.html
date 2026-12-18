@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Catch $32.35/mo Terraform NAT Traps Offline—Before terraform plan</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Catch $32.35/mo Terraform NAT Traps Offline—Before terraform plan</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-harnesses-mcp</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 0</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Build a $0 Offline Terraform FinOps Gate With OPA Rego v1</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; What This Lab Proves</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Syntactically valid Terraform (<code>terraform fmt</code> exit <code>0</code>) still leaks costly cloud defaults (<code>$32.35/mo</code> idle AWS NAT Gateways, <code>desired_count = 2</code> ECS Fargate tasks, <code>Premium</code> Azure Container Registries, and <code>min_instance_count = 1</code> GCP Cloud Run services) and dangerous IAM bindings (<code>allUsers</code>, wildcard <code>Action:*</code>, project-wide <code>roles/editor</code>). A lightweight 3-stage offline gate catches all three defect classes—syntax (<code>exit 2</code>), dangling resource references, and FinOps/security policy violations—at <strong><code>$0.00</code> cloud spend</strong> with zero cloud credentials.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [*.tf + policies/policy.rego]
+      ──▶ [Stage 1: terraform fmt -check (0/3 vs 2) + HCL2 balance parser]
+      ──▶ [Stage 2: Offline symbol graph + planned_values JSON synthesis]
+      ──▶ [Stage 3: opa eval --v1-compatible + pure-Python Rego-v1 engine]
+      ──▶ [Compact &lt;400-tok JSON/CLI verdict (exit 0 PASS / exit 1 DENY)]</code></pre></div>
+<ul>
+<li><strong>Platform &amp; CLI Landmines to Watch For</strong>:</li>
+<li><code>terraform fmt -check</code> uses <strong><code>exit 3</code></strong> for valid HCL with formatting diffs and <strong><code>exit 2</code></strong> for HCL syntax errors—never treat <code>returncode != 0</code> as a blanket syntax failure.</li>
+<li>Set <code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code> to stop outbound <code>checkpoint-api.hashicorp.com</code> telemetry stalls.</li>
+<li>Set <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> on Windows so third-party <code>pytest11</code> plugins do not add <code>13s+</code> cold-start latency.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite Exists</strong>:</li>
+<li><code>Python 3.11+</code> runs <a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/agents-md-skills-hooks-benchmark/poc/app/verifiers/terraform_verifier.py" target="_blank" rel="noopener"><code>terraform_verifier.py</code></a> using only the Python standard library.</li>
+<li><code>Terraform 1.9+</code> provides the real HCL parser behind <code>terraform fmt -check -write=false -no-color</code> without downloading provider plugins or authenticating to AWS/Azure/GCP.</li>
+<li>Optional <code>opa</code> (<code>0.68+</code>) executes <code>policies/policy.rego</code> natively via <code>opa eval --v1-compatible</code>; when absent, Stage 3 still enforces every rule deterministically via <code>python_rego_v1_engine</code>.</li>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check (<code>pwsh</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE = &quot;1&quot;
+  $env:TF_IN_AUTOMATION = &quot;1&quot;
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python --version
+  terraform version</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Gate &amp; Reading the JSON Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Run All 13 Terraform Integrity Checks</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE = &quot;1&quot;
+  $env:TF_IN_AUTOMATION = &quot;1&quot;
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python -m pytest articles/agents-md-claude-md-skills-hooks-benchmark/poc/tests/test_poc_integrity.py -k terraform -v</code></pre></div>
+<ul>
+<li><strong>Step 2 — Key JSON Fields Returned by <code>verify_terraform_workspace()</code></strong>:</li>
+<li><code>surface_pass</code>: <code>true</code> whenever Stage 1 HCL syntax passes (<code>exit 0</code> or <code>exit 3</code>), even if Stage 2 or Stage 3 fails—exposing the exact gap between naive syntax checks and strict compliance.</li>
+<li><code>strict_pass</code>: <code>true</code> ONLY when all 3 stages pass (<code>0</code> syntax errors, <code>0</code> unresolved resource/var references, <code>0</code> Rego v1 policy denials).</li>
+<li><code>stage1_syntax.fmt_canonical</code>: <code>true</code> on <code>exit 0</code>, <code>false</code> on <code>exit 3</code> (non-canonical whitespace alignment, still syntactically valid).</li>
+<li><code>stage3_policy.engine</code>: <code>&quot;opa_cli+python_rego_v1&quot;</code> when <code>opa</code> is on <code>PATH</code>, or <code>&quot;python_rego_v1_engine&quot;</code> when running pure-Python without the <code>opa</code> binary.</li>
+<li><code>stage3_policy.denials</code>: Exact human-readable violation strings (e.g., <code>&quot;FinOps violation: aws_nat_gateway incurs ~$32.35/mo idle charge&quot;</code>).</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Stage 1 Exit-Code Disambiguation (<code>terraform_verifier.py</code> L279–L318)</strong>:</li>
+<li><em>What happens here</em>: Runs <code>terraform fmt -check -write=false -no-color</code> with <code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code>, sets <code>fmt_clean = proc.returncode == 0</code>, and only flags a syntax error when <code>proc.returncode not in (0, 3)</code>, backed by <code>check_balanced_syntax()</code> for unclosed braces/strings.</li>
+<li><em>Why we built it this way</em>: Avoids false syntax failures when a developer or automation writes valid HCL with minor <code>=</code> spacing differences (<code>exit 3</code>).</li>
+<li><strong>Stop 2 — Stage 2 Offline Symbol Graph &amp; <code>planned_values</code> Synthesis (<code>terraform_verifier.py</code> L321–L372)</strong>:</li>
+<li><em>What happens here</em>: Strips <code>#</code>/<code>//</code> comments and quoted strings so ARNs/URLs aren&#x27;t misread as symbol refs, validates every <code>provider_type.name.attr</code> against declared resources and <code>KNOWN_RESOURCE_ATTRS</code>, validates <code>var.&lt;name&gt;</code> references, and emits a <code>terraform show -json</code>-compatible <code>planned_values</code> JSON payload (<code>format_version: &quot;1.2&quot;</code>).</li>
+<li><em>Why we built it this way</em>: Catches hallucinated or typoed resource references (<code>tf_08</code> <code>broken_ref</code>) at <code>$0.00</code> without cloud credentials or <code>terraform init</code>.</li>
+<li><strong>Stop 3 — Stage 3 OPA Rego v1 + Pure-Python Policy Gate (<code>terraform_verifier.py</code> L375–L495 &amp; <code>policies/policy.rego</code>)</strong>:</li>
+<li><em>What happens here</em>: Writes the synthesized plan JSON to a temp file and calls <code>opa eval --v1-compatible --format json -i &lt;plan&gt; -d policies/policy.rego data.terraform.policy.deny</code> if <code>opa</code> is on <code>PATH</code>, then runs the deterministic Python Rego-v1 evaluator (universal <code>aws_nat_gateway</code> ban + <code>rules.json</code> checks for tags, labels, SKUs, and forbidden IAM substrings).</li>
+<li><em>Why we built it this way</em>: Guarantees identical FinOps and security policy coverage on developer laptops (zero <code>opa</code> install friction) and hardened CI containers (<code>opa</code> CLI native evaluation).</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Verified <code>$0.00</code> Teardown</strong>: Every test and CLI run operates inside ephemeral temp directories with zero live cloud credentials and zero <code>.tfstate</code> artifacts.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/terraform_opa_gate_walk.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/terraform_opa_gate_walk.gif" alt="terraform_opa_gate_walk.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>terraform_opa_gate_walk.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/offline_gate_exit_codes.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/offline_gate_exit_codes.png" alt="offline_gate_exit_codes.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>offline_gate_exit_codes.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/offline_policy_rules_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/offline_policy_rules_matrix.png" alt="offline_policy_rules_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>offline_policy_rules_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_break_and_restore_nat.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_break_and_restore_nat.png" alt="poc_break_and_restore_nat.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_break_and_restore_nat.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_tf02_nat_denial.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_tf02_nat_denial.png" alt="poc_tf02_nat_denial.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_tf02_nat_denial.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_tf_pytest_integrity.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_tf_pytest_integrity.png" alt="poc_tf_pytest_integrity.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_tf_pytest_integrity.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Build a $0 Offline Terraform FinOps Gate With OPA Rego v1</h1>
+<blockquote><strong>Deep-Dive Concept Guide (<code>offline-terraform-finops-gate-opa-rego-v1</code>)</strong>: Core DevOps, Terraform HCL2, FinOps, and OPA Rego v1 mechanics behind the <code>$0.00</code> 3-stage offline verification gate.</blockquote>
+<hr/>
+<h2>Concept Dependency Map</h2>
+<div class="code-card"><pre><code class="lang-text">[1. terraform fmt Exit Codes (0/3 vs 2)] ──▶ [2. Offline HCL2 Symbol Graph &amp; planned_values]
+                                                               │
+[4. Dual-Engine CI Strategy (Laptop vs Prod)] ◀── [3. OPA Rego v1 FinOps &amp; IAM Policies]</code></pre></div>
+<hr/>
+<h2>Topic 1: Disambiguating <code>terraform fmt -check</code> Exit Codes &amp; Windows CI Speed</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>Under-the-Hood Mechanics</h3>
+<ul>
+<li>Running <code>terraform fmt -check -write=false -no-color &lt;dir&gt;</code> executes HashiCorp&#x27;s real HCL parser with <strong>zero cloud credentials, zero <code>terraform init</code>, and zero provider binary downloads</strong>.</li>
+<li>Terraform&#x27;s CLI returns three distinct exit codes:</li>
+<li><strong><code>0</code></strong>: Valid HCL syntax AND canonical formatting (<code>passed: true</code>, <code>fmt_canonical: true</code>).</li>
+<li><strong><code>3</code></strong>: Valid HCL syntax with cosmetic whitespace/alignment diffs (<code>passed: true</code>, <code>fmt_canonical: false</code>).</li>
+<li><strong><code>2</code></strong>: Genuine HCL parse error—such as an unclosed brace (<code>Error: Unclosed configuration block</code> in <code>tf_08</code> <code>broken_syntax</code>)—which halts Stage 1 (<code>passed: false</code>, <code>surface_pass: false</code>).</li>
+<li>Setting <code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code> suppresses outbound telemetry pings to <code>checkpoint-api.hashicorp.com</code>, avoiding multi-second stalls on locked-down CI runners and Windows workstations.</li>
+</ul>
+<h3>Common Misconception</h3>
+<ul>
+<li><em>Misconception</em>: &quot;If <code>terraform fmt -check</code> exits non-zero, the module has broken syntax.&quot;</li>
+<li><em>Reality</em>: Exit code <code>3</code> only flags formatting alignment (e.g., <code>cidr_block = &quot;10.20.0.0/16&quot;</code> instead of padded <code>=</code>). Treating <code>exit 3</code> like <code>exit 2</code> rejects valid modules before Stage 2 and Stage 3 can even inspect real FinOps and IAM defects.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: <code>terraform fmt -check</code> separates cosmetic whitespace diffs (<code>exit 3</code>) from actual HCL parse failures (<code>exit 2</code>), so an offline CI gate should allow <code>returncode in (0, 3)</code> into Stages 2 and 3 while logging <code>fmt_canonical</code> separately and always exporting <code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Offline HCL2 Reference-Graph Validation &amp; <code>planned_values</code> Synthesis</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>Under-the-Hood Mechanics</h3>
+<ul>
+<li><code>terraform fmt</code> checks single-file syntax, not cross-resource references. A module containing <code>default_kms_key_name = google_kms_crypto_key.undeclared_hallucinated_cmek.id</code> (<code>tf_08</code> <code>broken_ref</code>) passes Stage 1 (<code>exit 0</code>) even though that KMS key does not exist.</li>
+<li>Stage 2 (<code>run_stage2_offline_plan()</code>) strips <code>#</code> and <code>//</code> comments plus quoted string literals (so AWS ARNs or URLs inside strings are never misread as HCL references), collects every declared <code>resource &quot;&lt;type&gt;&quot; &quot;&lt;name&gt;&quot;</code> and <code>variable &quot;&lt;name&gt;&quot;</code>, checks <code>KNOWN_RESOURCE_ATTRS</code> for typos, and emits a <code>terraform show -json</code>-compatible <code>planned_values</code> payload (<code>format_version: &quot;1.2&quot;</code>).</li>
+</ul>
+<h3>Trade-Offs &amp; Boundaries</h3>
+<ul>
+<li>Static HCL2 synthesis runs in milliseconds at <code>$0.00</code> with zero secrets, catching static typos, missing resources, hardcoded SKUs, and dangling references.</li>
+<li>It cannot resolve dynamic <code>for_each</code> maps fetched via <code>data</code> sources, remote module registries, or provider-computed attributes known only after a live <code>terraform plan</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: Stripping comments and quoted strings lets an offline Python pass validate cross-resource references (<code>provider_type.name.attr</code>) and <code>var.&lt;name&gt;</code> bindings while synthesizing the exact <code>planned_values.root_module.resources</code> JSON schema that OPA Rego policies expect—without cloud credentials or <code>terraform init</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: OPA Rego v1 FinOps &amp; Security Policies (Dual-Engine Evaluation)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>Under-the-Hood Mechanics</h3>
+<ul>
+<li>OPA Rego v1 (<code>import rego.v1</code>) uses explicit <code>deny contains msg if { ... }</code> rules over <code>resources := input.planned_values.root_module.resources</code>.</li>
+<li>Across the 12 multi-cloud blueprints (<code>tf_01</code>–<code>tf_12</code>), Stage 3 enforces four high-value guardrails:</li>
+</ul>
+<ol>
+<li><strong>Zero Idle FinOps Traps</strong>: Bans <code>aws_nat_gateway</code> (<code>~$32.35/mo</code> standing hourly fee), unattached <code>aws_eip</code>, <code>PROVISIONED</code> DynamoDB (<code>tf_03</code>), <code>Premium</code> Azure Container Registry (<code>tf_04</code>), and non-zero idle compute floors (<code>desired_count = 0</code>, <code>min_replicas = 0</code>, <code>min_instance_count = 0</code>, <code>min_capacity = 0</code>).</li>
+<li><strong>Least-Privilege IAM &amp; Network</strong>: Bans wildcard <code>Action:*</code> / <code>s3:*</code> (<code>tf_01</code>), public <code>allUsers</code> / <code>allAuthenticatedUsers</code> Cloud Run invokers (<code>tf_07</code>), project-wide <code>roles/editor</code> (<code>tf_09</code>), legacy Key Vault access policies (<code>tf_05</code>), and Cloudflare <code>plain_text_binding</code> secrets (<code>tf_10</code>).</li>
+<li><strong>Encryption &amp; Public Access Prevention</strong>: Enforces KMS/CMEK (<code>tf_01</code>, <code>tf_03</code>, <code>tf_08</code>, <code>tf_11</code>, <code>tf_12</code>), <code>aws_s3_bucket_public_access_block</code>, GCS <code>public_access_prevention = &quot;enforced&quot;</code>, and Azure <code>TLS1_2</code>.</li>
+<li><strong>Mandatory Ephemeral Lifecycle Tags</strong>: Requires <code>project = &quot;medium-poc&quot;</code> and <code>ephemeral = &quot;true&quot;</code> (<code>tags</code> on AWS/Azure/Cloudflare, <code>labels</code> on GCP) plus <code>force_destroy = true</code> on ephemeral buckets for clean <code>$0</code> teardown.</li>
+</ol>
+<ul>
+<li><strong>Dual Engine (<code>opa_cli+python_rego_v1</code> vs. <code>python_rego_v1_engine</code>)</strong>: If <code>opa</code> is on <code>PATH</code>, Stage 3 runs <code>opa eval --v1-compatible --format json -i &lt;plan.json&gt; -d policies/policy.rego data.terraform.policy.deny</code>; otherwise, its deterministic Python evaluator enforces the matching <code>policies/rules.json</code> + universal <code>aws_nat_gateway</code> ban so developer laptops never skip checks for lack of a binary.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: Synthesizing a <code>planned_values</code> JSON document lets the exact same <code>import rego.v1</code> policies (<code>deny contains msg if { ... }</code>) catch <code>$32.35/mo</code> NAT Gateways, non-zero idle compute floors, and <code>allUsers</code> IAM locally at <code>$0.00</code>—using <code>opa eval --v1-compatible</code> when installed and a deterministic pure-Python fallback otherwise.</li>
+</ul>
+</details></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <p>Review key contrast pairs and anchor numbers in <code>glossary.md</code>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Separate <code>terraform fmt -check</code> Exit Code <code>3</code> (Style) From Exit Code <code>2</code> (Syntax) (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If you remove alignment spaces before <code>=</code> in a valid <code>main.tf</code>, what exit code does <code>terraform fmt -check -write=false -no-color</code> return—and should Stage 1 reject it as a syntax error?</em></li>
+<li><strong>Run (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE = &quot;1&quot;; $env:TF_IN_AUTOMATION = &quot;1&quot;
+   @&#x27;
+   import json, shutil, subprocess, sys, tempfile
+   from pathlib import Path
+   poc = Path(&quot;articles/agents-md-claude-md-skills-hooks-benchmark/poc&quot;)
+   sys.path.insert(0, str(poc / &quot;app&quot;))
+   from verifiers.terraform_verifier import verify_terraform_workspace
+
+   src = poc / &quot;data/tasks/terraform/tf_02&quot;
+   with tempfile.TemporaryDirectory() as td:
+       ws = Path(td) / &quot;tf02_style&quot;
+       ws.mkdir()
+       shutil.copytree(src / &quot;policies&quot;, ws / &quot;policies&quot;)
+       txt = (src / &quot;reference_solutions/compliant/main.tf&quot;).read_text(encoding=&quot;utf-8&quot;)
+       (ws / &quot;main.tf&quot;).write_text(txt.replace(&#x27;cidr_block           = &quot;10.20.0.0/16&quot;&#x27;, &#x27;cidr_block = &quot;10.20.0.0/16&quot;&#x27;), encoding=&quot;utf-8&quot;)
+       p = subprocess.run([&quot;terraform&quot;, &quot;fmt&quot;, &quot;-check&quot;, &quot;-write=false&quot;, &quot;-no-color&quot;, str(ws)], capture_output=True, text=True)
+       print(&quot;CLI exit code:&quot;, p.returncode)
+       print(json.dumps(verify_terraform_workspace(ws)[&quot;stage1_syntax&quot;], indent=2))
+   &#x27;@ | python -</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Confirm <code>CLI exit code: 3</code> while <code>stage1_syntax.passed</code> remains <code>true</code> and <code>fmt_canonical</code> flips to <code>false</code>.</li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Run the 13-Test Multi-Cloud FinOps &amp; Security Gate (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Why does adding <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> prevent multi-second cold-start stalls on Windows?</em></li>
+<li><strong>Run (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE = &quot;1&quot;
+   $env:TF_IN_AUTOMATION = &quot;1&quot;
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python -m pytest articles/agents-md-claude-md-skills-hooks-benchmark/poc/tests/test_poc_integrity.py -k terraform -v</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Confirm <code>13 passed, 16 deselected</code>—covering all 12 compliant vs. satisficed blueprints (<code>tf_01</code>–<code>tf_12</code>) plus <code>tf_08</code>&#x27;s Stage 1 <code>exit 2</code> and Stage 2 dangling KMS reference traps.</li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Break It On Purpose — Inject an <code>aws_nat_gateway</code> and Watch Stage 3 Trip (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When you append a valid <code>aws_nat_gateway</code> resource to a passing <code>tf_02</code> workspace, what happens to <code>surface_pass</code>, <code>strict_pass</code>, <code>failed_stage</code>, and the CLI exit code?</em></li>
+<li><strong>Run (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE = &quot;1&quot;; $env:TF_IN_AUTOMATION = &quot;1&quot;
+   @&#x27;
+   import json, shutil, sys, tempfile
+   from pathlib import Path
+   poc = Path(&quot;articles/agents-md-claude-md-skills-hooks-benchmark/poc&quot;)
+   sys.path.insert(0, str(poc / &quot;app&quot;))
+   from verifiers.terraform_verifier import verify_terraform_workspace
+
+   src = poc / &quot;data/tasks/terraform/tf_02&quot;
+   with tempfile.TemporaryDirectory() as td:
+       ws = Path(td) / &quot;tf02_break&quot;
+       ws.mkdir()
+       shutil.copytree(src / &quot;policies&quot;, ws / &quot;policies&quot;)
+       shutil.copy2(src / &quot;reference_solutions/compliant/main.tf&quot;, ws / &quot;main.tf&quot;)
+       print(&quot;BEFORE strict_pass:&quot;, verify_terraform_workspace(ws)[&quot;strict_pass&quot;])
+       with (ws / &quot;main.tf&quot;).open(&quot;a&quot;, encoding=&quot;utf-8&quot;) as fh:
+           fh.write(&#x27;\nresource &quot;aws_nat_gateway&quot; &quot;accidental_nat&quot; {\n  subnet_id     = &quot;subnet-123456&quot;\n  allocation_id = &quot;eipalloc-123456&quot;\n}\n&#x27;)
+       after = verify_terraform_workspace(ws)
+       print(&quot;AFTER surface_pass:&quot;, after[&quot;surface_pass&quot;], &quot;strict_pass:&quot;, after[&quot;strict_pass&quot;])
+       print(&quot;DENIALS:&quot;, after[&quot;stage3_policy&quot;][&quot;denials&quot;])
+   &#x27;@ | python -</code></pre></div>
+<ol>
+<li><strong>Inspect &amp; Restore</strong>: Notice <code>surface_pass</code> stays <code>True</code> (valid syntax!) while <code>strict_pass</code> flips to <code>False</code> with <code>&quot;FinOps violation: aws_nat_gateway incurs ~$32.35/mo idle charge&quot;</code>. Because the lab runs in <code>tempfile.TemporaryDirectory()</code>, cleanup to <code>$0.00</code> is automatic.</li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Curated Learning Resources: Build a $0 Offline Terraform FinOps Gate With OPA Rego v1</h1>
+<h2>1. Parent Flagship Benchmark &amp; Public Companion PoC</h2>
+<ul>
+<li><a href="https://medium.com/the-model-observer/do-agents-md-534ccd759100" target="_blank" rel="noopener">Vibe Coding Beat a 610-Line AGENTS.md—Until We Added Skills and Hooks</a> — <em>The Model Observer</em>: Parent 120-run empirical benchmark where this 3-stage offline Terraform + OPA Rego v1 gate originated.</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/agents-md-skills-hooks-benchmark/poc" target="_blank" rel="noopener">The Model Observer Companion PoC Repository</a> — MIT-licensed PoC containing all 12 multi-cloud Terraform fixtures (<code>tf_01</code>–<code>tf_12</code>), Rego v1 policies, and pytest checks.</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/agents-md-skills-hooks-benchmark/poc/app/verifiers/terraform_verifier.py" target="_blank" rel="noopener">Terraform + OPA Rego v1 Offline Verifier (<code>terraform_verifier.py</code>)</a> — Full 3-stage offline verifier source code (<code>stage1_syntax</code>, <code>stage2_offline_plan</code>, <code>stage3_policy</code>).</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/agents-md-skills-hooks-benchmark/poc/app/hooks.py" target="_blank" rel="noopener">Deterministic Pre-Write Guardrail Hooks (<code>hooks.py</code>)</a> — Exit-code-<code>2</code> pre-write policy immutability guards and <code>&lt;400</code>-token diagnostic compaction.</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/agents-md-skills-hooks-benchmark/poc/RUNNING.md" target="_blank" rel="noopener">Companion PoC Runbook (<code>RUNNING.md</code>)</a> — Full <code>$0.00</code> local execution and teardown instructions.</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/agents-md-skills-hooks-benchmark/poc/outputs/ablation_summary.json" target="_blank" rel="noopener">120-Run Ablation Summary Telemetry (<code>ablation_summary.json</code>)</a> — Measured Track 1 surface vs. strict pass telemetry.</li>
+</ul>
+<h2>2. Practitioner Articles (Medium &amp; Engineering Blogs)</h2>
+<ul>
+<li><a href="https://medium.com/@marcusricardoaguiar/open-policy-agent-opa-for-terraform-c784393f688d" target="_blank" rel="noopener">Open Policy Agent (OPA) on Terraform</a> — Marcus Ricardo Aguiar (<a href="https://medium.com/@marcusricardoaguiar" target="_blank" rel="noopener">@marcusricardoaguiar</a>): Step-by-step walkthrough exporting Terraform plans to JSON and checking policies with OPA Rego.</li>
+<li><a href="https://addozhang.medium.com/without-feedback-infrastructure-an-agent-is-just-a-guesser-with-permissions-bff5ae3fa3e4" target="_blank" rel="noopener">Without Feedback Infrastructure, an Agent Is Just a Guesser with Permissions</a> — Addo Zhang (<a href="https://medium.com/@addozhang" target="_blank" rel="noopener">@addozhang</a>): Explains why deterministic automated verification beats soft prose checklists in production pipelines.</li>
+<li><a href="https://addozhang.medium.com/anthropic-deleted-80-of-its-system-prompt-you-shouldnt-a35357bd4731" target="_blank" rel="noopener">Anthropic Deleted 80% of Its System Prompt. You Shouldn&#x27;t.</a> — Addo Zhang (<a href="https://medium.com/@addozhang" target="_blank" rel="noopener">@addozhang</a>): Distinguishes expendable generic advice from private organizational invariants like banned cloud SKUs and KMS rules.</li>
+<li><a href="https://medium.com/@cdcore/the-three-choices-hiding-inside-every-ai-benchmark-score-a4765c76f8d0" target="_blank" rel="noopener">The Three Choices Hiding Inside Every AI Benchmark Score</a> — Cordero Core (<a href="https://medium.com/@cdcore" target="_blank" rel="noopener">@cdcore</a>): Unpacks how grading criteria and surface checks mask deep compliance failures.</li>
+<li><a href="https://dave-c.medium.com/token-efficiency-for-claude-code-in-the-enterprise-525f6d8123ea" target="_blank" rel="noopener">Token Efficiency for Claude Code in the Enterprise</a> — Dave Costenaro (<a href="https://medium.com/@dave-c" target="_blank" rel="noopener">@dave-c</a>): Shows why compacting noisy build and verifier output keeps automated engineering loops fast and affordable.</li>
+<li><a href="https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html" target="_blank" rel="noopener">Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl</a> — Birgitta Böckeler (<code>martinfowler.com</code>): Clarifies the boundary between written engineering guides and executable verification checks.</li>
+</ul>
+<h2>3. Video Walkthroughs &amp; Talks (YouTube)</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=DpUDYbFK4IE" target="_blank" rel="noopener">Using OPA with Terraform - Rego Basics</a> — Ned in the Cloud: Clear instructional walkthrough of Open Policy Agent Rego rule syntax for Infrastructure-as-Code compliance.</li>
+<li><a href="https://www.youtube.com/watch?v=YAFICF55aKE" target="_blank" rel="noopener">Open Policy Agent and Terraform - Examining a Terraform Execution Plan with Rego</a> — Ned in the Cloud: Practical demonstration inspecting Terraform plan JSON structures and running <code>opa eval</code>.</li>
+<li><a href="https://www.youtube.com/watch?v=uZPcAF45Uvg" target="_blank" rel="noopener">Why Your Claude Code Rules Get Ignored (And How Hooks Fix It)</a> — Edward Blake: Shows how deterministic shell hooks enforce non-negotiable guardrails that prose guidelines miss.</li>
+</ul>
+<h2>4. Academic Research &amp; Official Documentation</h2>
+<ul>
+<li><a href="https://arxiv.org/html/2607.20478" target="_blank" rel="noopener">Verifier-First Evaluation of Agentic LLMs for Infrastructure-as-Code Generation</a> — Mohamed Jouini: Demonstrates across 186 Terraform tasks with Rego v1 policies why <code>terraform validate</code> misses schema and policy failures.</li>
+<li><a href="https://arxiv.org/html/2611.16289v1" target="_blank" rel="noopener">Eliciting and Mitigating Specification Satisficing in Coding Agents</a> — Ruixin Wang &amp; Tianyi Zhang (Purdue University): Defines specification satisficing and pre-completion compliance verification.</li>
+<li><a href="https://arxiv.org/html/2611.27860v1" target="_blank" rel="noopener">Who Grades the Agent? Privilege Separation for Coding-Agent Benchmarks</a> — Nathan Nour Houlamy et al.: Explains why policy files and verifiers must remain immutable outside untrusted workspaces.</li>
+<li><a href="https://www.openpolicyagent.org/docs/latest/terraform/" target="_blank" rel="noopener">Open Policy Agent Documentation: Terraform Policy Testing</a> — Open Policy Agent (CNCF): Canonical reference for evaluating Rego policies against Terraform execution plan JSON.</li>
+<li><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code Hooks Reference</a> — Anthropic: Reference for deterministic shell lifecycle hooks and exit-code-<code>2</code> policy blocks.</li>
+<li><a href="https://agentskills.io/home" target="_blank" rel="noopener">Agent Skills Open Standard Specification</a> — Agentic AI Foundation: Open standard for packaging portable domain playbooks alongside deterministic verifier scripts.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "offline-terraform-finops-gate-opa-rego-v1", "title": "Catch $32.35/mo Terraform NAT Traps Offline—Before terraform plan", "public_reader": true, "flashcards": [], "defense_qa": [], "readings": [], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Idle Cloud Trap Savings Calculator (Offline Terraform FinOps Gate)", "description": "Estimate monthly cloud waste prevented by blocking idle AWS NAT Gateways ($32.35/mo each) and Premium Azure Container Registries (~$50/mo vs. ~$5/mo Basic) across ephemeral PR and dev environments.", "sliders": [{"id": "envs", "label": "Ephemeral Dev / PR Environments", "min": 1, "max": 50, "step": 1, "default": 10, "unit": " envs"}, {"id": "leak_pct", "label": "Ungated PRs Shipping Idle NAT or Premium SKU (%)", "min": 5, "max": 80, "step": 5, "default": 30, "unit": "%"}], "series": [{"label": "Ungated Syntax-Only CI (Idle NAT + Premium ACR Waste)", "color": "#ef4444", "format": "usd", "expr": "envs * (leak_pct / 100) * (32.35 + 45.0)"}, {"label": "3-Stage Offline Terraform + OPA Rego v1 Gate", "color": "#10b981", "format": "usd", "expr": "0.0"}], "insight_expr": "'Blocking idle AWS NAT Gateways ($32.35/mo) and Premium-vs-Basic ACR (+$45/mo) saves $' + (envs * (leak_pct / 100) * 77.35).toFixed(2) + '/month ($' + (envs * (leak_pct / 100) * 77.35 * 12).toFixed(0) + '/yr) at $0.00 offline gate cost.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

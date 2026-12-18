@@ -1,0 +1,15 @@
+# Core runtime & verification dependencies for local-qwen4-python-to-rust-pyo3-porting PoC
+# $0.00 local replay runs on Python 3.11+ with numpy + pytest (hypothesis & scalene optional)
+numpy>=1.26.0
+pytest>=8.0.0
+
+# Optional enhanced differential fuzzing & profiling (PoC includes deterministic stdlib fallbacks)
+hypothesis>=6.100.0
+# scalene>=1.5.40  # Linux/macOS/WSL2 recommended for line-level Python vs native attribution
+
+# Optional live API smoke mode (--mode live --smoke)
+anthropic>=0.40.0
+openai>=1.55.0
+
+# Optional Rust/PyO3 0.30.1 wheel compilation (requires Rust >=1.85 / cargo on PATH)
+# maturin>=1.16.0

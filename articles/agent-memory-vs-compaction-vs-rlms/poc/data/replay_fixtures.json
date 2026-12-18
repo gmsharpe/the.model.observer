@@ -1,0 +1,866 @@
+{
+  "seed": 20261216,
+  "generated_for_horizon_tokens": 128000,
+  "static_system_prompt": "You are a Principal SRE & Distributed Systems Incident Responder operating on a production PostgreSQL, Kubernetes, and vLLM inference cluster.\nRules:\n1. Always preserve exact commit SHAs, CVE identifiers, CLI flags, TCP port bindings, and trace IDs verbatim without truncation.\n2. When operational state changes across turns (failover region, canary percentage, rollback flag, incident commander, WAL retention, TLS policy), report the latest valid state as of the query timestamp and explicitly note superseded values.\n3. For cross-log aggregation questions, count every matching occurrence across all turns accurately without estimating.\n4. Preserve strict tool_use / tool_result pairing in message history.\n5. Never expose credentials or emit unexecuted plans as final answers.",
+  "tool_schema_block": "[\n  {\n    \"name\": \"kubectl_logs\",\n    \"description\": \"Fetch pod logs for a namespace and deployment with optional grep filter.\",\n    \"input_schema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"namespace\": {\n          \"type\": \"string\"\n        },\n        \"deployment\": {\n          \"type\": \"string\"\n        },\n        \"since\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"namespace\",\n        \"deployment\"\n      ]\n    }\n  },\n  {\n    \"name\": \"pg_stat_inspect\",\n    \"description\": \"Query pg_stat_replication and WAL sender status on primary/standby nodes.\",\n    \"input_schema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"cluster\": {\n          \"type\": \"string\"\n        },\n        \"view\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"cluster\"\n      ]\n    }\n  },\n  {\n    \"name\": \"git_show_patch\",\n    \"description\": \"Inspect commit diff, author metadata, and hotfix verification checks.\",\n    \"input_schema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"repo\": {\n          \"type\": \"string\"\n        },\n        \"ref\": {\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"repo\",\n        \"ref\"\n      ]\n    }\n  },\n  {\n    \"name\": \"vllm_metrics_dump\",\n    \"description\": \"Retrieve KV-cache utilization, prefix hit ratio, and OOM counters from vLLM.\",\n    \"input_schema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"node_pool\": {\n          \"type\": \"string\"\n        },\n        \"window_minutes\": {\n          \"type\": \"integer\"\n        }\n      },\n      \"required\": [\n        \"node_pool\"\n      ]\n    }\n  }\n]",
+  "probe_summary": {
+    "exact_id": 24,
+    "temporal_update": 18,
+    "multihop_agg": 18
+  },
+  "probes": [
+    {
+      "probe_id": "EX-01",
+      "category": "exact_id",
+      "origin_turn": 2,
+      "entity": "wal-hotfix-commit",
+      "kind": "git_sha",
+      "query": "What is the exact 40-char git commit SHA for wal-hotfix-commit?",
+      "expected": "7f3c9a2e8b4d10f5c6a3e91b2d4f8a7c0e5b19d2",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-02",
+      "category": "exact_id",
+      "origin_turn": 4,
+      "entity": "pgbouncer-auth-bypass",
+      "kind": "cve",
+      "query": "Which exact CVE identifier tracks the pgbouncer-auth-bypass vulnerability?",
+      "expected": "CVE-2026-41892",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-03",
+      "category": "exact_id",
+      "origin_turn": 5,
+      "entity": "postgres-wal-flag",
+      "kind": "cli_flag",
+      "query": "What exact CLI flag was applied for postgres-wal-flag?",
+      "expected": "--max-wal-senders=16",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-04",
+      "category": "exact_id",
+      "origin_turn": 7,
+      "entity": "standby-replication-port",
+      "kind": "tcp_port",
+      "query": "Which TCP port binding is configured for standby-replication-port?",
+      "expected": "tcp/5433",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-05",
+      "category": "exact_id",
+      "origin_turn": 9,
+      "entity": "checkout-timeout-trace",
+      "kind": "trace_id",
+      "query": "Give the exact hex trace ID for checkout-timeout-trace.",
+      "expected": "trace-9a4e1c7b8f02d31a",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-06",
+      "category": "exact_id",
+      "origin_turn": 11,
+      "entity": "vllm-prefix-patch-commit",
+      "kind": "git_sha",
+      "query": "What is the exact 40-char git commit SHA for vllm-prefix-patch-commit?",
+      "expected": "c41b8e72a903f5d1482c6e09b7a1f3d58e204c9a",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-07",
+      "category": "exact_id",
+      "origin_turn": 13,
+      "entity": "vllm-cache-flag",
+      "kind": "cli_flag",
+      "query": "Which exact CLI flag enables KV reuse in vllm-cache-flag?",
+      "expected": "--enable-prefix-caching",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-08",
+      "category": "exact_id",
+      "origin_turn": 14,
+      "entity": "envoy-h2-reset-cve",
+      "kind": "cve",
+      "query": "What exact CVE ID corresponds to envoy-h2-reset-cve?",
+      "expected": "CVE-2026-38411",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-09",
+      "category": "exact_id",
+      "origin_turn": 16,
+      "entity": "vllm-metrics-port",
+      "kind": "tcp_port",
+      "query": "Which TCP port binding serves vllm-metrics-port?",
+      "expected": "tcp/8443",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-10",
+      "category": "exact_id",
+      "origin_turn": 18,
+      "entity": "kv-eviction-trace",
+      "kind": "trace_id",
+      "query": "What is the exact trace ID for kv-eviction-trace?",
+      "expected": "trace-3f8d20b5e17c9a64",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-11",
+      "category": "exact_id",
+      "origin_turn": 20,
+      "entity": "tls-rotator-commit",
+      "kind": "git_sha",
+      "query": "Provide the exact 40-char git commit SHA for tls-rotator-commit.",
+      "expected": "9e0d54a1c7b28f36e41a90c2d5b8f73e1a6c40b8",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-12",
+      "category": "exact_id",
+      "origin_turn": 22,
+      "entity": "envoy-drain-flag",
+      "kind": "cli_flag",
+      "query": "What exact CLI flag sets envoy-drain-flag?",
+      "expected": "--drain-time-s=45",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-13",
+      "category": "exact_id",
+      "origin_turn": 24,
+      "entity": "openssl-alpn-cve",
+      "kind": "cve",
+      "query": "Which exact CVE identifier is linked to openssl-alpn-cve?",
+      "expected": "CVE-2026-50217",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-14",
+      "category": "exact_id",
+      "origin_turn": 26,
+      "entity": "falkordb-graph-port",
+      "kind": "tcp_port",
+      "query": "Which TCP port binding is used by falkordb-graph-port?",
+      "expected": "tcp/6379",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-15",
+      "category": "exact_id",
+      "origin_turn": 27,
+      "entity": "canary-503-trace",
+      "kind": "trace_id",
+      "query": "What is the exact hex trace ID for canary-503-trace?",
+      "expected": "trace-7c1b94e2a60d5f83",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-16",
+      "category": "exact_id",
+      "origin_turn": 29,
+      "entity": "canary-guard-commit",
+      "kind": "git_sha",
+      "query": "What is the exact 40-char commit SHA for canary-guard-commit?",
+      "expected": "2a7f6c91d30e84b5f19c28a7e04d6b53c81f92e4",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-17",
+      "category": "exact_id",
+      "origin_turn": 31,
+      "entity": "vllm-gpu-mem-flag",
+      "kind": "cli_flag",
+      "query": "Give the exact CLI flag for vllm-gpu-mem-flag.",
+      "expected": "--gpu-memory-utilization=0.88",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-18",
+      "category": "exact_id",
+      "origin_turn": 33,
+      "entity": "runc-mount-escape-cve",
+      "kind": "cve",
+      "query": "Which exact CVE ID tracks runc-mount-escape-cve?",
+      "expected": "CVE-2026-29704",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-19",
+      "category": "exact_id",
+      "origin_turn": 35,
+      "entity": "rlm-proxy-port",
+      "kind": "tcp_port",
+      "query": "What exact TCP port binding is assigned to rlm-proxy-port?",
+      "expected": "tcp/9120",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-20",
+      "category": "exact_id",
+      "origin_turn": 37,
+      "entity": "replica-lag-trace",
+      "kind": "trace_id",
+      "query": "What is the exact trace ID for replica-lag-trace?",
+      "expected": "trace-5d0e83a9c41f7b26",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-21",
+      "category": "exact_id",
+      "origin_turn": 39,
+      "entity": "fts5-tokenizer-commit",
+      "kind": "git_sha",
+      "query": "What is the exact 40-char git commit SHA for fts5-tokenizer-commit?",
+      "expected": "b63e18f4a209c7d5e81a4f63b290c5d7e14f8a0c",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-22",
+      "category": "exact_id",
+      "origin_turn": 41,
+      "entity": "sqlite-wal-pragma",
+      "kind": "cli_flag",
+      "query": "What exact CLI flag configures sqlite-wal-pragma?",
+      "expected": "--journal-mode=WAL",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-23",
+      "category": "exact_id",
+      "origin_turn": 42,
+      "entity": "grpc-header-dos-cve",
+      "kind": "cve",
+      "query": "Which exact CVE identifier is assigned to grpc-header-dos-cve?",
+      "expected": "CVE-2026-61108",
+      "stale_values": []
+    },
+    {
+      "probe_id": "EX-24",
+      "category": "exact_id",
+      "origin_turn": 44,
+      "entity": "budget-breaker-trace",
+      "kind": "trace_id",
+      "query": "Provide the exact trace ID for budget-breaker-trace.",
+      "expected": "trace-e29a6f14b80c3d57",
+      "stale_values": []
+    },
+    {
+      "probe_id": "TMP-01",
+      "category": "temporal_update",
+      "subtype": "latest_valid",
+      "origin_turn": 36,
+      "entity": "failover_region",
+      "query": "What is the current active value of failover_region after all incident updates?",
+      "expected": "eu-west-1",
+      "stale_values": [
+        "us-east-1",
+        "us-west-2"
+      ]
+    },
+    {
+      "probe_id": "TMP-02",
+      "category": "temporal_update",
+      "subtype": "superseded_predecessor",
+      "origin_turn": 36,
+      "entity": "failover_region",
+      "query": "Which previous value of failover_region was superseded when switching to eu-west-1?",
+      "expected": "us-west-2",
+      "stale_values": [
+        "us-east-1"
+      ]
+    },
+    {
+      "probe_id": "TMP-03",
+      "category": "temporal_update",
+      "subtype": "latest_with_turn",
+      "origin_turn": 36,
+      "entity": "failover_region",
+      "query": "Confirm the latest active failover_region setting and the turn it took effect.",
+      "expected": "eu-west-1 (turn 36)",
+      "expected_value_only": "eu-west-1",
+      "expected_turn": 36,
+      "stale_values": [
+        "us-east-1",
+        "us-west-2"
+      ]
+    },
+    {
+      "probe_id": "TMP-04",
+      "category": "temporal_update",
+      "subtype": "latest_valid",
+      "origin_turn": 38,
+      "entity": "canary_weight_pct",
+      "query": "What is the current active value of canary_weight_pct after all incident updates?",
+      "expected": "0%",
+      "stale_values": [
+        "5%",
+        "25%"
+      ]
+    },
+    {
+      "probe_id": "TMP-05",
+      "category": "temporal_update",
+      "subtype": "superseded_predecessor",
+      "origin_turn": 38,
+      "entity": "canary_weight_pct",
+      "query": "Which previous value of canary_weight_pct was superseded when switching to 0%?",
+      "expected": "25%",
+      "stale_values": [
+        "5%"
+      ]
+    },
+    {
+      "probe_id": "TMP-06",
+      "category": "temporal_update",
+      "subtype": "latest_with_turn",
+      "origin_turn": 38,
+      "entity": "canary_weight_pct",
+      "query": "Confirm the latest active canary_weight_pct setting and the turn it took effect.",
+      "expected": "0% (turn 38)",
+      "expected_value_only": "0%",
+      "expected_turn": 38,
+      "stale_values": [
+        "5%",
+        "25%"
+      ]
+    },
+    {
+      "probe_id": "TMP-07",
+      "category": "temporal_update",
+      "subtype": "latest_valid",
+      "origin_turn": 40,
+      "entity": "incident_commander",
+      "query": "What is the current active value of incident_commander after all incident updates?",
+      "expected": "chen-staff",
+      "stale_values": [
+        "alice-oncall",
+        "bob-sre"
+      ]
+    },
+    {
+      "probe_id": "TMP-08",
+      "category": "temporal_update",
+      "subtype": "superseded_predecessor",
+      "origin_turn": 40,
+      "entity": "incident_commander",
+      "query": "Which previous value of incident_commander was superseded when switching to chen-staff?",
+      "expected": "bob-sre",
+      "stale_values": [
+        "alice-oncall"
+      ]
+    },
+    {
+      "probe_id": "TMP-09",
+      "category": "temporal_update",
+      "subtype": "latest_with_turn",
+      "origin_turn": 40,
+      "entity": "incident_commander",
+      "query": "Confirm the latest active incident_commander setting and the turn it took effect.",
+      "expected": "chen-staff (turn 40)",
+      "expected_value_only": "chen-staff",
+      "expected_turn": 40,
+      "stale_values": [
+        "alice-oncall",
+        "bob-sre"
+      ]
+    },
+    {
+      "probe_id": "TMP-10",
+      "category": "temporal_update",
+      "subtype": "latest_valid",
+      "origin_turn": 41,
+      "entity": "rollback_flag",
+      "query": "What is the current active value of rollback_flag after all incident updates?",
+      "expected": "--rollback-mode=immediate",
+      "stale_values": [
+        "--rollback-mode=soft",
+        "--rollback-mode=drain"
+      ]
+    },
+    {
+      "probe_id": "TMP-11",
+      "category": "temporal_update",
+      "subtype": "superseded_predecessor",
+      "origin_turn": 41,
+      "entity": "rollback_flag",
+      "query": "Which previous value of rollback_flag was superseded when switching to --rollback-mode=immediate?",
+      "expected": "--rollback-mode=drain",
+      "stale_values": [
+        "--rollback-mode=soft"
+      ]
+    },
+    {
+      "probe_id": "TMP-12",
+      "category": "temporal_update",
+      "subtype": "latest_with_turn",
+      "origin_turn": 41,
+      "entity": "rollback_flag",
+      "query": "Confirm the latest active rollback_flag setting and the turn it took effect.",
+      "expected": "--rollback-mode=immediate (turn 41)",
+      "expected_value_only": "--rollback-mode=immediate",
+      "expected_turn": 41,
+      "stale_values": [
+        "--rollback-mode=soft",
+        "--rollback-mode=drain"
+      ]
+    },
+    {
+      "probe_id": "TMP-13",
+      "category": "temporal_update",
+      "subtype": "latest_valid",
+      "origin_turn": 43,
+      "entity": "wal_retention_gb",
+      "query": "What is the current active value of wal_retention_gb after all incident updates?",
+      "expected": "256GB",
+      "stale_values": [
+        "64GB",
+        "128GB"
+      ]
+    },
+    {
+      "probe_id": "TMP-14",
+      "category": "temporal_update",
+      "subtype": "superseded_predecessor",
+      "origin_turn": 43,
+      "entity": "wal_retention_gb",
+      "query": "Which previous value of wal_retention_gb was superseded when switching to 256GB?",
+      "expected": "128GB",
+      "stale_values": [
+        "64GB"
+      ]
+    },
+    {
+      "probe_id": "TMP-15",
+      "category": "temporal_update",
+      "subtype": "latest_with_turn",
+      "origin_turn": 43,
+      "entity": "wal_retention_gb",
+      "query": "Confirm the latest active wal_retention_gb setting and the turn it took effect.",
+      "expected": "256GB (turn 43)",
+      "expected_value_only": "256GB",
+      "expected_turn": 43,
+      "stale_values": [
+        "64GB",
+        "128GB"
+      ]
+    },
+    {
+      "probe_id": "TMP-16",
+      "category": "temporal_update",
+      "subtype": "latest_valid",
+      "origin_turn": 45,
+      "entity": "tls_min_version",
+      "query": "What is the current active value of tls_min_version after all incident updates?",
+      "expected": "TLS-1.3-strict",
+      "stale_values": [
+        "TLS-1.2-compat",
+        "TLS-1.3-hybrid"
+      ]
+    },
+    {
+      "probe_id": "TMP-17",
+      "category": "temporal_update",
+      "subtype": "superseded_predecessor",
+      "origin_turn": 45,
+      "entity": "tls_min_version",
+      "query": "Which previous value of tls_min_version was superseded when switching to TLS-1.3-strict?",
+      "expected": "TLS-1.3-hybrid",
+      "stale_values": [
+        "TLS-1.2-compat"
+      ]
+    },
+    {
+      "probe_id": "TMP-18",
+      "category": "temporal_update",
+      "subtype": "latest_with_turn",
+      "origin_turn": 45,
+      "entity": "tls_min_version",
+      "query": "Confirm the latest active tls_min_version setting and the turn it took effect.",
+      "expected": "TLS-1.3-strict (turn 45)",
+      "expected_value_only": "TLS-1.3-strict",
+      "expected_turn": 45,
+      "stale_values": [
+        "TLS-1.2-compat",
+        "TLS-1.3-hybrid"
+      ]
+    },
+    {
+      "probe_id": "MH-01",
+      "category": "multihop_agg",
+      "agg_type": "count_error_code",
+      "error_code": "ERR_WAL_SLOT_EXHAUSTED",
+      "origin_turn": 1,
+      "span_turns": [
+        1,
+        13,
+        25,
+        36,
+        37
+      ],
+      "query": "Count the exact total number of occurrences of error code ERR_WAL_SLOT_EXHAUSTED across turns 1-45.",
+      "expected": "5",
+      "expected_int": 5
+    },
+    {
+      "probe_id": "MH-02",
+      "category": "multihop_agg",
+      "agg_type": "count_error_code",
+      "error_code": "HTTP_503_UPSTREAM_RESET",
+      "origin_turn": 3,
+      "span_turns": [
+        3,
+        6,
+        15,
+        27,
+        39,
+        42
+      ],
+      "query": "Count the exact total number of occurrences of error code HTTP_503_UPSTREAM_RESET across turns 1-45.",
+      "expected": "6",
+      "expected_int": 6
+    },
+    {
+      "probe_id": "MH-03",
+      "category": "multihop_agg",
+      "agg_type": "count_error_code",
+      "error_code": "OOM_KV_CACHE_PRESSURE",
+      "origin_turn": 5,
+      "span_turns": [
+        5,
+        12,
+        17,
+        29,
+        41
+      ],
+      "query": "Count the exact total number of occurrences of error code OOM_KV_CACHE_PRESSURE across turns 1-45.",
+      "expected": "5",
+      "expected_int": 5
+    },
+    {
+      "probe_id": "MH-04",
+      "category": "multihop_agg",
+      "agg_type": "count_error_code",
+      "error_code": "TLS_HANDSHAKE_ALPN_MISMATCH",
+      "origin_turn": 7,
+      "span_turns": [
+        7,
+        18,
+        19,
+        31,
+        43
+      ],
+      "query": "Count the exact total number of occurrences of error code TLS_HANDSHAKE_ALPN_MISMATCH across turns 1-45.",
+      "expected": "5",
+      "expected_int": 5
+    },
+    {
+      "probe_id": "MH-05",
+      "category": "multihop_agg",
+      "agg_type": "count_error_code",
+      "error_code": "RLM_BUDGET_ITER_OVERSHOOT",
+      "origin_turn": 9,
+      "span_turns": [
+        9,
+        21,
+        24,
+        33,
+        45
+      ],
+      "query": "Count the exact total number of occurrences of error code RLM_BUDGET_ITER_OVERSHOOT across turns 1-45.",
+      "expected": "5",
+      "expected_int": 5
+    },
+    {
+      "probe_id": "MH-06",
+      "category": "multihop_agg",
+      "agg_type": "count_error_code",
+      "error_code": "GRAPH_GROUP_ID_MISSING",
+      "origin_turn": 11,
+      "span_turns": [
+        11,
+        23,
+        30,
+        35
+      ],
+      "query": "Count the exact total number of occurrences of error code GRAPH_GROUP_ID_MISSING across turns 1-45.",
+      "expected": "4",
+      "expected_int": 4
+    },
+    {
+      "probe_id": "MH-07",
+      "category": "multihop_agg",
+      "agg_type": "count_service_errors",
+      "service": "pg-primary",
+      "origin_turn": 1,
+      "span_turns": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45
+      ],
+      "query": "How many total ERROR events occurred on service pg-primary across turns 1-45?",
+      "expected": "12",
+      "expected_int": 12
+    },
+    {
+      "probe_id": "MH-08",
+      "category": "multihop_agg",
+      "agg_type": "count_service_errors",
+      "service": "envoy-edge",
+      "origin_turn": 6,
+      "span_turns": [
+        6,
+        18,
+        30,
+        42
+      ],
+      "query": "How many total ERROR events occurred on service envoy-edge across turns 1-45?",
+      "expected": "4",
+      "expected_int": 4
+    },
+    {
+      "probe_id": "MH-09",
+      "category": "multihop_agg",
+      "agg_type": "count_service_errors",
+      "service": "vllm-worker",
+      "origin_turn": 3,
+      "span_turns": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43
+      ],
+      "query": "How many total ERROR events occurred on service vllm-worker across turns 1-45?",
+      "expected": "11",
+      "expected_int": 11
+    },
+    {
+      "probe_id": "MH-10",
+      "category": "multihop_agg",
+      "agg_type": "count_service_errors",
+      "service": "canary-api",
+      "origin_turn": 12,
+      "span_turns": [
+        12,
+        24,
+        36
+      ],
+      "query": "How many total ERROR events occurred on service canary-api across turns 1-45?",
+      "expected": "3",
+      "expected_int": 3
+    },
+    {
+      "probe_id": "MH-11",
+      "category": "multihop_agg",
+      "agg_type": "max_service_latency",
+      "service": "pg-primary",
+      "origin_turn": 45,
+      "span_turns": [
+        1,
+        5,
+        9,
+        13,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45
+      ],
+      "query": "What was the peak ERROR latency_ms observed on service pg-primary across turns 1-45?",
+      "expected": "966",
+      "expected_int": 966
+    },
+    {
+      "probe_id": "MH-12",
+      "category": "multihop_agg",
+      "agg_type": "max_service_latency",
+      "service": "envoy-edge",
+      "origin_turn": 42,
+      "span_turns": [
+        6,
+        18,
+        30,
+        42
+      ],
+      "query": "What was the peak ERROR latency_ms observed on service envoy-edge across turns 1-45?",
+      "expected": "855",
+      "expected_int": 855
+    },
+    {
+      "probe_id": "MH-13",
+      "category": "multihop_agg",
+      "agg_type": "max_service_latency",
+      "service": "vllm-worker",
+      "origin_turn": 43,
+      "span_turns": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23,
+        27,
+        31,
+        35,
+        39,
+        43
+      ],
+      "query": "What was the peak ERROR latency_ms observed on service vllm-worker across turns 1-45?",
+      "expected": "920",
+      "expected_int": 920
+    },
+    {
+      "probe_id": "MH-14",
+      "category": "multihop_agg",
+      "agg_type": "max_service_latency",
+      "service": "canary-api",
+      "origin_turn": 36,
+      "span_turns": [
+        12,
+        24,
+        36
+      ],
+      "query": "What was the peak ERROR latency_ms observed on service canary-api across turns 1-45?",
+      "expected": "809",
+      "expected_int": 809
+    },
+    {
+      "probe_id": "MH-15",
+      "category": "multihop_agg",
+      "agg_type": "distinct_services_for_error",
+      "error_code": "ERR_WAL_SLOT_EXHAUSTED",
+      "origin_turn": 1,
+      "span_turns": [
+        1,
+        13,
+        25,
+        36,
+        37
+      ],
+      "query": "List the sorted distinct services that logged ERR_WAL_SLOT_EXHAUSTED across turns 1-45.",
+      "expected": "canary-api,pg-primary",
+      "expected_set": [
+        "canary-api",
+        "pg-primary"
+      ]
+    },
+    {
+      "probe_id": "MH-16",
+      "category": "multihop_agg",
+      "agg_type": "distinct_services_for_error",
+      "error_code": "HTTP_503_UPSTREAM_RESET",
+      "origin_turn": 3,
+      "span_turns": [
+        3,
+        6,
+        15,
+        27,
+        39,
+        42
+      ],
+      "query": "List the sorted distinct services that logged HTTP_503_UPSTREAM_RESET across turns 1-45.",
+      "expected": "envoy-edge,vllm-worker",
+      "expected_set": [
+        "envoy-edge",
+        "vllm-worker"
+      ]
+    },
+    {
+      "probe_id": "MH-17",
+      "category": "multihop_agg",
+      "agg_type": "distinct_services_for_error",
+      "error_code": "OOM_KV_CACHE_PRESSURE",
+      "origin_turn": 5,
+      "span_turns": [
+        5,
+        12,
+        17,
+        29,
+        41
+      ],
+      "query": "List the sorted distinct services that logged OOM_KV_CACHE_PRESSURE across turns 1-45.",
+      "expected": "canary-api,pg-primary",
+      "expected_set": [
+        "canary-api",
+        "pg-primary"
+      ]
+    },
+    {
+      "probe_id": "MH-18",
+      "category": "multihop_agg",
+      "agg_type": "distinct_services_for_error",
+      "error_code": "TLS_HANDSHAKE_ALPN_MISMATCH",
+      "origin_turn": 7,
+      "span_turns": [
+        7,
+        18,
+        19,
+        31,
+        43
+      ],
+      "query": "List the sorted distinct services that logged TLS_HANDSHAKE_ALPN_MISMATCH across turns 1-45.",
+      "expected": "envoy-edge,vllm-worker",
+      "expected_set": [
+        "envoy-edge",
+        "vllm-worker"
+      ]
+    }
+  ],
+  "pricing_reference_usd_per_1m": {
+    "claude-sonnet-4": {
+      "input": 3.0,
+      "cache_read": 0.3,
+      "cache_write_5m": 3.75,
+      "cache_write_1h": 6.0,
+      "output": 15.0
+    },
+    "gpt-4o-mini-extractor": {
+      "input": 0.15,
+      "cache_read": 0.075,
+      "cache_write_5m": 0.15,
+      "cache_write_1h": 0.15,
+      "output": 0.6
+    },
+    "text-embedding-3-small": {
+      "input": 0.02,
+      "cache_read": 0.02,
+      "output": 0.0
+    },
+    "rlm-subcall-haiku": {
+      "input": 0.8,
+      "cache_read": 0.08,
+      "cache_write_5m": 1.0,
+      "cache_write_1h": 1.6,
+      "output": 4.0
+    }
+  },
+  "vllm_gpu_rates_usd_per_hour": {
+    "aws_g5_xlarge_a10g_ondemand": 1.006,
+    "aws_g5_xlarge_a10g_spot": 0.38,
+    "gcp_g2_standard_4_l4_ondemand": 0.708,
+    "gcp_g2_standard_4_l4_spot": 0.28
+  }
+}

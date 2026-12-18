@@ -1,0 +1,129 @@
+{
+  "captured_utc": "2026-12-17T19:20:00Z",
+  "scanned_files": 8,
+  "production_manifest_errors": 0,
+  "antipattern_bugs_caught": 5,
+  "ci_gate_passed": true,
+  "files": [
+    {
+      "file": "k8s/baseline/userspace_proxy_falco.yaml",
+      "intentional_antipattern": false,
+      "status": "PASS",
+      "error_count": 0,
+      "warning_count": 0,
+      "findings": []
+    },
+    {
+      "file": "k8s/cilium/agent_egress_imds_deny.yaml",
+      "intentional_antipattern": false,
+      "status": "PASS",
+      "error_count": 0,
+      "warning_count": 0,
+      "findings": []
+    },
+    {
+      "file": "k8s/kind-cluster.yaml",
+      "intentional_antipattern": false,
+      "status": "PASS",
+      "error_count": 0,
+      "warning_count": 0,
+      "findings": []
+    },
+    {
+      "file": "k8s/obi/obi_config_v2.yaml",
+      "intentional_antipattern": false,
+      "status": "PASS",
+      "error_count": 0,
+      "warning_count": 0,
+      "findings": []
+    },
+    {
+      "file": "k8s/tetragon/naive_ai_broken_policy.yaml",
+      "intentional_antipattern": true,
+      "status": "FAIL_EXPECTED_ANTIPATTERN",
+      "error_count": 5,
+      "warning_count": 0,
+      "findings": [
+        {
+          "rule_id": "T001",
+          "severity": "ERROR",
+          "file": "k8s/tetragon/naive_ai_broken_policy.yaml",
+          "resource_name": "naive-ai-block-agent-secrets",
+          "kind": "TracingPolicy",
+          "message": "Cluster-scoped `TracingPolicy` applies to kube-system and host daemons (kubelet/CoreDNS).",
+          "remediation": "Use `kind: TracingPolicyNamespaced` in a dedicated `agent-sandboxes` namespace."
+        },
+        {
+          "rule_id": "T002",
+          "severity": "ERROR",
+          "file": "k8s/tetragon/naive_ai_broken_policy.yaml",
+          "resource_name": "naive-ai-block-agent-secrets",
+          "kind": "TracingPolicy",
+          "message": "Missing `spec.podSelector.matchLabels`; enforcement leaks to every pod in scope.",
+          "remediation": "Add `spec.podSelector.matchLabels: {app: coding-agent-sandbox}`."
+        },
+        {
+          "rule_id": "T004",
+          "severity": "ERROR",
+          "file": "k8s/tetragon/naive_ai_broken_policy.yaml",
+          "resource_name": "naive-ai-block-agent-secrets",
+          "kind": "TracingPolicy",
+          "message": "`security_file_permission` maps `type: file` to index 1 (kernel arg 0 is `struct file *`, arg 1 is `int mask`).",
+          "remediation": "Bind `type: file` to `index: 0` and `type: int` (MAY_WRITE=2) to `index: 1`."
+        },
+        {
+          "rule_id": "T005",
+          "severity": "ERROR",
+          "file": "k8s/tetragon/naive_ai_broken_policy.yaml",
+          "resource_name": "naive-ai-block-agent-secrets",
+          "kind": "TracingPolicy",
+          "message": "Direct `Sigkill` on `/tmp/` file access breaks benign pytest/pip scratch files.",
+          "remediation": "Use `action: SetState` on `/tmp/` writes and `Sigkill` only on correlated `/tmp/` `execve`."
+        },
+        {
+          "rule_id": "T003",
+          "severity": "ERROR",
+          "file": "k8s/tetragon/naive_ai_broken_policy.yaml",
+          "resource_name": "naive-ai-block-agent-secrets",
+          "kind": "TracingPolicy",
+          "message": "Stateless `sys_execve` kill on ['/bin/bash', '/bin/sh'] breaks autonomous coding agents that legitimately invoke shells/pytest.",
+          "remediation": "Gate shell/interpreter kills behind Tetragon v1.8 `matchStates` + CLI-arg filters."
+        }
+      ]
+    },
+    {
+      "file": "k8s/tetragon/sandbox_file_and_lsm_policy.yaml",
+      "intentional_antipattern": false,
+      "status": "PASS",
+      "error_count": 0,
+      "warning_count": 1,
+      "findings": [
+        {
+          "rule_id": "T006",
+          "severity": "WARN",
+          "file": "k8s/tetragon/sandbox_file_and_lsm_policy.yaml",
+          "resource_name": "coding-agent-sensitive-file-lsm",
+          "kind": "TracingPolicyNamespaced",
+          "message": "Policy uses `lsmHooks` (`BPF_PROG_TYPE_LSM`); host kernel must list `bpf` in `/sys/kernel/security/lsm` (absent on default WSL2/Docker Desktop kernels).",
+          "remediation": "Run pre-flight `/sys/kernel/security/lsm` check; deploy on EKS AL2023 or enable `lsm=...,bpf`."
+        }
+      ]
+    },
+    {
+      "file": "k8s/tetragon/sandbox_stateful_tmp_dropper.yaml",
+      "intentional_antipattern": false,
+      "status": "PASS",
+      "error_count": 0,
+      "warning_count": 0,
+      "findings": []
+    },
+    {
+      "file": "k8s/tetragon/sandbox_unshare_breakout.yaml",
+      "intentional_antipattern": false,
+      "status": "PASS",
+      "error_count": 0,
+      "warning_count": 0,
+      "findings": []
+    }
+  ]
+}

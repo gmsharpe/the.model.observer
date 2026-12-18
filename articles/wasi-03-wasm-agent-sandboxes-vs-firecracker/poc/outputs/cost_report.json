@@ -1,0 +1,650 @@
+{
+  "run_name": "wasi-03-local-benchmark-replay",
+  "captured_utc": "2026-12-17T19:16:40Z",
+  "unit_label": "agent_turn",
+  "units_processed": 1000,
+  "total_events": 3,
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "total_api_cost_usd": 0.0,
+  "cost_per_unit_usd": 0.0,
+  "projected_cost_usd": {
+    "per_1k_agent_turns": 0.0,
+    "per_100k_agent_turns": 0.0,
+    "per_1m_agent_turns": 0.0
+  },
+  "cost_by_stage_usd": {
+    "wasmtime_51_local_aot_benchmark": 0.0,
+    "onnxruntime_local_pii_guard": 0.0,
+    "uniform_adversarial_canary_suite": 0.0
+  },
+  "events": [
+    {
+      "label": "wasmtime_51_local_aot_benchmark",
+      "model_or_service": "local-wasmtime-51",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.1179,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "onnxruntime_local_pii_guard",
+      "model_or_service": "local-onnxruntime-cpu",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.1047,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "uniform_adversarial_canary_suite",
+      "model_or_service": "local-loopback-canary",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 12.0,
+      "cost_usd": 0.0
+    }
+  ],
+  "local_poc_duplication_cost_usd": 0.0,
+  "optional_aws_smoke_budget_usd": 0.3,
+  "measured_active_tool_plus_pii_ms": 0.2226,
+  "default_workload_assumptions": {
+    "llm_wait_sec": 15.0,
+    "active_tool_sec": 0.35,
+    "posix_fallback_pct": 15.0,
+    "idle_wait_share_pct": 97.7
+  },
+  "monthly_tco_usd": {
+    "10k_turns_mo": {
+      "hybrid_wasi03_plus_firecracker": 19.06,
+      "e2b_firecracker_wall_clock": 7.06,
+      "e2b_firecracker_pause_resume": 0.3,
+      "aws_fargate_2x_ha": 144.16,
+      "cloudflare_containers_sandbox": 6.61,
+      "cloudflare_containers_sleep_tail": 8.25
+    },
+    "100k_turns_mo": {
+      "hybrid_wasi03_plus_firecracker": 28.59,
+      "e2b_firecracker_wall_clock": 220.61,
+      "e2b_firecracker_pause_resume": 2.99,
+      "aws_fargate_2x_ha": 144.16,
+      "cloudflare_containers_sandbox": 21.05,
+      "cloudflare_containers_sleep_tail": 37.47
+    },
+    "1m_turns_mo": {
+      "hybrid_wasi03_plus_firecracker": 273.92,
+      "e2b_firecracker_wall_clock": 856.1,
+      "e2b_firecracker_pause_resume": 179.9,
+      "aws_fargate_2x_ha": 144.16,
+      "cloudflare_containers_sandbox": 165.5,
+      "cloudflare_containers_sleep_tail": 329.75
+    }
+  },
+  "cost_per_1k_turns_at_100k_mo_usd": {
+    "hybrid_wasi03_plus_firecracker": 0.2859,
+    "e2b_firecracker_wall_clock": 2.2061,
+    "e2b_firecracker_pause_resume": 0.0299,
+    "aws_fargate_2x_ha": 1.4416,
+    "cloudflare_containers_sandbox": 0.2105,
+    "cloudflare_containers_sleep_tail": 0.3747
+  },
+  "headline_savings_at_100k_turns_15s_wait": {
+    "vs_e2b_wall_clock_pct": 87.0,
+    "vs_aws_fargate_2x_ha_pct": 80.2,
+    "vs_cloudflare_containers_pct": -35.8,
+    "fargate_crossover_posix_pct": 30
+  },
+  "crossover_sweep": [
+    {
+      "llm_wait_sec": 5.0,
+      "monthly_turns": 100000,
+      "points": [
+        {
+          "posix_fallback_pct": 0,
+          "hybrid_per_1k_usd": 0.18,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 18.0,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 10,
+          "hybrid_per_1k_usd": 0.2046,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 20.46,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 20,
+          "hybrid_per_1k_usd": 0.2292,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 22.92,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 30,
+          "hybrid_per_1k_usd": 0.2538,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 25.38,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 40,
+          "hybrid_per_1k_usd": 0.2784,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 27.84,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 50,
+          "hybrid_per_1k_usd": 0.303,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 30.3,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 60,
+          "hybrid_per_1k_usd": 0.3277,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 32.77,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 70,
+          "hybrid_per_1k_usd": 1.8523,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 185.23,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 80,
+          "hybrid_per_1k_usd": 1.8769,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 187.69,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 90,
+          "hybrid_per_1k_usd": 1.9015,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 190.15,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        },
+        {
+          "posix_fallback_pct": 100,
+          "hybrid_per_1k_usd": 1.9261,
+          "e2b_wall_per_1k_usd": 1.7461,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.1105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 192.61,
+            "e2b_firecracker_wall_clock": 174.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 11.05,
+            "cloudflare_containers_sleep_tail": 16.77
+          }
+        }
+      ]
+    },
+    {
+      "llm_wait_sec": 15.0,
+      "monthly_turns": 100000,
+      "points": [
+        {
+          "posix_fallback_pct": 0,
+          "hybrid_per_1k_usd": 0.18,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 18.0,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 10,
+          "hybrid_per_1k_usd": 0.2506,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 25.06,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 20,
+          "hybrid_per_1k_usd": 0.3212,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 32.12,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 30,
+          "hybrid_per_1k_usd": 1.8918,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 189.18,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 40,
+          "hybrid_per_1k_usd": 1.9624,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 196.24,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 50,
+          "hybrid_per_1k_usd": 2.0331,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 203.31,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 60,
+          "hybrid_per_1k_usd": 2.1037,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 210.37,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 70,
+          "hybrid_per_1k_usd": 2.1743,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 217.43,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 80,
+          "hybrid_per_1k_usd": 2.2449,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 224.49,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 90,
+          "hybrid_per_1k_usd": 2.3155,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 231.55,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        },
+        {
+          "posix_fallback_pct": 100,
+          "hybrid_per_1k_usd": 2.3861,
+          "e2b_wall_per_1k_usd": 2.2061,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.2105,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 238.61,
+            "e2b_firecracker_wall_clock": 220.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 21.05,
+            "cloudflare_containers_sleep_tail": 37.47
+          }
+        }
+      ]
+    },
+    {
+      "llm_wait_sec": 30.0,
+      "monthly_turns": 100000,
+      "points": [
+        {
+          "posix_fallback_pct": 0,
+          "hybrid_per_1k_usd": 0.18,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 18.0,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 10,
+          "hybrid_per_1k_usd": 0.3196,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 31.96,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 20,
+          "hybrid_per_1k_usd": 1.9592,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 195.92,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 30,
+          "hybrid_per_1k_usd": 2.0988,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 209.88,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 40,
+          "hybrid_per_1k_usd": 2.2384,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 223.84,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 50,
+          "hybrid_per_1k_usd": 2.3781,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 237.81,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 60,
+          "hybrid_per_1k_usd": 2.5177,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 251.77,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 70,
+          "hybrid_per_1k_usd": 2.6573,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 265.73,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 80,
+          "hybrid_per_1k_usd": 2.7969,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 279.69,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 90,
+          "hybrid_per_1k_usd": 2.9365,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 293.65,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        },
+        {
+          "posix_fallback_pct": 100,
+          "hybrid_per_1k_usd": 3.0761,
+          "e2b_wall_per_1k_usd": 2.8961,
+          "e2b_pause_per_1k_usd": 0.0299,
+          "fargate_ha_per_1k_usd": 1.4416,
+          "cloudflare_per_1k_usd": 0.3605,
+          "monthly_usd": {
+            "hybrid_wasi03_plus_firecracker": 307.61,
+            "e2b_firecracker_wall_clock": 289.61,
+            "e2b_firecracker_pause_resume": 2.99,
+            "aws_fargate_2x_ha": 144.16,
+            "cloudflare_containers_sandbox": 36.05,
+            "cloudflare_containers_sleep_tail": 68.52
+          }
+        }
+      ]
+    }
+  ]
+}

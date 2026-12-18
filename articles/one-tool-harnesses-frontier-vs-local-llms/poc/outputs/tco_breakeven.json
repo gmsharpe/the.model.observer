@@ -1,0 +1,204 @@
+{
+  "assumptions": {
+    "hardware": {
+      "gpu_capex_usd": 1800.0,
+      "amort_months": 36,
+      "gpu_active_watts": 350.0,
+      "gpu_idle_watts": 25.0,
+      "electricity_usd_per_kwh": 0.16,
+      "local_effective_tok_s": 65.0,
+      "aws_g6_xlarge_ondemand_hr": 0.805,
+      "aws_g6_xlarge_spot_hr": 0.32,
+      "aws_c7i_xlarge_ondemand_hr": 0.179,
+      "c7i_effective_tok_s": 18.0,
+      "openrouter_fee_multiplier": 1.055
+    },
+    "primary_cached_mix": {
+      "fresh_input_ratio": 0.25,
+      "cached_input_ratio": 0.6,
+      "output_ratio": 0.15
+    },
+    "uncached_sensitivity_mix": {
+      "fresh_input_ratio": 0.7,
+      "cached_input_ratio": 0.0,
+      "output_ratio": 0.3
+    },
+    "cascade_frontier_token_share": 0.28
+  },
+  "breakeven_thresholds": {
+    "tier1_vs_frontier_opus_cached_m_tok": 12.97,
+    "tier1_vs_frontier_sonnet_cached_m_tok": 16.84,
+    "tier1_vs_frontier_opus_uncached_m_tok": 6.06,
+    "tier1_vs_frontier_sonnet_uncached_m_tok": 8.11,
+    "tier2_vs_openrouter_qwen4_naive_no_power_uncached_m_tok": 315.96,
+    "tier2_vs_openrouter_qwen4_uncached_m_tok": 604.53,
+    "tier2_vs_openrouter_qwen4_cached_m_tok": 1451.87,
+    "blended_rates_usd_per_1m_cached_mix": {
+      "openrouter_qwen4": 0.07469,
+      "claude_sonnet_4_6": 3.18,
+      "claude_opus_5_5": 4.12
+    },
+    "blended_rates_usd_per_1m_uncached_mix": {
+      "openrouter_qwen4": 0.15825,
+      "claude_sonnet_4_6": 6.6,
+      "claude_opus_5_5": 8.8
+    },
+    "two_tier_summary": "Owned 24GB GPU hardware amortizes in 6-17M tokens/month against frontier Claude Opus/Sonnet APIs, yet requires >265M tokens/month (316M hardware-only / 604M with $0.16/kWh power uncached / 1,452M cached) to beat serverless OpenRouter Qwen4-35B-A3B ($0.06/$0.36/M, $0.003/M cached) on pure dollar cost alone."
+  },
+  "monthly_sweep": [
+    {
+      "monthly_tokens_m": 1,
+      "active_gpu_hours": 0.74,
+      "owned_24gb_gpu_usd": 52.96,
+      "ephemeral_aws_g6_ondemand_usd": 0.68,
+      "ephemeral_aws_g6_spot_usd": 0.27,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 0.88,
+      "openrouter_qwen4_usd": 0.07,
+      "frontier_claude_sonnet_usd": 3.18,
+      "frontier_claude_opus_usd": 4.12,
+      "timeout_cascade_owned_plus_opus_usd": 54.11,
+      "timeout_cascade_openrouter_plus_opus_usd": 1.21
+    },
+    {
+      "monthly_tokens_m": 5,
+      "active_gpu_hours": 3.68,
+      "owned_24gb_gpu_usd": 53.11,
+      "ephemeral_aws_g6_ondemand_usd": 3.4,
+      "ephemeral_aws_g6_spot_usd": 1.35,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 4.41,
+      "openrouter_qwen4_usd": 0.37,
+      "frontier_claude_sonnet_usd": 15.9,
+      "frontier_claude_opus_usd": 20.6,
+      "timeout_cascade_owned_plus_opus_usd": 58.88,
+      "timeout_cascade_openrouter_plus_opus_usd": 6.04
+    },
+    {
+      "monthly_tokens_m": 10,
+      "active_gpu_hours": 7.35,
+      "owned_24gb_gpu_usd": 53.3,
+      "ephemeral_aws_g6_ondemand_usd": 6.81,
+      "ephemeral_aws_g6_spot_usd": 2.71,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 8.82,
+      "openrouter_qwen4_usd": 0.75,
+      "frontier_claude_sonnet_usd": 31.8,
+      "frontier_claude_opus_usd": 41.2,
+      "timeout_cascade_owned_plus_opus_usd": 64.84,
+      "timeout_cascade_openrouter_plus_opus_usd": 12.07
+    },
+    {
+      "monthly_tokens_m": 15,
+      "active_gpu_hours": 11.03,
+      "owned_24gb_gpu_usd": 53.49,
+      "ephemeral_aws_g6_ondemand_usd": 10.21,
+      "ephemeral_aws_g6_spot_usd": 4.06,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 13.22,
+      "openrouter_qwen4_usd": 1.12,
+      "frontier_claude_sonnet_usd": 47.7,
+      "frontier_claude_opus_usd": 61.8,
+      "timeout_cascade_owned_plus_opus_usd": 70.8,
+      "timeout_cascade_openrouter_plus_opus_usd": 18.11
+    },
+    {
+      "monthly_tokens_m": 25,
+      "active_gpu_hours": 18.39,
+      "owned_24gb_gpu_usd": 53.88,
+      "ephemeral_aws_g6_ondemand_usd": 17.02,
+      "ephemeral_aws_g6_spot_usd": 6.77,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 22.04,
+      "openrouter_qwen4_usd": 1.87,
+      "frontier_claude_sonnet_usd": 79.5,
+      "frontier_claude_opus_usd": 103.0,
+      "timeout_cascade_owned_plus_opus_usd": 82.72,
+      "timeout_cascade_openrouter_plus_opus_usd": 30.18
+    },
+    {
+      "monthly_tokens_m": 50,
+      "active_gpu_hours": 36.77,
+      "owned_24gb_gpu_usd": 54.83,
+      "ephemeral_aws_g6_ondemand_usd": 34.04,
+      "ephemeral_aws_g6_spot_usd": 13.53,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 44.08,
+      "openrouter_qwen4_usd": 3.73,
+      "frontier_claude_sonnet_usd": 159.0,
+      "frontier_claude_opus_usd": 206.0,
+      "timeout_cascade_owned_plus_opus_usd": 112.51,
+      "timeout_cascade_openrouter_plus_opus_usd": 60.37
+    },
+    {
+      "monthly_tokens_m": 100,
+      "active_gpu_hours": 73.55,
+      "owned_24gb_gpu_usd": 56.74,
+      "ephemeral_aws_g6_ondemand_usd": 68.09,
+      "ephemeral_aws_g6_spot_usd": 27.07,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 88.15,
+      "openrouter_qwen4_usd": 7.47,
+      "frontier_claude_sonnet_usd": 318.0,
+      "frontier_claude_opus_usd": 412.0,
+      "timeout_cascade_owned_plus_opus_usd": 172.1,
+      "timeout_cascade_openrouter_plus_opus_usd": 120.74
+    },
+    {
+      "monthly_tokens_m": 200,
+      "active_gpu_hours": 147.09,
+      "owned_24gb_gpu_usd": 60.57,
+      "ephemeral_aws_g6_ondemand_usd": 136.17,
+      "ephemeral_aws_g6_spot_usd": 54.13,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 176.31,
+      "openrouter_qwen4_usd": 14.94,
+      "frontier_claude_sonnet_usd": 636.0,
+      "frontier_claude_opus_usd": 824.0,
+      "timeout_cascade_owned_plus_opus_usd": 291.29,
+      "timeout_cascade_openrouter_plus_opus_usd": 241.48
+    },
+    {
+      "monthly_tokens_m": 265,
+      "active_gpu_hours": 194.9,
+      "owned_24gb_gpu_usd": 63.05,
+      "ephemeral_aws_g6_ondemand_usd": 180.43,
+      "ephemeral_aws_g6_spot_usd": 71.72,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 233.61,
+      "openrouter_qwen4_usd": 19.79,
+      "frontier_claude_sonnet_usd": 842.7,
+      "frontier_claude_opus_usd": 1091.8,
+      "timeout_cascade_owned_plus_opus_usd": 368.76,
+      "timeout_cascade_openrouter_plus_opus_usd": 319.96
+    },
+    {
+      "monthly_tokens_m": 350,
+      "active_gpu_hours": 257.41,
+      "owned_24gb_gpu_usd": 66.31,
+      "ephemeral_aws_g6_ondemand_usd": 238.3,
+      "ephemeral_aws_g6_spot_usd": 94.73,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 308.54,
+      "openrouter_qwen4_usd": 26.14,
+      "frontier_claude_sonnet_usd": 1113.0,
+      "frontier_claude_opus_usd": 1442.0,
+      "timeout_cascade_owned_plus_opus_usd": 470.07,
+      "timeout_cascade_openrouter_plus_opus_usd": 422.58
+    },
+    {
+      "monthly_tokens_m": 500,
+      "active_gpu_hours": 367.74,
+      "owned_24gb_gpu_usd": 72.04,
+      "ephemeral_aws_g6_ondemand_usd": 340.43,
+      "ephemeral_aws_g6_spot_usd": 135.33,
+      "always_on_aws_g6_usd": 587.65,
+      "ephemeral_aws_c7i_avx512_usd": 440.77,
+      "openrouter_qwen4_usd": 37.35,
+      "frontier_claude_sonnet_usd": 1590.0,
+      "frontier_claude_opus_usd": 2060.0,
+      "timeout_cascade_owned_plus_opus_usd": 648.84,
+      "timeout_cascade_openrouter_plus_opus_usd": 603.69
+    }
+  ]
+}

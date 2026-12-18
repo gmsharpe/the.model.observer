@@ -1,0 +1,21 @@
+[package]
+name = "rust_hotpath"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Idiomatic PyO3 0.30.1 reference crate for profile-guided Python hot-path porting"
+license = "MIT"
+
+[lib]
+name = "rust_hotpath"
+crate-type = ["cdylib"]
+
+[dependencies]
+# PyO3 0.30.1: uses Python::attach / py.detach / .cast() (replaces deprecated with_gil / allow_threads / .downcast)
+pyo3 = { version = "0.30.1", features = ["extension-module"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3

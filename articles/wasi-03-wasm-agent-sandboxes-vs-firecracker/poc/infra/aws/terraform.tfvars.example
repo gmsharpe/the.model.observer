@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (gitignored) only if running the optional <$0.30 AWS smoke check.
+# Never commit real credentials or terraform.tfvars.
+article_slug          = "wasi-03-wasm-agent-sandboxes-vs-firecracker"
+aws_region            = "us-west-2"
+fargate_desired_count = 0

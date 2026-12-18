@@ -1,0 +1,181 @@
+{
+  "profiler_backend": "cProfile",
+  "scalene_available": false,
+  "iterations": 8,
+  "records_per_batch": 48,
+  "total_profiled_cpu_ms": 616.657,
+  "per_batch_cpu_ms": 77.082,
+  "total_observed_functions": 19,
+  "app_functions_observed": 8,
+  "top_5pct_function_count": 1,
+  "top_5pct_self_cpu_pct": 56.92,
+  "selected_hot_functions": [
+    {
+      "function": "score_log_window",
+      "file": "baseline_workload.py",
+      "line": 122,
+      "primitive_calls": 312,
+      "total_calls": 312,
+      "self_time_ms": 351.017,
+      "cum_time_ms": 508.425,
+      "self_cpu_pct": 56.92,
+      "cum_cpu_pct": 82.45,
+      "is_app_hotpath": true
+    },
+    {
+      "function": "extract_utf8_token_spans",
+      "file": "baseline_workload.py",
+      "line": 174,
+      "primitive_calls": 312,
+      "total_calls": 312,
+      "self_time_ms": 38.998,
+      "cum_time_ms": 62.352,
+      "self_cpu_pct": 6.32,
+      "cum_cpu_pct": 10.11,
+      "is_app_hotpath": true
+    },
+    {
+      "function": "accumulate_signed_deltas",
+      "file": "baseline_workload.py",
+      "line": 218,
+      "primitive_calls": 312,
+      "total_calls": 312,
+      "self_time_ms": 7.833,
+      "cum_time_ms": 7.833,
+      "self_cpu_pct": 1.27,
+      "cum_cpu_pct": 1.27,
+      "is_app_hotpath": true
+    }
+  ],
+  "selected_hot_self_cpu_pct": 64.52,
+  "selected_hot_cum_cpu_pct": 93.83,
+  "top_10_functions": [
+    {
+      "function": "score_log_window",
+      "file": "baseline_workload.py",
+      "line": 122,
+      "primitive_calls": 312,
+      "total_calls": 312,
+      "self_time_ms": 351.017,
+      "cum_time_ms": 508.425,
+      "self_cpu_pct": 56.92,
+      "cum_cpu_pct": 82.45,
+      "is_app_hotpath": true
+    },
+    {
+      "function": "<built-in method math.isnan>",
+      "file": "<builtin>",
+      "line": 0,
+      "primitive_calls": 2096640,
+      "total_calls": 2096640,
+      "self_time_ms": 131.829,
+      "cum_time_ms": 131.829,
+      "self_cpu_pct": 21.38,
+      "cum_cpu_pct": 21.38,
+      "is_app_hotpath": false
+    },
+    {
+      "function": "extract_utf8_token_spans",
+      "file": "baseline_workload.py",
+      "line": 174,
+      "primitive_calls": 312,
+      "total_calls": 312,
+      "self_time_ms": 38.998,
+      "cum_time_ms": 62.352,
+      "self_cpu_pct": 6.32,
+      "cum_cpu_pct": 10.11,
+      "is_app_hotpath": true
+    },
+    {
+      "function": "<genexpr>",
+      "file": "baseline_workload.py",
+      "line": 256,
+      "primitive_calls": 4456,
+      "total_calls": 4456,
+      "self_time_ms": 20.615,
+      "cum_time_ms": 35.065,
+      "self_cpu_pct": 3.34,
+      "cum_cpu_pct": 5.69,
+      "is_app_hotpath": false
+    },
+    {
+      "function": "<method 'append' of 'list' objects>",
+      "file": "<builtin>",
+      "line": 0,
+      "primitive_calls": 135248,
+      "total_calls": 135248,
+      "self_time_ms": 14.467,
+      "cum_time_ms": 14.467,
+      "self_cpu_pct": 2.35,
+      "cum_cpu_pct": 2.35,
+      "is_app_hotpath": false
+    },
+    {
+      "function": "<method 'isspace' of 'str' objects>",
+      "file": "<builtin>",
+      "line": 0,
+      "primitive_calls": 159744,
+      "total_calls": 159744,
+      "self_time_ms": 12.651,
+      "cum_time_ms": 12.651,
+      "self_cpu_pct": 2.05,
+      "cum_cpu_pct": 2.05,
+      "is_app_hotpath": false
+    },
+    {
+      "function": "<built-in method math.sqrt>",
+      "file": "<builtin>",
+      "line": 0,
+      "primitive_calls": 118248,
+      "total_calls": 118248,
+      "self_time_ms": 11.754,
+      "cum_time_ms": 11.754,
+      "self_cpu_pct": 1.91,
+      "cum_cpu_pct": 1.91,
+      "is_app_hotpath": false
+    },
+    {
+      "function": "<built-in method builtins.ord>",
+      "file": "<builtin>",
+      "line": 0,
+      "primitive_calls": 144304,
+      "total_calls": 144304,
+      "self_time_ms": 9.076,
+      "cum_time_ms": 9.076,
+      "self_cpu_pct": 1.47,
+      "cum_cpu_pct": 1.47,
+      "is_app_hotpath": false
+    },
+    {
+      "function": "<built-in method builtins.len>",
+      "file": "<builtin>",
+      "line": 0,
+      "primitive_calls": 119512,
+      "total_calls": 119512,
+      "self_time_ms": 8.227,
+      "cum_time_ms": 8.227,
+      "self_cpu_pct": 1.33,
+      "cum_cpu_pct": 1.33,
+      "is_app_hotpath": false
+    },
+    {
+      "function": "accumulate_signed_deltas",
+      "file": "baseline_workload.py",
+      "line": 218,
+      "primitive_calls": 312,
+      "total_calls": 312,
+      "self_time_ms": 7.833,
+      "cum_time_ms": 7.833,
+      "self_cpu_pct": 1.27,
+      "cum_cpu_pct": 1.27,
+      "is_app_hotpath": true
+    }
+  ],
+  "pipeline_summary_check": {
+    "batch_size": 39,
+    "tenant_count": 4,
+    "total_anomalies": 518,
+    "total_tokens": 1969,
+    "checksum_xor": 6480581220
+  }
+}

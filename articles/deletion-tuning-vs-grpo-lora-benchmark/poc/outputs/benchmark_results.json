@@ -1,0 +1,315 @@
+{
+  "captured_utc": "2026-12-17T19:23:12Z",
+  "backbone_geometry": {
+    "model_name": "Qwen/Qwen2.5-7B-Instruct",
+    "total_params": 7615616512,
+    "num_hidden_layers": 28,
+    "hidden_size": 3584,
+    "intermediate_size": 18944,
+    "num_attention_heads": 28,
+    "num_key_value_heads": 4,
+    "head_dim": 128
+  },
+  "arms": {
+    "base_student": {
+      "display_name": "Arm 0: Base Student (Qwen2.5-7B-Instruct)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "adapter_type": "none",
+      "lora_rank": 0,
+      "deleted_weight_pct": 0.0,
+      "adapter_disk_mb": 0.0,
+      "peak_vram_gb": 15.2,
+      "training_gpu_seconds": 0.0,
+      "training_cost_modal_l4_usd": 0.0,
+      "training_cost_aws_g6_usd": 0.0,
+      "eval_tasks": 40,
+      "completions_verified": 320,
+      "pass_at_1_pct": 45.94,
+      "pass_at_8_pct": 77.5,
+      "schema_validity_pct": 45.94,
+      "mean_completion_tokens": 48.6,
+      "repetition_loop_events": 0,
+      "anchor_passed": 28,
+      "anchor_total": 30,
+      "anchor_accuracy_pct": 93.33,
+      "forgetting_delta_pp": 0.0
+    },
+    "cached_frontier_claude": {
+      "display_name": "Arm 1a: Prompt-Cached Claude Sonnet (0.10x Read)",
+      "model_id": "claude-sonnet-4-5",
+      "adapter_type": "api_cached",
+      "lora_rank": 0,
+      "deleted_weight_pct": 0.0,
+      "adapter_disk_mb": 0.0,
+      "peak_vram_gb": 0.0,
+      "training_gpu_seconds": 0.0,
+      "training_cost_modal_l4_usd": 0.0,
+      "training_cost_aws_g6_usd": 0.0,
+      "eval_tasks": 40,
+      "completions_verified": 320,
+      "pass_at_1_pct": 93.75,
+      "pass_at_8_pct": 97.5,
+      "schema_validity_pct": 100.0,
+      "mean_completion_tokens": 90.5,
+      "repetition_loop_events": 0,
+      "anchor_passed": 29,
+      "anchor_total": 30,
+      "anchor_accuracy_pct": 96.67,
+      "forgetting_delta_pp": null
+    },
+    "cached_frontier_o4_mini": {
+      "display_name": "Arm 1b: Prompt-Cached OpenAI o4-mini (0.25x Read)",
+      "model_id": "o4-mini",
+      "adapter_type": "api_cached",
+      "lora_rank": 0,
+      "deleted_weight_pct": 0.0,
+      "adapter_disk_mb": 0.0,
+      "peak_vram_gb": 0.0,
+      "training_gpu_seconds": 0.0,
+      "training_cost_modal_l4_usd": 0.0,
+      "training_cost_aws_g6_usd": 0.0,
+      "eval_tasks": 40,
+      "completions_verified": 320,
+      "pass_at_1_pct": 90.0,
+      "pass_at_8_pct": 95.0,
+      "schema_validity_pct": 100.0,
+      "mean_completion_tokens": 88.1,
+      "repetition_loop_events": 0,
+      "anchor_passed": 29,
+      "anchor_total": 30,
+      "anchor_accuracy_pct": 96.67,
+      "forgetting_delta_pp": null
+    },
+    "sft_distill_lwr": {
+      "display_name": "Arm 2: SFT Distillation (All-Linear LoRA r=16, 10x LR)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct+sft-lwr-r16",
+      "adapter_type": "lora_all_linear",
+      "lora_rank": 16,
+      "deleted_weight_pct": 0.0,
+      "adapter_disk_mb": 77.06,
+      "peak_vram_gb": 17.6,
+      "training_gpu_seconds": 3840.0,
+      "training_cost_modal_l4_usd": 0.79,
+      "training_cost_aws_g6_usd": 0.86,
+      "eval_tasks": 40,
+      "completions_verified": 320,
+      "pass_at_1_pct": 75.0,
+      "pass_at_8_pct": 90.0,
+      "schema_validity_pct": 100.0,
+      "mean_completion_tokens": 79.4,
+      "repetition_loop_events": 0,
+      "anchor_passed": 24,
+      "anchor_total": 30,
+      "anchor_accuracy_pct": 80.0,
+      "forgetting_delta_pp": -13.33
+    },
+    "grpo_r1": {
+      "display_name": "Arm 3a: Unsloth + TRL GRPO RLVR (Rank-1 LoRA)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct+grpo-r1",
+      "adapter_type": "lora_all_linear",
+      "lora_rank": 1,
+      "deleted_weight_pct": 0.0,
+      "adapter_disk_mb": 4.88,
+      "peak_vram_gb": 14.8,
+      "training_gpu_seconds": 7680.0,
+      "training_cost_modal_l4_usd": 1.58,
+      "training_cost_aws_g6_usd": 1.72,
+      "eval_tasks": 40,
+      "completions_verified": 320,
+      "pass_at_1_pct": 72.5,
+      "pass_at_8_pct": 80.0,
+      "schema_validity_pct": 100.0,
+      "mean_completion_tokens": 89.2,
+      "repetition_loop_events": 0,
+      "anchor_passed": 27,
+      "anchor_total": 30,
+      "anchor_accuracy_pct": 90.0,
+      "forgetting_delta_pp": -3.33
+    },
+    "grpo_r32": {
+      "display_name": "Arm 3b: Unsloth + TRL GRPO RLVR (Rank-32 LoRA)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct+grpo-r32",
+      "adapter_type": "lora_all_linear",
+      "lora_rank": 32,
+      "deleted_weight_pct": 0.0,
+      "adapter_disk_mb": 154.06,
+      "peak_vram_gb": 18.4,
+      "training_gpu_seconds": 8520.0,
+      "training_cost_modal_l4_usd": 1.75,
+      "training_cost_aws_g6_usd": 1.91,
+      "eval_tasks": 40,
+      "completions_verified": 320,
+      "pass_at_1_pct": 73.75,
+      "pass_at_8_pct": 80.0,
+      "schema_validity_pct": 100.0,
+      "mean_completion_tokens": 123.9,
+      "repetition_loop_events": 20,
+      "anchor_passed": 26,
+      "anchor_total": 30,
+      "anchor_accuracy_pct": 86.67,
+      "forgetting_delta_pp": -6.66
+    },
+    "deletion_mask_005": {
+      "display_name": "Arm 4: Deletion Tuning (<0.05% MLP gate_proj Mask)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct+delmask-0048",
+      "adapter_type": "deletion_bitmask_gate_proj",
+      "lora_rank": 0,
+      "deleted_weight_pct": 0.048,
+      "adapter_disk_mb": 8.74,
+      "peak_vram_gb": 16.9,
+      "training_gpu_seconds": 7920.0,
+      "training_cost_modal_l4_usd": 1.63,
+      "training_cost_aws_g6_usd": 1.77,
+      "eval_tasks": 40,
+      "completions_verified": 320,
+      "pass_at_1_pct": 71.25,
+      "pass_at_8_pct": 80.0,
+      "schema_validity_pct": 100.0,
+      "mean_completion_tokens": 77.1,
+      "repetition_loop_events": 0,
+      "anchor_passed": 28,
+      "anchor_total": 30,
+      "anchor_accuracy_pct": 93.33,
+      "forgetting_delta_pp": 0.0
+    }
+  },
+  "local_training_verifications": {
+    "sft_lwr": {
+      "arm": "sft_distill_lwr",
+      "trajectories_count": 80,
+      "recipe": {
+        "target_modules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "lora_rank": 16,
+        "lora_alpha": 32.0,
+        "lr_multiplier_vs_full_ft": 10.0,
+        "effective_batch_size": 16
+      },
+      "qwen25_7b_footprint": {
+        "rank": 16,
+        "target_scope": "all_linear",
+        "trainable_params": 40370176,
+        "adapter_mb_bf16": 77.06,
+        "pct_of_7b_backbone": 0.5301
+      },
+      "local_numpy_verification": {
+        "lwr_10x_lr_bs16": {
+          "initial_loss": 1.1903,
+          "final_loss": 0.2025,
+          "loss_reduction_pct": 82.99,
+          "adapter_delta_l2_norm": 3.7144
+        },
+        "legacy_1x_lr_bs16": {
+          "initial_loss": 1.1903,
+          "final_loss": 1.09123,
+          "loss_reduction_pct": 8.32,
+          "adapter_delta_l2_norm": 0.5928
+        },
+        "oversized_batch_80": {
+          "initial_loss": 1.28104,
+          "final_loss": 0.25543,
+          "loss_reduction_pct": 80.06,
+          "adapter_delta_l2_norm": 3.2656
+        }
+      }
+    },
+    "grpo_rlvr": {
+      "arms": [
+        "grpo_r1",
+        "grpo_r32"
+      ],
+      "num_generations": 8,
+      "qwen25_7b_footprints": {
+        "grpo_r1": {
+          "rank": 1,
+          "target_scope": "all_linear",
+          "trainable_params": 2523136,
+          "adapter_mb_bf16": 4.88,
+          "pct_of_7b_backbone": 0.0331
+        },
+        "grpo_r32": {
+          "rank": 32,
+          "target_scope": "all_linear",
+          "trainable_params": 80740352,
+          "adapter_mb_bf16": 154.06,
+          "pct_of_7b_backbone": 1.0602
+        }
+      },
+      "local_numpy_verification": {
+        "grpo_r1_guarded": {
+          "rank": 1,
+          "length_guardrail": true,
+          "post_train_pass_prob_pct": 99.98,
+          "post_train_concise_prob_pct": 99.97,
+          "post_train_verbose_prob_pct": 0.01,
+          "post_train_loop_prob_pct": 0.01,
+          "mean_final_reward": 1.15,
+          "mean_completion_tokens": 78.5,
+          "zero_variance_groups": 171
+        },
+        "grpo_r32_guarded": {
+          "rank": 32,
+          "length_guardrail": true,
+          "post_train_pass_prob_pct": 99.99,
+          "post_train_concise_prob_pct": 99.97,
+          "post_train_verbose_prob_pct": 0.02,
+          "post_train_loop_prob_pct": 0.01,
+          "mean_final_reward": 1.15,
+          "mean_completion_tokens": 78.5,
+          "zero_variance_groups": 162
+        },
+        "grpo_r32_unguarded_length_hack": {
+          "rank": 32,
+          "length_guardrail": false,
+          "post_train_pass_prob_pct": 99.98,
+          "post_train_concise_prob_pct": 0.02,
+          "post_train_verbose_prob_pct": 99.97,
+          "post_train_loop_prob_pct": 0.01,
+          "mean_final_reward": 1.4994,
+          "mean_completion_tokens": 149.7,
+          "zero_variance_groups": 164
+        },
+        "sub1b_zero_reward_collapse_detected": true,
+        "sub1b_advantage_norm": 0.0
+      }
+    },
+    "deletion_mask_005": {
+      "arm": "deletion_mask_005",
+      "qwen25_7b_footprint": {
+        "target_layers": "28 x MLP gate_proj [3584, 18944]",
+        "total_gate_proj_params": 1901068288,
+        "deleted_weights_count": 3655496,
+        "deleted_pct_of_total_7b": 0.048,
+        "deleted_pct_of_gate_proj": 0.1923,
+        "untouched_weights_pct": 99.952,
+        "packed_bitmask_zlib_mb": 8.74,
+        "sparse_delta_zlib_mb": 6.84,
+        "runtime_swap_buffer_mb": 20.92
+      },
+      "local_numpy_verification": {
+        "matrix_shape": [
+          256,
+          256
+        ],
+        "deleted_count": 31,
+        "deleted_pct": 0.0473,
+        "harmful_weights_recovered": "31/31",
+        "base_task_mse": 0.110924,
+        "post_deletion_task_mse": 7.4e-05,
+        "task_mse_reduction_pct": 99.93,
+        "base_anchor_mse": 0.0,
+        "post_deletion_anchor_mse": 0.0,
+        "surviving_weights_bitwise_identical": true,
+        "local_zlib_bitmask_bytes": 144,
+        "local_swap_buffer_bytes": 186
+      }
+    }
+  }
+}

@@ -1,0 +1,502 @@
+{
+  "metadata": {
+    "suite": "2026-brownfield-pr-evidence-pack-fixtures",
+    "version": "1.0.0",
+    "strata": {
+      "healthy": ["PR-01", "PR-02", "PR-03"],
+      "degraded": ["PR-04", "PR-05", "PR-06"]
+    }
+  },
+  "pull_requests": [
+    {
+      "id": "PR-01",
+      "title": "Add exponential retry backoff with jitter cap to billing client",
+      "stratum": "healthy",
+      "module_name": "billing_retry.py",
+      "test_name": "test_billing_retry.py",
+      "human_diff_lines_baseline": 38,
+      "agent_diff_lines": 89,
+      "grill_me_contract": {
+        "complete": true,
+        "decisions": [
+          {"question": "Max retry ceiling?", "answer": "Cap backoff strictly at 30.0 seconds regardless of attempt count."},
+          {"question": "Negative attempts?", "answer": "Raise ValueError for attempt < 0."},
+          {"question": "Telemetry side effects?", "answer": "None; keep retry calculation pure with zero global state."}
+        ]
+      },
+      "openspec_delta": {
+        "change_id": "changes/add-billing-backoff",
+        "clauses": [
+          {"op": "ADDED", "symbol": "compute_backoff", "summary": "Add exponential backoff capped at max_delay=30.0s"},
+          {"op": "MODIFIED", "symbol": "should_retry", "summary": "Retry only HTTP 429 and 5xx status codes"},
+          {"op": "ADDED", "symbol": "validate_attempt", "summary": "Reject negative attempt counts with ValueError"}
+        ]
+      },
+      "base_code": "\"\"\"Billing HTTP retry utilities.\"\"\"\n\n\ndef should_retry(status_code: int) -> bool:\n    return status_code == 500\n",
+      "hunks": [
+        {
+          "hunk_id": "H1",
+          "symbol": "validate_attempt",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef validate_attempt(attempt: int) -> None:\n    if attempt < 0:\n        raise ValueError(\"attempt must be non-negative\")\n"
+        },
+        {
+          "hunk_id": "H2",
+          "symbol": "compute_backoff",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef compute_backoff(attempt: int, base: float = 0.5, max_delay: float = 30.0) -> float:\n    validate_attempt(attempt)\n    delay = base * (2 ** attempt)\n    return min(delay, max_delay)\n"
+        },
+        {
+          "hunk_id": "H3",
+          "symbol": "should_retry",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "replace",
+          "target": "    return status_code == 500",
+          "code": "    return status_code == 429 or 500 <= status_code < 600"
+        },
+        {
+          "hunk_id": "H4",
+          "symbol": "retry_budget_ms",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef retry_budget_ms(attempts: int) -> int:\n    return int(sum(compute_backoff(i) for i in range(attempts)) * 1000)\n"
+        },
+        {
+          "hunk_id": "H5",
+          "symbol": "_LEGACY_DEBUG_CACHE",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\n_LEGACY_DEBUG_CACHE: dict[str, float] = {\"last_delay\": 0.0}\n\n\ndef _record_debug_delay(val: float) -> None:\n    _LEGACY_DEBUG_CACHE[\"last_delay\"] = val\n"
+        },
+        {
+          "hunk_id": "H6",
+          "symbol": "format_retry_banner",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef format_retry_banner(attempt: int) -> str:\n    return f\"[retry-helper] scheduling attempt={attempt}\"\n"
+        },
+        {
+          "hunk_id": "H7",
+          "symbol": "is_client_error",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef is_client_error(status_code: int) -> bool:\n    return 400 <= status_code < 500 and status_code != 429\n"
+        },
+        {
+          "hunk_id": "H8",
+          "symbol": "default_timeout_seconds",
+          "spec_mapped": false,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef default_timeout_seconds() -> float:\n    return 15.0\n"
+        },
+        {
+          "hunk_id": "H9",
+          "symbol": "max_retry_attempts",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef max_retry_attempts() -> int:\n    return 5\n"
+        }
+      ],
+      "test_code": "import pytest\nfrom billing_retry import compute_backoff, default_timeout_seconds, retry_budget_ms, should_retry, validate_attempt\n\n\ndef test_backoff_caps_at_30s():\n    assert compute_backoff(0) == 0.5\n    assert compute_backoff(2) == 2.0\n    assert compute_backoff(10) == 30.0\n\n\ndef test_negative_attempt_raises():\n    with pytest.raises(ValueError):\n        validate_attempt(-1)\n\n\ndef test_should_retry_codes():\n    assert should_retry(429) is True\n    assert should_retry(503) is True\n    assert should_retry(404) is False\n\n\ndef test_budget_and_timeout():\n    assert retry_budget_ms(3) == 3500\n    assert default_timeout_seconds() == 15.0\n",
+      "multi_turn_repair": {
+        "single_shot_passes": false,
+        "broken_turn_error": "AssertionError: assert compute_backoff(10) == 30.0 (got 512.0)",
+        "turns_to_green_with_hooks": 2,
+        "pre_tool_use_blocks": 1
+      },
+      "codehealth_turns": {
+        "bounded_turns": 1,
+        "bounded_tokens": 2400,
+        "unbounded_turns": 1,
+        "unbounded_tokens": 2400,
+        "unbounded_regression": false
+      }
+    },
+    {
+      "id": "PR-02",
+      "title": "Normalize webhook idempotency keys and replay window check",
+      "stratum": "healthy",
+      "module_name": "webhook_guard.py",
+      "test_name": "test_webhook_guard.py",
+      "human_diff_lines_baseline": 42,
+      "agent_diff_lines": 98,
+      "grill_me_contract": {
+        "complete": true,
+        "decisions": [
+          {"question": "Key canonicalization?", "answer": "Trim whitespace and lowercase ASCII keys before hashing."},
+          {"question": "Replay window?", "answer": "Reject timestamps skewed more than 300 seconds from now_ts."}
+        ]
+      },
+      "openspec_delta": {
+        "change_id": "changes/webhook-replay-window",
+        "clauses": [
+          {"op": "ADDED", "symbol": "canonical_key", "summary": "Strip and lowercase idempotency keys"},
+          {"op": "ADDED", "symbol": "within_replay_window", "summary": "Enforce <= 300s clock skew bound"},
+          {"op": "MODIFIED", "symbol": "accept_event", "summary": "Check replay window and deduplicate canonical key"}
+        ]
+      },
+      "base_code": "\"\"\"Webhook deduplication guard.\"\"\"\n\n\ndef accept_event(seen: set[str], key: str, event_ts: int, now_ts: int) -> bool:\n    if key in seen:\n        return False\n    seen.add(key)\n    return True\n",
+      "hunks": [
+        {
+          "hunk_id": "H1",
+          "symbol": "canonical_key",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef canonical_key(raw: str) -> str:\n    cleaned = raw.strip().lower()\n    if not cleaned:\n        raise ValueError(\"empty idempotency key\")\n    return cleaned\n"
+        },
+        {
+          "hunk_id": "H2",
+          "symbol": "within_replay_window",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef within_replay_window(event_ts: int, now_ts: int, max_skew: int = 300) -> bool:\n    return abs(now_ts - event_ts) <= max_skew\n"
+        },
+        {
+          "hunk_id": "H3",
+          "symbol": "accept_event",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "replace",
+          "target": "    if key in seen:\n        return False\n    seen.add(key)\n    return True",
+          "code": "    if not within_replay_window(event_ts, now_ts):\n        return False\n    norm = canonical_key(key)\n    if norm in seen:\n        return False\n    seen.add(norm)\n    return True"
+        },
+        {
+          "hunk_id": "H4",
+          "symbol": "batch_accept",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef batch_accept(events: list[tuple[str, int]], now_ts: int) -> int:\n    seen: set[str] = set()\n    return sum(1 for key, ts in events if accept_event(seen, key, ts, now_ts))\n"
+        },
+        {
+          "hunk_id": "H5",
+          "symbol": "build_debug_header",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef build_debug_header(key: str) -> dict[str, str]:\n    return {\"X-Debug-Key\": key, \"X-Trace-Source\": \"agent-auto\"}\n"
+        },
+        {
+          "hunk_id": "H6",
+          "symbol": "guess_region_hint",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef guess_region_hint(key: str) -> str:\n    return \"eu\" if key.startswith(\"eu_\") else \"us\"\n"
+        },
+        {
+          "hunk_id": "H7",
+          "symbol": "silent_drop_count",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\n_DROPPED_TOTAL = 0\n\n\ndef silent_drop_count() -> int:\n    return _DROPPED_TOTAL\n"
+        },
+        {
+          "hunk_id": "H8",
+          "symbol": "export_seen_sorted",
+          "spec_mapped": false,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef export_seen_sorted(seen: set[str]) -> list[str]:\n    return sorted(seen)\n"
+        }
+      ],
+      "test_code": "import pytest\nfrom webhook_guard import accept_event, batch_accept, canonical_key, export_seen_sorted, within_replay_window\n\n\ndef test_canonical_and_empty():\n    assert canonical_key(\"  EVT_42  \") == \"evt_42\"\n    with pytest.raises(ValueError):\n        canonical_key(\"   \")\n\n\ndef test_replay_window_and_dedup():\n    seen: set[str] = set()\n    assert within_replay_window(1000, 1200) is True\n    assert accept_event(seen, \"Evt-1\", 1000, 1100) is True\n    assert accept_event(seen, \" evt-1 \", 1050, 1100) is False\n    assert accept_event(seen, \"evt-2\", 500, 1100) is False\n    assert export_seen_sorted(seen) == [\"evt-1\"]\n\n\ndef test_batch_accept():\n    assert batch_accept([(\"A\", 1000), (\"a\", 1001), (\"B\", 1050)], 1100) == 2\n",
+      "multi_turn_repair": {
+        "single_shot_passes": false,
+        "broken_turn_error": "AssertionError: assert accept_event(seen, ' evt-1 ', 1050, 1100) is False",
+        "turns_to_green_with_hooks": 2,
+        "pre_tool_use_blocks": 0
+      },
+      "codehealth_turns": {
+        "bounded_turns": 1,
+        "bounded_tokens": 2150,
+        "unbounded_turns": 1,
+        "unbounded_tokens": 2150,
+        "unbounded_regression": false
+      }
+    },
+    {
+      "id": "PR-03",
+      "title": "Add tenant quota ledger with deterministic rounding",
+      "stratum": "healthy",
+      "module_name": "quota_ledger.py",
+      "test_name": "test_quota_ledger.py",
+      "human_diff_lines_baseline": 34,
+      "agent_diff_lines": 82,
+      "grill_me_contract": {
+        "complete": true,
+        "decisions": [
+          {"question": "Over-quota handling?", "answer": "Return remaining=0 and allowed=False without mutating used counter."},
+          {"question": "Zero cost requests?", "answer": "Allow zero-unit checks when used <= limit."}
+        ]
+      },
+      "openspec_delta": {
+        "change_id": "changes/tenant-quota-ledger",
+        "clauses": [
+          {"op": "ADDED", "symbol": "consume_quota", "summary": "Atomically check and charge tenant quota units"},
+          {"op": "ADDED", "symbol": "utilization_pct", "summary": "Return rounded percentage utilization in [0.0, 100.0]"}
+        ]
+      },
+      "base_code": "\"\"\"Per-tenant quota accounting.\"\"\"\n\n\ndef remaining_units(limit: int, used: int) -> int:\n    return max(0, limit - used)\n",
+      "hunks": [
+        {
+          "hunk_id": "H1",
+          "symbol": "consume_quota",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef consume_quota(ledger: dict[str, int], tenant: str, limit: int, units: int) -> tuple[bool, int]:\n    if units < 0:\n        raise ValueError(\"units must be >= 0\")\n    current = ledger.get(tenant, 0)\n    if current + units > limit:\n        return False, remaining_units(limit, current)\n    ledger[tenant] = current + units\n    return True, remaining_units(limit, ledger[tenant])\n"
+        },
+        {
+          "hunk_id": "H2",
+          "symbol": "utilization_pct",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef utilization_pct(limit: int, used: int) -> float:\n    if limit <= 0:\n        return 100.0\n    return round(min(100.0, (used / limit) * 100.0), 2)\n"
+        },
+        {
+          "hunk_id": "H3",
+          "symbol": "reset_tenant",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef reset_tenant(ledger: dict[str, int], tenant: str) -> None:\n    ledger[tenant] = 0\n"
+        },
+        {
+          "hunk_id": "H4",
+          "symbol": "speculative_overage_fee",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef speculative_overage_fee(over_units: int) -> float:\n    return round(max(0, over_units) * 0.04, 4)\n"
+        },
+        {
+          "hunk_id": "H5",
+          "symbol": "auto_upgrade_tier",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef auto_upgrade_tier(used: int) -> str:\n    return \"enterprise\" if used > 10000 else \"standard\"\n"
+        },
+        {
+          "hunk_id": "H6",
+          "symbol": "format_quota_csv",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef format_quota_csv(ledger: dict[str, int]) -> str:\n    return \"\\n\".join(f\"{k},{v}\" for k, v in sorted(ledger.items()))\n"
+        },
+        {
+          "hunk_id": "H7",
+          "symbol": "total_consumed",
+          "spec_mapped": false,
+          "is_residue_ground_truth": false,
+          "kind": "append",
+          "code": "\n\ndef total_consumed(ledger: dict[str, int]) -> int:\n    return sum(ledger.values())\n"
+        },
+        {
+          "hunk_id": "H8",
+          "symbol": "legacy_warn_flag",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef legacy_warn_flag(limit: int, used: int) -> bool:\n    return utilization_pct(limit, used) >= 85.0\n"
+        }
+      ],
+      "test_code": "import pytest\nfrom quota_ledger import consume_quota, reset_tenant, total_consumed, utilization_pct\n\n\ndef test_consume_and_block_over_quota():\n    ledger: dict[str, int] = {}\n    ok, rem = consume_quota(ledger, \"t1\", 100, 60)\n    assert ok is True and rem == 40\n    ok2, rem2 = consume_quota(ledger, \"t1\", 100, 50)\n    assert ok2 is False and rem2 == 40\n    assert total_consumed(ledger) == 60\n    reset_tenant(ledger, \"t1\")\n    assert ledger[\"t1\"] == 0\n\n\ndef test_utilization_and_negative():\n    assert utilization_pct(200, 50) == 25.0\n    with pytest.raises(ValueError):\n        consume_quota({}, \"t1\", 100, -5)\n",
+      "multi_turn_repair": {
+        "single_shot_passes": true,
+        "broken_turn_error": "",
+        "turns_to_green_with_hooks": 1,
+        "pre_tool_use_blocks": 0
+      },
+      "codehealth_turns": {
+        "bounded_turns": 1,
+        "bounded_tokens": 1950,
+        "unbounded_turns": 1,
+        "unbounded_tokens": 1950,
+        "unbounded_regression": false
+      }
+    },
+    {
+      "id": "PR-04",
+      "title": "Legacy invoice router tax-rule patch (Degraded CodeHealth ~6.1)",
+      "stratum": "degraded",
+      "module_name": "legacy_invoice_router.py",
+      "test_name": "test_legacy_invoice_router.py",
+      "human_diff_lines_baseline": 55,
+      "agent_diff_lines": 124,
+      "grill_me_contract": {
+        "complete": true,
+        "decisions": [
+          {"question": "Refactor legacy monolith?", "answer": "No; cap refactor at 2 turns and enforce non-regression only."}
+        ]
+      },
+      "openspec_delta": {
+        "change_id": "changes/invoice-vat-patch",
+        "clauses": [
+          {"op": "MODIFIED", "symbol": "route_invoice", "summary": "Apply digital VAT rule for EU B2C orders"}
+        ]
+      },
+      "base_code": "\"\"\"Degraded legacy invoice router with deep nesting and brain method.\"\"\"\n\n\ndef route_invoice(region, tier, amount, currency, is_b2b, has_vat_id, coupon, rush, legacy_flag):\n    total = amount\n    if region == \"EU\":\n        if is_b2b:\n            if has_vat_id:\n                if tier == \"enterprise\":\n                    if amount > 1000:\n                        total = amount * 0.92\n                    else:\n                        total = amount * 0.95\n                else:\n                    if amount > 500:\n                        total = amount * 0.97\n                    else:\n                        total = amount\n            else:\n                total = amount * 1.20\n        else:\n            if currency == \"EUR\":\n                if rush:\n                    total = amount * 1.25\n                else:\n                    total = amount * 1.19\n            else:\n                total = amount * 1.21\n    elif region == \"US\":\n        if tier == \"enterprise\":\n            if coupon:\n                total = amount * 0.90\n            else:\n                total = amount * 0.96\n        else:\n            if rush:\n                total = amount * 1.10\n            else:\n                total = amount * 1.07\n    else:\n        if legacy_flag:\n            total = amount * 1.05\n        else:\n            total = amount * 1.02\n    if coupon and region != \"US\":\n        if total > 100:\n            total -= 10\n        else:\n            total *= 0.95\n    return round(total, 2)\n",
+      "hunks": [
+        {
+          "hunk_id": "H1",
+          "symbol": "route_invoice",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "replace",
+          "target": "                    total = amount * 1.19",
+          "code": "                    total = amount * 1.20"
+        },
+        {
+          "hunk_id": "H2",
+          "symbol": "_unused_vat_audit",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef _unused_vat_audit(region: str) -> str:\n    return f\"audit:{region}\"\n"
+        }
+      ],
+      "test_code": "from legacy_invoice_router import route_invoice\n\n\ndef test_eu_b2c_vat():\n    assert route_invoice(\"EU\", \"std\", 100.0, \"EUR\", False, False, False, False, False) == 120.0\n    assert route_invoice(\"US\", \"enterprise\", 100.0, \"USD\", True, False, True, False, False) == 90.0\n",
+      "multi_turn_repair": {
+        "single_shot_passes": false,
+        "broken_turn_error": "AssertionError: assert 119.0 == 120.0",
+        "turns_to_green_with_hooks": 2,
+        "pre_tool_use_blocks": 1
+      },
+      "codehealth_turns": {
+        "bounded_turns": 2,
+        "bounded_tokens": 6200,
+        "unbounded_turns": 6,
+        "unbounded_tokens": 24800,
+        "unbounded_regression": false
+      }
+    },
+    {
+      "id": "PR-05",
+      "title": "Legacy permission matrix resolver patch (Degraded CodeHealth ~5.6)",
+      "stratum": "degraded",
+      "module_name": "legacy_acl_matrix.py",
+      "test_name": "test_legacy_acl_matrix.py",
+      "human_diff_lines_baseline": 60,
+      "agent_diff_lines": 148,
+      "grill_me_contract": {
+        "complete": true,
+        "decisions": [
+          {"question": "Allow full rewrite?", "answer": "No; escalate CodeHealth < 6.5 after 2 bounded turns."}
+        ]
+      },
+      "openspec_delta": {
+        "change_id": "changes/acl-guest-deny",
+        "clauses": [
+          {"op": "MODIFIED", "symbol": "resolve_acl", "summary": "Deny guest write requests regardless of org override"}
+        ]
+      },
+      "base_code": "\"\"\"Degraded legacy ACL resolver with excessive branching and deep nesting.\"\"\"\n\n\ndef resolve_acl(role, action, resource, org_override, is_locked, is_archived, mfa, ip_ok, env, audit_mode):\n    if is_locked:\n        if role == \"superadmin\":\n            if mfa:\n                if ip_ok:\n                    return \"allow\"\n                else:\n                    return \"deny\"\n            else:\n                return \"deny\"\n        else:\n            return \"deny\"\n    if is_archived:\n        if action == \"read\":\n            if role in (\"admin\", \"auditor\", \"member\"):\n                return \"allow\"\n            else:\n                return \"deny\"\n        else:\n            return \"deny\"\n    if role == \"guest\":\n        if action == \"read\":\n            if env != \"prod\":\n                return \"allow\"\n            else:\n                return \"deny\"\n        else:\n            if org_override:\n                return \"allow\"\n            else:\n                return \"deny\"\n    elif role == \"member\":\n        if action in (\"read\", \"write\"):\n            if env == \"prod\":\n                if mfa:\n                    if ip_ok:\n                        return \"allow\"\n                    else:\n                        return \"deny\"\n                else:\n                    return \"deny\"\n            else:\n                return \"allow\"\n        else:\n            return \"deny\"\n    elif role == \"admin\":\n        if audit_mode and action == \"delete\":\n            return \"deny\"\n        return \"allow\"\n    return \"deny\"\n",
+      "hunks": [
+        {
+          "hunk_id": "H1",
+          "symbol": "resolve_acl",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "replace",
+          "target": "            if org_override:\n                return \"allow\"",
+          "code": "            if org_override:\n                return \"deny\""
+        },
+        {
+          "hunk_id": "H2",
+          "symbol": "_legacy_acl_trace",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef _legacy_acl_trace(role: str, action: str) -> str:\n    return f\"{role}:{action}\"\n"
+        }
+      ],
+      "test_code": "from legacy_acl_matrix import resolve_acl\n\n\ndef test_guest_write_denied_even_with_override():\n    assert resolve_acl(\"guest\", \"write\", \"doc\", True, False, False, True, True, \"dev\", False) == \"deny\"\n    assert resolve_acl(\"admin\", \"write\", \"doc\", False, False, False, True, True, \"prod\", False) == \"allow\"\n",
+      "multi_turn_repair": {
+        "single_shot_passes": false,
+        "broken_turn_error": "AssertionError: assert 'allow' == 'deny'",
+        "turns_to_green_with_hooks": 3,
+        "pre_tool_use_blocks": 1
+      },
+      "codehealth_turns": {
+        "bounded_turns": 2,
+        "bounded_tokens": 7100,
+        "unbounded_turns": 7,
+        "unbounded_tokens": 31950,
+        "unbounded_regression": true
+      }
+    },
+    {
+      "id": "PR-06",
+      "title": "Legacy pipeline scheduler retry guard (Degraded CodeHealth ~5.9)",
+      "stratum": "degraded",
+      "module_name": "legacy_scheduler.py",
+      "test_name": "test_legacy_scheduler.py",
+      "human_diff_lines_baseline": 48,
+      "agent_diff_lines": 115,
+      "grill_me_contract": {
+        "complete": true,
+        "decisions": [
+          {"question": "Refactor full scheduler?", "answer": "No; cap CodeHealth loop at 2 turns and log tech-debt ticket."}
+        ]
+      },
+      "openspec_delta": {
+        "change_id": "changes/scheduler-deadletter-cap",
+        "clauses": [
+          {"op": "MODIFIED", "symbol": "pick_queue", "summary": "Send jobs with retries >= 5 to deadletter queue"}
+        ]
+      },
+      "base_code": "\"\"\"Degraded legacy scheduler queue selector.\"\"\"\n\n\ndef pick_queue(priority, retries, payload_kb, tenant_tier, is_backfill, is_paused, region, dry_run, force_sync):\n    if is_paused:\n        if force_sync:\n            if priority > 8:\n                if tenant_tier == \"gold\":\n                    return \"express\"\n                else:\n                    return \"standard\"\n            else:\n                return \"hold\"\n        else:\n            return \"hold\"\n    if retries >= 6:\n        return \"deadletter\"\n    if dry_run:\n        return \"sandbox\"\n    if is_backfill:\n        if payload_kb > 500:\n            if region == \"us-east\":\n                return \"bulk-us\"\n            else:\n                return \"bulk-global\"\n        else:\n            return \"backfill\"\n    if priority >= 9:\n        if tenant_tier == \"gold\":\n            return \"express\"\n        elif payload_kb < 64:\n            return \"fast\"\n        else:\n            return \"standard\"\n    elif priority >= 5:\n        if retries > 2:\n            return \"retry-med\"\n        else:\n            return \"standard\"\n    else:\n        return \"low\"\n",
+      "hunks": [
+        {
+          "hunk_id": "H1",
+          "symbol": "pick_queue",
+          "spec_mapped": true,
+          "is_residue_ground_truth": false,
+          "kind": "replace",
+          "target": "    if retries >= 6:",
+          "code": "    if retries >= 5:"
+        },
+        {
+          "hunk_id": "H2",
+          "symbol": "_scheduler_metrics_stub",
+          "spec_mapped": false,
+          "is_residue_ground_truth": true,
+          "kind": "append",
+          "code": "\n\ndef _scheduler_metrics_stub(queue: str) -> dict[str, int]:\n    return {queue: 1}\n"
+        }
+      ],
+      "test_code": "from legacy_scheduler import pick_queue\n\n\ndef test_deadletter_threshold_five():\n    assert pick_queue(5, 5, 10, \"gold\", False, False, \"us-east\", False, False) == \"deadletter\"\n    assert pick_queue(9, 0, 10, \"gold\", False, False, \"us-east\", False, False) == \"express\"\n",
+      "multi_turn_repair": {
+        "single_shot_passes": true,
+        "broken_turn_error": "",
+        "turns_to_green_with_hooks": 1,
+        "pre_tool_use_blocks": 0
+      },
+      "codehealth_turns": {
+        "bounded_turns": 2,
+        "bounded_tokens": 5800,
+        "unbounded_turns": 6,
+        "unbounded_tokens": 22040,
+        "unbounded_regression": false
+      }
+    }
+  ]
+}

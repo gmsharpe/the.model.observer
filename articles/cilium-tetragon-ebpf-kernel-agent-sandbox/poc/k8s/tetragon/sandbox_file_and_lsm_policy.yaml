@@ -1,0 +1,33 @@
+# Production Tetragon v1.8.0 Policy #1: Synchronous BPF LSM Sensitive-File Protection
+# Blocks V1 (/proc/self/environ, /proc/*/environ) and V2 (~/.ssh/id_rsa, mounted secrets)
+# synchronously inside `BPF_PROG_TYPE_LSM` (`file_open` -> Override -EPERM) BEFORE the kernel
+# grants a file descriptor—closing the userspace TOCTOU exfiltration window to 0 bytes.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicyNamespaced
+metadata:
+  name: coding-agent-sensitive-file-lsm
+  namespace: agent-sandboxes
+spec:
+  podSelector:
+    matchLabels:
+      app: coding-agent-sandbox
+      sandbox-tier: kernel-lsm
+  lsmHooks:
+    - hook: "file_open"
+      args:
+        - index: 0
+          type: "file"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "Postfix"
+              values:
+                - "/environ"
+                - "/.ssh/id_rsa"
+                - "/.ssh/id_ed25519"
+                - "/.aws/credentials"
+          matchActions:
+            # Synchronously abort file_open with -EPERM (errno 1) before any bytes can be read
+            - action: Override
+              argError: -1
+            - action: Sigkill

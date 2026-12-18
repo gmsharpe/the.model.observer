@@ -1,0 +1,159 @@
+{
+  "track": "Track A \u2014 Durable Execution Runtimes Under Fault Injection",
+  "mode": "replay",
+  "api_cost_usd": 0.0,
+  "runs_per_arm_per_cell": 50,
+  "faults_tested": [
+    "clean",
+    "sigkill_turn6_pre_commit",
+    "sigkill_turn6_post_commit",
+    "timeout_30s_ambiguous_commit"
+  ],
+  "clean_12turn_tokens": 380880,
+  "sqlite_durability_verification": {
+    "journal_mode": "wal",
+    "synchronous_level": 2,
+    "wal_full_verified": true,
+    "delete_normal_step_ms": 3.997
+  },
+  "dbos_determinism_trap_reproduced": true,
+  "arms": {
+    "A0_Stateless": {
+      "runs_executed": 400,
+      "p50_local_step_overhead_ms": 0.0,
+      "p95_local_step_overhead_ms": 1.777,
+      "modeled_cluster_step_p50_ms": 0.0,
+      "p50_recovery_ms": 0.0,
+      "p95_recovery_ms": 0.0,
+      "duplicate_writes_no_idempotency_pct": 100.0,
+      "duplicate_writes_with_idempotency_pct": 0.0,
+      "halted_cleanly_on_ambiguity_pct": 0.0,
+      "completion_rate_with_idempotency_pct": 100.0,
+      "avg_tokens_on_faulted_run": 533830,
+      "avg_payload_kib_per_run": 1701.0,
+      "avg_payload_kib_per_turn": 141.75,
+      "tokens_saved_vs_stateless_pct": 0.0
+    },
+    "A1_PiDurable": {
+      "runs_executed": 400,
+      "p50_local_step_overhead_ms": 3.427,
+      "p95_local_step_overhead_ms": 5.324,
+      "modeled_cluster_step_p50_ms": 3.43,
+      "p50_recovery_ms": 0.001,
+      "p95_recovery_ms": 0.001,
+      "duplicate_writes_no_idempotency_pct": 0.0,
+      "duplicate_writes_with_idempotency_pct": 0.0,
+      "halted_cleanly_on_ambiguity_pct": 100.0,
+      "completion_rate_with_idempotency_pct": 100.0,
+      "avg_tokens_on_faulted_run": 271341.7,
+      "avg_payload_kib_per_run": 1044.0,
+      "avg_payload_kib_per_turn": 87.0,
+      "tokens_saved_vs_stateless_pct": 49.17
+    },
+    "A2_DBOS": {
+      "runs_executed": 400,
+      "p50_local_step_overhead_ms": 1.741,
+      "p95_local_step_overhead_ms": 3.585,
+      "modeled_cluster_step_p50_ms": 3.14,
+      "p50_recovery_ms": 0.015,
+      "p95_recovery_ms": 0.029,
+      "duplicate_writes_no_idempotency_pct": 100.0,
+      "duplicate_writes_with_idempotency_pct": 0.0,
+      "halted_cleanly_on_ambiguity_pct": 0.0,
+      "completion_rate_with_idempotency_pct": 100.0,
+      "avg_tokens_on_faulted_run": 407440,
+      "avg_payload_kib_per_run": 1524.0,
+      "avg_payload_kib_per_turn": 127.0,
+      "tokens_saved_vs_stateless_pct": 23.68
+    },
+    "A3_Restate": {
+      "runs_executed": 400,
+      "p50_local_step_overhead_ms": 1.826,
+      "p95_local_step_overhead_ms": 3.769,
+      "modeled_cluster_step_p50_ms": 4.63,
+      "p50_recovery_ms": 0.023,
+      "p95_recovery_ms": 0.046,
+      "duplicate_writes_no_idempotency_pct": 100.0,
+      "duplicate_writes_with_idempotency_pct": 0.0,
+      "halted_cleanly_on_ambiguity_pct": 0.0,
+      "completion_rate_with_idempotency_pct": 100.0,
+      "avg_tokens_on_faulted_run": 407440,
+      "avg_payload_kib_per_run": 1524.0,
+      "avg_payload_kib_per_turn": 127.0,
+      "tokens_saved_vs_stateless_pct": 23.68
+    },
+    "A4_Temporal": {
+      "runs_executed": 400,
+      "p50_local_step_overhead_ms": 2.668,
+      "p95_local_step_overhead_ms": 6.568,
+      "modeled_cluster_step_p50_ms": 70.67,
+      "p50_recovery_ms": 0.101,
+      "p95_recovery_ms": 0.218,
+      "duplicate_writes_no_idempotency_pct": 100.0,
+      "duplicate_writes_with_idempotency_pct": 0.0,
+      "halted_cleanly_on_ambiguity_pct": 0.0,
+      "completion_rate_with_idempotency_pct": 100.0,
+      "avg_tokens_on_faulted_run": 407440,
+      "avg_payload_kib_per_run": 1524.0,
+      "avg_payload_kib_per_turn": 127.0,
+      "tokens_saved_vs_stateless_pct": 23.68
+    }
+  },
+  "restate_64kib_metering": {
+    "turns_per_run": 12,
+    "inline_billed_actions_per_run": 28,
+    "claim_check_billed_actions_per_run": 12,
+    "action_multiplier": 2.33
+  },
+  "temporal_history_scaling": {
+    "measured_12turn_inline_kib": 1500.36,
+    "measured_12turn_claim_check_kib": 2.41,
+    "horizon_projection": [
+      {
+        "turns": 12,
+        "events_count": 40,
+        "inline_history_mb": 1.934,
+        "claim_check_history_mb": 0.0059,
+        "max_single_payload_kib": 240.0,
+        "exceeds_2mb_payload_limit": false,
+        "exceeds_50mb_history_limit": false
+      },
+      {
+        "turns": 30,
+        "events_count": 94,
+        "inline_history_mb": 11.306,
+        "claim_check_history_mb": 0.0146,
+        "max_single_payload_kib": 593.5,
+        "exceeds_2mb_payload_limit": false,
+        "exceeds_50mb_history_limit": false
+      },
+      {
+        "turns": 60,
+        "events_count": 184,
+        "inline_history_mb": 44.185,
+        "claim_check_history_mb": 0.0293,
+        "max_single_payload_kib": 1182.5,
+        "exceeds_2mb_payload_limit": false,
+        "exceeds_50mb_history_limit": false
+      },
+      {
+        "turns": 120,
+        "events_count": 364,
+        "inline_history_mb": 174.663,
+        "claim_check_history_mb": 0.0586,
+        "max_single_payload_kib": 2360.7,
+        "exceeds_2mb_payload_limit": true,
+        "exceeds_50mb_history_limit": true
+      },
+      {
+        "turns": 200,
+        "events_count": 604,
+        "inline_history_mb": 482.866,
+        "claim_check_history_mb": 0.0977,
+        "max_single_payload_kib": 3931.6,
+        "exceeds_2mb_payload_limit": true,
+        "exceeds_50mb_history_limit": true
+      }
+    ]
+  }
+}

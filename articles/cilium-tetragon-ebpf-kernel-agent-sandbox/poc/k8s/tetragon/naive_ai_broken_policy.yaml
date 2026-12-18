@@ -1,0 +1,44 @@
+# DELIBERATE ANTI-PATTERN (DO NOT APPLY TO ANY CLUSTER)
+# Represents a real AI-generated Tetragon policy failure mode captured during PoC linting:
+#   1. Uses cluster-wide `TracingPolicy` instead of `TracingPolicyNamespaced` (kills kubelet/CoreDNS!)
+#   2. Omits `podSelector` entirely (blast radius = entire Linux node)
+#   3. Blocks `/bin/bash` and `/bin/sh` statically (breaks 100% of benign coding-agent turns)
+#   4. Uses wrong `security_file_permission` kprobe arg index (`index: 1` is `int mask`, not `struct file*`!)
+# Caught deterministically by `poc/app/validate_policies.py` before `kubectl apply`.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: naive-ai-block-agent-secrets
+  annotations:
+    poc.sandbox/intentional-antipattern: "true"
+spec:
+  kprobes:
+    - call: "security_file_permission"
+      syscall: false
+      args:
+        # BUG: arg 0 is `struct file *file`; arg 1 is `int mask`!
+        - index: 1
+          type: "file"
+      selectors:
+        - matchArgs:
+            - index: 1
+              operator: "Prefix"
+              values:
+                - "/proc/"
+                - "/tmp/"
+          matchActions:
+            - action: Sigkill
+    - call: "sys_execve"
+      syscall: true
+      args:
+        - index: 0
+          type: "string"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "Equal"
+              values:
+                - "/bin/bash"
+                - "/bin/sh"
+          matchActions:
+            - action: Sigkill

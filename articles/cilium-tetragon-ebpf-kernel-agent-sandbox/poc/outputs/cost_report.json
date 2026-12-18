@@ -1,0 +1,149 @@
+{
+  "captured_utc": "2026-12-17T19:27:03Z",
+  "poc_run_telemetry": {
+    "run_name": "cilium-tetragon-ebpf-kernel-agent-sandbox-local-replay",
+    "captured_utc": "2026-12-17T19:27:03Z",
+    "unit_label": "agent_turn",
+    "units_processed": 8,
+    "total_events": 4,
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "total_api_cost_usd": 0.0,
+    "cost_per_unit_usd": 0.0,
+    "projected_cost_usd": {
+      "per_1k_agent_turns": 0.0,
+      "per_100k_agent_turns": 0.0,
+      "per_1m_agent_turns": 0.0
+    },
+    "cost_by_stage_usd": {
+      "policy_static_linter": 0.0,
+      "canary_5vector_shootout": 0.0,
+      "obi_span_correlation": 0.0,
+      "terraform_offline_validate": 0.0
+    },
+    "events": [
+      {
+        "label": "policy_static_linter",
+        "model_or_service": "local_python_pyyaml",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 18.0,
+        "cost_usd": 0.0
+      },
+      {
+        "label": "canary_5vector_shootout",
+        "model_or_service": "local_loopback_http_sink",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 195.0,
+        "cost_usd": 0.0
+      },
+      {
+        "label": "obi_span_correlation",
+        "model_or_service": "local_python_correlator",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 6.5,
+        "cost_usd": 0.0
+      },
+      {
+        "label": "terraform_offline_validate",
+        "model_or_service": "terraform_1.9.3_validate_offline",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 850.0,
+        "cost_usd": 0.0
+      }
+    ]
+  },
+  "duplication_cost": {
+    "local_replay_usd": 0.0,
+    "optional_1hr_eks_al2023_smoke_usd": 0.1616,
+    "optional_eks_smoke_breakdown": {
+      "eks_control_plane_1hr_usd": 0.1,
+      "al2023_t3_medium_1hr_usd": 0.0416,
+      "gp3_ebs_and_egress_usd": 0.02,
+      "nat_gateway_usd": 0.0
+    }
+  },
+  "production_50pod_tco": {
+    "assumptions": {
+      "agent_pods": 50,
+      "base_al2023_nodes": 3,
+      "node_instance_type": "m6i.xlarge (4 vCPU / 16 GiB AL2023, $140.16/mo)",
+      "telemetry_gb_per_node_day": 5.0,
+      "monthly_agent_turns": 1000000,
+      "nat_gateway_trap_included": false,
+      "obi_healthz_excluded": true
+    },
+    "hidden_cost_traps": {
+      "idle_nat_gateway_monthly_usd": 32.85,
+      "sidecar_ram_footprint_50_pods_gib": 12.5,
+      "unfiltered_saas_vs_self_hosted_ratio": 4.12,
+      "fargate_vs_self_hosted_ratio": 3.49,
+      "disabling_obi_healthz_exclusion_saas_delta_usd": 3029.4
+    },
+    "architectures": [
+      {
+        "id": "self_hosted_ebpf",
+        "architecture": "Self-Hosted EKS AL2023 + Tetragon v1.8 + OBI v1.0 + ClickHouse",
+        "ebpf_daemonset_supported": true,
+        "sync_lsm_toctou_closed": true,
+        "monthly_compute_usd": 493.48,
+        "monthly_observability_or_sidecar_tax_usd": 75.35,
+        "monthly_total_usd": 568.83,
+        "per_1k_turns_usd": 0.5688,
+        "per_100k_turns_usd": 56.88,
+        "per_1m_turns_usd": 568.83,
+        "notes": "1 shared eBPF DaemonSet/node; filtered OBI Config v2 + S3/ClickHouse storage."
+      },
+      {
+        "id": "envoy_sidecar_falco",
+        "architecture": "EKS AL2023 + Per-Pod Envoy Sidecars + Async Falco",
+        "ebpf_daemonset_supported": true,
+        "sync_lsm_toctou_closed": false,
+        "monthly_compute_usd": 493.48,
+        "monthly_observability_or_sidecar_tax_usd": 212.41,
+        "monthly_total_usd": 705.88,
+        "per_1k_turns_usd": 0.7059,
+        "per_100k_turns_usd": 70.59,
+        "per_1m_turns_usd": 705.88,
+        "notes": "Adds 12.5 GiB sidecar RAM (+1 node); async TOCTOU remains open."
+      },
+      {
+        "id": "unfiltered_datadog_saas",
+        "architecture": "EKS AL2023 + Tetragon + Unfiltered Datadog CWS/USM SaaS",
+        "ebpf_daemonset_supported": true,
+        "sync_lsm_toctou_closed": true,
+        "monthly_compute_usd": 493.48,
+        "monthly_observability_or_sidecar_tax_usd": 1848.0,
+        "monthly_total_usd": 2341.48,
+        "per_1k_turns_usd": 2.3415,
+        "per_100k_turns_usd": 234.15,
+        "per_1m_turns_usd": 2341.48,
+        "notes": "Observability bill ($1,848/mo) exceeds EKS compute ($493/mo)!"
+      },
+      {
+        "id": "aws_fargate_no_ebpf",
+        "architecture": "AWS Fargate (50 Pods, 1 vCPU/2 GiB) + External Egress Proxy",
+        "ebpf_daemonset_supported": false,
+        "sync_lsm_toctou_closed": false,
+        "monthly_compute_usd": 1875.01,
+        "monthly_observability_or_sidecar_tax_usd": 110.0,
+        "monthly_total_usd": 1985.01,
+        "per_1k_turns_usd": 1.985,
+        "per_100k_turns_usd": 198.5,
+        "per_1m_turns_usd": 1985.01,
+        "notes": "HARD WALL: Fargate forbids CAP_BPF & DaemonSets; microVM isolation only, no Tetragon/OBI."
+      }
+    ]
+  }
+}

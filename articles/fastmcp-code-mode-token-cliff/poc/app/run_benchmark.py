@@ -480,7 +480,7 @@ def run_benchmark(
     }
     total_trials = sum(len(v) for v in cell_outcomes.values())
     tracker = CostTracker(
-        run_name=f"fastmcp-code-mode-token-cliff-{mode}",
+        run_name=f"fastmcp-code-mode-prompt-caching-benchmark-{mode}",
         unit_label="workflow",
         units_processed=total_trials,
         custom_rates=custom_rates,
@@ -652,7 +652,7 @@ def run_benchmark(
     wall_elapsed_sec = round(time.perf_counter() - t0, 2)
 
     results_matrix = {
-        "benchmark": "fastmcp-code-mode-token-cliff",
+        "benchmark": "fastmcp-code-mode-prompt-caching-benchmark",
         "mode": mode,
         "smoke": smoke,
         "seed": seed,

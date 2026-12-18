@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — 3 CPython Internals Bugs That Silently Break Python Sandboxes</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: 3 CPython Internals Bugs That Silently Break Python Sandboxes</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-harnesses-mcp</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/cpython-internals-bugs-breaking-python-sandboxes/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 3</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 0</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (3)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>PoC Code Walkthrough: 3 CPython Internals Bugs That Silently Break Python Code Sandboxes</h1>
+<blockquote><strong>How to Read This Walkthrough</strong>: Every snippet below maps directly to the isolated worker implementation in <a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/fastmcp-code-mode-token-cliff/poc/app/sandbox_executor.py" target="_blank" rel="noopener">sandbox_executor.py</a> and its unit suite (<code>tests/test_mcp_benchmark.py</code>). Zero external APIs or cloud accounts are needed.</blockquote>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">1. End-to-End Sandbox Architecture (<code>app/sandbox_executor.py</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p><code>MontySandboxExecutor</code> isolates untrusted or LLM-generated Python orchestration scripts across four sequential boundaries:</p>
+<ol>
+<li><strong>Static AST Whitelist (<code>SafeASTValidator</code>, <code>L101–L127</code>)</strong>: Parses source code via <code>ast.parse()</code> and rejects <code>Import</code>, <code>ImportFrom</code>, <code>ClassDef</code>, <code>open</code>, <code>eval</code>, <code>exec</code>, <code>getattr</code>, and any <code>__dunder__</code> or frame-reflection attribute (<code>gi_frame</code>, <code>f_globals</code>, <code>f_builtins</code>) <em>before</em> crossing the IPC pipe.</li>
+<li><strong>Secret-Stripped Subprocess Worker (<code>_ensure_worker()</code>, <code>L356–L396</code>)</strong>: Spawns <code>python -u sandbox_executor.py --worker</code> with a minimal environment allowlist (<code>PYTHONIOENCODING</code>, <code>PYTHONDONTWRITEBYTECODE</code>, <code>SYSTEMROOT</code>, <code>WINDIR</code>, <code>COMSPEC</code>, <code>PATH</code>, <code>TEMP</code>, <code>TMP</code>), scrubbing all API keys and host secrets.</li>
+<li><strong>Synchronous Ready Handshake (<code>L214</code>, <code>L391–L395</code>)</strong>: The worker imports standard modules, starts <code>tracemalloc.start()</code> once, compiles the optional prelude into an <code>@functools.lru_cache</code>, and writes <code>{&quot;op&quot;: &quot;ready&quot;}\n</code> on stdout. The parent blocks on <code>self._out_queue.get(timeout=8.0)</code> <em>before</em> starting the per-script execution stopwatch (<code>deadline</code>).</li>
+<li><strong>In-Worker Call Guard + Post-<code>exec()</code> Peak Gate + Parent Watchdog (<code>L269–L319</code>, <code>L464–L484</code>)</strong>:</li>
+</ol>
+<ul>
+<li><code>trace_guard</code> inspects timeout, <code>tracemalloc.get_traced_memory()</code>, and stack depth (<code>frame.f_back</code>) strictly on <code>&#x27;call&#x27;</code> events and <strong>returns <code>None</code></strong> so CPython never installs per-line <code>f_trace</code> callbacks.</li>
+<li>Immediately after <code>exec()</code>, lines <code>307–309</code> check <code>final_peak &gt; max_mem_bytes</code> to catch Python 3.12 PEP 709 inlined comprehensions that allocate tens of megabytes without firing a single nested <code>&#x27;call&#x27;</code> event.</li>
+<li>If a call-free <code>while True: x += 1</code> loop spins without entering Python functions, the parent supervisor&#x27;s <code>self._out_queue.get(timeout=remaining)</code> expires, invokes <code>_kill_worker()</code>, and returns a clean <code>TimeoutError</code>—respawning a fresh worker with the ready handshake on the next script.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">2. Code Seams Behind the Three CPython Bugs</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><div class="table-wrap"><table>
+<thead><tr><th>Bug</th><th>Failing Naive Pattern</th><th>Exact Seam in <code>app/sandbox_executor.py</code></th><th>Verified Live Receipt (CPython <code>3.12.6</code>)</th></tr></thead>
+<tbody>
+<tr><td><strong>1. <code>co_consts</code> Folding + PEP 709</strong></td><td>Testing <code>12 MB</code> RAM cap with <code>[&#x27;x&#x27; * 1024 for _ in range(24000)]</code> and checking memory only inside <code>trace_guard</code></td><td><code>L307–L309</code> (<code>final_peak &gt; max_mem_bytes</code>) + <code>tests/test_mcp_benchmark.py#L85</code> (<code>[str(i) * 1024 ...]</code>)</td><td>Folded <code>24k</code> -&gt; <code>unique_str_ids = 1</code>, <strong><code>203.64 KB</code></strong> (<code>ok=True</code>); Dynamic <code>18k</code> -&gt; <code>18,000</code> objects, <strong><code>79,776.90 KB</code></strong> (<code>MemoryError</code>); PEP 709 fires <strong><code>1</code></strong> <code>&#x27;call&#x27;</code> event</td></tr>
+<tr><td><strong>2. <code>sys.settrace</code> <code>&#x27;line&#x27;</code> Explosion</strong></td><td>Returning <code>trace_guard</code> from <code>&#x27;call&#x27;</code> events + calling <code>tracemalloc.start()/stop()</code> per script</td><td><code>L163–L169</code> (boot-hoisted <code>lru_cache</code> + <code>tracemalloc.start()</code>), <code>L269–L284</code> (<code>return None</code>), <code>L295</code> (<code>reset_peak()</code>)</td><td>500-row join (<code>F-001</code>): <code>4,336</code> <code>&#x27;line&#x27;</code> callbacks at <strong><code>15.033 ms/script</code></strong> -&gt; <code>0</code> <code>&#x27;line&#x27;</code> callbacks at <strong><code>2.810 ms/script</code></strong> (<strong><code>5.35×</code> faster</strong>, <strong><code>36.0×</code> fewer callbacks</strong>)</td></tr>
+<tr><td><strong>3. Windows Cold-Start Watchdog Race</strong></td><td>Starting <code>0.35 s</code> script timer immediately after <code>subprocess.Popen</code></td><td><code>L214</code> (<code>send_msg({&quot;op&quot;: &quot;ready&quot;})</code>) + <code>L391–L395</code> (<code>self._out_queue.get(timeout=8.0)</code>)</td><td>Fresh worker spawn: <strong><code>190.1–198.4 ms</code></strong> warm (<code>~450 ms</code> cold under Windows Defender); recovery script passes <code>100%</code> after infinite-loop kill</td></tr>
+</tbody>
+</table></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">3. Production Boundary Reminder</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>AST whitelisting + <code>tracemalloc</code> + secret-stripped subprocesses stop <em>accidental</em> LLM and user-script footguns in local/internal workflows. For hostile multi-tenant workloads, delegate execution to <a href="https://github.com/pydantic/monty" target="_blank" rel="noopener">pydantic/monty</a> (Rust micro-interpreter), gVisor, or Firecracker MicroVMs (<code>--network=none</code>).</p></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/cpython_sandbox_traps_walk.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/cpython_sandbox_traps_walk.gif" alt="cpython_sandbox_traps_walk.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cpython_sandbox_traps_walk.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/co_consts_vs_dynamic_heap.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/co_consts_vs_dynamic_heap.png" alt="co_consts_vs_dynamic_heap.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>co_consts_vs_dynamic_heap.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cpython_sandbox_bugs_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cpython_sandbox_bugs_matrix.png" alt="cpython_sandbox_bugs_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cpython_sandbox_bugs_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_co_consts_probe.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_co_consts_probe.png" alt="poc_co_consts_probe.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_co_consts_probe.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_sandbox_pytest_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_sandbox_pytest_receipt.png" alt="poc_sandbox_pytest_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_sandbox_pytest_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_settrace_overhead_probe.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_settrace_overhead_probe.png" alt="poc_settrace_overhead_probe.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_settrace_overhead_probe.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: 3 CPython Internals Bugs That Silently Break Python Code Sandboxes</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. co_consts Folding + PEP 709] ──▶ [2. sys.settrace Local vs. Global] ──▶ [3. Windows CreateProcess Pipe Race]
+  (&#x27;x&#x27;*1024 -&gt; 1 obj, 203.64 KB;        (return trace_guard -&gt; 4,336 line       (190–450 ms spawn eats 0.35s
+   PEP 709 = 1 &#x27;call&#x27; -&gt; post-exec       hooks/script vs. return None -&gt; 0       watchdog -&gt; {&quot;op&quot;:&quot;ready&quot;}
+   final_peak guard catches 79.8 MB)     line hooks, 5.35x faster)               handshake cleanly separates boot)
+                                                                                              │
+                                                                  [4. Honest Production Threat Boundary]
+                                                                    (Local AST/subprocess vs. pydantic-monty / MicroVMs)</code></pre></div>
+<hr/>
+<h2>Topic 1: Compile-Time <code>co_consts</code> Folding &amp; PEP 709 Inlined Comprehensions</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>Two CPython 3.12 compiler optimizations team up to defeat naive sandbox memory tests:</p>
+<ol>
+<li><strong>Constant Folding into <code>co_consts</code></strong>: When CPython compiles <code>buf = [&#x27;x&#x27; * 1024 for _ in range(24000)]</code>, its AST/CFG optimizer evaluates <code>&#x27;x&#x27; * 1024</code> <strong>once at compile time</strong> and stores a single <code>1,024</code>-byte string inside <code>code.co_consts</code>. Inside the comprehension loop, bytecode executes <code>LOAD_CONST 1</code> (<code>24,000</code> times) and appends <code>24,000</code> 8-byte pointers to that exact same immutable string object (<code>unique_str_ids = 1</code>). Total heap footprint is <strong><code>~190.79 KB</code></strong> standalone (<strong><code>203.64 KB</code></strong> inside <code>MontySandboxExecutor</code>, <code>198.59 KB</code> in the parent PoC&#x27;s initial run)—quietly passing a <code>12 MB</code> (<code>12,288 KB</code>) RAM cap!</li>
+<li><strong>PEP 709 Inlined Comprehensions (Python 3.12+)</strong>: Prior to Python 3.12, list comprehensions compiled to a hidden nested <code>&lt;listcomp&gt;</code> function frame, which triggered an extra <code>&#x27;call&#x27;</code> event in <code>sys.settrace</code>. Under PEP 709, CPython 3.12 compiles <code>[str(i) * 1024 for i in range(18000)]</code> inline inside <code>&lt;module&gt;</code>—firing only <strong><code>1</code> <code>&#x27;call&#x27;</code> event</strong> (at module entry, before a single byte of <code>buf</code> is allocated!).</li>
+</ol>
+<h3>2. The Complete Fix (<code>app/sandbox_executor.py#L306-L309</code>)</h3>
+<ul>
+<li><strong>Test with dynamic runtime allocations</strong>: <code>[str(i) * 1024 for i in range(18000)]</code> forces <code>18,000</code> unique heap strings (<code>79,776.90 KB</code> peak inside the worker).</li>
+<li><strong>Enforce an explicit post-<code>exec()</code> peak gate</strong>: Right after <code>exec(compiled_user, ...)</code> returns (before serializing <code>result</code>), check <code>_, final_peak = tracemalloc.get_traced_memory(); if final_peak &gt; max_mem_bytes: raise MemoryError(...)</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: CPython folds pure literal expressions like <code>&#x27;x&#x27; * 1024</code> into one shared <code>co_consts</code> string, so repeating it 24,000 times only allocates ~200 KB of list pointers instead of 24 MB. Worse, Python 3.12 inlines list comprehensions (PEP 709) so a <code>&#x27;call&#x27;</code>-only trace hook never fires mid-comprehension—meaning you must pair dynamic heap tests (<code>str(i) * 1024</code>) with a post-<code>exec()</code> <code>tracemalloc</code> peak check.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: The <code>sys.settrace</code> <code>&#x27;line&#x27;</code> Callback Explosion &amp; <code>tracemalloc</code> Hoisting</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>In CPython&#x27;s tracing protocol (<code>docs.python.org/3/library/sys.html</code>):</p>
+<ul>
+<li>The <strong>global trace function</strong> passed to <code>sys.settrace(trace_guard)</code> runs on every <code>&#x27;call&#x27;</code> event.</li>
+<li>Its <strong>return value</strong> becomes that frame&#x27;s <strong>local trace function (<code>f_trace</code>)</strong>.</li>
+<li>If <code>trace_guard</code> returns <em>itself</em> (<code>return trace_guard</code>), CPython invokes Python-level callbacks on <strong>every single executed line</strong> inside that frame. On our exact 500-row 3-table join script (<code>F-001</code>), that fired <strong><code>4,336</code> <code>&#x27;line&#x27;</code> callbacks</strong> plus <code>124</code> <code>&#x27;call&#x27;</code> callbacks (<code>4,460</code> total) per script—taking <strong><code>15.033 ms/script</code></strong> when combined with per-script <code>tracemalloc.start()/stop()</code> allocator re-hooking (<code>~21.4M–28M</code> callbacks and <code>&gt;190 s</code> across the 4,800-script parent benchmark!).</li>
+</ul>
+<h3>2. The Complete Fix (<code>app/sandbox_executor.py#L163-L169</code>, <code>L269-L295</code>)</h3>
+<ol>
+<li><strong>Return <code>None</code> on <code>&#x27;call&#x27;</code> events</strong>: Still inspects wall-clock timeout, <code>tracemalloc</code> peak, and stack depth (<code>frame.f_back</code>) on every function call, while dropping <code>&#x27;line&#x27;</code> callbacks from <code>4,336</code> to <strong><code>0</code></strong> (<strong><code>36.0×</code> fewer callbacks</strong>).</li>
+<li><strong>Hoist <code>tracemalloc.start()</code> &amp; <code>@functools.lru_cache</code> AST Compilation to Worker Boot</strong>: Call <code>tracemalloc.reset_peak()</code> per script instead of repeatedly hooking/unhooking <code>PyMem_SetAllocator</code>—cutting join runtime <strong><code>5.35×</code></strong> (<code>15.033 ms -&gt; 2.810 ms/script</code>).</li>
+<li><strong>Delegate call-free tight loops (<code>while True: x += 1</code>) to the parent OS watchdog</strong>: An out-of-process timer (<code>queue.get(timeout=remaining)</code>) kills wedged workers cleanly without slowing normal loops.</li>
+</ol>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><strong>Reference Explanation</strong>: Returning a callable from a <code>sys.settrace</code> <code>&#x27;call&#x27;</code> handler installs a per-line <code>f_trace</code> callback that fires thousands of times inside tight Python loops (<code>4,336</code> line events on a 500-row join). Returning <code>None</code> cuts callbacks <code>36×</code> and—paired with boot-hoisted <code>tracemalloc.reset_peak()</code> and an external parent watchdog for <code>while True:</code> loops—speeds execution up <code>5.35×</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Windows <code>CreateProcess</code> Cold-Start vs. Tight Subprocess Watchdogs</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<p>Unlike POSIX <code>fork()</code>, Windows spawns every child process via <code>CreateProcess</code> plus fresh DLL loading, Python interpreter initialization, and often synchronous Windows Defender scanning on <code>python.exe</code>.</p>
+<ul>
+<li>Measured warm spawns of our secret-stripped worker (<code>python -u sandbox_executor.py --worker</code>): <strong><code>190.1–198.4 ms</code></strong> (median <code>195.8 ms</code>).</li>
+<li>Measured cold spawns under Windows Defender scanning in the parent PoC: <strong><code>~450 ms</code></strong>.</li>
+<li>When an infinite-loop test trips a <code>0.35 s</code> (<code>350 ms</code>) timeout and <code>_kill_worker()</code> kills the child, the <em>next</em> script (<code>result = {&#x27;sum&#x27;: sum([1, 2, 3, 4])}</code>) triggers a fresh <code>subprocess.Popen</code>. If the parent starts the <code>0.35 s</code> script stopwatch before the child finishes booting, Windows <code>CreateProcess</code> eats the entire timeout and falsely kills a valid <code>0.1 ms</code> script!</li>
+</ul>
+<h3>2. The Complete Fix (<code>app/sandbox_executor.py#L214</code>, <code>L391-L395</code>)</h3>
+<ul>
+<li>After the worker finishes imports, <code>tracemalloc.start()</code>, and prelude compilation, it emits <code>{&quot;op&quot;: &quot;ready&quot;}\n</code> on stdout.</li>
+<li><code>_ensure_worker()</code> blocks on <code>self._out_queue.get(timeout=8.0)</code> and validates <code>op == &quot;ready&quot;</code> <strong>before</strong> <code>execute()</code> writes the user script and starts <code>deadline = time.perf_counter() + self.config.timeout_sec + 0.75</code>.</li>
+</ul>
+<hr/>
+<h2>Anticipated Senior-Engineer / HN Questions</h2>
+<ol>
+<li><strong>Question</strong>: <em>&quot;Why not use Python 3.12&#x27;s <code>sys.monitoring</code> (PEP 669) instead of <code>sys.settrace</code>?&quot;</em></li>
+</ol>
+<details>
+<summary><strong>Grounded Technical Answer</strong></summary>
+<ul>
+<li><code>sys.monitoring</code> (PEP 669) is indeed the right Python 3.12+ upgrade when you want low-overhead <code>PY_START</code> call callbacks without global <code>sys.settrace</code> hooks. However, the core architectural lesson holds identically under both APIs: never attach per-<code>LINE</code> callbacks inside data-processing loops, never call <code>tracemalloc.start()/stop()</code> per script, and always keep an out-of-process OS watchdog to terminate call-free tight loops or C-level stalls.</li>
+</ul>
+</details>
+<ol>
+<li><strong>Question</strong>: <em>&quot;Wait—can&#x27;t an attacker allocate <code>2 GB</code> in one <code>bytearray(2_000_000_000)</code> call inside a single statement BEFORE your post-<code>exec()</code> <code>tracemalloc</code> check runs?&quot;</em></li>
+</ol>
+<details>
+<summary><strong>Grounded Technical Answer</strong></summary>
+<ul>
+<li><strong>Yes!</strong> That is exactly why we explicitly bound the threat model: <code>tracemalloc</code> + AST whitelisting + secret-stripped subprocesses catch <em>accidental</em> memory blowups and runaway scripts in local dev/CI harnesses at <code>$0</code>, <strong>not</strong> hostile adversaries trying to OOM the host kernel in one C call. In production multi-tenant environments, enforce OS-level cgroups (<code>--memory=64m</code> / Linux <code>RLIMIT_AS</code> / Windows Job Objects) or run scripts inside <code>pydantic-monty</code> (Rust allocator cap) or Firecracker MicroVMs!</li>
+</ul>
+</details></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <p>Review key contrast pairs and anchor numbers in <code>glossary.md</code>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/cpython-internals-bugs-breaking-python-sandboxes/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Catch <code>co_consts</code> Folding &amp; PEP 709 Inlined Comprehensions Live (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>How many unique string objects (<code>id(x)</code>) exist in <code>[&#x27;x&#x27; * 1024 for _ in range(24000)]</code>, and how many <code>&#x27;call&#x27;</code> trace events fire when Python 3.12 runs <code>[str(i) * 1024 for i in range(18000)]</code>?</em></li>
+<li><strong>Run (<code>pwsh</code> or <code>bash</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-bash">   python -c &quot;
+   import sys, tracemalloc
+   for label, src in [
+       (&#x27;Folded  24k (x*1024)&#x27;, \&quot;buf = [&#x27;x&#x27; * 1024 for _ in range(24000)]\&quot;),
+       (&#x27;Dynamic 18k (str(i)*1024)&#x27;, &#x27;buf = [str(i) * 1024 for i in range(18000)]&#x27;),
+   ]:
+       co = compile(src, &#x27;&lt;lab&gt;&#x27;, &#x27;exec&#x27;)
+       tracemalloc.start()
+       ns = {}
+       exec(co, ns)
+       _, peak = tracemalloc.get_traced_memory()
+       tracemalloc.stop()
+       print(f&#x27;{label:&lt;28} unique_ids={len({id(x) for x in ns[\&quot;buf\&quot;]}):&lt;6} peak={peak/1024:&gt;9.2f} KB  co_consts={[(type(c).__name__, len(c) if isinstance(c, str) else c) for c in co.co_consts]}&#x27;)
+   &quot;</code></pre></div>
+<ol>
+<li><strong>Break It On Purpose (Perturbation Knob)</strong>:</li>
+</ol>
+<ul>
+<li>Temporarily comment out the post-<code>exec()</code> <code>if final_peak &gt; max_mem_bytes:</code> check in a scratch copy of <code>app/sandbox_executor.py</code> (<code>L307–L309</code>) and re-run <code>buf = [str(i) * 1024 for i in range(18000)]</code> — watch a <code>79.8 MB</code> allocation pass a <code>12 MB</code> cap because PEP 709 emits only <code>1</code> <code>&#x27;call&#x27;</code> event (<code>&lt;module&gt;</code>) before the comprehension runs!</li>
+</ul>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Measure the <code>36.0×</code> <code>sys.settrace</code> <code>&#x27;line&#x27;</code> Callback Explosion (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If <code>trace_guard</code> returns itself instead of <code>None</code> on <code>&#x27;call&#x27;</code> events, how many <code>&#x27;line&#x27;</code> callbacks fire during a single 500-row 3-table Python dict join?</em></li>
+<li><strong>Run</strong>: Open <code>../explore.ipynb</code> and run <strong>Section 2</strong> (or run the 25-iteration benchmark on Class-F task <code>F-001</code>).</li>
+<li><strong>Observe</strong>: Returning <code>trace_guard</code> + per-script <code>tracemalloc.start()/stop()</code> fires <strong><code>4,336</code> <code>&#x27;line&#x27;</code> callbacks/script</strong> (<code>15.033 ms/script</code>), whereas returning <code>None</code> + hoisted <code>tracemalloc.reset_peak()</code> fires <strong><code>0</code> <code>&#x27;line&#x27;</code> callbacks/script</strong> (<code>2.810 ms/script</code> — <strong><code>5.35×</code> faster</strong>, <strong><code>36.0×</code> fewer total callbacks</strong>).</li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Time Windows <code>CreateProcess</code> Cold-Start &amp; Verify Watchdog Recovery (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>How many milliseconds does a fresh secret-stripped <code>python -u app/sandbox_executor.py --worker</code> take to emit <code>{&quot;op&quot;: &quot;ready&quot;}</code> on your OS, and what happens if <code>timeout_sec = 0.20</code> starts before boot finishes?</em></li>
+<li><strong>Run (<code>pwsh</code>)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python -m pytest tests/test_mcp_benchmark.py -k &quot;sandbox&quot; -v</code></pre></div>
+<ol>
+<li><strong>Break It On Purpose (Perturbation Knob)</strong>:</li>
+</ol>
+<ul>
+<li>In <strong>Section 3</strong> of <code>../explore.ipynb</code>, observe fresh worker boot latency (<code>190.1–198.4 ms</code> warm on Windows; <code>~450 ms</code> cold under Defender) versus the post-timeout recovery script (<code>result = {&#x27;sum&#x27;: sum([1, 2, 3, 4])}</code>). Removing the <code>{&quot;op&quot;: &quot;ready&quot;}</code> handshake turns that <code>0.1 ms</code> recovery script into a false-positive <code>TimeoutError</code>.</li>
+</ul></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Curated Resources: 3 CPython Internals Bugs That Silently Break Python Code Sandboxes</h1>
+<hr/>
+<h2>1. Parent Flagship &amp; Public PoC Repository</h2>
+<ul>
+<li><a href="https://medium.com/the-model-observer/the-mcp-token-cliff-prompt-caching-raises-code-modes-break-even-to-43-tools-dbc818274469" target="_blank" rel="noopener">The MCP Token Cliff: Prompt Caching Raises Code Mode’s Break-Even to 43 Tools</a> — The parent 12,000-trial benchmark where all three CPython 3.12 sandbox bugs surfaced while executing 4,800 isolated orchestration scripts.</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/fastmcp-code-mode-token-cliff/poc" target="_blank" rel="noopener">The Model Observer Companion PoC Repository (<code>fastmcp-code-mode-token-cliff/poc</code>)</a> — Complete MIT-licensed source code, SQLite fixtures, and <code>pytest</code> verification suite.</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/fastmcp-code-mode-token-cliff/poc/app/sandbox_executor.py" target="_blank" rel="noopener">Isolated Monty-Compatible Sandbox Executor (<code>sandbox_executor.py</code>)</a> — Reference implementation of <code>SafeASTValidator</code>, hoisted <code>tracemalloc</code>, call-only <code>trace_guard</code>, and the <code>{&quot;op&quot;: &quot;ready&quot;}</code> worker handshake.</li>
+<li><a href="https://github.com/gmsharpe/the.model.observer/blob/main/articles/fastmcp-code-mode-token-cliff/poc/RUNNING.md" target="_blank" rel="noopener">Companion PoC Runbook (<code>RUNNING.md</code>)</a> — Step-by-step <code>$0.00</code> local replay instructions.</li>
+</ul>
+<hr/>
+<h2>2. Practitioner Learning Articles (Medium)</h2>
+<ul>
+<li><a href="https://medium.com/@roanmonteiro/code-mode-vs-mcp-tool-bloat-41575c88d7f7" target="_blank" rel="noopener">Code Mode vs. MCP Tool Bloat</a> by Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>) — Analyzes why executing generated scripts inside sandboxes cuts payload bloat yet introduces real security and debugging hazards.</li>
+<li><a href="https://medium.com/@cdcore/walls-doors-and-keys-how-ai-agent-sandboxes-actually-work-af1b4ff057a5" target="_blank" rel="noopener">Walls, Doors, and Keys: How AI Agent Sandboxes Actually Work</a> by Cordero Core (<a href="https://medium.com/@cdcore" target="_blank" rel="noopener">@cdcore</a>) — Breaks code-execution sandboxes into three separate control planes: isolation walls, filesystem/network doors, and credential keys.</li>
+<li><a href="https://addozhang.medium.com/ai-agent-code-execution-sandboxes-isolation-from-containers-to-microvms-e80848effea5" target="_blank" rel="noopener">AI Agent Code Execution Sandboxes: Isolation from Containers to MicroVMs</a> by Addo Zhang (<a href="https://medium.com/@addozhang" target="_blank" rel="noopener">@addozhang</a>) — Compares process-level sandboxes against shared-kernel containers, gVisor, and Firecracker MicroVMs for untrusted workloads.</li>
+<li><a href="https://medium.com/@TusharKanjariya/i-moved-my-secrets-out-of-env-but-my-terminal-kept-them-f722032a849c" target="_blank" rel="noopener">I Moved My Secrets Out of .env, but My Terminal Kept Them</a> by Tushar Kanjariya (<a href="https://medium.com/@TusharKanjariya" target="_blank" rel="noopener">@TusharKanjariya</a>) — Shows how inherited shell environment variables leak into child processes unless explicitly scrubbed via an allowlist.</li>
+</ul>
+<hr/>
+<h2>3. Technical Video Walkthroughs &amp; Talks (YouTube)</h2>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=O6T0TgvyTPs" target="_blank" rel="noopener">Sandboxing our AI Agent in Linux | Namespaces, Capabilities, chroot &amp; OverlayFS | L4</a> by Lovepreet Singh — Practical tour of Linux kernel process-isolation primitives for containing untrusted scripts.</li>
+<li><a href="https://www.youtube.com/watch?v=HhW1lnN6xc0" target="_blank" rel="noopener">How AI Agent Sandboxes Actually Work: Firecracker MicroVMs, Snapshots &amp; 125 ms Boots</a> by XOR — Deep dive into hardware-virtualized MicroVMs, memory snapshots, and sub-200 ms boot isolation.</li>
+<li><a href="https://www.youtube.com/watch?v=EC1VA8vftaQ" target="_blank" rel="noopener">Is MCP dead? Code Mode explained (Cloudflare + Anthropic) | Nico&#x27;s AI Lab #4</a> by Pro Scientia — Visual overview of sandboxed code-execution harnesses for modern tool orchestration.</li>
+</ul>
+<hr/>
+<h2>4. Official Documentation &amp; Specifications</h2>
+<ul>
+<li><a href="https://docs.python.org/3/library/dis.html" target="_blank" rel="noopener">Python <code>dis</code> — Disassembler for Python Bytecode</a> — Official reference for inspecting <code>LOAD_CONST</code> instructions and <code>co_consts</code> tables.</li>
+<li><a href="https://docs.python.org/3/library/sys.html" target="_blank" rel="noopener">Python <code>sys</code> — <code>sys.settrace</code> &amp; Execution Tracing</a> — Explains global vs. local trace functions (<code>return None</code> vs. returning a callable).</li>
+<li><a href="https://peps.python.org/pep-0709/" target="_blank" rel="noopener">PEP 709 — Inlined Comprehensions</a> — Details why Python 3.12+ compiles list, dict, and set comprehensions inline without creating nested call frames.</li>
+<li><a href="https://peps.python.org/pep-0669/" target="_blank" rel="noopener">PEP 669 — Low Impact Monitoring for CPython (<code>sys.monitoring</code>)</a> — Modern Python 3.12+ event-driven replacement for legacy <code>sys.settrace</code> hooks.</li>
+<li><a href="https://docs.python.org/3/library/tracemalloc.html" target="_blank" rel="noopener">Python <code>tracemalloc</code> — Trace Memory Allocations</a> — Official guide to <code>start()</code>, <code>reset_peak()</code>, and <code>get_traced_memory()</code>.</li>
+<li><a href="https://docs.python.org/3/library/subprocess.html" target="_blank" rel="noopener">Python <code>subprocess</code> — Subprocess Management</a> — Pipe framing, clean <code>env</code> allowlists, and process termination across POSIX and Windows.</li>
+<li><a href="https://docs.python.org/3/library/ast.html" target="_blank" rel="noopener">Python <code>ast</code> — Abstract Syntax Trees</a> — Static syntax validation via <code>ast.parse()</code> and <code>ast.NodeVisitor</code>.</li>
+<li><a href="https://github.com/pydantic/monty" target="_blank" rel="noopener"><code>pydantic/monty</code> — Minimal, Secure Python Interpreter in Rust</a> — Rust micro-interpreter for production multi-tenant Python sandboxing.</li>
+<li><a href="https://gofastmcp.com/docs/servers/transforms/code-mode" target="_blank" rel="noopener">FastMCP <code>CodeMode()</code> Transform Documentation</a> — Production sandbox recommendations (<code>MontySandboxProvider</code>) for Python code-execution harnesses.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "cpython-internals-bugs-breaking-python-sandboxes", "title": "3 CPython Internals Bugs That Silently Break Python Sandboxes", "public_reader": true, "flashcards": [], "defense_qa": [], "readings": [], "labs_count": 3, "wt_count": 3, "calculators": [{"title": "sys.settrace Callback & Suite Runtime Estimator (4,800-Script Workload)", "description": "Compare total CPython trace runtime across script volume when returning trace_guard (4,336 line callbacks/script, 15.033 ms) vs. returning None with hoisted tracemalloc.reset_peak() (0 line callbacks/script, 2.810 ms).", "sliders": [{"id": "scripts", "label": "Isolated Sandbox Scripts Run", "min": 500, "max": 20000, "step": 500, "default": 4800, "unit": " scripts"}, {"id": "rows", "label": "Rows Joined per Script (Baseline = 500)", "min": 100, "max": 2000, "step": 100, "default": 500, "unit": " rows"}], "series": [{"label": "Naive Per-Line sys.settrace + start/stop (sec)", "color": "#ef4444", "format": "num", "expr": "(scripts * 15.033 * (rows / 500.0)) / 1000.0"}, {"label": "Hardened Call-Only (return None) + reset_peak (sec)", "color": "#10b981", "format": "num", "expr": "(scripts * 2.810 * (rows / 500.0)) / 1000.0"}], "insight_expr": "'At ' + scripts + ' scripts (' + rows + ' rows each), returning None + hoisting tracemalloc saves ' + (((scripts * (15.033 - 2.810) * (rows / 500.0)) / 1000.0).toFixed(1)) + 's (5.35x faster) and eliminates ' + Math.round(scripts * 4336 * (rows / 500.0)).toLocaleString() + ' line callbacks.'"}, {"title": "Windows Cold-Start vs. Watchdog False-Positive Margin", "description": "Explore how Windows CreateProcess + Defender boot latency eats a tight per-script watchdog when an out-of-band ready handshake is omitted.", "sliders": [{"id": "timeout_ms", "label": "Configured Per-Script Watchdog Timeout", "min": 150, "max": 1000, "step": 25, "default": 350, "unit": " ms"}, {"id": "boot_ms", "label": "Windows Worker Cold-Start Latency (195ms warm / 450ms cold)", "min": 100, "max": 600, "step": 25, "default": 450, "unit": " ms"}], "series": [{"label": "Remaining Script Budget WITHOUT Ready Handshake (ms)", "color": "#f59e0b", "format": "num", "expr": "timeout_ms - boot_ms"}, {"label": "Remaining Script Budget WITH Ready Handshake (ms)", "color": "#38bdf8", "format": "num", "expr": "timeout_ms"}], "insight_expr": "(timeout_ms - boot_ms <= 0) ? ('FALSE-POSITIVE KILL! Boot (' + boot_ms + ' ms) exceeds ' + timeout_ms + ' ms timeout by ' + (boot_ms - timeout_ms) + ' ms without a ready handshake.') : ('Tight margin: only ' + (timeout_ms - boot_ms) + ' ms left for user code without a ready handshake vs. full ' + timeout_ms + ' ms with one.')"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

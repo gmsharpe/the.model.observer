@@ -1,6 +1,6 @@
 # Running the PoC: Do AGENTS.md, SKILL.md, and Deterministic Hooks Actually Beat Vibe Coding? A Cost and Accuracy Benchmark
 
-This runbook executes the reproducible 4-arm coding-agent benchmark (`articles/agents-md-skills-hooks-benchmark/poc/`), emits cent-level token and prompt-cache telemetry via `shared/poc_tools/cost_tracker.py` into `poc/outputs/cost_report.json`, regenerates all Medium PNG/GIF assets via `tools/generate_assets.py`, and verifies a **`$0.00` teardown**.
+This runbook executes the reproducible 4-arm coding-agent benchmark (`articles/agents-md-claude-md-skills-hooks-benchmark/poc/`), emits cent-level token and prompt-cache telemetry via `shared/poc_tools/cost_tracker.py` into `poc/outputs/cost_report.json`, regenerates all Medium PNG/GIF assets via `tools/generate_assets.py`, and verifies a **`$0.00` teardown**.
 
 - **Standing Cloud Infrastructure Cost**: **`$0.00`** (`local-only` disposable Git repositories & worktrees; Terraform tasks execute against offline provider schemas with mock endpoints—zero AWS, Azure, GCP, or Cloudflare accounts required).
 - **LLM API Cost Guardrails**:
@@ -34,7 +34,7 @@ Install Python dependencies inside an isolated virtual environment:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r articles/agents-md-skills-hooks-benchmark/poc/requirements.txt
+pip install -r articles/agents-md-claude-md-skills-hooks-benchmark/poc/requirements.txt
 ```
 
 ---
@@ -45,11 +45,11 @@ Never hardcode API keys or tokens in committed files. Configure secrets strictly
 
 ```powershell
 Copy-Item `
-  "articles/agents-md-skills-hooks-benchmark/poc/.env.example" `
-  "articles/agents-md-skills-hooks-benchmark/poc/.env"
+  "articles/agents-md-claude-md-skills-hooks-benchmark/poc/.env.example" `
+  "articles/agents-md-claude-md-skills-hooks-benchmark/poc/.env"
 ```
 
-Edit `articles/agents-md-skills-hooks-benchmark/poc/.env` locally (only required for live `--mode smoke` or `--mode full` LLM runs; not needed for `--mode replay-fixtures`):
+Edit `articles/agents-md-claude-md-skills-hooks-benchmark/poc/.env` locally (only required for live `--mode smoke` or `--mode full` LLM runs; not needed for `--mode replay-fixtures`):
 
 ```dotenv
 # Required only for live LLM benchmark arms (smoke / full)
@@ -63,7 +63,7 @@ BENCHMARK_PRIMARY_MODEL=claude-sonnet
 BENCHMARK_FAST_ROUTER_MODEL=claude-haiku
 
 # Local disposable sandbox root (automatically cleaned on teardown)
-BENCHMARK_SANDBOX_ROOT=articles/agents-md-skills-hooks-benchmark/poc/.sandboxes
+BENCHMARK_SANDBOX_ROOT=articles/agents-md-claude-md-skills-hooks-benchmark/poc/.sandboxes
 ```
 
 ### Offline Terraform Fixture Hygiene (`*.tfvars.example`)
@@ -77,7 +77,7 @@ Each of the 12 Track 1 Terraform tasks under `poc/data/tasks/terraform/tf_01..tf
 Validates all 12 Terraform + Rego v1 verifiers, all 12 privilege-separated FastAPI security suites, the out-of-sandbox SHA-256 test-tampering tripwire ([arXiv:2611.27860](https://arxiv.org/html/2611.27860v1)), and exit-code-`2` `PreToolUse` hook interceptors ([Claude Code Hooks](https://code.claude.com/docs/en/hooks)) at **`$0.00` API spend**:
 
 ```powershell
-python articles/agents-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
+python articles/agents-md-claude-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
   --mode replay-fixtures `
   --cleanup-sandboxes
 ```
@@ -86,14 +86,14 @@ You can also run the 29-test automated verifier, hook, tripwire, and worktree in
 
 ```powershell
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
-python -m pytest articles/agents-md-skills-hooks-benchmark/poc/tests/test_poc_integrity.py -v
+python -m pytest articles/agents-md-claude-md-skills-hooks-benchmark/poc/tests/test_poc_integrity.py -v
 ```
 
 ### Step 3B — Quick 4-Task Smoke Run (`~$1.60`, Capped at `$3.00`)
 Executes 2 Terraform tasks (`tf_01`, `tf_04`) and 2 security-critical backend tasks (`py_01`, `py_05`) end-to-end across all 5 configurations (`A`, `B`, `C`, `D1`, `D2`):
 
 ```powershell
-python articles/agents-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
+python articles/agents-md-claude-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
   --mode smoke `
   --tasks "tf_01,tf_04,py_01,py_05" `
   --arms "A,B,C,D1,D2" `
@@ -104,13 +104,13 @@ python articles/agents-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
 Runs the complete 24-task matrix (12 Terraform IaC + 12 FastAPI security tasks) and writes structured outputs directly to `poc/outputs/`:
 
 ```powershell
-python articles/agents-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
+python articles/agents-md-claude-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
   --mode full `
   --arms "A,B,C,D1,D2" `
   --max-budget-usd 20.00
 ```
 
-Captured telemetry artifacts written to `articles/agents-md-skills-hooks-benchmark/poc/outputs/`:
+Captured telemetry artifacts written to `articles/agents-md-claude-md-skills-hooks-benchmark/poc/outputs/`:
 - `results_replay.json` (or `results_<mode>.json`) — Per-task, per-arm trajectory logs (verifier stages, `uncached_input_tokens`, `cache_write_5m_tokens` at `1.25x`, `cached_input_tokens` at `0.10x`, `output_tokens`, `PreToolUse` exit-code-`2` blocks, SHA-256 checksum tripwire status, `wall_ms`, `verifier_cpu_ms`, `git worktree` telemetry, and USD spend).
 - `ablation_summary.json` — Aggregated Surface Pass@1, Strict Verified Pass@1, Specification Satisficing Gap (`Δ%`), Test-Tampering Count, Cache Hit `%`, p50/p95 Latency, Cost/Attempted Task, Effective Cost/Verified Task, and `H1`–`H3` hypothesis confirmations.
 - `cost_report.json` — Emitted by `shared/poc_tools/cost_tracker.py` (`CostTracker.save_report`), detailing exact PoC API spend plus extrapolated unit economics at `1,000`, `100,000`, and `1,000,000` tasks.
@@ -127,7 +127,7 @@ python shared/poc_tools/cost_tracker.py `
   --memory-gb 2.0 `
   --concurrency 4 `
   --tiers "1000,10000,100000" `
-  --output "articles/agents-md-skills-hooks-benchmark/poc/outputs/ci_hosting_comparison.json"
+  --output "articles/agents-md-claude-md-skills-hooks-benchmark/poc/outputs/ci_hosting_comparison.json"
 ```
 
 ---
@@ -137,10 +137,10 @@ python shared/poc_tools/cost_tracker.py `
 Render every high-DPI Retina PNG table, claim-titled chart, Computer Modern equation card, architecture diagram, and Manim-dark animated concept GIF from `poc/outputs/` in a single command:
 
 ```powershell
-python articles/agents-md-skills-hooks-benchmark/tools/generate_assets.py
+python articles/agents-md-claude-md-skills-hooks-benchmark/tools/generate_assets.py
 ```
 
-Verify the generated Medium-ready visuals under `articles/agents-md-skills-hooks-benchmark/assets/`:
+Verify the generated Medium-ready visuals under `articles/agents-md-claude-md-skills-hooks-benchmark/assets/`:
 - `assets/animations/aaif_control_plane_flow.gif` (`<2.5 MB`, 12–14 fps `#141414` step-numbered concept animation)
 - `assets/equations/effective_cost_and_cache_cliff.png` (Computer Modern formula + 1-line intuition caption)
 - `assets/diagrams/benchmark_pipeline.png` (privilege-separated 4-arm evaluation topology)
@@ -159,17 +159,17 @@ Verify the generated Medium-ready visuals under `articles/agents-md-skills-hooks
 Prune any temporary Git worktrees, offline `.terraform/` provider caches, `tfplan.binary` files, and disposable task sandboxes under `poc/.sandboxes/`:
 
 ```powershell
-python articles/agents-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
+python articles/agents-md-claude-md-skills-hooks-benchmark/poc/app/run_benchmark.py `
   --cleanup-sandboxes
 ```
 
 ### 5.2 Ephemeral Cloud Teardown Check (`$0.00` Cloud Resources)
-By default, `agents-md-skills-hooks-benchmark` provisions **zero live cloud infrastructure (`cloud_providers: []`)** and incurs **`$0.00`** in cloud bills. If you optionally scaffolded an ephemeral cloud batch runner under `poc/infra/<provider>/` using studio templates to test remote CI execution, tear it down cleanly to `$0.00` via `poc-infra.ps1`:
+By default, `agents-md-claude-md-skills-hooks-benchmark` provisions **zero live cloud infrastructure (`cloud_providers: []`)** and incurs **`$0.00`** in cloud bills. If you optionally scaffolded an ephemeral cloud batch runner under `poc/infra/<provider>/` using studio templates to test remote CI execution, tear it down cleanly to `$0.00` via `poc-infra.ps1`:
 
 ```powershell
 # Only needed if you optionally provisioned an ephemeral cloud runner under poc/infra/<provider>/
 .\shared\infra_templates\poc-infra.ps1 `
-  -Article agents-md-skills-hooks-benchmark `
+  -Article agents-md-claude-md-skills-hooks-benchmark `
   -Provider aws `
   -Action destroy
 ```
@@ -179,7 +179,7 @@ Confirm zero untracked `.tfstate`, `.tfvars`, sandbox directories, or live secre
 
 ```powershell
 git status --short
-python shared/poc_tools/export_public_poc.py --slug "agents-md-skills-hooks-benchmark"
+python shared/poc_tools/export_public_poc.py --slug "agents-md-claude-md-skills-hooks-benchmark"
 ```
 
-Expected output: `Staged ... sanitized PoC file(s) at: ...\dist\public_pocs\agents-md-skills-hooks-benchmark (0 secrets detected)`.
+Expected output: `Staged ... sanitized PoC file(s) at: ...\dist\public_pocs\agents-md-claude-md-skills-hooks-benchmark (0 secrets detected)`.

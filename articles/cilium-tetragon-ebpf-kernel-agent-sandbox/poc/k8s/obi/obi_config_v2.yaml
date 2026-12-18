@@ -1,0 +1,102 @@
+# OpenTelemetry eBPF Instrumentation (OBI) v1.0.0 — Config v2 Manifest
+# Validates cleanly with `obi config validate`.
+# Emits W3C trace-propagated `gen_ai.*` and `execute_tool` OTLP spans while excluding noisy
+# kubelet `/healthz` and Prometheus `/metrics` routes to prevent BPF ring-buffer & SaaS ingest shock.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: obi-agent-sandbox-config
+  namespace: agent-sandboxes
+data:
+  obi-config.yaml: |
+    version: 2
+    service:
+      name: coding-agent-sandbox
+      namespace: agent-sandboxes
+    discovery:
+      instrument:
+        - k8s_namespace: "^agent-sandboxes$"
+          k8s_pod_labels:
+            app: "coding-agent-sandbox"
+    ebpf:
+      context_propagation: "all"
+      track_request_headers: true
+      wakeup_len: 16
+    routes:
+      unmatched: "heuristic"
+      # Mandatory FinOps & ring-buffer guardrail: drop high-frequency kubelet & metrics noise in-kernel
+      ignore_routes:
+        - "/healthz"
+        - "/readyz"
+        - "/livez"
+        - "/metrics"
+    genai:
+      enabled: true
+      capture_tool_calls: true
+      semantic_conventions: "1.30-genai"
+      attributes:
+        - "gen_ai.system"
+        - "gen_ai.request.model"
+        - "gen_ai.operation.name"
+        - "gen_ai.tool.name"
+        - "gen_ai.tool.call.id"
+    otel_traces_export:
+      endpoint: "http://otel-collector.observability.svc.cluster.local:4317"
+      protocol: "grpc"
+    otel_metrics_export:
+      endpoint: "http://otel-collector.observability.svc.cluster.local:4317"
+      protocol: "grpc"
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: obi-ebpf-agent
+  namespace: agent-sandboxes
+spec:
+  selector:
+    matchLabels:
+      app: obi-ebpf-agent
+  template:
+    metadata:
+      labels:
+        app: obi-ebpf-agent
+    spec:
+      hostPID: true
+      nodeSelector:
+        workload-class: coding-agent-sandbox
+      containers:
+        - name: obi
+          image: ghcr.io/open-telemetry/opentelemetry-ebpf-instrumentation:v1.0.0
+          args:
+            - "--config=/etc/obi/obi-config.yaml"
+          securityContext:
+            privileged: false
+            capabilities:
+              add:
+                - BPF
+                - PERFMON
+                - SYS_PTRACE
+                - SYS_RESOURCE
+                - NET_RAW
+                - CHECKPOINT_RESTORE
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "384Mi"
+          volumeMounts:
+            - name: obi-config
+              mountPath: /etc/obi
+              readOnly: true
+            - name: btf
+              mountPath: /sys/kernel/btf
+              readOnly: true
+      volumes:
+        - name: obi-config
+          configMap:
+            name: obi-agent-sandbox-config
+        - name: btf
+          hostPath:
+            path: /sys/kernel/btf

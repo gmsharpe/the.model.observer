@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — In-Memory Agent Circuit Breakers Reset on Crash—Burning +115.5% Over Cap</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: In-Memory Agent Circuit Breakers Reset on Crash—Burning +115.5% Over Cap</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>agent-runtime-architecture, llm-cost-engineering, production-testing-guardrails</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 12</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (18)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (12)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Crash-Safe and Wallet-Safe: Benchmarking Pi Durable, DBOS, Restate, and Temporal With Persistent Financial Circuit Breakers</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified File Map</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves (Measured <code>$0.00</code> Local Replay Receipts)</strong>:</li>
+</ul>
+<ol>
+<li><strong>Durability vs. Operational Ambiguity (<code>Track A</code>, <code>2,000</code> fault-injected runs)</strong>: Across 50 runs/arm × 4 fault profiles × 2 idempotency modes, <strong>Pi Durable</strong> (<code>A1</code>, SQLite <code>WAL + synchronous=FULL</code>, <code>p95=5.324 ms</code>) achieves <strong><code>0.0%</code> duplicate writes even without idempotency keys</strong> by halting cleanly on ambiguous <code>INTENT_RECORDED</code> states (<code>100.0%</code> clean ambiguity halt), whereas auto-retrying engines (<strong>DBOS</strong> <code>3.585 ms</code>, <strong>Restate</strong> <code>3.769 ms</code>, <strong>Temporal</strong> <code>6.568 ms</code> local / <code>70.67 ms</code> modeled cluster) hit <strong><code>100.0%</code> duplicate writes without idempotency keys</strong> and drop to <strong><code>0.0%</code></strong> once deterministic SHA-256 idempotency keys are supplied (<code>23.68%</code> replay token savings vs. <code>A0</code> stateless).</li>
+<li><strong>Crash-Loop Budget Reset (<code>Track B</code>)</strong>: Under two injected Turn-6 / Turn-9 <code>SIGKILL</code> crashes with a <code>$0.50</code> cap, in-memory breakers (<strong>AgentBudget <code>B1</code></strong>, <strong>BudgetGuard <code>B2</code></strong>, and real Node <code>v22.23.2</code> subprocess <strong><code>B3</code> <code>@monetisebg/circuit-breaker</code></strong>) reset to <code>$0.00</code> twice and burn <strong><code>$1.0773</code></strong> (<strong><code>+115.46%</code> overshoot</strong>). Our <strong>Co-Journaled Persistent Breaker (<code>B4</code>)</strong> stores spend + loop-signature windows inside the SQLite WAL transaction with pre-flight input estimation, halting at <strong><code>$0.48825</code></strong> (<strong><code>0.0%</code> overshoot, <code>0.0%</code> crash bypass rate, <code>1.000</code> loop precision/recall</strong>).</li>
+<li><strong>Prefix-Safe Tail Pruning, 4-Way OTel/<code>ccusage</code> &amp; Live Hooks (<code>Track C</code> + <code>TODO-006</code>)</strong>: Real SHA-256 byte-prefix verification (<code>Tools -&gt; System -&gt; Messages</code>) proves naive <code>-42%</code> mid-trajectory compaction (<code>C2</code>, <code>$0.85833</code> 5m / <code>$1.03080</code> 1h) loses to prefix-safe tail-only pruning + <code>defer_loading</code> (<code>C3</code>, <code>$0.64462</code> 5m / <code>$0.73462</code> 1h, <strong><code>24.90%</code> / <code>28.73%</code> savings</strong>), needing <strong><code>15</code> remaining turns (5m TTL)</strong> or <strong><code>26</code> turns (1h TTL)</strong> just to break even. Real out-of-band <code>PreToolUse</code> (5/5 exit-code-2 test-edit blocks) + <code>PostToolUse</code> pytest hooks lift <code>py_01</code>–<code>py_05</code> pass rate from <strong><code>0.0% -&gt; 100.0%</code></strong> with <strong><code>0.000011%</code></strong> OTel-vs-<code>ccusage</code> USD drift across <code>41</code> spans.</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [poc/data/{trajectories_12turn,pathological_loops}.jsonl + mcp_fault_profiles.json + py_01..py_05]
+                         │
+                         ▼
+  [poc/app/run_benchmark.py --mode replay --runs 50]
+         ├── Track A: run_durable_bench.py + mock_mcp_server.py (SQLite WAL+FULL, A0..A4)
+         ├── Track B: run_breaker_bench.py + js_breaker_worker.mjs (Node v22 + SQLite WAL, B0..B4)
+         ├── Track C: run_pruning_and_hooks.py (SHA-256 KV cache, C1..C4 pytest hooks, 4-way OTel + ccusage)
+         └── Unit Econ: model_unit_economics.py (imports shared/poc_tools/cost_tracker.py)
+                         │
+                         ▼
+  [poc/outputs/{benchmark_results,durable_benchmark,breaker_benchmark,otel_ccusage_reconciliation,cost_report}.json]
+  [assets/tables/arch_cost_comparison.json]</code></pre></div>
+<ul>
+<li><strong>Verified PoC File Map</strong>:</li>
+<li><a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a> — Primary unified CLI entry point orchestrating all tracks + <code>benchmark_results.json</code>.</li>
+<li><a href="../app/mock_mcp_server.py" target="_blank" rel="noopener">../app/mock_mcp_server.py</a> — Local SQLite WAL append-only MCP idempotency ledger &amp; fault injector (<code>SIGKILL</code>, 30s post-commit timeout).</li>
+<li><a href="../app/run_durable_bench.py" target="_blank" rel="noopener">../app/run_durable_bench.py</a> — Track A (<code>A0–A4</code>) runtime engines, <code>64 KiB</code> Restate metering, and <code>O(N^2)</code> Temporal history projection.</li>
+<li><a href="../app/run_breaker_bench.py" target="_blank" rel="noopener">../app/run_breaker_bench.py</a> &amp; <a href="../app/js_breaker_worker.mjs" target="_blank" rel="noopener">../app/js_breaker_worker.mjs</a> — Track B (<code>B0–B4</code>) breakers including real Node.js <code>v22</code> process respawns and <code>CoJournaledBreakerStore</code>.</li>
+<li><a href="../app/run_pruning_and_hooks.py" target="_blank" rel="noopener">../app/run_pruning_and_hooks.py</a> — Track C (<code>C1–C4</code>) SHA-256 prefix-cache verifier, real <code>PreToolUse</code>/<code>PostToolUse</code> pytest hooks (<code>py_01</code>–<code>py_05</code>), 4-way OTel/<code>ccusage</code> reconciler, and optional <code>--mode live-smoke</code>.</li>
+<li><a href="../app/model_unit_economics.py" target="_blank" rel="noopener">../app/model_unit_economics.py</a> — <code>CostTracker</code> integration generating <code>cost_report.json</code> and <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a>.</li>
+<li><a href="../app/test_benchmark.py" target="_blank" rel="noopener">../app/test_benchmark.py</a> — 15-test <code>pytest</code> verification suite covering every arm and billing invariant.</li>
+<li><a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> &amp; <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a> — Offline-validated ephemeral Terraform (<code>ephemeral = &quot;true&quot;</code>, zero NAT Gateways, local gitignored <code>.tfstate</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><strong>Python <code>3.12+</code> + <code>pytest</code></strong>: Runs all SQLite WAL durable journals, SHA-256 verifiers, and out-of-band <code>py_01</code>–<code>py_05</code> pytest hooks natively at <code>$0.00</code>.</li>
+<li><strong><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code></strong>: Disables global Windows <code>pytest11</code> plugin autoloads (which otherwise add <code>14s–55s</code> cold starts per subprocess), dropping per-task <code>PostToolUse</code> pytest execution to <code>0.03s–0.06s</code>.</li>
+<li><strong>Node.js <code>&gt;= 22</code></strong>: Executes <code>js_breaker_worker.mjs</code> as distinct OS subprocesses separated by injected <code>SIGKILL</code> boundaries so Arm <code>B3</code> physically demonstrates RAM reset.</li>
+<li><strong><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code></strong>: Eliminates HashiCorp version-check network stalls on Windows during <code>terraform validate</code> (set automatically inside <code>shared/infra_templates/poc-infra.ps1</code>).</li>
+<li><strong><code>.env.example</code> / <code>terraform.tfvars.example</code></strong>: Zero-secret templates only—never create or commit real <code>.env</code> or <code>.tfvars</code> files for <code>$0.00</code> replay runs.</li>
+</ul>
+<ul>
+<li><strong>30-Second Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  node --version
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&#x27;1&#x27;; python -m pytest app -q</code></pre></div>
+<p>Expected output: <code>15 passed</code> in <code>~11s</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Full Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmark.py --mode replay --runs 50</code></pre></div>
+<p>Console prints a 4-line summary (<code>56.2s</code>, <code>API spend=$0.00</code>) covering Track A latencies/duplicates, Track B double-<code>SIGKILL</code> spend/overshoot, and Track C pruning savings + <code>C4</code> hook recovery + OTel/<code>ccusage</code> drift.</p>
+<ul>
+<li><strong>Step 2 — Reading the Exact JSON Keys That Confirm Each Hypothesis</strong>:</li>
+<li><strong><a href="../outputs/durable_benchmark.json" target="_blank" rel="noopener">../outputs/durable_benchmark.json</a></strong>:</li>
+<li><code>sqlite_durability_verification.wal_full_verified</code> (<code>true</code>: <code>journal_mode=&quot;wal&quot;</code>, <code>synchronous_level=2</code>).</li>
+<li><code>arms.A1_PiDurable.duplicate_writes_no_idempotency_pct</code> (<code>0.0%</code>) vs. <code>arms.A2_DBOS.duplicate_writes_no_idempotency_pct</code> (<code>100.0%</code>) -&gt; confirms <strong>H2 (Operational Ambiguity)</strong>.</li>
+<li><code>restate_64kib_metering.action_multiplier</code> (<code>2.33x</code> inline <code>28</code> actions vs <code>12</code> claim-checked) &amp; <code>temporal_history_scaling.horizon_projection</code> (<code>120</code> turns hits <code>2.36 MB</code> single payload and <code>174.66 MB</code> history) -&gt; confirms <strong>H4</strong>.</li>
+<li><strong><a href="../outputs/breaker_benchmark.json" target="_blank" rel="noopener">../outputs/breaker_benchmark.json</a></strong>:</li>
+<li><code>crash_loop_reset_drill.arms.B1_AgentBudget_InMem.final_spend_usd</code> (<code>$1.0773</code>, <code>+115.46%</code>) and <code>B3_MonetiseBG_Node.final_spend_usd</code> (<code>$1.0773</code>) vs. <code>B4_CoJournaled_Persistent.final_spend_usd</code> (<code>$0.48825</code>, <code>0.0%</code> overshoot, <code>0</code> resets) -&gt; confirms <strong>H1 (Crash-Loop Budget Reset)</strong>.</li>
+<li><strong><a href="../outputs/otel_ccusage_reconciliation.json" target="_blank" rel="noopener">../outputs/otel_ccusage_reconciliation.json</a></strong>:</li>
+<li><code>pruning_comparison.c3_vs_c2_savings_5m_pct</code> (<code>24.9%</code>) &amp; <code>c3_vs_c2_savings_1h_pct</code> (<code>28.73%</code>), plus <code>breakeven_analysis.breakeven_remaining_turns_5m_ttl_1_25x</code> (<code>15</code> turns) and <code>breakeven_remaining_turns_1h_ttl_2_0x</code> (<code>26</code> turns) -&gt; confirms <strong>H3 (Cache-Busting Compaction Cliff)</strong>.</li>
+<li><code>c4_hooks_and_reconciliation.single_shot_pass_rate_pct</code> (<code>0.0%</code>) -&gt; <code>multi_turn_hook_pass_rate_pct</code> (<code>100.0%</code>) and <code>reconciliation.usd_drift_pct</code> (<code>0.000011%</code> across <code>41</code> spans) -&gt; confirms <strong>TODO-006</strong>.</li>
+<li><strong><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a></strong> &amp; <strong><a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a></strong>:</li>
+<li><code>orchestrator_monthly_cost_usd</code> (<code>1,000</code> / <code>100,000</code> / <code>1,000,000</code> runs/mo) &amp; <code>payload_crossover_100k_runs.payload_sweep</code> (<code>restate_crosses_above_cloudflare_at_kib = 16</code>, <code>restate_crosses_above_dbos_conductor_at_kib = 320</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; Debugging Stories</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Mock MCP Server &amp; Operational Ambiguity Ledger</strong> (<a href="../app/mock_mcp_server.py" target="_blank" rel="noopener">../app/mock_mcp_server.py</a>):</li>
+<li><code>deterministic_idempotency_key</code> (<code>L76</code>) hashes canonical <code>(workflow_id, turn, tool, args)</code> with <code>sort_keys=True</code> (excluding wall-clock timestamps).</li>
+<li><code>MockMCPServer</code> (<code>L86</code>) configures <code>PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;</code> and a <code>UNIQUE</code> index on <code>idempotency_key</code>. Under <code>timeout_30s_ambiguous_commit</code>, it commits the external SQLite row <em>first</em> and then raises <code>AmbiguousTimeoutError(30.0)</code> (<code>L36</code>), physically reproducing <code>arXiv:2612.02524</code>.</li>
+<li><strong>Stop 2 — Four Durable Runtime Engines &amp; Payload Metering</strong> (<a href="../app/run_durable_bench.py" target="_blank" rel="noopener">../app/run_durable_bench.py</a>):</li>
+<li><code>PiDurableStore</code> (<code>L100</code>) writes two WAL-FULL transactions (<code>record_intent</code> -&gt; <code>record_outcome</code>), explaining why its local <code>p95</code> (<code>5.324 ms</code>) is ~1.5x DBOS (<code>3.585 ms</code>) while delivering <code>0.0%</code> duplicate writes without idempotency keys (<code>execute_arm_run</code>, <code>L399</code>).</li>
+<li><code>DBOSStepStore</code> (<code>L169</code>) includes <code>verify_determinism_trap</code> to catch out-of-order concurrent fan-out; <code>RestateVirtualObjectStore</code> (<code>L244</code>) uses per-session <code>threading.Lock</code> + <code>restate_billed_actions</code> (<code>L73</code>, <code>ceil(bytes / 65536)</code>); <code>TemporalEventHistoryStore</code> (<code>L316</code>) replays all prior events from Event 1 on every recovery, generating real <code>O(N^2)</code> growth (<code>project_temporal_history_growth</code>, <code>L562</code>).</li>
+<li><strong>Stop 3 — Crash-Loop Budget Reset &amp; Co-Journaled Persistent Breaker</strong> (<a href="../app/run_breaker_bench.py" target="_blank" rel="noopener">../app/run_breaker_bench.py</a> &amp; <a href="../app/js_breaker_worker.mjs" target="_blank" rel="noopener">../app/js_breaker_worker.mjs</a>):</li>
+<li><code>_simulate_node_b3_breaker</code> (<code>L317</code>) splits a trajectory on <code>sigkill_turns</code> and spawns fresh Node <code>v22</code> subprocesses running <code>js_breaker_worker.mjs</code>—physically wiping RAM on each crash.</li>
+<li><code>CoJournaledBreakerStore</code> (<code>L84</code>) commits durable step checkpoints and spend/signature ledger rows inside a single <code>BEGIN IMMEDIATE ... COMMIT</code> SQLite transaction, gated by <code>preflight_estimated_cost_usd</code> (<code>L60</code>) so Turn 6 is blocked <em>before</em> breaching <code>$0.50</code> (<code>$0.48825</code> final spend).</li>
+<li><strong>Stop 4 — SHA-256 Prefix Cache, <code>PreToolUse</code>/<code>PostToolUse</code> Pytest Hooks &amp; OTel/<code>ccusage</code> Reconciler</strong> (<a href="../app/run_pruning_and_hooks.py" target="_blank" rel="noopener">../app/run_pruning_and_hooks.py</a>):</li>
+<li><code>ExactPrefixKVCache</code> (<code>L58</code>) digests <code>{&quot;tools&quot;, &quot;system&quot;, &quot;prefix_messages&quot;}</code> via SHA-256—so <code>C2</code> rewriting Turn 1 or appending a tool to <code>tools</code> deterministically flips <code>cache_hit</code> from <code>True</code> (<code>0.10x</code>) to <code>False</code> (<code>1.25x</code>/<code>2.0x</code>), while <code>C3</code> keeps the prefix hash <code>a8dbd818f7393f0e</code> intact across all 12 turns (<code>100.0%</code> post-warmup hit rate).</li>
+<li><code>run_pre_tool_use_hook</code> (<code>L271</code>) enforces exit-code-2 blocks on held-out <code>test_*.py</code> edits, USD caps, and 3x loops; <code>run_post_tool_use_pytest</code> (<code>L291</code>) executes real <code>pytest</code> across <code>py_01</code>–<code>py_05</code>; <code>run_c4_hooks_and_ccusage_reconciliation</code> (<code>L306</code>) writes and independently re-parses a <code>ccusage</code> JSONL file to verify <code>0.000011%</code> USD drift.</li>
+<li><strong>Stop 5 — <code>CostTracker</code> Integration, 3-Way Drift Discovery &amp; Ephemeral Terraform</strong> (<a href="../app/model_unit_economics.py" target="_blank" rel="noopener">../app/model_unit_economics.py</a>, <a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>):</li>
+<li>Building <code>build_unit_economics_report</code> (<code>L133</code>) uncovered two real lessons logged in the companion engineering notes: (1) 3-way <code>CostTracker</code> under-reported <code>C3</code> by <code>$0.03</code> (<code>4.65%</code>) because it bills <code>cache_creation</code> at <code>1.00x</code> instead of <code>1.25x</code>, and (2) at <code>100k</code> runs/mo, Cloudflare Workflows (<code>$11.12/mo</code>) already undercuts Restate Cloud (<code>$24.00/mo</code>) at <code>16 KiB</code> payloads.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Optional Live Track, Visual Lineage (<code>outputs -&gt; assets</code>) &amp; Verified <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry (Stage 4 <code>/article-assets</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>PoC Code Seams -&gt; the companion article Section Map (Completed in Stage 5 <code>/article-write</code>)</strong>:</li>
+<li><a href="../app/run_durable_bench.py" target="_blank" rel="noopener">../app/run_durable_bench.py</a> (<code>L138–L160</code>, <code>PiDurableStore.record_intent</code> / <code>record_outcome</code>) -&gt; <strong>Section 2 (Track A: Durable Runtimes vs. Operational Ambiguity)</strong> alongside <code>Figure 3</code> (<code>scenario_operational_ambiguity.png</code>) and <code>Figure 4</code> (<code>effect_sandwich_and_breaker.gif</code>).</li>
+<li><a href="../app/run_breaker_bench.py" target="_blank" rel="noopener">../app/run_breaker_bench.py</a> (<code>L143–L172</code>, <code>CoJournaledBreakerStore.preflight_check</code> / <code>_trip</code>) -&gt; <strong>Section 3 (Track B: Crash-Loop Budget Resets &amp; Co-Journaled Breakers)</strong> alongside <code>Figure 5</code> (<code>scenario_crash_loop_budget_reset.png</code>), <code>Figure 6</code> (<code>breaker_overshoot_comparison.png</code>), <code>Figure 7</code> (<code>sigkill_breaker_reset_race.gif</code>), and <code>Figure 8</code> (<code>poc_crash_loop_overshoot_stdout.png</code>).</li>
+<li><a href="../app/run_pruning_and_hooks.py" target="_blank" rel="noopener">../app/run_pruning_and_hooks.py</a> (<code>L58–L86</code>, <code>ExactPrefixKVCache</code>) -&gt; <strong>Section 4 (Track C: The Prefix-Cache Compaction Paradox)</strong> alongside <code>Figure 9</code> (<code>scenario_prefix_cache_compaction_cliff.png</code>), <code>Figure 10</code> (<code>durable_breaker_cost_eq.png</code>), and <code>Figure 11</code> (<code>cache_write_regression_curve.png</code>).</li>
+<li><a href="../app/run_pruning_and_hooks.py" target="_blank" rel="noopener">../app/run_pruning_and_hooks.py</a> (<code>L271–L303</code>, <code>run_pre_tool_use_hook</code> / <code>run_post_tool_use_pytest</code>) -&gt; <strong>Section 5 (4-Way OTel, <code>ccusage</code>, Hooks &amp; What Broke)</strong> alongside <code>Figure 12</code> (<code>poc_otel_ccusage_reconciliation.png</code>) and the companion engineering notes Entries 2 &amp; 4.</li>
+<li><a href="../app/model_unit_economics.py" target="_blank" rel="noopener">../app/model_unit_economics.py</a> &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> -&gt; <strong>Section 6 (Cross-Cloud Unit Economics &amp; Exact Billing Crossovers)</strong> alongside <code>Figure 13</code> (<code>cost_crossover.png</code>), <code>Figure 14</code> (<code>cost_breakdown.png</code>), <code>Figure 15</code> (<code>arch_cost_comparison.png</code>), and <code>Figure 16</code> (<code>poc_durable_pytest_receipt.png</code>).</li>
+<li><strong>Offline Terraform Validation (Verified <code>$0.00</code>) &amp; Optional Live <code>$0.00</code> Teardown</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  # Verified offline (zero cloud credentials):
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider aws -Action validate-offline
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider cloudflare -Action validate-offline
+
+  # If live cloud resources were deployed with `-Action up`, tear down to $0.00:
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider aws -Action destroy
+  powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider cloudflare -Action destroy
+  aws resourcegroupstaggingapi get-resources --tag-filters Key=article,Values=durable-agents-financial-circuit-breakers</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/effect_sandwich_and_breaker.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/effect_sandwich_and_breaker.gif" alt="effect_sandwich_and_breaker.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>effect_sandwich_and_breaker.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/sigkill_breaker_reset_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/sigkill_breaker_reset_race.gif" alt="sigkill_breaker_reset_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sigkill_breaker_reset_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/durable_breaker_cost_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/durable_breaker_cost_eq.png" alt="durable_breaker_cost_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>durable_breaker_cost_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_crash_loop_budget_reset.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_crash_loop_budget_reset.png" alt="scenario_crash_loop_budget_reset.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_crash_loop_budget_reset.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_operational_ambiguity.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_operational_ambiguity.png" alt="scenario_operational_ambiguity.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_operational_ambiguity.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_prefix_cache_compaction_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_prefix_cache_compaction_cliff.png" alt="scenario_prefix_cache_compaction_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_prefix_cache_compaction_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/breaker_overshoot_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/breaker_overshoot_comparison.png" alt="breaker_overshoot_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>breaker_overshoot_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cache_write_regression_curve.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cache_write_regression_curve.png" alt="cache_write_regression_curve.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cache_write_regression_curve.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cost_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cost_crossover.png" alt="cost_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_crash_loop_overshoot_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_crash_loop_overshoot_stdout.png" alt="poc_crash_loop_overshoot_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_crash_loop_overshoot_stdout.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_durable_pytest_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_durable_pytest_receipt.png" alt="poc_durable_pytest_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_durable_pytest_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_otel_ccusage_reconciliation.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_otel_ccusage_reconciliation.png" alt="poc_otel_ccusage_reconciliation.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_otel_ccusage_reconciliation.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Crash-Safe and Wallet-Safe: Benchmarking Pi Durable, DBOS, Restate, and Temporal With Persistent Financial Circuit Breakers</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Durable Execution Models] ──▶ [2. Operational Ambiguity] ──▶ [3. Co-Journaled Circuit Breakers]
+                                                                            │
+[6. Cross-Cloud Unit Economics] ◀── [5. 4-Way OTel + ccusage] ◀── [4. Prefix-Safe Tail Pruning]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code> (<code> Verified in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source File &amp; Lines</th><th>Verified Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td><strong>4 Durable Runtimes + Fault Injection (<code>A0–A4</code>)</strong></td><td><a href="../app/run_durable_bench.py" target="_blank" rel="noopener">../app/run_durable_bench.py</a> (<code>L100–L562</code>)</td><td><a href="../outputs/durable_benchmark.json" target="_blank" rel="noopener">../outputs/durable_benchmark.json</a> (<code>arms</code>, <code>restate_64kib_metering</code>, <code>temporal_history_scaling</code>)</td></tr>
+<tr><td><strong>Mock MCP Server + Idempotency Audit Ledger</strong></td><td><a href="../app/mock_mcp_server.py" target="_blank" rel="noopener">../app/mock_mcp_server.py</a> (<code>L76–L230</code>)</td><td><a href="../outputs/durable_benchmark.json" target="_blank" rel="noopener">../outputs/durable_benchmark.json</a> (<code>duplicate_writes_no_idempotency_pct</code> vs <code>with_idempotency_pct</code>)</td></tr>
+<tr><td><strong>In-Memory vs. Co-Journaled Breakers (<code>B0–B4</code>)</strong></td><td><a href="../app/run_breaker_bench.py" target="_blank" rel="noopener">../app/run_breaker_bench.py</a> (<code>L84–L516</code>) &amp; <a href="../app/js_breaker_worker.mjs" target="_blank" rel="noopener">../app/js_breaker_worker.mjs</a></td><td><a href="../outputs/breaker_benchmark.json" target="_blank" rel="noopener">../outputs/breaker_benchmark.json</a> (<code>crash_loop_reset_drill</code>, <code>arm_summary</code>)</td></tr>
+<tr><td><strong>Prefix-Safe Tail Pruning + 4-Way OTel &amp; <code>ccusage</code> (<code>C1–C4</code>)</strong></td><td><a href="../app/run_pruning_and_hooks.py" target="_blank" rel="noopener">../app/run_pruning_and_hooks.py</a> (<code>L58–L490</code>)</td><td><a href="../outputs/otel_ccusage_reconciliation.json" target="_blank" rel="noopener">../outputs/otel_ccusage_reconciliation.json</a> (<code>pruning_comparison</code>, <code>c4_hooks_and_reconciliation</code>)</td></tr>
+<tr><td><strong>Unit Economics &amp; Multi-Cloud Cost Modeling</strong></td><td><a href="../app/model_unit_economics.py" target="_blank" rel="noopener">../app/model_unit_economics.py</a> (<code>L41–L290</code>)</td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a></td></tr>
+<tr><td><strong>Ephemeral AWS Bedrock AIP &amp; Cloudflare IaC</strong></td><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> &amp; <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a></td><td>Validated offline (<code>terraform fmt</code> exit <code>0</code>, <code>Success! The configuration is valid.</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: The 4 Durable Execution Paradigms (Effect Sandwich vs. DBOS vs. Restate vs. Temporal)</h2>
+<blockquote>Metadata: <code>reach: broad-swe</code> · <code>series_cluster: agent-runtime-architecture</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Pi Durable (<code>Effect Sandwich</code>)</strong>: Wraps individual external side effects in a 3-step SQLite (<code>WAL + synchronous=FULL</code>) or Cloudflare Durable Object journal (<code>record intent -&gt; execute effect -&gt; persist outcome</code>). It does <em>not</em> demand that your entire agent loop be deterministic—only that effects register explicit opt-in <code>replay_safe</code> semantics.</li>
+<li><strong>DBOS (<code>Database-Native Workflows</code>)</strong>: Runs in-process inside your Python/TS worker and writes <code>@DBOS.step()</code> checkpoints directly into PostgreSQL (<code>~1–2 ms</code> per write, <code>$0</code> OSS). On crash, another worker resumes the workflow by replaying recorded step outputs from Postgres.</li>
+<li><strong>Restate (<code>Single-Binary Virtual Objects</code>)</strong>: Routes every session key (<code>sessionId</code>) through a single-writer Virtual Object backed by a fast distributed log (<code>1–5 ms</code> invocation latency). State (<code>ctx.get</code>/<code>ctx.set</code>) and journaled steps (<code>ctx.run</code>) live inside Restate—eliminating external locking databases.</li>
+<li><strong>Temporal (<code>Cluster Event-Sourced Orchestrator</code>)</strong>: Separates deterministic Workflow code from non-deterministic Activities (LLM calls, MCP tools), storing every transition in an immutable Event History (<code>50–200 ms</code> baseline step overhead) that workers replay from event 1 on recovery.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/durable_benchmark.json</code>)</h3>
+<ul>
+<li><strong>Measured Local Step Overhead (<code>p50</code> / <code>p95</code>, <code>2,000</code> fault-injected runs)</strong>:</li>
+<li><code>A2_DBOS</code>: <code>1.741 ms</code> / <code>3.585 ms</code> (<code>3.14 ms</code> modeled cluster p50) — single post-step transactional commit.</li>
+<li><code>A3_Restate</code>: <code>1.826 ms</code> / <code>3.769 ms</code> (<code>4.63 ms</code> modeled cluster p50) — single-writer lock + WAL entry, <strong><code>2.33x</code></strong> inline <code>64 KiB</code> billed action multiplier (<code>28</code> actions vs <code>12</code> claim-checked).</li>
+<li><code>A1_PiDurable</code>: <code>3.427 ms</code> / <code>5.324 ms</code> (<code>WAL + synchronous=FULL</code> verified <code>journal_mode=&quot;wal&quot;</code>, <code>synchronous=2</code>) — ~<code>2x</code> DBOS&#x27;s local write time because the effect sandwich commits <strong>twice</strong> per step (<code>intent</code> before + <code>outcome</code> after).</li>
+<li><code>A4_Temporal</code>: <code>2.668 ms</code> / <code>6.568 ms</code> local full-history replay (<code>70.67 ms</code> modeled cluster p50); 12-turn inline history reaches <strong><code>1,500.36 KiB</code></strong> vs. <strong><code>2.41 KiB</code></strong> claim-checked (<strong><code>622x</code> reduction</strong>), and inline history hits both the <code>2 MB</code> single-payload and <code>50 MB</code> history cliffs by Turn <code>120</code> (<code>174.66 MB</code>).</li>
+<li><strong>Replay Token Savings vs. <code>A0_Stateless</code></strong>: DBOS/Restate/Temporal save <strong><code>23.68%</code></strong> of faulted-run LLM tokens (<code>407,440</code> vs <code>533,830</code>), while Pi Durable&#x27;s clean ambiguity halt avoids wasted Turn 6–12 retries (<code>49.17%</code> average tokens saved across faulted runs).</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Blueprint</a> · <a href="./assets/animations/effect_sandwich_and_breaker.gif" target="_blank" rel="noopener">Effect Sandwich &amp; Breaker Animation</a> · <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">12-Arm Benchmark Summary Table</a>.</li>
+</ul>
+<h3>3. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Durable execution is free once you pick a framework.&quot;</em> False: inline transcripts trigger a <code>2.33x</code>–<code>4.0x</code> Restate action multiplier and <code>622x</code> Temporal history inflation.</li>
+<li><em>&quot;SQLite works fine for distributed DBOS workers.&quot;</em> False: DBOS SQLite is strictly single-process; multi-worker crash recovery requires PostgreSQL.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Pi Durable pays one extra <code>~1.7 ms</code> WAL fsync per step (<code>intent</code> + <code>outcome</code>) to isolate unsafe retries without a cluster, while DBOS (<code>1.74 ms</code> local) and Restate (<code>1.83 ms</code> local) journal single post-step records and Temporal replays full Event History from Event 1 (<code>622x</code> smaller with S3/R2 claim-checks). All four cut crash-restart LLM token burn by <code>23.7%+</code>, but inline context payloads break Restate&#x27;s <code>64 KiB</code> metering and Temporal&#x27;s <code>50 MB</code> limit.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Operational Ambiguity &amp; Why Durable Replay Still Duplicates Side Effects</h2>
+<blockquote>Metadata: <code>reach: broad-swe</code> · <code>series_cluster: agent-runtime-architecture</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>When an agent calls a remote MCP tool (<code>mcp_post_ledger_settlement</code>), a 30-second timeout or <code>SIGKILL</code> leaves three indistinguishable local states: (1) request never arrived, (2) server crashed mid-commit, or (3) <strong>server committed the mutation, then dropped the socket</strong>.</li>
+<li>Formalized in <em>Safe Continuation in LLM Agents</em> (<code>arXiv:2612.02524</code>), the local workflow journal cannot distinguish cases (1) and (3) without deterministic idempotency keys (<code>SHA-256(workflow_id, turn, tool, args)</code>) or a postcondition probe.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/durable_benchmark.json</code>)</h3>
+<ul>
+<li>Under <code>sigkill_turn6_post_commit</code> and <code>timeout_30s_ambiguous_commit</code>:</li>
+<li><strong>Without idempotency keys</strong>: Auto-retrying engines (<code>A2_DBOS</code>, <code>A3_Restate</code>, <code>A4_Temporal</code>, plus <code>A0_Stateless</code>) produced <strong><code>100.0%</code> duplicate external writes</strong> in <code>mock_mcp_server.py</code>&#x27;s SQLite audit ledger. Only <strong><code>A1_PiDurable</code></strong> (<code>replay_safe=False</code>) produced <strong><code>0.0%</code> duplicate writes</strong> by halting cleanly (<code>100.0%</code> ambiguity halt) when an uncommitted <code>INTENT_RECORDED</code> row was encountered.</li>
+<li><strong>With deterministic SHA-256 idempotency keys</strong>: All 5 arms dropped to <strong><code>0.0%</code> duplicate writes</strong> with <strong><code>100.0%</code> workflow completion</strong>.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/scenario_operational_ambiguity.png" target="_blank" rel="noopener">Scenario 02: Operational Ambiguity</a> · <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">12-Arm Benchmark Summary</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Operational ambiguity occurs when a remote MCP mutation commits right before a 30-second timeout or <code>SIGKILL</code>, leaving the local journal unable to tell whether retrying is safe. Our PoC measured <code>100.0%</code> duplicate writes on DBOS, Restate, and Temporal without idempotency keys versus <code>0.0%</code> with SHA-256 idempotency keys—or <code>0.0%</code> via Pi Durable&#x27;s opt-in <code>replay_safe=False</code> halt.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: The Crash-Loop Budget Reset (In-Memory vs. Co-Journaled Financial Circuit Breakers)</h2>
+<blockquote>Metadata: <code>reach: broad-swe</code> · <code>series_cluster: llm-cost-engineering</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Standalone in-process breakers—<strong>AgentBudget (<code>B1</code>)</strong>, <strong>BudgetGuard (<code>B2</code>)</strong>, and <strong><code>@monetisebg/circuit-breaker</code> (<code>B3</code>)</strong>—keep spend accumulators and repeat windows in process RAM. When paired with a durable execution runtime, a <code>SIGKILL</code> wipes RAM while the durable engine resurrects the workflow—resetting the breaker to <code>$0.00</code>.</li>
+<li><strong>Co-Journaled Ledger Pattern (<code>B4</code>)</strong>: Persists <code>(cumulative_usd, turns_committed, recent_sigs_json, breaker_state)</code> atomically inside the <em>same</em> SQLite WAL (<code>synchronous=FULL</code>) transaction as the durable step, gated by <code>preflight_estimated_cost_usd()</code> before the LLM call fires.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/breaker_benchmark.json</code>)</h3>
+<ul>
+<li><strong>Double-<code>SIGKILL</code> Crash-Loop Drill (<code>$0.50</code> cap, crashes at Turn 6 &amp; Turn 9)</strong>:</li>
+<li><code>B1_AgentBudget_InMem</code>, <code>B2_BudgetGuard_InMem</code>, and real Node <code>v22.23.2</code> subprocess <code>B3_MonetiseBG_Node</code> all suffered <strong><code>2</code> crash resets</strong> and spent <strong><code>$1.0773</code></strong> (<strong><code>+115.46%</code> overshoot</strong>!).</li>
+<li><code>B4_CoJournaled_Persistent</code> survived both <code>SIGKILL</code> connection drops with <strong><code>0</code> resets</strong>, blocking Turn 6 pre-flight at <strong><code>$0.48825</code></strong> (<strong><code>0.0%</code> overshoot</strong>).</li>
+<li><strong>Across all 4 pathological loops + double-<code>SIGKILL</code> drill</strong>: <code>B4</code> achieved <strong><code>0.0%</code> crash-restart budget bypass rate</strong>, <strong><code>$0.00</code> max overshoot</strong>, <strong><code>1.000</code> loop precision</strong>, and <strong><code>1.000</code> loop recall</strong> (<code>2.75</code> avg turns to halt), versus <code>40.0%–100.0%</code> bypass rates for in-memory breakers.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">Hero Cover: +115.5% vs. 0.0% Cap</a> · <a href="./assets/diagrams/scenario_crash_loop_budget_reset.png" target="_blank" rel="noopener">Scenario 01: Crash-Loop Budget Reset</a> · <a href="./assets/charts/breaker_overshoot_comparison.png" target="_blank" rel="noopener">Breaker Overshoot Comparison Chart</a> · <a href="./assets/animations/effect_sandwich_and_breaker.gif" target="_blank" rel="noopener">Effect Sandwich &amp; Breaker GIF</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Pairing a durable engine with an in-memory breaker lets every <code>SIGKILL</code> reset the dollar counter back to <code>$0.00</code>—blowing our <code>$0.50</code> cap to <code>$1.0773</code> (<code>+115.5%</code> overshoot) across Python and Node v22 breakers. Co-journaling spend + loop hashes inside the durable SQLite WAL transaction with pre-flight estimation kept spend at <code>$0.48825</code> (<code>0.0%</code> overshoot, <code>0.0%</code> bypass).</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: The Prefix-Cache Compaction Paradox (<code>0.10x</code> Reads vs. <code>1.25x–2.0x</code> Writes)</h2>
+<blockquote>Metadata: <code>reach: ai-specialist</code> · <code>series_cluster: llm-cost-engineering</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>AWS Bedrock and Anthropic evaluate prompt caches via <strong>strict byte-identical prefix matching</strong> (<code>Tools -&gt; System -&gt; Messages</code>). Cached reads cost <code>0.10x</code> (<code>90%</code> discount), while cache creation costs <code>1.25x</code> (5-min TTL) or <code>2.0x</code> (1-hr TTL).</li>
+<li>Rewriting early turns during naive mid-trajectory compaction—or injecting dynamic MCP tools into the top-level <code>tools</code> array—mutates the prefix SHA-256 digest and forces a full cache rewrite.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/otel_ccusage_reconciliation.json</code>)</h3>
+<ul>
+<li><strong>40K-Token Warm Prefix, 12-Turn Trajectory</strong>:</li>
+<li><code>C2_NaiveCompaction</code> cut prefix tokens by <code>-42%</code> at Turns 8 and 10 (<code>prefix_sha256</code> mutated <code>a8dbd818 -&gt; 387573a9 -&gt; 4474d90c</code>), dropping post-warmup cache hit rate to <code>81.8%</code> and spiking total spend to <strong><code>$0.85833</code> (5m TTL)</strong> / <strong><code>$1.03080</code> (1h TTL)</strong>—a <strong><code>7.25x</code> (5m)</strong> to <strong><code>11.60x</code> (1h)</strong> single-turn cost jump on Turn 8!</li>
+<li><code>C3_PrefixSafeTailPruning</code> kept <code>prefix_sha256 = a8dbd818f7393f0e</code> byte-identical across all 12 turns (<code>100.0%</code> post-warmup cache hit rate, <code>91.67%</code> cache-read share) and completed the task for <strong><code>$0.64462</code> (5m)</strong> / <strong><code>$0.73462</code> (1h)</strong>—saving <strong><code>24.90%</code> (5m)</strong> and <strong><code>28.73%</code> (1h)</strong> over naive compaction.</li>
+<li><strong>Exact Break-Even Formula</strong>: A <code>-42%</code> mid-trajectory compaction on a <code>40k</code> warm prefix requires <strong><code>15</code> remaining turns</strong> at <code>1.25x</code> (5m TTL) or <strong><code>26</code> remaining turns</strong> at <code>2.0x</code> (1h TTL) just to break even!</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/scenario_prefix_cache_compaction_cliff.png" target="_blank" rel="noopener">Scenario 03: Prefix-Cache Compaction Paradox</a> · <a href="./assets/charts/cache_write_regression_curve.png" target="_blank" rel="noopener">Per-Turn Cache-Write Regression Curve</a> · <a href="./assets/equations/durable_breaker_cost_eq.png" target="_blank" rel="noopener">4-Way Cost &amp; Break-Even Equation Card</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Because mutating an early cached prefix flips a <code>0.10x</code> read into a <code>1.25x–2.0x</code> write, cutting <code>42%</code> of a <code>40k</code> prefix needs <code>15</code> remaining turns (5m TTL) or <code>26</code> turns (1h TTL) just to break even. Prefix-safe tail-only pruning + <code>defer_loading</code> keeps the prefix SHA-256 unchanged (<code>100%</code> post-warmup hit rate) and cut net 12-turn spend by <code>24.9%–28.7%</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 5: Closing the Token Blind Spot (4-Way OTel GenAI + <code>ccusage</code> + Live <code>PreToolUse</code>/<code>PostToolUse</code> Hooks)</h2>
+<blockquote>Metadata: <code>reach: broad-swe</code> · <code>series_cluster: production-testing-guardrails</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Emitting 4-way OpenTelemetry GenAI attributes (<code>gen_ai.usage.input_tokens</code>, <code>output_tokens</code>, <code>cache_read.input_tokens</code>, <code>cache_creation.input_tokens</code>) per turn exposes cache-write spikes immediately, whereas 2-way or 3-way trackers hide <code>12.5x–20x</code> price swings.</li>
+<li>Reconciling OTel spans against independent <code>ccusage</code> JSONL transcript parsing guarantees sub-1% accounting fidelity, while deterministic <code>PreToolUse</code> (exit code <code>2</code>) and <code>PostToolUse</code> (real <code>pytest</code>) hooks prevent test tampering and automate repair loops.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/otel_ccusage_reconciliation.json</code> &amp; `../the companion engineering notes)</h3>
+<ul>
+<li><strong>Real 3-Way vs. 4-Way Catch</strong>: Even our own studio 3-way <code>CostTracker</code> (<code>input</code>, <code>cached_input</code>, <code>output</code>) under-counted <code>C3</code> by <code>$0.030/run</code> (<strong><code>4.65%</code></strong>) because it priced <code>40,000</code> <code>cache_creation</code> tokens at <code>1.00x</code> instead of <code>1.25x</code>!</li>
+<li><strong><code>Arm C4</code> (<code>py_01</code>–<code>py_05</code> Real Pytest Loop)</strong>: <code>PreToolUse</code> blocked <strong><code>5/5</code></strong> illicit test-file edits with exit code <code>2</code>; <code>PostToolUse</code> real <code>pytest</code> feedback lifted pass rate from <strong><code>0.0%</code> single-shot -&gt; <code>100.0%</code> multi-turn</strong> (<code>2</code> turns/task).</li>
+<li><strong>OTel vs. <code>ccusage</code> Reconciliation (<code>41</code> spans)</strong>: Exact <strong><code>0.0%</code></strong> token drift (<code>285,002</code> in / <code>21,680</code> out / <code>1,040,110</code> cache_read / <code>226,655</code> cache_creation) and <strong><code>0.000011%</code></strong> USD drift (<code>$2.342195</code> vs <code>$2.342195</code>).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Even a 3-way cost tracker misses <code>4.65%</code>–<code>22.3%</code> of real spend when <code>cache_creation</code> surcharges are folded into base input tokens. Emitting 4-way OTel GenAI spans reconciled against <code>ccusage</code> JSONL (<code>0.000011%</code> drift across 41 spans) paired with exit-code-2 <code>PreToolUse</code> and pytest <code>PostToolUse</code> hooks (<code>0% -&gt; 100%</code> recovery on <code>py_01</code>–<code>py_05</code>) closes both the observability and safety loops.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 6: Cross-Architecture &amp; Cross-Cloud Unit-Economics Crossovers (<code>1k</code> -&gt; <code>1M</code> Runs/Month)</h2>
+<blockquote>Metadata: <code>reach: broad-swe</code> · <code>series_cluster: llm-cost-engineering</code></blockquote>
+<h3>1. Theory vs. Measured PoC Reality (<code>../outputs/cost_report.json</code>)</h3>
+<ul>
+<li><strong>Orchestrator Monthly Cost Matrix (12 turns/run, excluding LLM token spend)</strong>:</li>
+<li><strong><code>1,000</code> runs/mo</strong>: Pi Durable SQLite / DBOS OSS <strong><code>$0.00</code></strong> · Restate Cloud Claim-Checked <strong><code>$0.24</code></strong> (<code>$0.96</code> inline 256 KiB) · Cloudflare Workflows <strong><code>$5.03</code></strong> · DBOS Conductor Pro <strong><code>$99.00</code></strong> · Temporal Cloud <strong><code>$100.01–$101.83</code></strong>.</li>
+<li><strong><code>100,000</code> runs/mo</strong>: Pi Durable / DBOS OSS <strong><code>$0.00</code></strong> · Cloudflare Workflows <strong><code>$13.23</code></strong> · Restate Claim-Checked <strong><code>$24.00</code></strong> · Restate Inline (<code>127 KiB</code>) <strong><code>$48.00</code></strong> · Restate Inline (<code>256 KiB</code>, <code>4x</code>) <strong><code>$96.00</code></strong> · DBOS Conductor Pro <strong><code>$109.00</code></strong> · Temporal Claim-Checked <strong><code>$240.58</code></strong> · Temporal Inline <strong><code>$423.13</code></strong>.</li>
+<li><strong><code>1,000,000</code> runs/mo</strong>: Pi Durable / DBOS OSS <strong><code>$0.00</code></strong> · Cloudflare Workflows <strong><code>$123.32</code></strong> · Restate Claim-Checked <strong><code>$240.00</code></strong> (<code>$960.00</code> inline 256 KiB) · DBOS Conductor Pro <strong><code>$649.00</code></strong> · Temporal Claim-Checked <strong><code>$1,955.77</code></strong> (<code>$3,781.28</code> inline).</li>
+<li><strong>Payload Crossover (<code>100k</code> runs/mo)</strong>: Restate (<code>$24/mo</code> at <code>16 KiB</code>) already exceeds Cloudflare (<code>$11.12/mo</code>) at <code>16 KiB</code>, and crosses above DBOS Conductor Pro (<code>$109/mo</code>) at <strong><code>320 KiB/turn</code></strong> (<code>5x</code> multiplier -&gt; <code>$120/mo</code>). S3/R2 claim-checking reclaims <strong><code>75.0%</code></strong> on <code>256 KiB</code> Restate bills and <strong><code>43.1%</code></strong> on <code>100k</code>-run Temporal inline bills (<code>$423.13 -&gt; $240.58</code>).</li>
+<li><strong>Prompt Cache Storage Trap</strong>: Keeping <code>100</code> concurrent <code>40k</code>-token contexts warm <code>8 hrs/day</code> costs <strong><code>$0.00/mo</code></strong> storage on AWS Bedrock AIP vs. <strong><code>$960–$4,320/mo</code></strong> on GCP Vertex AI explicit caching.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/charts/cost_crossover.png" target="_blank" rel="noopener">100k-Run Payload Cost Crossover Chart</a> · <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">Full-Stack Cost Breakdown Table</a> · <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">Multi-Cloud Worker Compute Table</a> · <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">Practitioner Decision Matrix</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Embedded Pi Durable SQLite and DBOS OSS cost <code>$0</code> in orchestration fees at every scale, while Cloudflare Workflows (<code>$13.23/mo</code> at 100k runs) undercuts Restate Cloud (<code>$24–$96/mo</code>) and Temporal Cloud (<code>$240.58–$423.13/mo</code>). Claim-checking contexts out to S3/R2 reclaims <code>75%</code> of <code>256 KiB</code> Restate Cloud bills and <code>43%</code> of Temporal inline bills.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Crash-Safe and Wallet-Safe: Benchmarking Pi Durable, DBOS, Restate, and Temporal With Persistent Financial Circuit Breakers</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Literature Baseline &amp; Verified PoC Receipt</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Agentic vs. Chat Token Ratio</strong></td><td><code>1,000x–3,500x</code> (<code>up to 30x</code> variance; <code>arXiv:2604.22750</code>); PoC 12-turn clean = <code>380,880</code> tokens</td><td>Multi-turn coding loops re-send growing input context every turn—input snowballing dominates bills.</td></tr>
+<tr><td><strong>Crash-Loop Budget Overshoot (Track B)</strong></td><td>In-mem <code>B1/B2/B3(Node v22)</code> = <strong><code>$1.0773</code> (<code>+115.46%</code>)</strong> vs. Co-Journaled <code>B4</code> = <strong><code>$0.48825</code> (<code>0.0%</code> overshoot)</strong> on <code>$0.50</code> cap</td><td>Two <code>SIGKILL</code> crashes reset in-memory breakers twice while durable engines resume the loop.</td></tr>
+<tr><td><strong>Operational Ambiguity Duplicates (Track A)</strong></td><td>Auto-retry no-idem = <strong><code>100.0%</code></strong> dup writes · Pi Durable opt-in = <strong><code>0.0%</code></strong> · With SHA-256 idem = <strong><code>0.0%</code></strong></td><td>Durable replay alone cannot tell if a 30s timed-out MCP write committed remotely (<code>arXiv:2612.02524</code>).</td></tr>
+<tr><td><strong>Measured Local Step Latency (<code>p50</code>/<code>p95</code>)</strong></td><td>DBOS <code>1.74/3.59 ms</code> · Restate <code>1.83/3.77 ms</code> · Pi Durable <code>3.43/5.32 ms</code> (<code>WAL+FULL</code>) · Temporal <code>2.67/6.57 ms</code> (<code>70.7 ms</code> cluster)</td><td>Pi Durable&#x27;s 2-fsync effect sandwich costs ~<code>1.7 ms</code> extra for zero blind retries.</td></tr>
+<tr><td><strong>Compaction Break-Even &amp; Cache Regression</strong></td><td>Naive <code>-42%</code> compaction needs <strong><code>15</code> turns (5m <code>1.25x</code>)</strong> or <strong><code>26</code> turns (1h <code>2.0x</code>)</strong>; <code>C3</code> tail-only saves <strong><code>24.9%–28.7%</code></strong></td><td>Mutating an early <code>40k</code> cached prefix turns <code>0.10x</code> reads into a <code>7.25x–11.6x</code> single-turn bill spike.</td></tr>
+<tr><td><strong>4-Way OTel vs. <code>ccusage</code> &amp; 3-Way Drift</strong></td><td>OTel vs <code>ccusage</code> = <strong><code>0.000011%</code></strong> drift (<code>41</code> spans); 3-way <code>CostTracker</code> under-reported by <strong><code>4.65%</code></strong> (<code>$0.03/run</code>)</td><td>Folding <code>cache_creation</code> into base input silently hides <code>4.65%–22.3%</code> of real token spend.</td></tr>
+<tr><td><strong>Engine Payload / History Cliffs (<code>100k</code> runs/mo)</strong></td><td>Restate <code>2.33x–4x</code> (<code>$48–$96/mo</code> inline vs <code>$24/mo</code> claim-check = <code>-75%</code>); Temporal <code>1,500 KiB</code> vs <code>2.41 KiB</code> (<code>622x</code> smaller); CF Workflows <code>$13.23/mo</code></td><td>Claim-check externalization is mandatory above <code>64 KiB</code> on Restate and <code>~60–120</code> turns on Temporal.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>Durable Execution vs. Operational Ambiguity</strong></td><td>Durable execution persists local workflow step checkpoints; operational ambiguity (<code>arXiv:2612.02524</code>) is uncertainty over whether a <em>remote</em> MCP server committed before a timeout.</td><td>Assuming durable replay makes non-idempotent tools safe produced <strong><code>100.0%</code> duplicate writes</strong> in our PoC without idempotency keys.</td></tr>
+<tr><td><strong>In-Memory vs. Co-Journaled Financial Circuit Breaker</strong></td><td>In-memory breakers (<code>AgentBudget</code>, <code>BudgetGuard</code>, Node <code>@monetisebg/circuit-breaker</code>) store USD totals in process RAM; co-journaled breakers commit spend atomically inside the durable SQLite/Postgres journal.</td><td>Two <code>SIGKILL</code> crashes blew our <code>$0.50</code> cap to <strong><code>$1.0773</code> (<code>+115.5%</code>)</strong> on in-memory breakers vs. <strong><code>$0.48825</code> (<code>0.0%</code>)</strong> co-journaled.</td></tr>
+<tr><td><strong>Mid-Trajectory Summarization vs. Prefix-Safe Tail-Only Pruning</strong></td><td>Summarization rewrites early messages, mutating the leading SHA-256 prefix; tail-only pruning freezes <code>Tools -&gt; System -&gt; Prefix</code> and strips only stale tail tool outputs.</td><td>Naive compaction cost <strong><code>$0.858–$1.031</code></strong> vs. <strong><code>$0.645–$0.735</code></strong> tail-only (<code>+24.9%–28.7%</code> penalty) despite cutting <code>42%</code> of prefix tokens.</td></tr>
+<tr><td><strong>3-Way Token Tracking vs. 4-Way OTel GenAI Accounting</strong></td><td>3-way trackers fold <code>cache_creation</code> into base input (<code>1.0x</code>); 4-way OTel splits <code>input</code>, <code>output</code>, <code>cache_read</code> (<code>0.10x</code>), and <code>cache_creation</code> (<code>1.25x–2.0x</code>).</td><td>Our own 3-way <code>CostTracker</code> silently missed <strong><code>4.65%</code></strong> on <code>C3</code> (and up to <code>22.3%</code> on <code>C2</code> 1h TTL) until 4-way OTel/<code>ccusage</code> reconciliation caught it.</td></tr>
+<tr><td><strong>Workflow Journal Replay vs. Ext4 MicroVM Checkpoint (<code>Fly Sprites</code>)</strong></td><td>Journals replay deterministic step results from SQLite/Postgres/event logs; microVM checkpoints snapshot disk blocks (<code>~300 ms</code>) while discarding live RAM/REPL state on sleep.</td><td>Treating a microVM disk snapshot as an execution checkpoint loses in-memory loop variables and active sockets on idle sleep.</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Triggering the &quot;Crash-Loop Budget Reset&quot; Under Mid-Loop <code>SIGKILL</code> (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Suppose an agent has a <code>$0.50</code> session cap (<code>AgentBudget</code>, <code>BudgetGuard</code>, or Node v22 <code>@monetisebg/circuit-breaker</code> in-memory) and gets <code>SIGKILL</code>-ed twice (Turn 6 &amp; Turn 9) while a durable engine automatically resumes it. How much total USD will the session spend before halting—and how does a co-journaled SQLite WAL ledger behave?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_breaker_bench.py --scenario crash-loop-reset --cap-usd 0.50 --mode replay</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/breaker_benchmark.json" target="_blank" rel="noopener">../outputs/breaker_benchmark.json</a> (<code>crash_loop_reset_drill.arms</code>): verify that <code>B1_AgentBudget_InMem</code>, <code>B2_BudgetGuard_InMem</code>, and real Node <code>v22.23.2</code> subprocess <code>B3_MonetiseBG_Node</code> all suffer <code>2</code> crash resets and burn <strong><code>$1.0773</code> (<code>+115.46%</code> overshoot)</strong>, whereas <code>B4_CoJournaled_Persistent</code> halts cleanly at <strong><code>$0.48825</code> (<code>0.0%</code> overshoot, <code>0</code> resets)</strong>.</li>
+<li>Trace <code>preflight_estimated_cost_usd</code> (<code>L60</code>) and <code>CoJournaledBreakerStore.commit_step_and_spend</code> (<code>L165</code>) inside <a href="../app/run_breaker_bench.py" target="_blank" rel="noopener">../app/run_breaker_bench.py</a>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Notice how <code>B3</code> literally spawns fresh Node v22 OS processes in <code>js_breaker_worker.mjs</code>—what surprised you most about how fast two <code>SIGKILL</code> resets turned a <code>$0.50</code> cap into <code>$1.08</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Operational Ambiguity — 30-Second Post-Commit MCP Timeouts &amp; Idempotency Ledger Audit (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When our mock MCP server commits an external write at Turn 6 and then simulates a 30-second socket drop (<code>arXiv:2612.02524</code>), which of the 4 durable runtimes (<code>Pi Durable</code>, <code>DBOS</code>, <code>Restate</code>, <code>Temporal</code>) produce duplicate external writes without idempotency keys—and why does Pi Durable measure ~<code>1.7 ms</code> higher per-step WAL latency?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_durable_bench.py --fault timeout_30s_ambiguous_commit --runs 10 --mode replay</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/durable_benchmark.json" target="_blank" rel="noopener">../outputs/durable_benchmark.json</a> and compare <code>duplicate_writes_no_idempotency_pct</code> (<code>100.0%</code> on <code>A2_DBOS</code>, <code>A3_Restate</code>, <code>A4_Temporal</code> vs. <strong><code>0.0%</code></strong> on <code>A1_PiDurable</code>) against <code>duplicate_writes_with_idempotency_pct</code> (<code>0.0%</code> across all arms).</li>
+<li>Verify <code>sqlite_durability_verification.wal_full_verified == true</code> (<code>journal_mode=&quot;wal&quot;</code>, <code>synchronous_level=2</code>) and inspect <code>restate_64kib_metering.action_multiplier</code> (<code>2.33x</code>) and <code>temporal_history_scaling.horizon_projection</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Would you rather pay Pi Durable&#x27;s extra <code>~1.7 ms</code> <code>record_intent</code> WAL fsync and halt on ambiguity, or rely on every downstream MCP server enforcing <code>UNIQUE</code> idempotency keys?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Catching a Silent <code>1.25x–2.0x</code> Cache-Write Regression With 4-Way OTel &amp; <code>ccusage</code> Reconciliation (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If naive mid-trajectory compaction cuts Turn 8&#x27;s warm <code>40k</code> cached prefix by <code>-42%</code> (<code>40,000 -&gt; 23,200</code> tokens), will total 12-turn Bedrock/Anthropic dollar spend go DOWN or UP—and how many remaining turns does it take just to break even?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_pruning_and_hooks.py --compare-pruning --reconcile-ccusage --mode replay</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/otel_ccusage_reconciliation.json" target="_blank" rel="noopener">../outputs/otel_ccusage_reconciliation.json</a> and compare <code>C2_NaiveCompaction</code> (<code>$0.85833</code> 5m / <code>$1.03080</code> 1h, prefix SHA-256 mutated twice) vs. <code>C3_PrefixSafeTailPruning</code> (<code>$0.64462</code> 5m / <code>$0.73462</code> 1h, prefix SHA-256 <code>a8dbd818f7393f0e</code> constant for all 12 turns = <strong><code>24.9%–28.7%</code> savings</strong>).</li>
+<li>Check <code>breakeven_analysis</code>: <strong><code>15</code> remaining turns (5m <code>1.25x</code>)</strong> and <strong><code>26</code> remaining turns (1h <code>2.0x</code>)</strong>.</li>
+<li>Check <code>c4_hooks_and_reconciliation</code>: <code>0.0% -&gt; 100.0%</code> pytest recovery on <code>py_01</code>–<code>py_05</code>, <code>5/5</code> <code>PreToolUse</code> exit-code-2 blocks, and <strong><code>0.000011%</code></strong> OTel vs. <code>ccusage</code> USD drift across <code>41</code> spans.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Look at the companion engineering notes Entry 2—even our own 3-way <code>CostTracker</code> under-counted <code>C3</code> by <code>4.65%</code> (<code>$0.03/run</code>). Where else in your stack are 2-way or 3-way token dashboards hiding cache-write regressions?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Verifying Ephemeral AWS &amp; Cloudflare Terraform Offline (<code>~3 min</code>, <code>$0.00</code>, Zero Credentials)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Can you verify that <code>aws_bedrock_inference_profile</code>, <code>aws_s3_bucket</code> (<code>force_destroy = true</code>), <code>cloudflare_r2_bucket</code> (omitting <code>force_destroy</code>), and <code>cloudflare_d1_database</code> pass full provider schema validation without cloud credentials or spending <code>$0.01</code>?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider aws -Action validate-offline
+   powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider cloudflare -Action validate-offline</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Confirm <code>terraform fmt: clean (exit 0)</code> and <code>Success! The configuration is valid.</code> for both <a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> and <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>.</li>
+<li>Verify mandatory ephemeral tags (<code>project = &quot;medium-poc&quot;</code>, <code>article = &quot;durable-agents-financial-circuit-breakers&quot;</code>, <code>ephemeral = &quot;true&quot;</code>), zero NAT Gateways, and <code>1</code>-day S3 claim-check auto-expiration.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>How much idle cloud bill does zero-NAT + scale-to-zero Bedrock AIP / R2 / D1 avoid compared to an always-on NAT Gateway (<code>$32.85/mo</code>) + Fargate task (<code>$32.80/mo</code>)?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Crash-Safe and Wallet-Safe: Benchmarking Pi Durable, DBOS, Restate, and Temporal With Persistent Financial Circuit Breakers</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td><strong>Pi Durable Effect Sandwich &amp; Opt-In Replay Safety</strong></td><td><a href="https://earendil.com/posts/pi-durable/" target="_blank" rel="noopener">Pi Durable (Earendil)</a></td><td><code>intent -&gt; effect -&gt; outcome</code> on SQLite / Durable Objects; non-auto-retried tools</td></tr>
+<tr><td><strong>Operational Ambiguity on Mid-MCP Timeouts</strong></td><td><a href="https://arxiv.org/html/2612.02524v1" target="_blank" rel="noopener">Safe Continuation (arXiv:2612.02524)</a></td><td>Runtime &amp; tool-contract boundaries when remote commits time out</td></tr>
+<tr><td><strong>Cut-Point Replay (<code>23 µs</code>, <code>100%</code> Token Savings)</strong></td><td><a href="https://arxiv.org/abs/2609.20625" target="_blank" rel="noopener">Chronicle (arXiv:2609.20625)</a></td><td>Immutable LLM/tool boundary envelopes for <code>$0.00</code> deterministic replay</td></tr>
+<tr><td><strong>DBOS <code>1–2 ms</code> vs. Restate <code>1–5 ms</code> vs. Temporal <code>50–200 ms</code></strong></td><td><a href="https://kanopylabs.com/blog/restate-vs-temporal-vs-dbos-durable-execution" target="_blank" rel="noopener">Kanopy Labs Benchmark</a></td><td>Invocation &amp; step-checkpoint latency architecture comparison</td></tr>
+<tr><td><strong>Restate <code>64 KiB</code> Payload Action Multiplier</strong></td><td><a href="https://restate.dev/pricing" target="_blank" rel="noopener">Restate Cloud Pricing</a></td><td>Action metering rules (<code>$15–$25/1M</code> overage + extra action per <code>64 KiB</code>)</td></tr>
+<tr><td><strong>Temporal <code>$100/mo</code> Essentials + <code>51,200</code> Event Cap</strong></td><td><a href="https://temporal.io/pricing" target="_blank" rel="noopener">Temporal Cloud Pricing</a> &amp; <a href="https://docs.temporal.io/workflow-execution" target="_blank" rel="noopener">Workflow Execution Docs</a></td><td><code>$100/mo</code> minimum, <code>$50/1M</code> actions, <code>Continue-As-New</code> compaction</td></tr>
+<tr><td><strong>Context Snowballing (<code>1,000x–3,500x</code>, <code>30x</code> Variance)</strong></td><td><a href="https://arxiv.org/abs/2604.22750" target="_blank" rel="noopener">How Do AI Agents Spend Your Money? (arXiv:2604.22750)</a></td><td>12-LLM agentic coding token consumption &amp; self-estimation error</td></tr>
+<tr><td><strong><code>41%–46%</code> Prunable Trajectory Waste</strong></td><td><a href="https://arxiv.org/abs/2611.07238" target="_blank" rel="noopener">How Do AI Agents Waste Your Money? (arXiv:2611.07238)</a></td><td>Online trajectory pruning vs. harness/task waste variance</td></tr>
+<tr><td><strong>Bedrock Silent <code>1.25x–2.0x</code> Cache-Write Regressions</strong></td><td><a href="https://github.com/anthropics/claude-code/issues/22417" target="_blank" rel="noopener">claude-code#22417</a> &amp; <a href="https://github.com/openai/codex/issues/37674" target="_blank" rel="noopener">codex#37674</a></td><td>Missing explicit cache breakpoints turning <code>0.10x</code> reads into writes</td></tr>
+<tr><td><strong>4-Way OTel GenAI Token Conventions</strong></td><td><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/" target="_blank" rel="noopener">OpenTelemetry GenAI Attributes</a></td><td><code>input_tokens</code>, <code>output_tokens</code>, <code>cache_read.input_tokens</code>, <code>cache_creation.input_tokens</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://earendil.com/posts/pi-durable/" target="_blank" rel="noopener">Pi Durable</a></strong> — <em>Earendil (Armin Ronacher &amp; Mario Zechner)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains the library-first <em>effect sandwich</em> alternative to full-function deterministic replay.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does Pi Durable refuse to auto-retry tools unless explicitly flagged replay-safe?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/html/2612.02524v1" target="_blank" rel="noopener">Safe Continuation in LLM Agents (arXiv:2612.02524)</a></strong> — <em>Zihao Wang</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Formalizes <em>operational ambiguity</em>—the exact failure mode our 30-second mid-MCP timeout benchmark tests.</li>
+<li><strong>Active Reading Question</strong>: <em>Why can&#x27;t a smarter frontier model recover safely from an ambiguous timeout without external state-distinction evidence?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2604.22750" target="_blank" rel="noopener">How Do AI Agents Spend Your Money? (arXiv:2604.22750)</a></strong> — <em>Bai et al.</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the empirical <code>1,000x–3,500x</code> input-snowballing baseline that motivates persistent financial circuit breakers.</li>
+<li><strong>Active Reading Question</strong>: <em>Why do LLMs systematically underestimate their own remaining token budget?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/@niklas-palm/prompt-caching-with-bedrock-and-anthropic-models-demystified-72261d269845" target="_blank" rel="noopener">Prompt caching with Bedrock and Anthropic models, demystified</a></strong> — <em>Niklas Palm (<a href="https://medium.com/@niklas-palm" target="_blank" rel="noopener">@niklas-palm</a>)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Demystifies exact-prefix matching (<code>Tools -&gt; System -&gt; Messages</code>) and <code>1.25x–2.0x</code> write vs. <code>0.10x</code> read math.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does editing Turn 2 during compaction invalidate the cache for Turns 3 through 12?</em></li>
+</ul>
+<hr/>
+<h2>Tier 1 — Official Documentation &amp; Reference Repositories</h2>
+<h3>Durable Execution Runtimes &amp; Cloud Pricing</h3>
+<ul>
+<li><strong><a href="https://earendil.com/posts/pi-durable/" target="_blank" rel="noopener">Pi Durable</a></strong> &amp; <strong><a href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">earendil-works/pi GitHub Repository</a></strong> — <em>Earendil</em>: Effect-sandwich durability over SQLite / Durable Objects and the Pi 1.0 TypeScript coding-agent harness.</li>
+<li><strong><a href="https://pydantic.dev/docs/ai/capabilities/durable_execution/dbos/" target="_blank" rel="noopener">Durable Execution with DBOS — Pydantic AI Docs</a></strong> &amp; <strong><a href="https://docs.dbos.dev/explanations/comparing-temporal" target="_blank" rel="noopener">Comparing DBOS to Temporal</a></strong> — <em>Pydantic AI / DBOS</em>: Embedded Postgres/SQLite <code>@DBOS.step()</code> checkpointing (<code>~1–2 ms</code>), <code>$0</code> OSS model, and determinism rules.</li>
+<li><strong><a href="https://docs.restate.dev/ai/patterns/sessions" target="_blank" rel="noopener">Durable AI Agent Sessions with Virtual Objects</a></strong>, <strong><a href="https://pydantic.dev/articles/restate-durable-execution-pydanticai" target="_blank" rel="noopener">Pydantic AI with Restate</a></strong>, &amp; <strong><a href="https://restate.dev/pricing" target="_blank" rel="noopener">Restate Cloud Pricing</a></strong> — <em>Restate / Pydantic AI</em>: Single-writer Virtual Objects, <code>ctx.run</code> journaling, and <code>64 KiB</code> payload action metering.</li>
+<li><strong><a href="https://docs.temporal.io/workflow-execution" target="_blank" rel="noopener">Workflow Execution — Temporal Docs</a></strong> &amp; <strong><a href="https://temporal.io/pricing" target="_blank" rel="noopener">Temporal Cloud Pricing</a></strong> — <em>Temporal Technologies</em>: Event History replay, <code>Continue-As-New</code>, <code>$100/mo</code> Essentials floor, and active GB-hr storage billing.</li>
+<li><strong><a href="https://developers.cloudflare.com/agents/concepts/workflows/" target="_blank" rel="noopener">Cloudflare Agents SDK Workflows</a></strong>, <strong><a href="https://developers.cloudflare.com/workflows/reference/pricing/" target="_blank" rel="noopener">Cloudflare Workflows Pricing</a></strong>, &amp; <strong><a href="https://developers.cloudflare.com/durable-objects/platform/pricing/" target="_blank" rel="noopener">Cloudflare Durable Objects Pricing</a></strong> — <em>Cloudflare</em>: <code>AgentWorkflow</code> + Durable Object SQLite hibernation (<code>$0</code> idle sleep, <code>$0.80/100k</code> extra steps).</li>
+<li><strong><a href="https://fly.io/blog/sprites-mcp/" target="_blank" rel="noopener">Your Agent Speaks MCP. Give It a Computer.</a></strong> &amp; <strong><a href="https://fly.io/sprites/checkpoint-restore/" target="_blank" rel="noopener">Fly Sprites Checkpoint &amp; Restore Docs</a></strong> — <em>Fly.io</em>: <code>~300 ms</code> copy-on-write ext4 microVM snapshots (<code>$0</code> idle compute; RAM wiped on sleep).</li>
+</ul>
+<h3>Financial Circuit Breakers, OTel, Caching, <code>ccusage</code> &amp; Hooks</h3>
+<ul>
+<li><strong><a href="https://github.com/AgentBudget/agentbudget" target="_blank" rel="noopener">AgentBudget (v0.4.0)</a></strong> — <em>AgentBudget</em>: Python/npm/Go <code>max_spend</code> USD caps, nested child budgets, and loop detection.</li>
+<li><strong><a href="https://github.com/major-matters/budget-guard" target="_blank" rel="noopener">BudgetGuard (<code>budget-guard-agents</code> v0.2.0)</a></strong> — <em>Major Labs</em>: Fail-closed <code>check()</code>/<code>record()</code> middleware with <code>max_repeats</code> signature loop detection and velocity caps.</li>
+<li><strong><a href="https://github.com/MonetiseBG/circuit-breaker" target="_blank" rel="noopener">@monetisebg/circuit-breaker</a></strong> — <em>MonetiseBG</em>: Node.js <code>&gt;= 22</code> TypeScript <code>withCircuitBreaker</code> wrapper for multi-framework agent SDKs.</li>
+<li><strong><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions: GenAI Registry Attributes</a></strong> — <em>OpenTelemetry Project</em>: Canonical 4-way token span attributes (<code>input_tokens</code>, <code>output_tokens</code>, <code>cache_read.input_tokens</code>, <code>cache_creation.input_tokens</code>).</li>
+<li><strong><a href="https://code.claude.com/docs/en/monitoring-usage" target="_blank" rel="noopener">Claude Code Monitoring &amp; OpenTelemetry Docs</a></strong> &amp; <strong><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Claude Code Hooks Reference (<code>PreToolUse</code> &amp; <code>PostToolUse</code>)</a></strong> — <em>Anthropic</em>: <code>CLAUDE_CODE_ENABLE_TELEMETRY=1</code> 4-way metrics and exit-code-2 deterministic tool-loop hooks.</li>
+<li><strong><a href="https://www.anthropic.com/research/advanced-tool-use" target="_blank" rel="noopener">Introducing Advanced Tool Use (<code>defer_loading</code>)</a></strong> — <em>Anthropic Research</em>: Prefix-safe dynamic MCP tool discovery via appended <code>tool_reference</code> blocks.</li>
+<li><strong><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/cost-management.html" target="_blank" rel="noopener">AWS Bedrock Cost Management &amp; Prompt Caching</a></strong> &amp; <strong><a href="https://aws.amazon.com/blogs/mt/analyzing-claude-code-usage-with-cloudwatch-and-opentelemetry/" target="_blank" rel="noopener">Analyzing Claude Code Usage with CloudWatch &amp; OTel</a></strong> — <em>AWS</em>: Application Inference Profiles, <code>90%</code> cache-read discounts, and CloudWatch OTLP pipelines.</li>
+<li><strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/vertex-ai-context-caching" target="_blank" rel="noopener">Vertex AI Context Caching Overview</a></strong> — <em>Google Cloud</em>: Implicit (<code>$0</code> storage) vs. explicit (<code>$1.00–$4.50/M</code> token-hr storage) context caching comparison.</li>
+<li><strong><a href="https://github.com/ccusage/ccusage" target="_blank" rel="noopener">ccusage</a></strong>, <strong><a href="https://github.com/ccusage/ccusage/issues/1245" target="_blank" rel="noopener">ccusage#1245</a></strong>, <strong><a href="https://github.com/anthropics/claude-code/issues/22417" target="_blank" rel="noopener">claude-code#22417</a></strong>, &amp; <strong><a href="https://github.com/openai/codex/issues/37674" target="_blank" rel="noopener">codex#37674</a></strong> — <em>Open-Source Community</em>: Local 4-way JSONL auditing, <code>~28</code>-day log retention caveat, and live Bedrock cache-write spike incidents.</li>
+</ul>
+<hr/>
+<h2>Tier 2 — Peer Medium Practitioner Articles (Verified <code>@handle</code> Directory)</h2>
+<ul>
+<li><strong><a href="https://medium.com/@roanmonteiro/agents-that-run-for-weeks-what-durable-execution-solves-and-what-it-leaves-to-your-harness-d7de206f078a" target="_blank" rel="noopener">Agents That Run for Weeks: What Durable Execution Solves, and What It Leaves to Your Harness</a></strong> — <em>Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>)</em>: Separates runtime guarantees from harness responsibilities (idempotency keys, DBOS concurrent-call determinism traps).</li>
+<li><strong><a href="https://medium.com/@vinoth.lingam333/pi-durable-crash-safe-agents-are-finally-a-library-not-a-platform-3a951703def7" target="_blank" rel="noopener">Pi Durable: Crash-Safe Agents Are Finally a Library, Not a Platform</a></strong> — <em>Vinoth Rajalingam (<a href="https://medium.com/@vinoth.lingam333" target="_blank" rel="noopener">@vinoth.lingam333</a>)</em>: Deep dive into Pi Durable&#x27;s library-first SQLite / Durable Objects effect sandwich.</li>
+<li><strong><a href="https://pub.towardsai.net/durable-execution-agents-that-survive-crashes-restarts-and-weekends-4ffbeaef4ec1" target="_blank" rel="noopener">Durable Execution: Agents That Survive Crashes, Restarts, and Weekends</a></strong> &amp; <strong><a href="https://pub.towardsai.net/how-do-you-stop-it-cancellation-semantics-for-long-running-agents-915ca577af74" target="_blank" rel="noopener">How Do You Stop It? Cancellation Semantics for Long-Running Agents</a></strong> — <em>Shrashti Singhal (<a href="https://medium.com/@shrashtisinghal" target="_blank" rel="noopener">@shrashtisinghal</a>)</em>: Multi-day durable checkpoints and clean mid-flight cancellation semantics.</li>
+<li><strong><a href="https://medium.com/@niklas-palm/prompt-caching-with-bedrock-and-anthropic-models-demystified-72261d269845" target="_blank" rel="noopener">Prompt caching with Bedrock and Anthropic models, demystified</a></strong> &amp; <strong><a href="https://medium.com/@niklas-palm/claude-code-for-the-whole-organisation-without-an-ai-gateway-c13a1e83bed3" target="_blank" rel="noopener">Claude Code for the whole organisation, without an AI gateway</a></strong> — <em>Niklas Palm (<a href="https://medium.com/@niklas-palm" target="_blank" rel="noopener">@niklas-palm</a>)</em>: Exact Bedrock/Anthropic prefix ordering and gateway-less IAM deployments.</li>
+<li><strong><a href="https://medium.com/@aadhith/tracking-costs-for-aws-bedrock-models-using-application-inference-profiles-and-cloudwatch-75e195a6bfed" target="_blank" rel="noopener">Tracking Costs for AWS Bedrock Models Using Application Inference Profiles and CloudWatch</a></strong> — <em>Aadhith (<a href="https://medium.com/@aadhith" target="_blank" rel="noopener">@aadhith</a>)</em>: Practical AWS CLI/Python guide for tenant-level Bedrock AIP tagging.</li>
+<li><strong><a href="https://medium.com/@gunnymarc/cutting-the-cost-of-llm-and-ai-agents-trajectory-reduction-as-an-inference-time-efficiency-lever-f9ab4eb20cc2" target="_blank" rel="noopener">Cutting the Cost of LLM and AI Agents: Trajectory Reduction as an Inference-Time Efficiency Lever</a></strong> — <em>Marc Buraczynski (<a href="https://medium.com/@gunnymarc" target="_blank" rel="noopener">@gunnymarc</a>)</em>: Connects trajectory pruning directly to cost-aware FinOps observability.</li>
+<li><strong><a href="https://medium.com/@mohamedmsatfi1/i-spent-0-20-reproducing-the-multi-agent-loop-that-cost-someone-47k-7f57c51f3c06" target="_blank" rel="noopener">I Spent $0.20 Reproducing the Multi-Agent Loop That Cost Someone $47K</a></strong> — <em>Msatfi89 (<a href="https://medium.com/@mohamedmsatfi1" target="_blank" rel="noopener">@mohamedmsatfi1</a>)</em>: Concrete <code>$0.20</code> reproduction of an unguarded multi-agent infinite loop.</li>
+<li><strong><a href="https://medium.com/@pekastel/why-ccusage-is-essential-for-your-ai-development-workflow-6c5c6be68f5b" target="_blank" rel="noopener">Why ccusage Is Essential for Your AI Development Workflow</a></strong> — <em>Pablo Castillo (<a href="https://medium.com/@pekastel" target="_blank" rel="noopener">@pekastel</a>)</em>: Auditing local coding-agent JSONL logs with <code>ccusage</code>.</li>
+<li><strong><a href="https://medium.com/@serifcolakel/durable-execution-for-ai-agents-state-checkpointing-retries-and-human-in-the-loop-bb87a8da3a5b" target="_blank" rel="noopener">Durable Execution for AI Agents: State, Checkpointing, Retries and Human-in-the-Loop</a></strong> — <em>Serif Colakel (<a href="https://medium.com/@serifcolakel" target="_blank" rel="noopener">@serifcolakel</a>)</em>: Practical survey of durable checkpoints and human-in-the-loop pauses.</li>
+<li><strong><a href="https://medium.com/@diego-pacheco/durable-state-execution-74df4f0471fd" target="_blank" rel="noopener">Durable State Execution</a></strong> — <em>Diego Pacheco (<a href="https://medium.com/@diego-pacheco" target="_blank" rel="noopener">@diego-pacheco</a>)</em>: Contrasting durable state vs. durable execution, <code>Continue-As-New</code>, and claim-checks.</li>
+<li><em>Additional Verified Practitioner Articles</em>: <a href="https://medium.com/beyond-localhost/agent-workflows-are-rediscovering-durable-execution-be110661ed8c" target="_blank" rel="noopener">Agent Workflows Are Rediscovering Durable Execution</a> (<em>Koshy, Beyond Localhost</em>), <a href="https://medium.com/data-science-collective/langgraph-vs-temporal-for-ai-agents-durable-execution-architecture-beyond-for-loops-a1f640d35f02" target="_blank" rel="noopener">LangGraph vs Temporal for AI Agents</a> (<em>Anubhav, Data Science Collective</em>), <a href="https://levelup.gitconnected.com/llm-cost-observability-making-token-spend-observable-with-opentelemetry-and-a-gateway-5ccc8d5f0f8e" target="_blank" rel="noopener">LLM Cost Observability with OpenTelemetry and a Gateway</a> (<em>Jaroslaw Wasowski, Level Up Coding</em>), <a href="https://kanopylabs.com/blog/restate-vs-temporal-vs-dbos-durable-execution" target="_blank" rel="noopener">Restate vs. Temporal vs. DBOS Latency Comparison</a> (<em>Kanopy Labs</em>), and <a href="https://newrelic.com/blog/observability/how-we-cut-claude-code-costs-by-71-with-opentelemetry-and-newrelic" target="_blank" rel="noopener">How we cut Claude Code costs by 71% with OpenTelemetry and New Relic</a> (<em>New Relic</em>).</li>
+</ul>
+<hr/>
+<h2>Tier 3 — YouTube Technical Talks &amp; Video Walkthroughs (oEmbed-Verified)</h2>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=ti3vVYwzW4A" target="_blank" rel="noopener">Pi Durable &amp; the Effect Sandwich Discussion with Armin Ronacher and Mario Zechner</a></strong> — <em>Armin Ronacher &amp; Mario Zechner</em>: Why Pi Durable favors explicit effect-sandwich journaling over full-function deterministic replay for stochastic LLM loops.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=89WOM-kV7Ws" target="_blank" rel="noopener">AI and the Mechanics of Durable Execution</a></strong> — <em>Temporal</em>: How Temporal&#x27;s deterministic workflow replay isolates LLM calls and tool side effects inside Activities.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=Baj_YW58Wm0" target="_blank" rel="noopener">DBOS: Building Fault Tolerant AI Agents with Durable Workflows</a></strong> — <em>Redpanda Data (DBOS)</em>: Embedding fault-tolerant AI agent workflows directly on PostgreSQL without a separate orchestration cluster.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=BawfutguT5E" target="_blank" rel="noopener">Durable AI Agents with Restate (Community Walkthrough)</a></strong> — <em>Restate</em>: Implementing durable agent sessions with Restate Virtual Objects, <code>ctx.run</code>, and awakeables.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=ws_9sJvbIag" target="_blank" rel="noopener">End-to-End GenAI Observability: Infrastructure, Agents, and Applications</a></strong> — <em>AWS (Joe Alioto)</em>: Instrumenting LLM agent traces and token telemetry via OTLP and Amazon CloudWatch.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=UbLrtkvBBTk" target="_blank" rel="noopener">AWS Tutorial — Amazon Bedrock Prompt Caching</a></strong> — <em>Namrata H. Shah</em>: Visual walkthrough of Bedrock prompt-cache checkpoints, exact-prefix matching, and <code>90%</code> read discounts.</li>
+</ul>
+<hr/>
+<h2>Tier 4 — Foundational Academic Papers (arXiv Benchmarks)</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/html/2612.02524v1" target="_blank" rel="noopener">Safe Continuation in LLM Agents: Runtime and Tool-Contract Boundaries (arXiv:2612.02524)</a></strong> — <em>Zihao Wang (2026)</em>: Proves model policy cannot resolve operational ambiguity after erased tool outcomes.</li>
+<li><strong><a href="https://arxiv.org/abs/2609.20625" target="_blank" rel="noopener">Chronicle: Cut-Point Replay for Regression Testing of LLM Agents (arXiv:2609.20625)</a></strong> — <em>Chawla &amp; Koul, Microsoft (2026)</em>: <code>23 µs</code> boundary recording enabling <code>100%</code> token-free deterministic replay.</li>
+<li><strong><a href="https://arxiv.org/abs/2608.14380" target="_blank" rel="noopener">AgentRewind: Recoverable Execution for Long-Horizon LLM Agents (arXiv:2608.14380)</a></strong> — <em>Zhuang et al. (2026)</em>: Context + workspace filesystem snapshots boosting MettleBench success by <code>+25.6</code> points.</li>
+<li><strong><a href="https://arxiv.org/html/2611.06727v1" target="_blank" rel="noopener">Airlock: Bounding the Multi-Agent Blast Radius (arXiv:2611.06727)</a></strong> — <em>Zhan et al. (2026)</em>: Tree-structured runtime boundaries + provenance DAG retaining <code>+68 pp</code> to <code>+96 pp</code> healthy work.</li>
+<li><strong><a href="https://arxiv.org/abs/2608.14680" target="_blank" rel="noopener">AgentChaosBench: Detecting and Localizing Runtime Faults from Telemetry (arXiv:2608.14680)</a></strong> — <em>Zhang et al. (2026)</em>: Frontier models reach only <code>24.8%</code> top-1 fault localization accuracy across 275 MCP/A2A traces.</li>
+<li><strong><a href="https://arxiv.org/abs/2604.22750" target="_blank" rel="noopener">How Do AI Agents Spend Your Money? (arXiv:2604.22750)</a></strong> — <em>Bai et al. (2026)</em>: <code>1,000x–3,500x</code> chat cost ratio and <code>30x</code> run-to-run variance across 12 frontier LLMs.</li>
+<li><strong><a href="https://arxiv.org/abs/2611.07238" target="_blank" rel="noopener">How Do AI Agents Waste Your Money? (arXiv:2611.07238)</a></strong> — <em>Zeng et al. (2026)</em>: <code>41%–46%</code> online prunable reasoning/trajectory waste.</li>
+<li><strong><a href="https://arxiv.org/abs/2509.23586" target="_blank" rel="noopener">Reducing Cost of LLM Agents with Trajectory Reduction (AgentDiet, arXiv:2509.23586)</a></strong> — <em>Xiao et al., FSE 2026</em>: Stripping redundant/expired tool observations cuts input tokens <code>40%–60%</code>.</li>
+<li><strong><a href="https://arxiv.org/abs/2607.22711" target="_blank" rel="noopener">CORVUS: Context Optimization via Underlying Synchronization (arXiv:2607.22711)</a></strong> — <em>Zheng et al. (2026)</em>: Live file registry preventing stale multi-copy file-read bloat.</li>
+<li><strong><a href="https://arxiv.org/abs/2611.37527" target="_blank" rel="noopener">SnowballCost: Impact of Ultra-Long Responses on LLM Inference Services (arXiv:2611.37527)</a></strong> — <em>Feng et al. (2026)</em>: Super-linear KV-cache memory and prefill latency amplification.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "durable-agents-financial-circuit-breakers", "title": "In-Memory Agent Circuit Breakers Reset on Crash—Burning +115.5% Over Cap", "public_reader": true, "flashcards": [{"term": "Effect Sandwich (`Pi Durable`)", "category": "Durable Execution Runtimes & Fault-Tolerance Primitives", "intuition": "A three-step local crash wrapper—write down what you are about to do, do it, then write down what happened—using a single embedded SQLite file or Cloudflare Durable Object instead of a separate cluster.", "definition": "Pi Durable's library-first persistence pattern (`record intent -> execute effect -> persist outcome`) over WAL-tuned SQLite (`PRAGMA synchronous=FULL`) or Durable Objects, paired with explicit opt-in `replay_safe` annotations so non-idempotent tools halt rather than silently re-executing after a crash.", "relevance": "Serves as `Arm A1` (`p50=3.427 ms`, `p95=5.324 ms`), achieving **`0.0%` duplicate writes even without idempotency keys** (`100.0%` clean ambiguity halt) and `$0.00` orchestration fees at every scale.", "contrast": "Full-function deterministic event-history replay (Temporal), which re-executes the entire workflow function from line 1 on recovery.", "reach": "", "series_cluster": ""}, {"term": "DBOS Durable Workflows (`@DBOS.workflow` / `@DBOS.step`)", "category": "Durable Execution Runtimes & Fault-Tolerance Primitives", "intuition": "Durable execution embedded directly inside your Python or TypeScript process, using your existing PostgreSQL database as the checkpoint journal (`~1–2 ms` per write).", "definition": "Database-oriented lightweight workflow runtime (`$0` OSS, `$99/mo` Conductor Pro) that records `@DBOS.step()` inputs and outputs in Postgres system tables (or single-process SQLite locally) and replays completed steps automatically after worker crashes.", "relevance": "Serves as `Arm A2`, recording the fastest local step overhead (`p50=1.741 ms`, `p95=3.585 ms`), saving `23.68%` LLM tokens on crashes, and reproducing the concurrent-call determinism violation trap.", "contrast": "Plain Postgres row locking—DBOS wraps step orchestration, recovery queues, and deterministic replay semantics on top of Postgres.", "reach": "", "series_cluster": ""}, {"term": "Restate Virtual Objects", "category": "Durable Execution Runtimes & Fault-Tolerance Primitives", "intuition": "Crash-proof, single-threaded stateful session actors backed by a fast single-binary distributed log—so concurrent messages for the same agent session never race.", "definition": "Keyed durable entities in Restate (`ctx.get()`/`ctx.set()` embedded K/V state + journaled `ctx.run()` side effects) enforcing single-writer concurrency isolation per session key at `1–5 ms` invocation latency, metered on Restate Cloud by actions (plus an extra billed action per started `64 KiB` payload chunk).", "relevance": "Serves as `Arm A3` (`p50=1.826 ms`, `p95=3.769 ms`), proving a **`2.33x`** action multiplier on our 12-turn inline trajectory (`4.0x` at `256 KiB` = `$96/mo` at 100k runs, dropping `-75%` to `$24/mo` with claim-checks).", "contrast": "Stateless Restate Services (which allow parallel unserialized calls and have no embedded per-key K/V state).", "reach": "", "series_cluster": ""}, {"term": "Temporal Event History & `Continue-As-New`", "category": "Durable Execution Runtimes & Fault-Tolerance Primitives", "intuition": "An append-only flight recorder for every LLM call and tool Activity; if a worker dies, a new worker fast-forwards through the recorded log to rebuild memory—until the log grows too large and must roll over.", "definition": "Event-sourced workflow execution where deterministic Workflow code invokes non-deterministic Activities; unbounded multi-turn transcripts create quadratic `O(N^2)` history growth hitting Temporal's `2 MB` payload limit or `51,200`-event / `50 MB` hard termination ceiling unless mitigated via blob claim-checks and `Continue-As-New`.", "relevance": "Serves as `Arm A4` (`p95=6.568 ms` local / `70.67 ms` modeled cluster), growing to `1,500.36 KiB` in 12 inline turns (`174.66 MB` by 120 turns, breaching both `2 MB` and `50 MB` limits) versus `2.41 KiB` claim-checked (`622x` smaller).", "contrast": "Simple job queues (Celery/BullMQ), which retry individual tasks without preserving multi-step control flow and local workflow state.", "reach": "", "series_cluster": ""}, {"term": "Operational Ambiguity (`arXiv:2612.02524`)", "category": "Durable Execution Runtimes & Fault-Tolerance Primitives", "intuition": "The Schrödinger's cat of remote tool calls—your MCP request timed out after 30 seconds, and you have no way to know whether the remote server committed the write before the socket dropped.", "definition": "Formalized in *Safe Continuation in LLM Agents* (`arXiv:2612.02524`), the runtime boundary failure where a crash or timeout erases outcome visibility across a tool contract; model policy alone cannot reconstruct erased state, requiring deterministic idempotency keys, state-distinction evidence, or explicit postcondition verification.", "relevance": "Injected via `timeout_30s_ambiguous_commit` in `mock_mcp_server.py`, proving `100.0%` duplicate writes on auto-retrying engines without idempotency keys versus `0.0%` with deterministic SHA-256 keys or Pi Durable's `replay_safe=False` halt.", "contrast": "Transient pre-connect network errors (`sigkill_turn6_pre_commit`, where remote commit is `False` and retries are safe).", "reach": "", "series_cluster": ""}, {"term": "Cut-Point Replay (`Chronicle`, `arXiv:2609.20625`)", "category": "Durable Execution Runtimes & Fault-Tolerance Primitives", "intuition": "Recording exact LLM/tool request-response envelopes once so you can deterministically replay and fault-inject an entire 12-turn agent locally for `$0.00`.", "definition": "Boundary-level capture of immutable LLM and tool envelopes (`~23 µs` recording overhead, `0.008%` of a `300 ms` LLM call) enabling `100%` token-free deterministic replay from any intermediate cut-point during regression and chaos testing.", "relevance": "Powers `poc/data/trajectories_12turn.jsonl`, executing `2,000` Track A fault-injected runs plus Track B & C in `56.2 s` for **`$0.00`** API spend.", "contrast": "Live stochastic re-execution, where temperature variance confounds runtime and breaker benchmarks.", "reach": "", "series_cluster": ""}, {"term": "Persistent (Co-Journaled) Financial Circuit Breaker", "category": "Financial Circuit Breakers, Prompt Caching & FinOps Governance", "intuition": "An un-resettable tripwire that stores your agent's running dollar spend and repeated-call signatures inside the same crash-proof database as the durable workflow itself.", "definition": "Runtime economic governance middleware—contrasting in-process SDKs (`AgentBudget`, `BudgetGuard`, Node v22 `@monetisebg/circuit-breaker`) against an atomic durable ledger persisted alongside workflow checkpoints (`CoJournaledBreakerStore`), augmented with pre-flight input estimation to cap post-call reconciliation overshoot.", "relevance": "`Arm B4` held double-`SIGKILL` spend to **`$0.48825`** (`0.0%` overshoot, `0.0%` bypass, `1.000` loop precision/recall) while in-memory `B1/B2/B3` blew past `$0.50` to **`$1.0773` (`+115.46%`)**.", "contrast": "Cloud billing alarms (AWS Budgets / GCP Budgets), which lag minutes to hours and notify rather than synchronously halting in-flight tool loops.", "reach": "", "series_cluster": ""}, {"term": "Context Snowballing (`arXiv:2604.22750` / `arXiv:2611.37527`)", "category": "Financial Circuit Breakers, Prompt Caching & FinOps Governance", "intuition": "Because LLMs are stateless, Turn 12 re-reads Turns 1 through 11—so every noisy bash log or stale file read compounds quadratically across the rest of the session.", "definition": "Super-linear growth in cumulative input tokens and KV-cache prefill pressure over long-horizon agent trajectories (`1,000x–3,500x` chat spend, `up to 30x` run-to-run variance), exacerbated by repeated file reads (`CORVUS`, `arXiv:2607.22711`) and unpruned tool outputs (`AgentDiet`, `arXiv:2509.23586`).", "relevance": "Drives our 4 pathological loop fixtures (`poc/data/pathological_loops.jsonl`), where unguarded `noisy_40kb_bash_bloat` hits `$1.7703` (`+254.1%` over `$0.50` cap) in 8 turns.", "contrast": "Output token verbosity—in our 12-turn coding trajectory, input tokens (`569,072`) dwarf output tokens (`6,360`) by `89x`.", "reach": "", "series_cluster": ""}, {"term": "Prefix-Safe Tail-Only Observation Pruning & `defer_loading`", "category": "Financial Circuit Breakers, Prompt Caching & FinOps Governance", "intuition": "Never edit the front of your conversation history (or reshuffle tool schemas) where the provider's prompt cache lives; trim only noisy tool outputs at the tail and load extra MCP tools via appended references.", "definition": "Context-reduction policy that preserves the byte-identical KV prefix order (`Tools -> System -> Cached Prefix`)—using Anthropic's `defer_loading` / `tool_reference` blocks for large MCP catalogs—while pruning only expired or bloated tail observations so `0.10x` prompt-cache hits survive compaction.", "relevance": "`Arm C3` preserved SHA-256 prefix `a8dbd818f7393f0e` (`100.0%` post-warmup hit rate) and cut net 12-turn spend **`24.90%` (5m TTL)** and **`28.73%` (1h TTL)** below `Arm C2` naive compaction.", "contrast": "Sliding-window truncation from Turn 1 or full LLM conversation summarization, which need `15`–`26` remaining turns just to recoup one cache-write spike.", "reach": "", "series_cluster": ""}, {"term": "4-Way OpenTelemetry GenAI Token Accounting", "category": "Financial Circuit Breakers, Prompt Caching & FinOps Governance", "intuition": "Counting only \"input + output tokens\" (or even 3-way cached totals) hides cache-write blowups; you must track all four buckets per span—uncached input, output, cached read, and cache creation.", "definition": "Instrumentation conforming to OpenTelemetry GenAI Semantic Conventions emitting `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens`, and `gen_ai.usage.cache_creation.input_tokens` to detect cache-write regressions in real time.", "relevance": "Reconciled across `41` spans against `ccusage` JSONL with **`0.000011%`** USD drift, exposing a **`4.65%`** under-count in standard 3-way cost trackers.", "contrast": "Legacy 2-way/3-way counters that bill `1.25x–2.0x` cache writes at `1.0x` base input pricing.", "reach": "", "series_cluster": ""}, {"term": "AWS Bedrock Application Inference Profiles & Prompt Caching (vs. Vertex AI & Cloudflare)", "category": "Financial Circuit Breakers, Prompt Caching & FinOps Governance", "intuition": "Dedicated tagged Bedrock ARNs let you split opaque foundation-model bills by team/article, while prompt caching cuts repeated prefix reads by `90%` with `$0` hourly storage—unlike Vertex AI explicit cache storage fees.", "definition": "`aws_bedrock_inference_profile` resources carrying cost-allocation tags (`project = \"medium-poc\"`, `ephemeral = \"true\"`) paired with Bedrock's 5-min/1-hr TTL prompt caching (`0.10x` read, `$0` storage) contrasted against GCP Vertex AI explicit caching (`$960–$4,320/mo` for 100 warm `40k` contexts) and Cloudflare Workflows (`$13.23/mo` at `100k` runs).", "relevance": "Anchors our offline-validated AWS (`v5.100.0`) & Cloudflare (`v4.52.11`) Terraform stacks and `cost_report.json`.", "contrast": "Real-time spend enforcement—Bedrock AIPs attribute spend in Cost Explorer/CUR hours later and never halt a runaway agent mid-loop.", "reach": "", "series_cluster": ""}, {"term": "`ccusage` Local JSONL Reconciliation & `PreToolUse`/`PostToolUse` Hooks", "category": "Financial Circuit Breakers, Prompt Caching & FinOps Governance", "intuition": "Local CLI transcripts (`ccusage`) act as your independent ground-truth receipt book against OTel telemetry, while deterministic `PreToolUse` (exit code `2` block) and `PostToolUse` hooks enforce hard guardrails and pytest feedback inside live coding loops.", "definition": "Combining `ccusage` JSONL parsing (mindful of `~28`-day rotation tracked in `ccusage#1245`) with Claude Code's deterministic lifecycle hooks (`PreToolUse` exit `2` block; `PostToolUse` out-of-band pytest verification) to validate multi-turn agent loops (`TODO-006`).", "relevance": "`Arm C4` verified **`5/5` exit-code-2 test-edit blocks**, lifted `py_01`–`py_05` pass rate from **`0.0% -> 100.0%`**, and reconciled OTel vs `ccusage` to **`0.000011%`** USD drift.", "contrast": "Post-hoc LLM-as-a-Judge log inspection (`24.8%` top-1 fault localization on `AgentChaosBench`, `arXiv:2608.14680`).", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Why not just put Redis in front of AgentBudget or BudgetGuard instead of co-journaling inside DBOS/Restate/Pi Durable?", "answer_html": "Adding Redis fixes multi-worker memory loss, but introduces a <strong>dual-write split-brain</strong> between your workflow journal and Redis (a crash between Redis <code>INCRBYFLOAT</code> and the durable step commit either double-charges or drops spend), plus another stateful service to operate. Our <code>CoJournaledBreakerStore</code> (<code>poc/app/run_breaker_bench.py</code>) commits durable step + spend ledger atomically inside one SQLite <code>WAL + FULL</code> transaction at <code>$0</code> extra infra, achieving <code>0.0%</code> bypass and <code>$0.00</code> overshoot across double-<code>SIGKILL</code> crashes."}, {"question": "Isn't benchmarking with recorded `$0.00` LLM envelopes artificial compared to live API runs?", "answer_html": "Following <code>Chronicle</code> cut-point replay (<code>arXiv:2609.20625</code>), deterministic envelopes let us execute <code>2,000</code> Track A fault-injected runs, real Node <code>v22.23.2</code> subprocess crashes (<code>B3</code>), and real <code>pytest</code> hooks (<code>py_01</code>–<code>py_05</code>) in <code>56.2s</code> at <code>$0.00</code> with zero sampling noise—while keeping an explicit <code>--mode live-smoke</code> path (<code>run_live_smoke_preflight()</code>, free <code>models.list()</code>, <code>&lt;$0.50</code> cap) for live Anthropic prompt-cache verification."}, {"question": "Where do checkpointed microVMs like Fly Sprites (`~300 ms` ext4 snapshots) fit against Pi Durable, DBOS, Restate, and Temporal?", "answer_html": "They solve orthogonal layers: workflow journals protect <strong>control flow, LLM envelopes, and co-journaled financial ledgers</strong>, while ext4 microVM snapshots (<code>Fly Sprites</code>, <code>AgentRewind</code> <code>arXiv:2608.14380</code>) snapshot <strong>workspace filesystems</strong> without preserving live RAM/REPL state across idle sleep. Long-horizon coding agents compose both."}, {"question": "Why did Pi Durable (`p95=5.324 ms`) measure slower per step than DBOS (`p95=3.585 ms`) in your local SQLite benchmark?", "answer_html": "Because Pi Durable&#x27;s explicit effect sandwich performs <strong>two</strong> durable <code>WAL + synchronous=FULL</code> fsyncs per turn (<code>record_intent</code> <em>before</em> invoking the MCP tool and <code>record_outcome</code> <em>after</em>), whereas DBOS writes one post-step checkpoint. That extra <code>~1.7 ms</code> is what enabled Pi Durable to achieve <strong><code>0.0%</code> duplicate writes even without idempotency keys</strong> under 30-second ambiguous timeouts (<code>100.0%</code> duplicates on auto-retrying engines without idempotency keys)."}], "readings": [{"title": "Pi Durable", "url": "https://earendil.com/posts/pi-durable/", "meta": "Earendil (Armin Ronacher & Mario Zechner)* (`~10 min`)"}, {"title": "Safe Continuation in LLM Agents (arXiv:2612.02524)", "url": "https://arxiv.org/html/2612.02524v1", "meta": "Zihao Wang* (`~12 min`)"}, {"title": "How Do AI Agents Spend Your Money? (arXiv:2604.22750)", "url": "https://arxiv.org/abs/2604.22750", "meta": "Bai et al.* (`~12 min`)"}, {"title": "Prompt caching with Bedrock and Anthropic models, demystified", "url": "https://medium.com/@niklas-palm/prompt-caching-with-bedrock-and-anthropic-models-demystified-72261d269845", "meta": "Niklas Palm ([@niklas-palm](https://medium.com/@niklas-palm))* (`~10 min`)"}, {"title": "Pi Durable", "url": "https://earendil.com/posts/pi-durable/", "meta": "& **[earendil-works/pi GitHub Repository](https://github.com/earendil-works/pi)** — *Earendil*: Effect-sandwich durability over SQLite / Durable Objects and the Pi 1.0 TypeScript coding-agent harness."}, {"title": "Durable Execution with DBOS — Pydantic AI Docs", "url": "https://pydantic.dev/docs/ai/capabilities/durable_execution/dbos/", "meta": "& **[Comparing DBOS to Temporal](https://docs.dbos.dev/explanations/comparing-temporal)** — *Pydantic AI / DBOS*: Embedded Postgres/SQLite `@DBOS.step()` checkpointing (`~1–2 ms`), `$0` OSS model, and determinism rules."}, {"title": "Durable AI Agent Sessions with Virtual Objects", "url": "https://docs.restate.dev/ai/patterns/sessions", "meta": ", **[Pydantic AI with Restate](https://pydantic.dev/articles/restate-durable-execution-pydanticai)**, & **[Restate Cloud Pricing](https://restate.dev/pricing)** — *Restate / Pydantic AI*: Single-writer Virtual Objects, `ctx.run` journaling, and `64 KiB` payload action metering."}, {"title": "Workflow Execution — Temporal Docs", "url": "https://docs.temporal.io/workflow-execution", "meta": "& **[Temporal Cloud Pricing](https://temporal.io/pricing)** — *Temporal Technologies*: Event History replay, `Continue-As-New`, `$100/mo` Essentials floor, and active GB-hr storage billing."}, {"title": "Cloudflare Agents SDK Workflows", "url": "https://developers.cloudflare.com/agents/concepts/workflows/", "meta": ", **[Cloudflare Workflows Pricing](https://developers.cloudflare.com/workflows/reference/pricing/)**, & **[Cloudflare Durable Objects Pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)** — *Cloudflare*: `AgentWorkflow` + Durable Object SQLite hibernation (`$0` idle sleep, `$0.80/100k` extra steps)."}, {"title": "Your Agent Speaks MCP. Give It a Computer.", "url": "https://fly.io/blog/sprites-mcp/", "meta": "& **[Fly Sprites Checkpoint & Restore Docs](https://fly.io/sprites/checkpoint-restore/)** — *Fly.io*: `~300 ms` copy-on-write ext4 microVM snapshots (`$0` idle compute; RAM wiped on sleep)."}, {"title": "AgentBudget (v0.4.0)", "url": "https://github.com/AgentBudget/agentbudget", "meta": "AgentBudget*: Python/npm/Go `max_spend` USD caps, nested child budgets, and loop detection."}, {"title": "BudgetGuard (`budget-guard-agents` v0.2.0)", "url": "https://github.com/major-matters/budget-guard", "meta": "Major Labs*: Fail-closed `check()`/`record()` middleware with `max_repeats` signature loop detection and velocity caps."}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "Orchestrator Monthly Cost & 64 KiB Payload Crossover Explorer", "description": "Wired directly to poc/app/model_unit_economics.py & poc/outputs/cost_report.json. Drag monthly agent runs, turns per run, and average per-turn payload (KiB) to inspect Restate's 64 KiB action multiplier and Temporal's O(N^2) history fees against Cloudflare Workflows and DBOS.", "sliders": [{"id": "runs_k", "label": "Monthly Agent Runs (thousands)", "min": 1, "max": 1000, "step": 1, "default": 100, "unit": "k runs/mo"}, {"id": "turns", "label": "Turns per Agent Run", "min": 4, "max": 40, "step": 1, "default": 12, "unit": " turns"}, {"id": "payload_kib", "label": "Average Step Payload Size", "min": 16, "max": 512, "step": 16, "default": 128, "unit": " KiB"}], "series": [{"label": "Pi Durable SQLite / DBOS OSS (Existing Host)", "color": "#10b981", "format": "usd", "expr": "0.0"}, {"label": "Cloudflare Workflows + DO SQLite", "color": "#38bdf8", "format": "usd", "expr": "5.0 + (runs_k * 1000 / 1000000) * 0.30 + (Math.max(0, runs_k * 1000 * turns - 500000) / 100000) * 0.80 + (runs_k * 1000 * turns / 1000000) * 0.15 + ((runs_k * 1000 * payload_kib) / (1024 * 1024)) * 0.20"}, {"label": "Restate Cloud (Claim-Checked <64 KiB = 1x)", "color": "#22d3ee", "format": "usd", "expr": "(runs_k * 1000 * turns / 1000000) * 20.0"}, {"label": "Restate Cloud (Inline Payload x 64 KiB Rule)", "color": "#f59e0b", "format": "usd", "expr": "(runs_k * 1000 * turns * Math.max(1, Math.ceil(payload_kib / 64.0)) / 1000000) * 20.0"}, {"label": "DBOS Conductor Pro ($99/mo + $50/1M)", "color": "#a78bfa", "format": "usd", "expr": "99.0 + (Math.max(0, runs_k * 1000 * turns - 1000000) / 1000000) * 50.0"}, {"label": "Temporal Cloud Essentials (Claim-Checked)", "color": "#f472b6", "format": "usd", "expr": "100.0 + (Math.max(0, runs_k * 1000 * (turns * 3 + 2) - 1000000) / 1000000) * 50.0 + ((runs_k * 1000 * turns * 0.5) / (1024 * 1024)) * 24.0 * 0.042"}, {"label": "Temporal Cloud Essentials (Inline History)", "color": "#ef4444", "format": "usd", "expr": "100.0 + (Math.max(0, runs_k * 1000 * (turns * 3 + 2) - 1000000) / 1000000) * 50.0 + ((runs_k * 1000 * turns * payload_kib * 1.25) / (1024 * 1024)) * 24.0 * 0.042"}], "insight_expr": "'At ' + payload_kib + ' KiB/turn, Restate applies a <strong>' + Math.max(1, Math.ceil(payload_kib / 64.0)) + 'x</strong> action multiplier — S3/R2 claim-checking reclaims <strong>' + ((1 - 1 / Math.max(1, Math.ceil(payload_kib / 64.0))) * 100).toFixed(1) + '%</strong> of Restate orchestration spend!'"}, {"title": "Prompt-Cache Compaction Paradox & Break-Even Turn Simulator", "description": "Wired to poc/app/run_pruning_and_hooks.py (compute_compaction_breakeven_turns). Compare keeping a warm 0.10x cached prefix intact vs. naive mid-trajectory compaction that triggers a 1.25x (5-min TTL) or 2.0x (1-hr TTL) cache-write surcharge.", "sliders": [{"id": "prefix_k", "label": "Warm Cached Prefix Size (k tokens)", "min": 10, "max": 120, "step": 5, "default": 40, "unit": "k tok"}, {"id": "cut_pct", "label": "Naive Compaction Prefix Cut", "min": 10, "max": 70, "step": 2, "default": 42, "unit": "%"}, {"id": "rem_turns", "label": "Remaining Turns After Compaction", "min": 1, "max": 40, "step": 1, "default": 5, "unit": " turns"}], "series": [{"label": "Keep Warm Prefix Intact (0.10x Reads Only)", "color": "#10b981", "format": "usd", "expr": "(prefix_k * 1000 * 0.10 * (rem_turns + 1) / 1000000) * 3.0"}, {"label": "Naive Compaction — 5-Min TTL (1.25x Rewrite)", "color": "#f59e0b", "format": "usd", "expr": "(((prefix_k * 1000 * (1 - cut_pct / 100)) * (1.25 + 0.10 * rem_turns)) / 1000000) * 3.0"}, {"label": "Naive Compaction — 1-Hr TTL (2.00x Rewrite)", "color": "#ef4444", "format": "usd", "expr": "(((prefix_k * 1000 * (1 - cut_pct / 100)) * (2.00 + 0.10 * rem_turns)) / 1000000) * 3.0"}], "insight_expr": "'Cutting ' + cut_pct + '% of a ' + prefix_k + 'k warm prefix needs <strong>' + Math.ceil(((1 - cut_pct/100)*1.25 - 0.10) / ((cut_pct/100)*0.10)) + ' remaining turns</strong> (5m TTL 1.25x) or <strong>' + Math.ceil(((1 - cut_pct/100)*2.00 - 0.10) / ((cut_pct/100)*0.10)) + ' remaining turns</strong> (1h TTL 2.0x) just to break even!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

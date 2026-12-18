@@ -1,0 +1,8 @@
+# Copy to `terraform.tfvars` ONLY if you choose to run the optional <$0.25 1-hour live AWS EKS smoke test.
+# Never commit `terraform.tfvars` or AWS credentials.
+article_slug                    = "cilium-tetragon-ebpf-kernel-agent-sandbox"
+aws_region                      = "us-east-2"
+kubernetes_version              = "1.31"
+al2023_instance_type            = "t3.medium"
+enable_fargate_contrast_profile = true
+vpc_cidr                        = "10.42.0.0/16"

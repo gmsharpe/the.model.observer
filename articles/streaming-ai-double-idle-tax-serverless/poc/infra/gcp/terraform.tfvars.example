@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) before optional live apply. Never commit secrets.
+project_id            = "your-gcp-project-id"
+region                = "us-central1"
+article_slug          = "streaming-ai-double-idle-tax-serverless"
+container_image       = "us-docker.pkg.dev/cloudrun/container/hello"
+request_based_billing = true
+max_concurrency       = 16

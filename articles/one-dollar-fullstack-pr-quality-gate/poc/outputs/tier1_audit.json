@@ -1,0 +1,494 @@
+{
+  "tier": "tier1_zero_llm_anti_slop",
+  "cost_usd": 0.0,
+  "dtcg_spec_version": "2025.10",
+  "compiled_token_count": 27,
+  "generated_theme_css": "tokens/generated_theme.css",
+  "components_scanned": 12,
+  "clean_components_passed": 4,
+  "clean_components_total": 4,
+  "metrics": {
+    "true_positives": 37,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "token_compile_ms": 0.914,
+    "lint_scan_ms": 12.369,
+    "total_wall_ms": 13.452
+  },
+  "per_file_results": [
+    {
+      "file": "01_hero_aurora_slop.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "detected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "02_telemetry_card_inception.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-card-inception",
+        "smell-fake-live-dot",
+        "smell-purple-aurora"
+      ],
+      "detected_rules": [
+        "dtcg-raw-hex",
+        "smell-card-inception",
+        "smell-fake-live-dot",
+        "smell-purple-aurora"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "03_context_leak_uploader.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "detected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "04_pricing_contrast_overflow.html",
+      "is_clean": false,
+      "expected_rules": [
+        "a11y-contrast-and-rtl",
+        "dtcg-raw-hex",
+        "smell-fake-live-dot",
+        "smell-slop-copy"
+      ],
+      "detected_rules": [
+        "a11y-contrast-and-rtl",
+        "dtcg-raw-hex",
+        "smell-fake-live-dot",
+        "smell-slop-copy"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "05_dashboard_metrics_slop.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "a11y-missing-name",
+        "smell-card-inception",
+        "smell-fake-live-dot",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora"
+      ],
+      "detected_rules": [
+        "a11y-missing-name",
+        "smell-card-inception",
+        "smell-fake-live-dot",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora"
+      ],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "06_checkout_modal_a11y.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "detected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "07_settings_rtl_drawer.css",
+      "is_clean": false,
+      "expected_rules": [
+        "a11y-contrast-and-rtl",
+        "dtcg-raw-hex",
+        "smell-purple-aurora"
+      ],
+      "detected_rules": [
+        "a11y-contrast-and-rtl",
+        "dtcg-raw-hex",
+        "smell-purple-aurora"
+      ],
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-card-inception",
+        "smell-fake-live-dot",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "detected_rules": [
+        "a11y-missing-name",
+        "dtcg-raw-hex",
+        "smell-card-inception",
+        "smell-fake-live-dot",
+        "smell-monospace-eyebrow",
+        "smell-purple-aurora",
+        "smell-slop-copy"
+      ],
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": false
+    },
+    {
+      "file": "09_clean_invoice_summary.jsx",
+      "is_clean": true,
+      "expected_rules": [],
+      "detected_rules": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": true
+    },
+    {
+      "file": "10_clean_loading_skeleton.jsx",
+      "is_clean": true,
+      "expected_rules": [],
+      "detected_rules": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": true
+    },
+    {
+      "file": "11_clean_settings_form.html",
+      "is_clean": true,
+      "expected_rules": [],
+      "detected_rules": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": true
+    },
+    {
+      "file": "12_clean_status_feed.jsx",
+      "is_clean": true,
+      "expected_rules": [],
+      "detected_rules": [],
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "passed_gate": true
+    }
+  ],
+  "violations": [
+    {
+      "file": "01_hero_aurora_slop.jsx",
+      "rule_id": "dtcg-raw-hex",
+      "severity": "error",
+      "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+      "evidence": "#6366f1, #8b5cf6, #ffffff"
+    },
+    {
+      "file": "01_hero_aurora_slop.jsx",
+      "rule_id": "smell-purple-aurora",
+      "severity": "error",
+      "message": "Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md)",
+      "evidence": "#6366f1, #8b5cf6"
+    },
+    {
+      "file": "01_hero_aurora_slop.jsx",
+      "rule_id": "smell-monospace-eyebrow",
+      "severity": "warning",
+      "message": "Unmotivated monospace numbered eyebrow detected (use semantic heading)",
+      "evidence": "01 // OVERVIEW"
+    },
+    {
+      "file": "01_hero_aurora_slop.jsx",
+      "rule_id": "smell-slop-copy",
+      "severity": "warning",
+      "message": "Performative AI hype copy or context-leakage microcopy detected",
+      "evidence": "Supercharge your workflow"
+    },
+    {
+      "file": "01_hero_aurora_slop.jsx",
+      "rule_id": "a11y-missing-name",
+      "severity": "error",
+      "message": "Structural ARIA / accessible-name defect(s) detected",
+      "evidence": "icon-only <button> lacks accessible name"
+    },
+    {
+      "file": "02_telemetry_card_inception.jsx",
+      "rule_id": "dtcg-raw-hex",
+      "severity": "error",
+      "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+      "evidence": "#1e1b4b, #a855f7"
+    },
+    {
+      "file": "02_telemetry_card_inception.jsx",
+      "rule_id": "smell-purple-aurora",
+      "severity": "error",
+      "message": "Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md)",
+      "evidence": "#1e1b4b, #a855f7"
+    },
+    {
+      "file": "02_telemetry_card_inception.jsx",
+      "rule_id": "smell-fake-live-dot",
+      "severity": "error",
+      "message": "Unmotivated animate-pulse/animate-ping telemetry dot on static UI",
+      "evidence": "animate-pulse"
+    },
+    {
+      "file": "02_telemetry_card_inception.jsx",
+      "rule_id": "smell-card-inception",
+      "severity": "error",
+      "message": "Card-inside-card nesting depth 3 exceeds max depth 2",
+      "evidence": "max_card_depth=3"
+    },
+    {
+      "file": "03_context_leak_uploader.jsx",
+      "rule_id": "dtcg-raw-hex",
+      "severity": "error",
+      "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+      "evidence": "rgba(99, 102, 241, 0.45)"
+    },
+    {
+      "file": "03_context_leak_uploader.jsx",
+      "rule_id": "smell-purple-aurora",
+      "severity": "error",
+      "message": "Purple/indigo aurora gradient or glow tell detected",
+      "evidence": "rgba(99, 102, 241"
+    },
+    {
+      "file": "03_context_leak_uploader.jsx",
+      "rule_id": "smell-monospace-eyebrow",
+      "severity": "warning",
+      "message": "Unmotivated monospace numbered eyebrow detected (use semantic heading)",
+      "evidence": "02 // ARCHITECTURE"
+    },
+    {
+      "file": "03_context_leak_uploader.jsx",
+      "rule_id": "smell-slop-copy",
+      "severity": "warning",
+      "message": "Performative AI hype copy or context-leakage microcopy detected",
+      "evidence": "All files processed locally in your browser"
+    },
+    {
+      "file": "03_context_leak_uploader.jsx",
+      "rule_id": "a11y-missing-name",
+      "severity": "error",
+      "message": "Structural ARIA / accessible-name defect(s) detected",
+      "evidence": "<input name=statement_csv> lacks <label> or aria-label"
+    },
+    {
+      "file": "04_pricing_contrast_overflow.html",
+      "rule_id": "dtcg-raw-hex",
+      "severity": "error",
+      "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+      "evidence": "#9ca3af, #f3f4f6"
+    },
+    {
+      "file": "04_pricing_contrast_overflow.html",
+      "rule_id": "smell-fake-live-dot",
+      "severity": "error",
+      "message": "Unmotivated animate-pulse/animate-ping telemetry dot on static UI",
+      "evidence": "animate-ping"
+    },
+    {
+      "file": "04_pricing_contrast_overflow.html",
+      "rule_id": "smell-slop-copy",
+      "severity": "warning",
+      "message": "Performative AI hype copy or context-leakage microcopy detected",
+      "evidence": "Unlock next-gen synergy"
+    },
+    {
+      "file": "04_pricing_contrast_overflow.html",
+      "rule_id": "a11y-contrast-and-rtl",
+      "severity": "error",
+      "message": "WCAG contrast, 200%-zoom clipping, or RTL physical-property regression",
+      "evidence": "WCAG AA contrast failure 2.31:1 (#9ca3af on #f3f4f6 < 4.5:1); fixed px height + overflow:hidden + nowrap clips 200% zoom text"
+    },
+    {
+      "file": "05_dashboard_metrics_slop.jsx",
+      "rule_id": "smell-purple-aurora",
+      "severity": "error",
+      "message": "Purple/indigo aurora gradient or glow tell detected",
+      "evidence": "from-indigo-500 via-purple-500"
+    },
+    {
+      "file": "05_dashboard_metrics_slop.jsx",
+      "rule_id": "smell-monospace-eyebrow",
+      "severity": "warning",
+      "message": "Unmotivated monospace numbered eyebrow detected (use semantic heading)",
+      "evidence": "03 // REAL-TIME METRICS"
+    },
+    {
+      "file": "05_dashboard_metrics_slop.jsx",
+      "rule_id": "smell-fake-live-dot",
+      "severity": "error",
+      "message": "Unmotivated animate-pulse/animate-ping telemetry dot on static UI",
+      "evidence": "animate-pulse"
+    },
+    {
+      "file": "05_dashboard_metrics_slop.jsx",
+      "rule_id": "smell-card-inception",
+      "severity": "error",
+      "message": "Card-inside-card nesting depth 3 exceeds max depth 2",
+      "evidence": "max_card_depth=3"
+    },
+    {
+      "file": "05_dashboard_metrics_slop.jsx",
+      "rule_id": "a11y-missing-name",
+      "severity": "error",
+      "message": "Structural ARIA / accessible-name defect(s) detected",
+      "evidence": "<img src=/static/sparkline.png> missing alt attribute"
+    },
+    {
+      "file": "06_checkout_modal_a11y.jsx",
+      "rule_id": "dtcg-raw-hex",
+      "severity": "error",
+      "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+      "evidence": "#0f172a, #7c3aed, #ffffff"
+    },
+    {
+      "file": "06_checkout_modal_a11y.jsx",
+      "rule_id": "smell-purple-aurora",
+      "severity": "error",
+      "message": "Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md)",
+      "evidence": "#7c3aed"
+    },
+    {
+      "file": "06_checkout_modal_a11y.jsx",
+      "rule_id": "smell-slop-copy",
+      "severity": "warning",
+      "message": "Performative AI hype copy or context-leakage microcopy detected",
+      "evidence": "Revolutionize your checkout experience"
+    },
+    {
+      "file": "06_checkout_modal_a11y.jsx",
+      "rule_id": "a11y-missing-name",
+      "severity": "error",
+      "message": "Structural ARIA / accessible-name defect(s) detected",
+      "evidence": "non-semantic clickable <div onClick> missing role='button'; modal overlay missing role='dialog'"
+    },
+    {
+      "file": "07_settings_rtl_drawer.css",
+      "rule_id": "dtcg-raw-hex",
+      "severity": "error",
+      "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+      "evidence": "#4f46e5, #6366f1, #e5e7eb"
+    },
+    {
+      "file": "07_settings_rtl_drawer.css",
+      "rule_id": "smell-purple-aurora",
+      "severity": "error",
+      "message": "Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md)",
+      "evidence": "#4f46e5, #6366f1"
+    },
+    {
+      "file": "07_settings_rtl_drawer.css",
+      "rule_id": "a11y-contrast-and-rtl",
+      "severity": "error",
+      "message": "WCAG contrast, 200%-zoom clipping, or RTL physical-property regression",
+      "evidence": "WCAG AA contrast failure 3.61:1 (#e5e7eb on #6366f1 < 4.5:1); fixed px height + overflow:hidden + nowrap clips 200% zoom text; physical RTL-breaking CSS properties (left, margin-left, padding-right); use logical properties"
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "rule_id": "dtcg-raw-hex",
+      "severity": "error",
+      "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+      "evidence": "#8b5cf6"
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "rule_id": "smell-purple-aurora",
+      "severity": "error",
+      "message": "Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md)",
+      "evidence": "#8b5cf6"
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "rule_id": "smell-monospace-eyebrow",
+      "severity": "warning",
+      "message": "Unmotivated monospace numbered eyebrow detected (use semantic heading)",
+      "evidence": "04 // NAVIGATION"
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "rule_id": "smell-fake-live-dot",
+      "severity": "error",
+      "message": "Unmotivated animate-pulse/animate-ping telemetry dot on static UI",
+      "evidence": "animate-pulse"
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "rule_id": "smell-slop-copy",
+      "severity": "warning",
+      "message": "Performative AI hype copy or context-leakage microcopy detected",
+      "evidence": "Powered by cutting-edge neural pipelines"
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "rule_id": "smell-card-inception",
+      "severity": "error",
+      "message": "Card-inside-card nesting depth 3 exceeds max depth 2",
+      "evidence": "max_card_depth=3"
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "rule_id": "a11y-missing-name",
+      "severity": "error",
+      "message": "Structural ARIA / accessible-name defect(s) detected",
+      "evidence": "empty <a href='#'> lacks accessible name"
+    }
+  ]
+}

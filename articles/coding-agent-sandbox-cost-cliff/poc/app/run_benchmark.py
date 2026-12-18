@@ -703,7 +703,7 @@ async def async_main(args: argparse.Namespace) -> int:
 
     all_records: list[SessionRunRecord] = []
     with CostTracker(
-        run_name=f"coding-agent-sandbox-cost-cliff-{args.mode}",
+        run_name=f"coding-agent-sandbox-idle-wait-costs-{args.mode}",
         unit_label="agent_run",
         units_processed=len(task_ids) * len(backend_names),
     ) as tracker:

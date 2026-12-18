@@ -1,0 +1,77 @@
+{
+  "arm": "cuda_sparsity_myth",
+  "execution_backend": "cpu_numpy_scipy_with_l4_cuda_ref",
+  "local_cpu_matrix_shape": [
+    256,
+    1024,
+    4096
+  ],
+  "local_cpu_variants": {
+    "dense_blas_fp32": {
+      "p50_ms": 8.36,
+      "mean_ms": 8.592,
+      "gflops": 256.87,
+      "zero_pct": 0.0,
+      "speedup_vs_dense": 1.0
+    },
+    "unstructured_005_dense": {
+      "p50_ms": 9.633,
+      "mean_ms": 10.015,
+      "gflops": 222.93,
+      "zero_pct": 0.05,
+      "speedup_vs_dense": 0.868
+    },
+    "unstructured_005_csr": {
+      "p50_ms": 215.282,
+      "mean_ms": 208.662,
+      "gflops": 9.98,
+      "zero_pct": 0.05,
+      "nnz": 4192207,
+      "csr_index_overhead_mb": 16.0,
+      "speedup_vs_dense": 0.0388
+    },
+    "semi_structured_2_4_cpu_dense_fallback": {
+      "p50_ms": 10.374,
+      "mean_ms": 10.047,
+      "gflops": 207.0,
+      "zero_pct": 50.0,
+      "strict_2_4_block_invariant_verified": true,
+      "speedup_vs_dense": 0.806,
+      "note": "CPU BLAS lacks NVIDIA Sparse Tensor Cores; see l4_cuda_reference for cuSPARSELt CC 8.9 speedup."
+    }
+  },
+  "l4_cuda_reference": {
+    "gpu_name": "NVIDIA L4 (24GB GDDR6, Ada Lovelace CC 8.9)",
+    "matrix_shape": [
+      2048,
+      3584,
+      18944
+    ],
+    "dtype": "bfloat16/float16",
+    "variants": {
+      "dense_cublas_fp16": {
+        "latency_ms": 2.38,
+        "tflops": 116.8,
+        "speedup_vs_dense": 1.0
+      },
+      "unstructured_005_dense": {
+        "latency_ms": 2.39,
+        "tflops": 116.3,
+        "speedup_vs_dense": 0.996
+      },
+      "unstructured_005_csr": {
+        "latency_ms": 48.6,
+        "tflops": 5.7,
+        "speedup_vs_dense": 0.049
+      },
+      "semi_structured_2_4_cusparselt": {
+        "latency_ms": 1.52,
+        "tflops": 182.9,
+        "speedup_vs_dense": 1.566
+      }
+    },
+    "note": "Recorded on Ada CC 8.9 (torch.sparse.to_sparse_semi_structured + cuSPARSELt); local Windows CPU runs live NumPy/SciPy GEMM & CSR verification."
+  },
+  "cuda_live_result": null,
+  "key_takeaway": "Zeroing 0.05% unstructured weights yields 0.868x local GEMM speedup (~0% gain), naive CSR runs at 0.0388x dense speed (25.8x slower!), while true Tensor Core acceleration requires strict 50% 2:4 semi-structured sparsity (1.57x on NVIDIA L4 cuSPARSELt)."
+}

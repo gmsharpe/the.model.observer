@@ -1,4 +1,4 @@
-# Running the PoC: The MCP Token Cliff (`fastmcp-code-mode-token-cliff`)
+# Running the PoC: The MCP Token Cliff (`fastmcp-code-mode-prompt-caching-benchmark`)
 
 Reproducible execution, telemetry capture, Medium visual asset generation, and `$0` cleanup guide for **"The MCP Token Cliff: Does FastMCP Code Mode Still Beat Tool Calling After Prompt Caching and Retry Loops?"**
 
@@ -21,7 +21,7 @@ Reproducible execution, telemetry capture, Medium visual asset generation, and `
 
 - **OS & Shell**: Windows PowerShell 7+ (`pwsh`), macOS, or Linux. Run all commands below from the studio repository root (`d:\git-gms\replit-private`).
 - **Python**: Python `3.12+` with `uv` (`>= 0.5`, recommended) or standard `python -m venv`.
-- **Core Python Dependencies** (pinned in `articles/fastmcp-code-mode-token-cliff/poc/requirements.txt`):
+- **Core Python Dependencies** (pinned in `articles/fastmcp-code-mode-prompt-caching-benchmark/poc/requirements.txt`):
   - `fastmcp>=3.1.0` (`CodeMode` server transform) & `pydantic-monty>=0.2.0` (`MontySandboxProvider` resource-capped sandbox)
   - `mcp>=1.9.0` (stateless July-2026 Streamable-HTTP transport)
   - `pydantic-evals>=0.4.0` & `opentelemetry-sdk>=1.28.0` (`$0` OpenTelemetry span-tree assertions)
@@ -34,12 +34,12 @@ Reproducible execution, telemetry capture, Medium visual asset generation, and `
 
 ```powershell
 # From workspace root: d:\git-gms\replit-private
-uv venv articles/fastmcp-code-mode-token-cliff/poc/.venv --python 3.12
-uv pip install --python articles/fastmcp-code-mode-token-cliff/poc/.venv/Scripts/python.exe `
-  -r articles/fastmcp-code-mode-token-cliff/poc/requirements.txt
+uv venv articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv --python 3.12
+uv pip install --python articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv/Scripts/python.exe `
+  -r articles/fastmcp-code-mode-prompt-caching-benchmark/poc/requirements.txt
 ```
 
-*(If not using `uv`, run `python -m venv articles/fastmcp-code-mode-token-cliff/poc/.venv` and `articles/fastmcp-code-mode-token-cliff/poc/.venv/Scripts/pip install -r articles/fastmcp-code-mode-token-cliff/poc/requirements.txt`.)*
+*(If not using `uv`, run `python -m venv articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv` and `articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv/Scripts/pip install -r articles/fastmcp-code-mode-prompt-caching-benchmark/poc/requirements.txt`.)*
 
 ---
 
@@ -51,11 +51,11 @@ Never hardcode API keys, account IDs, or tokens in Python scripts or committed c
 
 ```powershell
 Copy-Item `
-  articles/fastmcp-code-mode-token-cliff/poc/.env.example `
-  articles/fastmcp-code-mode-token-cliff/poc/.env
+  articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.env.example `
+  articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.env
 ```
 
-2. Populate `articles/fastmcp-code-mode-token-cliff/poc/.env` (leave keys blank if running `--mode replay` at `$0.00`):
+2. Populate `articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.env` (leave keys blank if running `--mode replay` at `$0.00`):
 
 ```dotenv
 # LLM Provider Credentials (required ONLY for --mode live; unused in --mode replay)
@@ -77,7 +77,7 @@ MONTY_MAX_STDIO_TOKENS=1500
 
 3. **Optional Ephemeral Cloud Sandbox Hygiene (`*.tfvars.example`)**:
    - Default runs require **no Terraform and no cloud account**.
-   - If you optionally test remote latency by deploying one of the studio's starter containers from `shared/infra_templates/{cloudflare,gcp,aws,azure}` into `poc/infra/<provider>/`, copy `terraform.tfvars.example` to a gitignored `terraform.tfvars`, retain local `.tfstate`, and preserve mandatory ephemeral tags (`project = "medium-poc"`, `article = "fastmcp-code-mode-token-cliff"`, `ephemeral = "true"`).
+   - If you optionally test remote latency by deploying one of the studio's starter containers from `shared/infra_templates/{cloudflare,gcp,aws,azure}` into `poc/infra/<provider>/`, copy `terraform.tfvars.example` to a gitignored `terraform.tfvars`, retain local `.tfstate`, and preserve mandatory ephemeral tags (`project = "medium-poc"`, `article = "fastmcp-code-mode-prompt-caching-benchmark"`, `ephemeral = "true"`).
 
 ---
 
@@ -86,7 +86,7 @@ MONTY_MAX_STDIO_TOKENS=1500
 Set a PowerShell alias to the PoC virtual environment interpreter for convenience:
 
 ```powershell
-$PY = "articles/fastmcp-code-mode-token-cliff/poc/.venv/Scripts/python.exe"
+$PY = "articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv/Scripts/python.exe"
 ```
 
 ### Step 1 — Seed Deterministic Enterprise SQLite Fixtures & Tool Catalogs (`10/25/75/200` Tools)
@@ -94,7 +94,7 @@ $PY = "articles/fastmcp-code-mode-token-cliff/poc/.venv/Scripts/python.exe"
 Generates `poc/data/enterprise_seed.sqlite` (2,500 accounts, 12,000 invoices, 8,500 tickets, 40 SKU rules), frozen lexicographically sorted tool schemas (`poc/data/tool_catalogs/catalog_{10,25,75,200}.json`), `poc/data/golden_tasks_120.jsonl`, and `poc/data/human_gold_calibration_80.jsonl`:
 
 ```powershell
-& $PY articles/fastmcp-code-mode-token-cliff/poc/app/seed_fixtures.py --seed 20261208
+& $PY articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/seed_fixtures.py --seed 20261208
 ```
 
 ### Step 2 — Run the Benchmark Harness & Emit `poc/outputs/cost_report.json`
@@ -103,23 +103,23 @@ Choose one of the three modes:
 
 ```powershell
 # Option A ($0.00): Run full 12,000-trial deterministic replay & recompute all metrics + Rogan-Gladen CIs
-& $PY articles/fastmcp-code-mode-token-cliff/poc/app/run_benchmark.py --mode replay
+& $PY articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/run_benchmark.py --mode replay
 
 # Option A-Fast ($0.00, <10s): Quick 12-task stratified deterministic smoke replay
-& $PY articles/fastmcp-code-mode-token-cliff/poc/app/run_benchmark.py --mode replay --smoke
+& $PY articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/run_benchmark.py --mode replay --smoke
 
 # Run the unit & sandbox security verification suite (5 tests, 0 warnings)
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
-& $PY -m pytest articles/fastmcp-code-mode-token-cliff/poc/tests/test_mcp_benchmark.py -v
+& $PY -m pytest articles/fastmcp-code-mode-prompt-caching-benchmark/poc/tests/test_mcp_benchmark.py -v
 
 # Option B (~$0.45, ~3 min): Live API smoke test verifying prompt-cache hit rates & sandbox caps
-& $PY articles/fastmcp-code-mode-token-cliff/poc/app/run_benchmark.py --mode live --smoke
+& $PY articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/run_benchmark.py --mode live --smoke
 
 # Option C: Full live API multi-provider benchmark
-& $PY articles/fastmcp-code-mode-token-cliff/poc/app/run_benchmark.py --mode live --full
+& $PY articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/run_benchmark.py --mode live --full
 ```
 
-Verify the generated telemetry artifacts in `articles/fastmcp-code-mode-token-cliff/poc/outputs/`:
+Verify the generated telemetry artifacts in `articles/fastmcp-code-mode-prompt-caching-benchmark/poc/outputs/`:
 - `results_matrix.json` — Stratified `pass@1`, `pass^5`, raw vs. Rogan-Gladen calibrated accuracy ([arXiv:2511.21140](https://arxiv.org/abs/2511.21140)) with 95% bootstrap CIs, `MCPUseMetric`, `EASR` ([arXiv:2608.00805](https://arxiv.org/abs/2608.00805)), p50/p95 `wall_ms`, active `cpu_ms`, sandbox retry counts, and cache hit ratios.
 - `span_traces.jsonl` — OpenTelemetry span trees + SQLite state-diff audit verdicts per trial.
 - `rogan_gladen_calibration.json` — Sensitivity ($\hat{q}_1$), specificity ($\hat{q}_0$), Youden's $J$, and evaluation cost savings vs. frontier-only judging.
@@ -137,7 +137,7 @@ Feed the measured gateway/sandbox wall-clock wait (`avg_wall_ms`) and active san
   --memory-gb 1.0 `
   --concurrency 10 `
   --tiers "10000,100000,1000000" `
-  --output "articles/fastmcp-code-mode-token-cliff/assets/tables/arch_cost_comparison.json"
+  --output "articles/fastmcp-code-mode-prompt-caching-benchmark/assets/tables/arch_cost_comparison.json"
 ```
 
 ### Step 4 — Render All Medium-Ready PNG Tables, Charts, Equations, Diagrams & GIFs
@@ -145,10 +145,10 @@ Feed the measured gateway/sandbox wall-clock wait (`avg_wall_ms`) and active san
 Execute the per-article asset pipeline (`tools/generate_assets.py`), which invokes `shared/asset_tools/{render_animation,render_equation,render_diagram,render_chart,render_table}.py`:
 
 ```powershell
-& $PY articles/fastmcp-code-mode-token-cliff/tools/generate_assets.py
+& $PY articles/fastmcp-code-mode-prompt-caching-benchmark/tools/generate_assets.py
 ```
 
-Confirm all rendered visual artifacts exist under `articles/fastmcp-code-mode-token-cliff/assets/`:
+Confirm all rendered visual artifacts exist under `articles/fastmcp-code-mode-prompt-caching-benchmark/assets/`:
 - `assets/animations/token_cliff_mechanics.gif` (`< 3 MB`, 14 fps `#141414` Manim-dark 4-step storyboard)
 - `assets/equations/effective_cached_cost_eq.png` & `assets/equations/rogan_gladen_eq.png`
 - `assets/diagrams/mcp_architectures_zoom.png`
@@ -159,9 +159,9 @@ Confirm all rendered visual artifacts exist under `articles/fastmcp-code-mode-to
 
 ```powershell
 & $PY .agents/skills/article-research/scripts/verify_sources.py `
-  --sources "articles/fastmcp-code-mode-token-cliff/research/sources.json"
+  --sources "articles/fastmcp-code-mode-prompt-caching-benchmark/research/sources.json"
 
-& $PY shared/poc_tools/export_public_poc.py --slug "fastmcp-code-mode-token-cliff"
+& $PY shared/poc_tools/export_public_poc.py --slug "fastmcp-code-mode-prompt-caching-benchmark"
 ```
 
 ---
@@ -174,19 +174,19 @@ Confirm all rendered visual artifacts exist under `articles/fastmcp-code-mode-to
 
 ```powershell
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
-  articles/fastmcp-code-mode-token-cliff/poc/data/tmp_trials, `
-  articles/fastmcp-code-mode-token-cliff/poc/app/__pycache__
+  articles/fastmcp-code-mode-prompt-caching-benchmark/poc/data/tmp_trials, `
+  articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/__pycache__
 ```
 
-To reclaim disk space completely after publishing, remove `articles/fastmcp-code-mode-token-cliff/poc/.venv`. Zero background daemons, containers, or cloud resources remain active.
+To reclaim disk space completely after publishing, remove `articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv`. Zero background daemons, containers, or cloud resources remain active.
 
 ### B. Optional Ephemeral Cloud Endpoint Teardown (Only If `poc/infra/<provider>` Was Deployed)
 
-If you optionally copied and applied an ephemeral remote target template under `articles/fastmcp-code-mode-token-cliff/poc/infra/<provider>/`, tear it down cleanly to **`$0`** using the studio infrastructure wrapper and confirm `0` remaining resources in local Terraform state:
+If you optionally copied and applied an ephemeral remote target template under `articles/fastmcp-code-mode-prompt-caching-benchmark/poc/infra/<provider>/`, tear it down cleanly to **`$0`** using the studio infrastructure wrapper and confirm `0` remaining resources in local Terraform state:
 
 ```powershell
 .\shared\infra_templates\poc-infra.ps1 `
-  -Article fastmcp-code-mode-token-cliff `
+  -Article fastmcp-code-mode-prompt-caching-benchmark `
   -Provider cloudflare `
   -Action destroy
 ```

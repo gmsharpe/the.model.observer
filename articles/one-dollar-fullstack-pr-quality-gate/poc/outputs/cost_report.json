@@ -1,0 +1,508 @@
+{
+  "run_name": "arch_d_three_tier_one_dollar_pr_gate",
+  "captured_utc": "2026-12-17T19:27:46Z",
+  "unit_label": "pr",
+  "units_processed": 1,
+  "total_events": 48,
+  "total_input_tokens": 243100,
+  "total_output_tokens": 11750,
+  "total_api_cost_usd": 0.256981,
+  "cost_per_unit_usd": 0.256981,
+  "projected_cost_usd": {
+    "per_1k_prs": 256.9815,
+    "per_100k_prs": 25698.15,
+    "per_1m_prs": 256981.5
+  },
+  "cost_by_stage_usd": {
+    "tier1_zero_llm_anti_slop": 0.0,
+    "ci_linux_runner_tier1_plus_5_shards": 0.102,
+    "tier2_aria_shard_1": 0.025386,
+    "tier2_aria_shard_2": 0.025386,
+    "tier2_aria_shard_3": 0.025386,
+    "tier2_aria_shard_4": 0.025386,
+    "tier2_aria_shard_5": 0.025386,
+    "tier2_committee_dedup_synthesis": 0.02805
+  },
+  "events": [
+    {
+      "label": "tier1_zero_llm_anti_slop",
+      "model_or_service": "local_deterministic_python",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 13.452,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "ci_linux_runner_tier1_plus_5_shards",
+      "model_or_service": "github_linux_2core",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.102,
+      "latency_ms": 192000,
+      "cost_usd": 0.102
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 2620,
+      "cached_input_tokens": 0,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.00382
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3280,
+      "cached_input_tokens": 2516,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0022156
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3940,
+      "cached_input_tokens": 3097,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0023527
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 4600,
+      "cached_input_tokens": 3678,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0024898000000000003
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5260,
+      "cached_input_tokens": 4259,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0026269
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5920,
+      "cached_input_tokens": 4840,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002764
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 6580,
+      "cached_input_tokens": 5420,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002902
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7240,
+      "cached_input_tokens": 6001,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0030391000000000003
+    },
+    {
+      "label": "tier2_aria_shard_1",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7900,
+      "cached_input_tokens": 6582,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0031762
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 2620,
+      "cached_input_tokens": 0,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.00382
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3280,
+      "cached_input_tokens": 2516,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0022156
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3940,
+      "cached_input_tokens": 3097,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0023527
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 4600,
+      "cached_input_tokens": 3678,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0024898000000000003
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5260,
+      "cached_input_tokens": 4259,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0026269
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5920,
+      "cached_input_tokens": 4840,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002764
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 6580,
+      "cached_input_tokens": 5420,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002902
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7240,
+      "cached_input_tokens": 6001,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0030391000000000003
+    },
+    {
+      "label": "tier2_aria_shard_2",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7900,
+      "cached_input_tokens": 6582,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0031762
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 2620,
+      "cached_input_tokens": 0,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.00382
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3280,
+      "cached_input_tokens": 2516,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0022156
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3940,
+      "cached_input_tokens": 3097,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0023527
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 4600,
+      "cached_input_tokens": 3678,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0024898000000000003
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5260,
+      "cached_input_tokens": 4259,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0026269
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5920,
+      "cached_input_tokens": 4840,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002764
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 6580,
+      "cached_input_tokens": 5420,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002902
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7240,
+      "cached_input_tokens": 6001,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0030391000000000003
+    },
+    {
+      "label": "tier2_aria_shard_3",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7900,
+      "cached_input_tokens": 6582,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0031762
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 2620,
+      "cached_input_tokens": 0,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.00382
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3280,
+      "cached_input_tokens": 2516,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0022156
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3940,
+      "cached_input_tokens": 3097,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0023527
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 4600,
+      "cached_input_tokens": 3678,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0024898000000000003
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5260,
+      "cached_input_tokens": 4259,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0026269
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5920,
+      "cached_input_tokens": 4840,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002764
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 6580,
+      "cached_input_tokens": 5420,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002902
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7240,
+      "cached_input_tokens": 6001,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0030391000000000003
+    },
+    {
+      "label": "tier2_aria_shard_4",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7900,
+      "cached_input_tokens": 6582,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0031762
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 2620,
+      "cached_input_tokens": 0,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.00382
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3280,
+      "cached_input_tokens": 2516,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0022156
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 3940,
+      "cached_input_tokens": 3097,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0023527
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 4600,
+      "cached_input_tokens": 3678,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0024898000000000003
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5260,
+      "cached_input_tokens": 4259,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0026269
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 5920,
+      "cached_input_tokens": 4840,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002764
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 6580,
+      "cached_input_tokens": 5420,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.002902
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7240,
+      "cached_input_tokens": 6001,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0030391000000000003
+    },
+    {
+      "label": "tier2_aria_shard_5",
+      "model_or_service": "claude-haiku-4-5-20251001",
+      "input_tokens": 7900,
+      "cached_input_tokens": 6582,
+      "output_tokens": 240,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1100.0,
+      "cost_usd": 0.0031762
+    },
+    {
+      "label": "tier2_committee_dedup_synthesis",
+      "model_or_service": "claude-sonnet-4-6",
+      "input_tokens": 6400,
+      "cached_input_tokens": 2000,
+      "output_tokens": 950,
+      "unit_cost_override_usd": null,
+      "latency_ms": 2600.0,
+      "cost_usd": 0.02805
+    }
+  ]
+}

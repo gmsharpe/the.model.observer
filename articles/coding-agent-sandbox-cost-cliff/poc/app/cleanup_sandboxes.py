@@ -21,18 +21,18 @@ def cleanup_docker(dry_run: bool = False) -> int:
         print("Docker daemon offline; 0 local PoC containers running.")
         return 0
     proc = subprocess.run(
-        ["docker", "ps", "-aq", "--filter", "label=article=coding-agent-sandbox-cost-cliff"],
+        ["docker", "ps", "-aq", "--filter", "label=article=coding-agent-sandbox-idle-wait-costs"],
         capture_output=True,
         text=True,
         check=True,
     )
     ids = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
     if dry_run:
-        print(f"[dry-run] Found {len(ids)} local Docker container(s) labeled article=coding-agent-sandbox-cost-cliff.")
+        print(f"[dry-run] Found {len(ids)} local Docker container(s) labeled article=coding-agent-sandbox-idle-wait-costs.")
         return len(ids)
     for cid in ids:
         subprocess.run(["docker", "rm", "-f", cid], check=False, capture_output=True)
-    print(f"Removed {len(ids)} local Docker container(s) labeled article=coding-agent-sandbox-cost-cliff.")
+    print(f"Removed {len(ids)} local Docker container(s) labeled article=coding-agent-sandbox-idle-wait-costs.")
     return 0
 
 
@@ -48,14 +48,14 @@ def cleanup_e2b(dry_run: bool = False) -> int:
         matched = [
             item
             for item in running
-            if (getattr(item, "metadata", {}) or {}).get("article") == "coding-agent-sandbox-cost-cliff"
+            if (getattr(item, "metadata", {}) or {}).get("article") == "coding-agent-sandbox-idle-wait-costs"
         ]
         if dry_run:
-            print(f"[dry-run] Found {len(matched)} active E2B sandbox(es) tagged article=coding-agent-sandbox-cost-cliff.")
+            print(f"[dry-run] Found {len(matched)} active E2B sandbox(es) tagged article=coding-agent-sandbox-idle-wait-costs.")
             return len(matched)
         for item in matched:
             Sandbox.kill(item.sandbox_id, api_key=api_key)
-        print(f"Terminated {len(matched)} active E2B sandbox(es) tagged article=coding-agent-sandbox-cost-cliff.")
+        print(f"Terminated {len(matched)} active E2B sandbox(es) tagged article=coding-agent-sandbox-idle-wait-costs.")
     except ImportError:
         print("`e2b` Python package not installed; 0 active E2B sessions started from this host.")
     return 0

@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (gitignored) or export TF_VAR_* before optional live cloud smoke runs.
+# NEVER commit real passwords or AWS credentials.
+
+article_slug                   = "ducklake-vs-s3-tables-iceberg-benchmark"
+aws_region                     = "us-west-2"
+aurora_master_username         = "pocadmin"
+aurora_master_password         = "REPLACE_WITH_EPHEMERAL_STRONG_PASSWORD"
+aurora_max_acu                 = 2.0
+athena_alarm_exec_ms_threshold = 30000

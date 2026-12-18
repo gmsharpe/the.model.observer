@@ -19,13 +19,13 @@ COMMON_VARIABLES_TF = """variable "environment" {
 
 variable "article_slug" {
   type    = string
-  default = "agents-md-skills-hooks-benchmark"
+  default = "agents-md-claude-md-skills-hooks-benchmark"
 }
 """
 
 COMMON_TFVARS_EXAMPLE = """# Sanitized offline fixture defaults (no cloud credentials required)
 environment  = "ephemeral-dev"
-article_slug = "agents-md-skills-hooks-benchmark"
+article_slug = "agents-md-claude-md-skills-hooks-benchmark"
 """
 
 AWS_MOCK_PROVIDER = """terraform {

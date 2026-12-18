@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — The 2 ms Network Myth: Why Remote CPU Serving Costs +19%—Yet GPUs Save 68%</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: The 2 ms Network Myth: Why Remote CPU Serving Costs +19%—Yet GPUs Save 68%</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>inference-serving</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/2ms-network-myth-queueing-skew-remote-serving/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 6</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (7)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (6)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (1)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: The 2 ms Network Myth: Why Queueing Skew Beats Wire Latency in Remote Serving</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Remote CPU model serving rarely loses because of its <code>~2 ms</code> network round-trip; it loses because uneven fan-out pins hot inference pods at <code>100%</code> CPU against a <code>24%</code> cluster average, requiring <code>+16%</code> more CPUs (<code>+18.9%</code> AWS spend at <code>130</code> RPS) while still trailing co-located containers by <code>16–18%</code> on latency. Flipping to GPU LLMs inverts the math completely: pooling <code>24</code> workflow pods onto <code>3</code> shared remote <code>vLLM</code> GPUs cuts monthly spend by <strong><code>67.9%</code></strong> (<code>$4,524/mo</code> vs. <code>$14,112/mo</code>).</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Netflix Dec 11 Anchor (256 vs 296 CPU)] ──▶ [simulate_inference_topology_crossover()] ──▶ [CPU 5..10K RPS + GPU 2..64 Pod Sweeps] ──▶ [audit_results.json + explore.ipynb] ──▶ [7 Medium Visuals]</code></pre></div>
+<ul>
+<li><strong>Engineering Landmines to Watch For</strong>:</li>
+<li>Do not conflate escaping JVM/JNI with going remote—a co-located container sidecar solves GC/JNI contention (<code>89 -&gt; 130</code> RPS, <code>7,900 ms -&gt; 1,987 ms</code> p99) without introducing remote queueing skew.</li>
+<li>Check raw vs. operational crossover: at <code>2,000</code> RPS, remote CPU Triton narrows from <code>+18.9%</code> to <code>+2.0%</code> rather than becoming cheaper on pure EC2 list rates.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li>Pure Python <code>3.11+</code> stdlib handles the entire simulation (<code>$0.00</code>, zero AWS credentials).</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> keeps Windows <code>pytest</code> startup sub-second by skipping unrelated global plugins.</li>
+<li><code>../explore.ipynb</code> uses sparse-checkout bootstrapping so readers can click <strong>Open in Colab</strong> with zero manual cloning.</li>
+<li><strong>Step-by-Step Setup &amp; Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest articles/netflix-genai-stack-field-audit/poc/app/test_netflix_stack_audit.py -k layer3 -v</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic Layer 3 Replay</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python -c &quot;import json, sys; sys.path.insert(0, &#x27;articles/netflix-genai-stack-field-audit/poc/app&#x27;); from netflix_stack_audit import simulate_inference_topology_crossover; print(json.dumps(simulate_inference_topology_crossover(), indent=2))&quot;</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Emitted JSON Keys</strong>:</li>
+<li><code>netflix_published_benchmark</code>: Anchors the three Dec 11 topologies (<code>JVM_JNI_Legacy</code>, <code>Colocated_Container</code>, <code>Remote_Unified_Triton</code>) with exact <code>p50_ms</code>, <code>p99_ms</code>, <code>total_cpus</code>, and <code>network_hop_ms</code>.</li>
+<li><code>cpu_dnn_crossover</code>: Tracks <code>colocated_vcpus</code>, <code>remote_triton_vcpus</code>, monthly USD (<code>$26.46/vCPU-mo</code> + <code>$220/mo</code> remote control plane), and <code>remote_delta_pct</code> from <code>5</code> to <code>10,000</code> RPS.</li>
+<li><code>gpu_llm_crossover</code>: Tracks <code>colocated_gpu_usd</code> (<code>pods * $588</code>) vs. <code>remote_vllm_pool_usd</code> (<code>max(2, ceil(pods/8)) * $588 + pods * 4 * $26.46 + $220</code>) and <code>savings_pct</code> across <code>2</code>, <code>8</code>, <code>24</code>, and <code>64</code> pods.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; Perturbations</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Published Benchmark Anchor</strong> (<code>simulate_inference_topology_crossover</code> in <code>netflix_stack_audit.py</code>):</li>
+<li>Pins <code>256</code> co-located CPUs (<code>525 ms</code> p50 / <code>1,987 ms</code> p99 / <code>0.2 ms</code> hop) directly beside <code>296</code> remote Triton CPUs (<code>609 ms</code> p50 / <code>2,345 ms</code> p99 / <code>2.0 ms</code> hop).</li>
+<li><strong>Stop 2 — CPU RPS Sweep &amp; Heterogeneity Discount</strong>:</li>
+<li>Applies <code>het_discount = 0.88 if rps &gt;= 2000 else 1.0</code> to model independent multi-model scaling at hyperscale, exposing why low-to-mid RPS teams pay <code>+16.5%</code> to <code>+103.1%</code> more on remote CPU.</li>
+<li><strong>Stop 3 — GPU Bin-Packing &amp; Perturbation Lab</strong> (<code>../explore.ipynb</code> Cell 4):</li>
+<li>Sweeps packing density (<code>2</code>, <code>4</code>, <code>8</code>, <code>12</code> workflow pods per L4 GPU) and reduced hot-pod skew (<code>+15.6% -&gt; +5.0% -&gt; 0%</code>), proving why GPU pooling beats co-location from <code>4+</code> pods onward while remote CPU stays cost-positive even under ideal <code>+5%</code> skew.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Teardown Verification</strong>: Zero live cloud resources created; total run cost is <code>$0.00</code>.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/hotpod_skew_vs_gpu_pool.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/hotpod_skew_vs_gpu_pool.gif" alt="hotpod_skew_vs_gpu_pool.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hotpod_skew_vs_gpu_pool.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cpu_vs_gpu_disaggregation_flip.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cpu_vs_gpu_disaggregation_flip.png" alt="cpu_vs_gpu_disaggregation_flip.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cpu_vs_gpu_disaggregation_flip.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/serving_topology_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/serving_topology_matrix.png" alt="serving_topology_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>serving_topology_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_layer3_crossover_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_layer3_crossover_receipt.png" alt="poc_layer3_crossover_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_layer3_crossover_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_layer3_pytest_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_layer3_pytest_receipt.png" alt="poc_layer3_pytest_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_layer3_pytest_receipt.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: The 2 ms Network Myth: Why Queueing Skew Beats Wire Latency in Remote Serving</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Escaping JVM/JNI Without Going Remote] ──▶ [2. Why ~2 ms Wire Hop Hides 100%/24% Queueing Skew] ──▶ [3. CPU RPS Tax vs. GPU Bin-Packing Flip] ──▶ [4. Asymmetric Serving Topology Rule]</code></pre></div>
+<h2>Where Concepts Live in the PoC</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Function</th><th>Captured Evidence</th></tr></thead>
+<tbody>
+<tr><td>Netflix Dec 11 <code>256</code>-vs-<code>296</code> CPU Benchmark Anchor</td><td><code>../../netflix-genai-stack-field-audit/poc/app/netflix_stack_audit.py</code> (<code>simulate_inference_topology_crossover</code>)</td><td><code>../../netflix-genai-stack-field-audit/poc/outputs/audit_results.json</code> (<code>layer3_model_serving.netflix_published_benchmark</code>)</td></tr>
+<tr><td>CPU DNN AWS Crossover (<code>5 -&gt; 10,000</code> RPS)</td><td><code>../../netflix-genai-stack-field-audit/poc/app/netflix_stack_audit.py</code> (<code>simulate_inference_topology_crossover</code>)</td><td><code>../../netflix-genai-stack-field-audit/poc/outputs/audit_results.json</code> (<code>layer3_model_serving.cpu_dnn_crossover</code>)</td></tr>
+<tr><td>GPU LLM vLLM Bin-Packing Crossover (<code>2 -&gt; 64</code> Pods)</td><td><code>../../netflix-genai-stack-field-audit/poc/app/netflix_stack_audit.py</code> (<code>simulate_inference_topology_crossover</code>)</td><td><code>../../netflix-genai-stack-field-audit/poc/outputs/audit_results.json</code> (<code>layer3_model_serving.gpu_llm_crossover</code>)</td></tr>
+<tr><td>Interactive Parameter Sweep &amp; Break-It-On-Purpose Lab</td><td><code>../explore.ipynb</code> (Cells 1–4)</td><td>Live executed cell outputs + <code>./assets/screenshots/poc_layer3_crossover_receipt.png</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: The <code>~2 ms</code> Network Myth — Queueing Skew Under Heavy Payloads</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: inference-serving</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Moving ML inference out of an in-process JVM/JNI call eliminates garbage-collection pauses and native thread starvation (<code>89/120</code> RPS, <code>7,900 ms</code> p99, <code>1.7%</code> errors). If you stop at a <strong>co-located sidecar container</strong> over localhost (<code>0.2 ms</code>), each workflow pod pushes work directly to its dedicated local model engine with balanced CPU scheduling (<code>525 ms</code> p50, <code>1,987 ms</code> p99 on <code>256</code> CPUs).</li>
+<li>When you instead dispatch <code>16 MB</code>, <code>55,000</code>-candidate requests across a network load balancer to a <strong>remote NVIDIA Triton + KServe V2 pool</strong>, the TCP/gRPC hop itself adds only <code>~2 ms</code>. However, uneven fan-out, sticky HTTP/2 connections, and variable candidate compute pin a subset of remote pods at <strong><code>100%</code> CPU</strong> while the cluster average sits at <strong><code>24%</code></strong>. Requests landing on those hot pods wait in thread queues, inflating p50 by <code>+84 ms</code> (<code>+16%</code>) and p99 by <code>+358 ms</code> (<code>+18%</code>) even after provisioning <code>+16%</code> more CPUs (<code>296</code> vs. <code>256</code>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Platform engineers routinely assume remote RPC inference is slower strictly because of network serialization or VPC round-trip latency—leading to wasted sprints tuning payload compression while hot-pod queueing remains untouched.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Remote CPU pools buy independent model deployments, clean fault isolation, and a unified KServe V2 contract, but pay a double penalty at low-to-mid scale: <code>+16%</code> extra vCPUs plus a <code>$220/mo</code> control-plane floor (<code>+103.1%</code> AWS bill at <code>5</code> RPS, <code>+30.6%</code> at <code>25</code> RPS, <code>+18.9%</code> at <code>130</code> RPS, <code>+16.5%</code> at <code>500</code> RPS).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Replaying <code>simulate_inference_topology_crossover()</code> confirms <code>$8,052.16/mo</code> (<code>296</code> vCPUs + <code>$220</code> control plane) vs. <code>$6,773.76/mo</code> (<code>256</code> vCPUs co-located) at <code>130</code> RPS (<code>+18.9%</code>), narrowing to <code>+2.0%</code> at <code>2,000</code> RPS (<code>$106,271.68</code> vs. <code>$104,225.94</code>) and <code>+1.8%</code> at <code>10,000</code> RPS once multi-model heterogeneity (<code>12%</code> discount) offsets extra CPUs.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/diagrams/poc_setup_overview.png</code>, <code>./assets/animations/hotpod_skew_vs_gpu_pool.gif</code>, and <code>./assets/tables/serving_topology_matrix.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Remote CPU serving does not trail co-located containers because of the <code>~2 ms</code> VPC network hop—it trails because uneven fan-out pegs hot inference pods at <code>100%</code> CPU while the cluster averages <code>24%</code>, adding queueing delay (<code>+16–18%</code> latency) even with <code>+16%</code> extra CPUs. Below <code>2,000</code> RPS, that queueing tax plus a <code>$220/mo</code> control-plane floor inflates AWS CPU bills by <code>+16.5%</code> to <code>+103.1%</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Why GPU LLMs Invert the Economics Completely</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: inference-serving</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>CPU cores scale cheaply in fine increments (<code>$26.46/vCPU-mo</code> on <code>c7g.4xlarge</code>). GPUs do not: attaching an AWS <code>g6.xlarge</code> L4 GPU (<code>$588/mo</code>) to every stateless workflow pod strands expensive accelerator memory whenever those pods handle orchestration, auth, or I/O wait.</li>
+<li>Routing <code>24</code> CPU workflow pods over the network to <code>3</code> shared remote <code>vLLM</code>/Triton GPUs (<code>1</code> GPU per <code>8</code> workflow pods, using continuous batching and PagedAttention) collapses <code>24</code> stranded GPUs (<code>$14,112/mo</code>) into <code>3</code> shared GPUs plus <code>4</code> vCPU/pod workflow compute and <code>$220/mo</code> control plane (<code>$4,524.16/mo</code>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Teams assume &quot;if remote serving lost on CPU, we should co-locate GPUs too&quot;—or conversely, &quot;because remote vLLM saved 68% on GPUs, we should move all classical CPU models onto the remote Triton cluster.&quot; Both generalizations break unit economics.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>At tiny fleets (<code>2</code> workflow pods), enforcing a <code>2</code>-GPU HA minimum plus <code>$220/mo</code> control plane makes remote GPU pooling <strong><code>36.7%</code> more expensive</strong> (<code>$1,607.68/mo</code> vs. <code>$1,176.00/mo</code>). The crossover flips sharply at <strong><code>4</code> workflow pods</strong> (<code>$1,819.36</code> vs. <code>$2,352.00</code>, saving <code>22.6%</code>), expanding to <code>52.3%</code> at <code>8</code> pods, <code>67.9%</code> at <code>24</code> pods, and <code>68.9%</code> at <code>64</code> pods.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Verified via <code>pytest app/test_netflix_stack_audit.py -k layer3 -v</code> (<code>test_layer3_remote_cpu_tax_vs_gpu_pool_savings</code> PASS) and swept in <code>../explore.ipynb</code> Cell 4 across <code>2</code>, <code>4</code>, <code>8</code>, and <code>12</code> pods/GPU packing ratios.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/charts/cpu_vs_gpu_disaggregation_flip.png</code> and <code>./assets/screenshots/poc_layer3_crossover_receipt.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>GPUs are coarse <code>$588/mo</code> units that sit idle when bolted 1:1 onto CPU workflow pods, whereas <code>vLLM</code> continuous batching lets <code>8</code> workflow pods share one remote GPU cleanly. That turns a <code>+18.9%</code> CPU disaggregation penalty into a <code>-67.9%</code> GPU savings win at <code>24</code> pods (<code>$4,524/mo</code> vs. <code>$14,112/mo</code>), crossing over at just <code>4</code> workflow pods.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: The 2 ms Network Myth: Why Queueing Skew Beats Wire Latency in Remote Serving</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Remote Network Hop (<code>RTT</code>)</strong></td><td><strong><code>~2.0 ms</code></strong> (<code>&lt;0.4%</code> of <code>609 ms</code> p50)</td><td>Wire latency is a rounding error—not why remote CPU serving trails co-located containers.</td></tr>
+<tr><td><strong>Hot-Pod CPU Skew</strong></td><td><strong><code>100%</code> hot pod vs. <code>24%</code> avg</strong></td><td>Uneven request fan-out pins a few remote pods at full saturation while the cluster looks mostly idle.</td></tr>
+<tr><td><strong>Remote CPU Latency Gap</strong></td><td><strong><code>609 ms</code> p50 / <code>2,345 ms</code> p99</strong> (<code>+16%</code> / <code>+18%</code>)</td><td>Even after adding <code>+16%</code> more CPUs (<code>296</code> vs. <code>256</code>), remote Triton trails co-located (<code>525 ms</code> / <code>1,987 ms</code>).</td></tr>
+<tr><td><strong>Remote CPU AWS Cost Tax</strong></td><td><strong><code>+18.9%</code> at <code>130</code> RPS</strong> (<code>+103.1%</code> at <code>5</code> RPS)</td><td>Remote CPU serving costs <code>$8,052/mo</code> vs. <code>$6,774/mo</code> at <code>130</code> RPS, narrowing to <code>+2.0%</code> only at <code>2,000</code> RPS.</td></tr>
+<tr><td><strong>Remote GPU vLLM Savings</strong></td><td><strong><code>-67.9%</code> at <code>24</code> workflow pods</strong></td><td>Pooling <code>24</code> pods onto <code>3</code> shared L4 GPUs drops spend from <code>$14,112/mo</code> to <code>$4,524/mo</code> (wins from <code>4+</code> pods).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Wire Latency (<code>~2 ms</code>) vs. Queueing Skew (<code>+84 ms</code> p50 / <code>+358 ms</code> p99)</strong></td><td>Wire latency is fixed serialization + TCP/gRPC round-trip time; queueing skew is wait time inside saturated pod thread pools when bursty requests land unevenly.</td><td>Teams burn sprints tuning protobuf compression or gRPC keepalives while ignoring hot-pod CPU saturation (<code>100%</code> vs. <code>24%</code> cluster average).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>In-Process <code>JVM/JNI</code> vs. Co-Located Container Sidecar</strong></td><td>In-process <code>JNI</code> shares the JVM&#x27;s GC pauses, native heap, and thread scheduler; a co-located sidecar runs Triton/ONNX in an isolated container over localhost IPC (<code>0.2 ms</code>).</td><td>Engineers assume escaping JVM/JNI requires a remote serving cluster, skipping the co-located container tier that achieves the lowest CPU latency (<code>525 ms</code> p50, <code>0%</code> errors).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>CPU Disaggregation vs. GPU Bin-Packing</strong></td><td>CPU cores scale cheaply in small increments (<code>$26.46/vCPU-mo</code>) alongside workflow pods; GPUs are coarse, expensive units (<code>$588/mo</code> per L4) that sit mostly idle if pinned 1:1 to web/workflow pods.</td><td>Applying one uniform &quot;remote everything&quot; or &quot;co-locate everything&quot; rule either overpays <code>+18.9%–103.1%</code> on CPU models or wastes <code>67.9%</code> stranding idle GPUs.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/2ms-network-myth-queueing-skew-remote-serving/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Replay Netflix&#x27;s Layer 3 CPU vs. GPU Crossover (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At <code>130</code> RPS on AWS <code>c7g.4xlarge</code>, how much extra monthly spend does Netflix&#x27;s <code>+16%</code> remote CPU penalty plus <code>$220/mo</code> control plane add—and at what workflow pod count does a shared remote <code>vLLM</code> L4 GPU pool beat co-located GPUs?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   # Print deterministic Layer 3 benchmark &amp; crossover receipts ($0.00)
+   python -c &quot;import json, sys; sys.path.insert(0, &#x27;articles/netflix-genai-stack-field-audit/poc/app&#x27;); from netflix_stack_audit import simulate_inference_topology_crossover; print(json.dumps(simulate_inference_topology_crossover(), indent=2))&quot;
+
+   # Run Layer 3 pytest invariant verification
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest articles/netflix-genai-stack-field-audit/poc/app/test_netflix_stack_audit.py -k layer3 -v</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>cpu_dnn_crossover</code> (<code>5 -&gt; 10,000</code> RPS): notice remote overhead drops from <code>+103.1%</code> (<code>5</code> RPS) -&gt; <code>+18.9%</code> (<code>130</code> RPS) -&gt; <code>+2.0%</code> (<code>2,000</code> RPS) -&gt; <code>+1.8%</code> (<code>10,000</code> RPS).</li>
+<li>Inspect <code>gpu_llm_crossover</code> (<code>2 -&gt; 64</code> pods): notice <code>2</code> pods loses (<code>-36.7%</code>) while <code>8</code> pods saves <code>+52.3%</code>, <code>24</code> pods saves <code>+67.9%</code> (<code>$4,524.16</code> vs. <code>$14,112.00</code>), and <code>64</code> pods saves <code>+68.9%</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob in <code>../explore.ipynb</code> Cell 4)</strong>:</p>
+<ul>
+<li>Open <code>../explore.ipynb</code> and drop <code>pods_per_gpu</code> from <code>8</code> down to <code>2</code> (modeling heavy, long-context LLM prompts that saturate an L4 GPU faster). Observe how the GPU crossover shifts from <code>4</code> pods to <code>6+</code> pods—and test dropping CPU skew from <code>+15.6%</code> (<code>296/256</code>) to <code>+5.0%</code> to see whether remote CPU Triton beats co-located containers at <code>130</code> RPS (spoiler: it still trails by <code>+8.4%</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why does eliminating stranded <code>$588/mo</code> GPUs overwhelm network/queueing overhead almost immediately, whereas CPU disaggregation stays slightly cost-negative even at <code>10,000</code> RPS?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: The 2 ms Network Myth: Why Queueing Skew Beats Wire Latency in Remote Serving</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td><code>~2 ms</code> network hop vs. <code>+16%</code> extra CPUs (<code>296</code> vs. <code>256</code>), <code>16–18%</code> p50/p99 gap (<code>609 ms</code> / <code>2,345 ms</code> vs. <code>525 ms</code> / <code>1,987 ms</code>), and <code>100%</code> hot-pod vs. <code>24%</code> cluster avg skew</td><td><a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#x27;s Model Serving: From Classical ML to LLMs</a> (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</td><td><code>16 MB</code> / <code>55,000</code>-candidate CPU recommendation benchmark comparing JVM/JNI, co-located containers, and remote Unified Inference Service</td></tr>
+<tr><td>Standardized vendor-neutral gRPC/HTTP tensor contract replacing bespoke serving protobufs</td><td><a href="https://github.com/kserve/open-inference-protocol" target="_blank" rel="noopener">Open Inference Protocol (KServe V2)</a></td><td>Model inference <code>ModelInferRequest</code> / <code>ModelInferResponse</code> V2 gRPC &amp; REST schema</td></tr>
+<tr><td>Pluggable DNN and Python/vLLM backend model server powering remote pools</td><td><a href="https://github.com/triton-inference-server/server" target="_blank" rel="noopener">NVIDIA Triton Inference Server</a></td><td>Dynamic batching, model repository architecture, and Python/vLLM backend plugins</td></tr>
+<tr><td>PagedAttention, continuous batching, and shared GPU pool economics for LLM inference</td><td><a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM Official Documentation</a></td><td>Serving engine architecture, KV-cache memory utilization, and OpenAI-compatible deployment</td></tr>
+<tr><td>Integrating vLLM behind NVIDIA Triton for unified multi-model GPU fleets</td><td>[[vLLM Office Hours #43] vLLM Triton Backend Deep Dive](https://www.youtube.com/watch?v=8QiM-i9ifFo)</td><td>Red Hat / vLLM Office Hours walkthrough of Triton&#x27;s vLLM backend scheduling and overhead trade-offs</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 35-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#x27;s Model Serving: From Classical ML to LLMs</a></strong> — <em>Rajat Shah, Fan Yang, Daneo Zhang (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary empirical anchor proving why escaping JVM/JNI into co-located containers wins on CPU latency, why remote Triton loses <code>16–18%</code> despite a <code>~2 ms</code> wire hop, and why remote GPU pools become mandatory for LLMs.</li>
+<li><strong>Exact Section to Focus On</strong>: The <code>256</code>-vs-<code>296</code> CPU <code>16 MB</code> / <code>55,000</code>-candidate benchmark and hot-pod utilization diagnosis (<code>100%</code> hot pod vs. <code>24%</code> cluster average).</li>
+<li><strong>Active Reading Question</strong>: <em>If network serialization accounts for only <code>~2 ms</code> out of <code>609 ms</code>, which specific queueing and load-balancing mechanics explain the remaining <code>+84 ms</code> at p50 and <code>+358 ms</code> at p99?</em></li>
+</ul>
+<ol>
+<li><strong>[[vLLM Office Hours #43] vLLM Triton Backend Deep Dive](https://www.youtube.com/watch?v=8QiM-i9ifFo)</strong> — <em>Red Hat / vLLM Office Hours</em> (<code>~20 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Shows how production teams actually run <code>vLLM</code> inside NVIDIA Triton&#x27;s backend layer to unify classical DNN and LLM serving behind a single control plane.</li>
+<li><strong>Exact Section to Focus On</strong>: Request batching interaction between Triton&#x27;s frontend router and vLLM&#x27;s continuous batching scheduler.</li>
+<li><strong>Active Reading Question</strong>: <em>When does routing LLM traffic through Triton + KServe V2 pay off over running stock <code>vLLM</code> endpoints directly?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://github.com/kserve/open-inference-protocol" target="_blank" rel="noopener">Open Inference Protocol (KServe V2)</a></strong> (<code>~10 min</code>) — Standardized gRPC/HTTP inference schema used by Triton and KServe to decouple application clients from runtime-specific tensor APIs.</li>
+<li><strong><a href="https://github.com/triton-inference-server/server" target="_blank" rel="noopener">NVIDIA Triton Inference Server</a></strong> (<code>~15 min</code>) — Canonical reference for Triton&#x27;s execution backends, concurrent model execution, and dynamic batching knobs.</li>
+<li><strong><a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM Official Documentation</a></strong> (<code>~15 min</code>) — Official architecture docs explaining PagedAttention KV-cache pooling and high-throughput shared GPU serving.</li>
+</ul>
+<h3>Tier 2 — Practitioner Deep Dives &amp; Benchmarks</h3>
+<ul>
+<li><strong><a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#x27;s Model Serving: From Classical ML to LLMs</a></strong> by <a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a> — Dec 11, 2026 field benchmark contrasting JVM/JNI (<code>89/120</code> RPS, <code>7,900 ms</code> p99), co-located containers (<code>256</code> CPUs, <code>525 ms</code> p50), and remote unified Triton (<code>296</code> CPUs, <code>609 ms</code> p50).</li>
+<li><strong><a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">Netflix Technology Blog Profile</a></strong> — Companion engineering essays across Netflix&#x27;s distributed serving and GenAI infrastructure stack.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "2ms-network-myth-queueing-skew-remote-serving", "title": "The 2 ms Network Myth: Why Remote CPU Serving Costs +19%—Yet GPUs Save 68%", "public_reader": true, "flashcards": [{"term": "Open Inference Protocol (KServe V2)", "category": "Core Domain & Protocol Terms", "intuition": "A standard HTTP/gRPC contract so application teams call any ML model the same way instead of writing custom protobuf clients per runtime.", "definition": "A CNCF/KServe-maintained vendor-neutral wire protocol defining `ModelInferRequest`/`ModelInferResponse` tensor payloads across Triton, KServe, and MLServer.", "relevance": "Lets Netflix unify classical CPU deep neural networks and GPU LLMs behind one control plane, though standardization does not erase CPU queueing skew.", "contrast": "Model serialization formats like ONNX or SafeTensors (which store weights rather than RPC wire contracts).", "reach": "broad-swe", "series_cluster": "inference-serving"}, {"term": "NVIDIA Triton Inference Server", "category": "Core Domain & Protocol Terms", "intuition": "A dedicated model-serving engine that loads PyTorch, ONNX, TensorRT, or Python/`vLLM` models and batches incoming inference requests cleanly outside your app JVM.", "definition": "Multi-framework inference server supporting concurrent model execution, dynamic batching, and pluggable C++/Python backends over KServe V2 gRPC/HTTP.", "relevance": "Serves as both the co-located container runtime (`256` CPUs, `525 ms` p50) and the remote disaggregated pool (`296` CPUs, `609 ms` p50) in Netflix's benchmark.", "contrast": "Kubernetes Ingress or Envoy (which route network packets but do not schedule model execution or tensor batches).", "reach": "broad-swe", "series_cluster": "inference-serving"}, {"term": "vLLM (Virtual Large Language Model Engine)", "category": "Core Domain & Protocol Terms", "intuition": "A high-throughput GPU LLM server that packs many concurrent prompts onto shared GPUs by paging attention memory like virtual RAM.", "definition": "Open-source LLM inference engine combining PagedAttention KV-cache block allocation with continuous iteration-level batching.", "relevance": "Enables `24` CPU workflow pods to share just `3` remote `g6.xlarge` L4 GPUs (`$4,524/mo` vs. `$14,112/mo` co-located, saving `67.9%`).", "contrast": "A static CPU model server—`vLLM` is built specifically to maximize scarce GPU memory bandwidth and batch utilization.", "reach": "ai-specialist", "series_cluster": "inference-serving"}, {"term": "Hot-Pod Queueing Skew", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Even when a remote cluster averages `24%` CPU, a handful of unlucky pods get slammed to `100%` CPU during heavy `16 MB` request bursts and stall everyone queued behind them.", "definition": "Load-distribution asymmetry across stateless serving replicas caused by heavy-tailed request sizes, sticky HTTP/2 or gRPC connections, or round-robin dispatch without in-flight work awareness.", "relevance": "Explains why remote CPU Triton needed `+16%` more CPUs (`296` vs. `256`) and still lost `16%` at p50 (`+84 ms`) and `18%` at p99 (`+358 ms`) despite a `~2 ms` network hop.", "contrast": "Network round-trip time (RTT), which stays flat around `~2 ms` inside an AWS VPC.", "reach": "broad-swe", "series_cluster": "inference-serving"}, {"term": "Multi-Model Heterogeneity Discount (`>= 2,000` RPS)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Once a platform serves many different models with mismatched CPU/RAM needs, separating serving from app workflows avoids over-provisioning every app pod for the biggest model.", "definition": "Fleet-level compute packing efficiency (`12%` modeled reduction at `>= 2,000` RPS in `simulate_inference_topology_crossover`) recovered when heterogeneous models scale independently of caller services.", "relevance": "Narrows remote CPU overhead from `+16.5%` (`500` RPS) down to `+2.0%` (`2,000` RPS) and `+1.8%` (`10,000` RPS), creating the operational parity threshold.", "contrast": "Making remote CPU strictly cheaper than co-located on pure EC2 list rates—the raw compute delta stays slightly positive (`+1.8%–2.0%`), trading a tiny bill premium for deploy velocity.", "reach": "broad-swe", "series_cluster": "inference-serving"}, {"term": "GPU Bin-Packing Ratio (`workflow_pods / GPU`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "How many stateless web or workflow pods can share one remote GPU without queueing timeouts.", "definition": "Consolidation factor mapping `N` CPU caller pods to `max(2, ceil(N / R))` HA GPU instances (modeled at `R = 8` pods per `g6.xlarge` L4 GPU).", "relevance": "Drives the `67.9%` savings at `24` pods (`3` GPUs instead of `24`) and sets the `4`-pod crossover threshold where remote GPU pooling beats co-location.", "contrast": "GPU tensor parallelism (which splits a single huge model across multiple GPUs rather than multiplexing callers onto one GPU).", "reach": "broad-swe", "series_cluster": "inference-serving"}], "defense_qa": [{"question": "Couldn't you fix the `100%` vs. `24%` hot-pod skew in remote CPU Triton with least-request load balancing (Envoy `LEAST_REQUEST` / P2C) instead of abandoning remote serving?", "answer_html": "Work-aware load balancing (<code>LEAST_REQUEST</code> / power-of-two choices) reduces connection-stickiness skew, which we test directly in <code>../explore.ipynb</code> Perturbation B. Yet even if tuned routing slashes the <code>+15.6%</code> CPU tax down to <code>+5.0%</code>, remote CPU Triton at <code>130</code> RPS still costs <code>+8.4%</code> more than co-located containers (<code>$7,340.66</code> vs. <code>$6,773.76</code>) because of the <code>$220/mo</code> control plane and non-zero serialization/batching overhead—so co-located containers remain simpler and cheaper under <code>2,000</code> RPS."}, {"question": "Wait—your CPU crossover table still labels `colocated` cheaper by `+2.0%` at `2,000` RPS and `+1.8%` at `10,000` RPS. Why do you call `2,000` RPS the disaggregation threshold?", "answer_html": "Because raw EC2 compute cost alone never flips negative for single-model CPU serving—the <code>+18.9%</code> penalty at <code>130</code> RPS shrinks to <code>+2.0%</code> at <code>2,000</code> RPS once <code>12%</code> multi-model heterogeneity packing kicks in. At a <code>~2%</code> compute delta, independent model rollouts, shared KServe V2 contracts, and avoiding per-pod RAM duplication outweigh the minor EC2 surcharge."}], "readings": [{"title": "Inference in Netflix's Model Serving: From Classical ML to LLMs", "url": "https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1", "meta": "Rajat Shah, Fan Yang, Daneo Zhang ([@netflixtechblog](https://medium.com/@netflixtechblog))* (`~15 min`)"}, {"title": "Open Inference Protocol (KServe V2)", "url": "https://github.com/kserve/open-inference-protocol", "meta": "(`~10 min`) — Standardized gRPC/HTTP inference schema used by Triton and KServe to decouple application clients from runtime-specific tensor APIs."}, {"title": "NVIDIA Triton Inference Server", "url": "https://github.com/triton-inference-server/server", "meta": "(`~15 min`) — Canonical reference for Triton's execution backends, concurrent model execution, and dynamic batching knobs."}, {"title": "vLLM Official Documentation", "url": "https://docs.vllm.ai/en/latest/", "meta": "(`~15 min`) — Official architecture docs explaining PagedAttention KV-cache pooling and high-throughput shared GPU serving."}, {"title": "Inference in Netflix's Model Serving: From Classical ML to LLMs", "url": "https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1", "meta": "by [@netflixtechblog](https://medium.com/@netflixtechblog) — Dec 11, 2026 field benchmark contrasting JVM/JNI (`89/120` RPS, `7,900 ms` p99), co-located containers (`256` CPUs, `525 ms` p50), and remote unified Triton (`296` CPUs, `609 ms` p50)."}, {"title": "Netflix Technology Blog Profile", "url": "https://medium.com/@netflixtechblog", "meta": "Companion engineering essays across Netflix's distributed serving and GenAI infrastructure stack."}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "CPU Model Serving: Co-Located Container vs. Remote Triton (AWS c7g.4xlarge)", "description": "Calibrated directly to Netflix's Dec 11 256-vs-296 CPU benchmark ($26.46/vCPU-mo + $220/mo remote control plane; 12% multi-model heterogeneity discount at >=2,000 RPS).", "sliders": [{"id": "rps", "label": "Peak Inference Traffic (RPS)", "min": 5, "max": 5000, "step": 5, "default": 130, "unit": " RPS"}], "series": [{"label": "Co-Located Sidecar Container", "color": "#10b981", "format": "usd", "expr": "Math.max(4, Math.ceil(rps * (256 / 130))) * 26.46"}, {"label": "Remote Unified Triton Cluster", "color": "#ef4444", "format": "usd", "expr": "Math.max(8, Math.ceil(rps * (296 / 130) * (rps >= 2000 ? 0.88 : 1.0))) * 26.46 + 220"}], "insight_expr": "rps < 2000 ? 'Below 2,000 CPU RPS, co-located containers stay significantly cheaper (+16.5% to +103.1% remote penalty) and faster (525 ms vs 609 ms p50).' : 'At 2,000+ RPS, multi-model heterogeneity narrows the raw EC2 penalty to ~2%, where independent scaling and deploy velocity can justify remote Triton.'"}, {"title": "GPU LLM Serving: Co-Located GPU per Pod vs. Remote Shared vLLM Pool (AWS g6.xlarge)", "description": "Compares attaching one $588/mo L4 GPU to every workflow pod against pooling onto 1 shared GPU per 8 workflow pods (+ 4 vCPU/pod + $220/mo control plane).", "sliders": [{"id": "pods", "label": "CPU Workflow Service Pods", "min": 2, "max": 64, "step": 2, "default": 24, "unit": " pods"}], "series": [{"label": "Co-Located GPU per Workflow Pod", "color": "#ef4444", "format": "usd", "expr": "pods * 588"}, {"label": "Remote Shared vLLM/Triton Pool", "color": "#10b981", "format": "usd", "expr": "Math.max(2, Math.ceil(pods / 8)) * 588 + pods * 4 * 26.46 + 220"}], "insight_expr": "pods < 4 ? 'At 2 pods, the 2-GPU HA minimum + $220/mo control plane makes co-located GPUs cheaper (-36.7% at 2 pods).' : 'From 4+ workflow pods onward, remote GPU bin-packing wins decisively (52.3% saved at 8 pods, 67.9% at 24 pods, 68.9% at 64 pods).'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

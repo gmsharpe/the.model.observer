@@ -1,0 +1,221 @@
+{
+  "hypothesis_installed": false,
+  "fuzzer_engine": "SeededPropertyFuzzer (deterministic fallback; install hypothesis for shrinking)",
+  "hypothesis_extra_examples": 0,
+  "seed": 2026,
+  "float_atol": 1e-09,
+  "defect_classes_tested": [
+    "nan_propagation",
+    "utf8_multibyte_slicing",
+    "signed_i64_overflow",
+    "empty_slice_edge_case",
+    "float_cancellation_drift"
+  ],
+  "parity_gap_headline": {
+    "naive_llm_unit_test_pass_pct": 98.0,
+    "naive_llm_adversarial_fuzz_parity_pct": 6.4,
+    "parity_illusion_gap_pts": 91.6,
+    "verified_port_unit_test_pass_pct": 100.0,
+    "verified_port_adversarial_fuzz_parity_pct": 100.0,
+    "defects_caught_in_naive_port": 5,
+    "defects_in_verified_port": 0
+  },
+  "naive_llm_port": {
+    "unit_tests": {
+      "suite": "happy_path_unit_tests",
+      "total_cases": 50,
+      "passed_cases": 49,
+      "pass_rate_pct": 98.0
+    },
+    "differential_fuzz": {
+      "candidate": "naive_llm_port",
+      "total_fuzz_cases": 125,
+      "total_passed": 8,
+      "total_failed": 117,
+      "overall_parity_pct": 6.4,
+      "defects_detected_count": 5,
+      "by_defect_class": {
+        "nan_propagation": {
+          "cases": 25,
+          "passed": 0,
+          "failed": 25,
+          "pass_rate_pct": 0.0,
+          "defect_caught_by_oracle": true,
+          "sample_counterexample": {
+            "input_preview": {
+              "len": 7,
+              "window": 11,
+              "first_3": [
+                "19.377",
+                "47.81",
+                "34.124"
+              ]
+            },
+            "expected_preview": [
+              "0.0",
+              "1.0",
+              "0.030461150508477166"
+            ],
+            "actual_preview": [
+              "0.0",
+              "1.0",
+              "0.03046115050847734"
+            ]
+          }
+        },
+        "utf8_multibyte_slicing": {
+          "cases": 25,
+          "passed": 0,
+          "failed": 25,
+          "pass_rate_pct": 0.0,
+          "defect_caught_by_oracle": true,
+          "sample_counterexample": {
+            "input_preview": {
+              "text": "r\u00e9sum\u00e9 \u65e5\u672c\u8a9e\u30c6\u30b9\u30c8 r\u00e9sum\u00e9 \ud83d\ude80\ud83d\udd25 caf\u00e9 \u65e5\u672c\u8a9e\u30c6\u30b9\u30c8",
+              "max_chars": 9
+            },
+            "expected_preview": [
+              [
+                0,
+                6,
+                8
+              ],
+              [
+                7,
+                9,
+                6
+              ]
+            ],
+            "actual_preview": [
+              [
+                0,
+                8,
+                8
+              ]
+            ]
+          }
+        },
+        "signed_i64_overflow": {
+          "cases": 25,
+          "passed": 0,
+          "failed": 25,
+          "pass_rate_pct": 0.0,
+          "defect_caught_by_oracle": true,
+          "sample_counterexample": {
+            "input_preview": {
+              "len": 7,
+              "scale": 241,
+              "first": 288230376151943976
+            },
+            "expected": "2778540826104739928640",
+            "actual": "-6917529025402365376"
+          }
+        },
+        "empty_slice_edge_case": {
+          "cases": 25,
+          "passed": 8,
+          "failed": 17,
+          "pass_rate_pct": 32.0,
+          "defect_caught_by_oracle": true,
+          "sample_counterexample": {
+            "input_preview": {
+              "len": 0,
+              "window": 4,
+              "first_3": []
+            },
+            "expected_preview": [],
+            "actual_preview": [
+              "0.0"
+            ]
+          }
+        },
+        "float_cancellation_drift": {
+          "cases": 25,
+          "passed": 0,
+          "failed": 25,
+          "pass_rate_pct": 0.0,
+          "defect_caught_by_oracle": true,
+          "sample_counterexample": {
+            "input_preview": {
+              "len": 6,
+              "window": 9,
+              "first_3": [
+                "1000000000.1573813",
+                "1000000000.092589",
+                "1000000000.0896945"
+              ]
+            },
+            "expected_preview": [
+              "0.0",
+              "-1.0",
+              "-0.7529163364073805"
+            ],
+            "actual_preview": [
+              "0.0",
+              "0.0",
+              "0.0"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "verified_hotpath_port": {
+    "unit_tests": {
+      "suite": "happy_path_unit_tests",
+      "total_cases": 50,
+      "passed_cases": 50,
+      "pass_rate_pct": 100.0
+    },
+    "differential_fuzz": {
+      "candidate": "verified_hotpath_port",
+      "total_fuzz_cases": 125,
+      "total_passed": 125,
+      "total_failed": 0,
+      "overall_parity_pct": 100.0,
+      "defects_detected_count": 0,
+      "by_defect_class": {
+        "nan_propagation": {
+          "cases": 25,
+          "passed": 25,
+          "failed": 0,
+          "pass_rate_pct": 100.0,
+          "defect_caught_by_oracle": false,
+          "sample_counterexample": null
+        },
+        "utf8_multibyte_slicing": {
+          "cases": 25,
+          "passed": 25,
+          "failed": 0,
+          "pass_rate_pct": 100.0,
+          "defect_caught_by_oracle": false,
+          "sample_counterexample": null
+        },
+        "signed_i64_overflow": {
+          "cases": 25,
+          "passed": 25,
+          "failed": 0,
+          "pass_rate_pct": 100.0,
+          "defect_caught_by_oracle": false,
+          "sample_counterexample": null
+        },
+        "empty_slice_edge_case": {
+          "cases": 25,
+          "passed": 25,
+          "failed": 0,
+          "pass_rate_pct": 100.0,
+          "defect_caught_by_oracle": false,
+          "sample_counterexample": null
+        },
+        "float_cancellation_drift": {
+          "cases": 25,
+          "passed": 25,
+          "failed": 0,
+          "pass_rate_pct": 100.0,
+          "defect_caught_by_oracle": false,
+          "sample_counterexample": null
+        }
+      }
+    }
+  }
+}

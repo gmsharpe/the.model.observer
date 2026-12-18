@@ -1,0 +1,61 @@
+// Deny-by-default WASI 0.3 capability contract for AI agent MCP tools.
+// Notice what is intentionally ABSENT: no ambient filesystem (`wasi:filesystem`),
+// no host environment (`wasi:cli/environment`), and no raw TCP/UDP sockets (`wasi:sockets`).
+package modelobserver:mcp-sandbox@0.3.0;
+
+/// Narrow host-brokered capabilities injected selectively per tool manifest.
+interface host-broker {
+    record http-response {
+        status: u16,
+        body: list<u8>,
+    }
+
+    /// Out-of-band credential broker: the guest names a logical service (e.g. "github-ro")
+    /// and NEVER sees the raw API key; the host verifies the allowlist and attaches auth headers.
+    broker-http-post: async func(
+        logical-service: string,
+        path: string,
+        payload: stream<u8>,
+    ) -> result<http-response, string>;
+
+    /// Scoped read-only key/value lookup replacing unrestricted workspace directory mounts.
+    kv-get: async func(namespace: string, key: string) -> option<list<u8>>;
+}
+
+/// Inline WASI-NN PII-redaction boundary backed by a host-cached ONNX Runtime graph.
+interface pii-guard {
+    record redaction-report {
+        redacted-text: string,
+        spans-redacted: u32,
+        inference-ms: f32,
+    }
+
+    /// Inspect and scrub PII/secrets before any tool payload reaches an upstream LLM prompt.
+    scrub-outbound: async func(raw-payload: string) -> redaction-report;
+}
+
+/// Exported interface every polyglot MCP tool component (Rust, TinyGo, pure Python) implements.
+interface mcp-tool {
+    record tool-request {
+        tool-name: string,
+        arguments-json: string,
+        max-output-bytes: u32,
+    }
+
+    record tool-response {
+        ok: bool,
+        output-json: string,
+        fuel-consumed: u64,
+    }
+
+    /// WASI 0.3 native async invocation — suspends cleanly on host I/O backpressure
+    /// without WASI 0.2 `wasi:io/poll` boilerplate.
+    invoke-async: async func(req: tool-request) -> tool-response;
+}
+
+/// Capability-isolated world for stateless MCP tools (zero ambient authority).
+world stateless-mcp-tool {
+    import host-broker;
+    import pii-guard;
+    export mcp-tool;
+}

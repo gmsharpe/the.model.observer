@@ -1,0 +1,67 @@
+{
+  "run_name": "double-idle-tax-local-replay",
+  "captured_utc": "2026-12-16T22:47:52Z",
+  "unit_label": "session",
+  "units_processed": 200,
+  "total_events": 4,
+  "total_input_tokens": 776855,
+  "total_output_tokens": 182901,
+  "total_api_cost_usd": 1.353088,
+  "cost_per_unit_usd": 0.006765,
+  "projected_cost_usd": {
+    "per_1k_sessions": 6.7654,
+    "per_100k_sessions": 676.54,
+    "per_1m_sessions": 6765.44
+  },
+  "cost_by_stage_usd": {
+    "streaming_agent_llm_baseline_200_sessions": 0.497,
+    "naive_retry_wasted_tokens_200_sessions": 0.783742,
+    "effect4_retry_wasted_tokens_200_sessions": 0.072346,
+    "local_deterministic_replay_execution": 0.0
+  },
+  "events": [
+    {
+      "label": "streaming_agent_llm_baseline_200_sessions",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 301250,
+      "cached_input_tokens": 0,
+      "output_tokens": 64000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 14725.0,
+      "cost_usd": 0.497
+    },
+    {
+      "label": "naive_retry_wasted_tokens_200_sessions",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 435413,
+      "cached_input_tokens": 0,
+      "output_tokens": 108853,
+      "unit_cost_override_usd": null,
+      "latency_ms": 280.38,
+      "cost_usd": 0.7837424000000001
+    },
+    {
+      "label": "effect4_retry_wasted_tokens_200_sessions",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 40192,
+      "cached_input_tokens": 0,
+      "output_tokens": 10048,
+      "unit_cost_override_usd": null,
+      "latency_ms": 313.85,
+      "cost_usd": 0.0723456
+    },
+    {
+      "label": "local_deterministic_replay_execution",
+      "model_or_service": "localhost-asyncio-sqlite-node",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 54.25,
+      "cost_usd": 0.0
+    }
+  ],
+  "execution_mode": "deterministic_local_replay",
+  "actual_local_replay_usd": 0.0,
+  "optional_cloud_smoke_budget_usd": 2.5
+}

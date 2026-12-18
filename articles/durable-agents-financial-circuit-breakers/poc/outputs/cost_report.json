@@ -1,0 +1,281 @@
+{
+  "run_name": "durable-agents-financial-circuit-breakers-replay",
+  "captured_utc": "2026-12-16T09:07:16Z",
+  "unit_label": "agent_run",
+  "units_processed": 1,
+  "total_events": 1,
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "total_api_cost_usd": 0.0,
+  "cost_per_unit_usd": 0.0,
+  "projected_cost_usd": {
+    "per_1k_agent_runs": 0.0,
+    "per_100k_agent_runs": 0.0,
+    "per_1m_agent_runs": 0.0
+  },
+  "cost_by_stage_usd": {
+    "deterministic_replay_harness_a0_a4_b0_b4_c1_c4": 0.0
+  },
+  "events": [
+    {
+      "label": "deterministic_replay_harness_a0_a4_b0_b4_c1_c4",
+      "model_or_service": "local_sqlite_wal_and_node22_replay",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 41.124,
+      "cost_usd": 0.0
+    }
+  ],
+  "production_llm_unit_model": {
+    "c3_prefix_safe_usd_per_12turn_run": 0.64462,
+    "c2_naive_compaction_usd_per_12turn_run": 0.85833,
+    "c3_projected_llm_spend_usd": {
+      "per_1k_runs": 644.62,
+      "per_100k_runs": 64462.0,
+      "per_1m_runs": 644620.0
+    },
+    "c2_projected_llm_spend_usd": {
+      "per_1k_runs": 858.33,
+      "per_100k_runs": 85833.0,
+      "per_1m_runs": 858330.0
+    },
+    "cost_tracker_prod_summary": {
+      "run_name": "production_12turn_c3_prefix_safe_model",
+      "captured_utc": "2026-12-16T09:07:16Z",
+      "unit_label": "agent_run",
+      "units_processed": 1,
+      "total_events": 1,
+      "total_input_tokens": 569072,
+      "total_output_tokens": 6360,
+      "total_api_cost_usd": 0.614616,
+      "cost_per_unit_usd": 0.614616,
+      "projected_cost_usd": {
+        "per_1k_agent_runs": 614.616,
+        "per_100k_agent_runs": 61461.6,
+        "per_1m_agent_runs": 614616.0
+      },
+      "cost_by_stage_usd": {
+        "c3_prefix_safe_12turn_llm_tokens": 0.614616
+      },
+      "events": [
+        {
+          "label": "c3_prefix_safe_12turn_llm_tokens",
+          "model_or_service": "claude-sonnet",
+          "input_tokens": 569072,
+          "cached_input_tokens": 440000,
+          "output_tokens": 6360,
+          "unit_cost_override_usd": null,
+          "latency_ms": 8520.0,
+          "cost_usd": 0.614616
+        }
+      ]
+    }
+  },
+  "orchestrator_monthly_cost_usd": {
+    "Pi Durable (SQLite WAL on Existing Host)": {
+      "1,000": 0.0,
+      "100,000": 0.0,
+      "1,000,000": 0.0
+    },
+    "DBOS OSS (Existing Postgres)": {
+      "1,000": 0.0,
+      "100,000": 0.0,
+      "1,000,000": 0.0
+    },
+    "DBOS Conductor Pro ($99/mo + $50/1M)": {
+      "1,000": 99.0,
+      "100,000": 109.0,
+      "1,000,000": 649.0
+    },
+    "Cloudflare Workflows + DO SQLite": {
+      "1,000": 5.03,
+      "100,000": 13.23,
+      "1,000,000": 123.32
+    },
+    "Restate Cloud (Inline ~121 KiB/turn = 2x actions)": {
+      "1,000": 0.48,
+      "100,000": 48.0,
+      "1,000,000": 480.0
+    },
+    "Restate Cloud (Inline 256 KiB/turn = 4x actions)": {
+      "1,000": 0.96,
+      "100,000": 96.0,
+      "1,000,000": 960.0
+    },
+    "Restate Cloud (Claim-Checked <64 KiB = 1x)": {
+      "1,000": 0.24,
+      "100,000": 24.0,
+      "1,000,000": 240.0
+    },
+    "Temporal Cloud Essentials (Inline History)": {
+      "1,000": 101.83,
+      "100,000": 423.13,
+      "1,000,000": 3781.28
+    },
+    "Temporal Cloud Essentials (Claim-Checked)": {
+      "1,000": 100.01,
+      "100,000": 240.58,
+      "1,000,000": 1955.77
+    }
+  },
+  "payload_crossover_100k_runs": {
+    "evaluated_at_runs_per_month": 100000,
+    "turns_per_run": 12,
+    "restate_crosses_above_cloudflare_at_kib": 16,
+    "restate_crosses_above_dbos_conductor_at_kib": 320,
+    "cloudflare_100k_baseline_usd": 11.12,
+    "dbos_conductor_100k_usd": 109.0,
+    "payload_sweep": [
+      {
+        "payload_kib_per_turn": 16,
+        "restate_action_multiplier": 1,
+        "restate_inline_usd": 24.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 0.0,
+        "temporal_inline_usd": 263.07,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 11.12,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 32,
+        "restate_action_multiplier": 1,
+        "restate_inline_usd": 24.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 0.0,
+        "temporal_inline_usd": 286.14,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 11.42,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 64,
+        "restate_action_multiplier": 1,
+        "restate_inline_usd": 24.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 0.0,
+        "temporal_inline_usd": 332.29,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 12.03,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 65,
+        "restate_action_multiplier": 2,
+        "restate_inline_usd": 48.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 50.0,
+        "temporal_inline_usd": 333.73,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 12.05,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 128,
+        "restate_action_multiplier": 2,
+        "restate_inline_usd": 48.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 50.0,
+        "temporal_inline_usd": 424.57,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 13.25,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 192,
+        "restate_action_multiplier": 3,
+        "restate_inline_usd": 72.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 66.7,
+        "temporal_inline_usd": 516.86,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 14.47,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 256,
+        "restate_action_multiplier": 4,
+        "restate_inline_usd": 96.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 75.0,
+        "temporal_inline_usd": 609.14,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 15.69,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 320,
+        "restate_action_multiplier": 5,
+        "restate_inline_usd": 120.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 80.0,
+        "temporal_inline_usd": 701.43,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 16.91,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      },
+      {
+        "payload_kib_per_turn": 512,
+        "restate_action_multiplier": 8,
+        "restate_inline_usd": 192.0,
+        "restate_claim_checked_usd": 24.0,
+        "restate_claim_check_savings_pct": 87.5,
+        "temporal_inline_usd": 978.28,
+        "temporal_claim_checked_usd": 240.58,
+        "cloudflare_workflows_usd": 20.58,
+        "dbos_conductor_pro_usd": 109.0,
+        "dbos_oss_existing_pg_usd": 0.0
+      }
+    ]
+  },
+  "cache_storage_cloud_comparison": {
+    "scenario": "100 concurrent 40k-token agent contexts kept warm 8 hrs/day (30 days = 960M token-hours)",
+    "aws_bedrock_aip_hourly_storage_usd": 0.0,
+    "gcp_vertex_explicit_cache_low_usd": 960.0,
+    "gcp_vertex_explicit_cache_high_usd": 4320.0
+  },
+  "cloud_compute_hosting_comparison": {
+    "Azure Container Apps (Consumption)": {
+      "10000": 0.02,
+      "100000": 0.23,
+      "1000000": 2.32
+    },
+    "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+      "10000": 32.8,
+      "100000": 32.8,
+      "1000000": 32.8
+    },
+    "AWS Lambda (x86 / ARM64 Equivalent)": {
+      "10000": 0.01,
+      "100000": 0.14,
+      "1000000": 1.38
+    },
+    "Google Cloud Run (CPU Allocated During Request)": {
+      "10000": 0.02,
+      "100000": 0.23,
+      "1000000": 2.28
+    },
+    "Cloudflare Workers (Standard Paid)": {
+      "10000": 5.01,
+      "100000": 5.11,
+      "1000000": 6.12
+    }
+  },
+  "hidden_cost_traps": [
+    "AWS Managed NAT Gateway ($32.85/mo idle floor) \u2014 avoided via public subnet + scoped egress SG.",
+    "Restate Cloud 64 KiB payload action multiplier \u2014 256 KiB inline contexts quadruple orchestration cost (4x).",
+    "Temporal Cloud $100/mo Essentials minimum + O(N^2) inline history growth hitting 2 MB payload / 50 MB history cliffs.",
+    "Naive mid-trajectory compaction flipping 0.10x Bedrock/Anthropic cache reads into 1.25x-2.0x cache writes.",
+    "GCP Vertex AI explicit context-cache storage ($1.00-$4.50/M token-hr) eroding ROI on low-traffic idle contexts."
+  ]
+}

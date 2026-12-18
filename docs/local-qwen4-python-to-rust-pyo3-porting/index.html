@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust?</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust?</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>agent-harnesses-mcp, local-llm-economics</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 9</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 5</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (20)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (9)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (5)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust?</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Planned Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Tests whether profile-guided Python-to-PyO3 <code>0.30.1</code> Rust hot-path porting (&quot;rewrite the slow 5%&quot;) delivers verifiable speedups and positive cloud ROI once gated by (1) <strong>differential property fuzzing</strong> catching 5 silent translation defects, (2) <strong><code>30×</code> interleaved A/A statistical timing</strong> rejecting FFI overhead regressions, (3) <strong>3-arm agent economics</strong> (<code>Qwen4-35B-A3B</code> local vs. <code>FreeHand</code> + Opus vs. <code>Claude Code</code> + Sonnet), and (4) <strong>AWS Lambda ARM64 (<code>1 ms</code>) vs. GCP Cloud Run (<code>100 ms</code> floor) billing granularity</strong>.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [poc/data/sample_telemetry.jsonl]
+        │
+        ▼
+  [baseline_workload.py + profiler_selector.py (cProfile)] ──▶ poc/outputs/profiler_hotspots.json
+        │
+        ▼
+  [hotpath_dispatch.py (FAST_ANYTHING_DISABLE=1 + PyO3 0.30.1 audit)]
+        │
+        ├──▶ [differential_oracle.py (50 unit + 500 fuzz cases)] ──▶ poc/outputs/differential_fuzz_audit.json
+        ├──▶ [timing_harness.py (30x Control-&gt;Candidate-&gt;Control)] ─▶ poc/outputs/benchmark_results.json
+        └──▶ [CostTracker + Lambda/Cloud Run ROI model] ──────────▶ poc/outputs/cost_report.json
+                                                                    &amp; assets/tables/arch_cost_comparison.json</code></pre></div>
+<ul>
+<li><strong>Protocol &amp; Cloud Landmines to Watch For</strong>:</li>
+<li><strong>PyO3 <code>0.30.1</code> API Drift</strong>: Models trained on pre-0.27 Rust snippets emit <code>Python::with_gil</code>, <code>allow_threads</code>, and <code>.downcast()</code>—which fail compilation on <code>0.30.1</code> (<code>Python::attach</code>, <code>py.detach</code>, <code>.cast::&lt;T&gt;()</code>).</li>
+<li><strong>PEP 420 Namespace Shadowing</strong>: Co-locating an uncompiled <code>rust_hotpath/</code> directory beside Python source causes <code>import rust_hotpath</code> to succeed as an empty namespace package instead of raising <code>ImportError</code> (see the companion engineering notes).</li>
+<li><strong>IEEE-754 Summation Drift</strong>: Pairwise summation (NumPy/SIMD) vs. sequential summation (CPython) diverges past <code>1e-9</code> at <code>10^9</code> offsets unless windows are first anchor-shifted (<code>v - w[0]</code>).</li>
+<li><strong>Serverless Billing Floors</strong>: Cutting a function from <code>40 ms</code> to <code>4 ms</code> slashes AWS Lambda ARM64 compute by <code>90.0%</code>, but saves <code>$0.00</code> on GCP Cloud Run (<code>c=1</code>) due to its <code>100 ms</code> billing increment.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents Windows global pytest plugins (like <code>deepeval</code>) from stalling cold starts by <code>14–55 s</code>.</li>
+<li><code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code>: Stops Terraform from blocking on HashiCorp version pings (set automatically inside <code>poc-infra.ps1</code>).</li>
+<li><code>FAST_ANYTHING_DISABLE=1</code>: Instant production kill-switch (mirroring <a href="https://github.com/EL4CTEO/fast-anything" target="_blank" rel="noopener">EL4CTEO/fast-anything</a>) that routes every call back to pure Python with zero code edits.</li>
+<li><code>poc/.env.example</code>: Kept strictly empty of secrets; <code>--mode replay</code> requires <strong>zero API keys</strong>.</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  pip install -r requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  pytest app/tests/test_poc.py -v</code></pre></div>
+<p>Expect <strong><code>8 passed</code></strong> in <code>~8–12 s</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmark.py --mode replay</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
+</ul>
+<ol>
+<li><a href="../outputs/profiler_hotspots.json" target="_blank" rel="noopener">../outputs/profiler_hotspots.json</a>: Inspect <code>selected_hot_cum_cpu_pct</code> (<code>93.88%</code>) and <code>selected_hot_functions</code> — verifies <code>score_log_window</code> (<code>82.64%</code>), <code>extract_utf8_token_spans</code> (<code>9.97%</code>), and <code>accumulate_signed_deltas</code> (<code>1.27%</code>) dominate runtime.</li>
+<li><a href="../outputs/differential_fuzz_audit.json" target="_blank" rel="noopener">../outputs/differential_fuzz_audit.json</a>: Inspect <code>parity_gap_headline</code> — proves <code>naive_llm_port</code> passes <code>98.0%</code> of happy-path unit tests yet collapses to <code>6.6%</code> across 500 adversarial fuzz cases (5/5 silent defects caught), whereas <code>verified_hotpath_port</code> achieves <code>100.0%</code> / <code>100.0%</code>.</li>
+<li><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>: Check:</li>
+</ol>
+<ul>
+<li><code>timing_30x_interleaved</code>: <code>22.094 ms -&gt; 8.209 ms</code> (<code>2.691×</code>, 95% CI <code>[2.639, 2.881]</code>, <code>p = 0.0</code>, A/A drift <code>1.10%</code>, <code>statistical_gate_passed: true</code>).</li>
+<li><code>timing_negative_control_ffi_dict</code>: <code>7.628 ms -&gt; 9.153 ms</code> (<code>0.833×</code>, <code>statistical_gate_passed: false</code>) — confirms the gate catches per-token dict FFI slowdowns.</li>
+<li><code>serverless_billing_roi.headline_10m_req_mo</code>: Lambda ARM64 <code>$7.33 -&gt; $2.53/mo</code> (<code>90.0%</code> compute savings, <code>4.2</code>-day payback) vs. Cloud Run <code>c=1</code> <code>$30.50 -&gt; $30.50/mo</code> (<code>$0.00</code> saved).</li>
+</ul>
+<ol>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a>: Verify <code>CostTracker</code> token/TCO ledger across all 3 arms (<code>$0.0272</code> local TCO vs. <code>$0.6796</code> FreeHand+Opus vs. <code>$1.0665</code> Claude Code+Sonnet).</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Profiled Baseline &amp; Shifted-Anchor Variance</strong> (<a href="../app/baseline_workload.py" target="_blank" rel="noopener">../app/baseline_workload.py</a>):</li>
+<li><em>What happens here</em>: Separates cold framing helpers (<code>load_jsonl_batch</code>, <code>filter_active_tenants</code>) from 3 hot kernels (<code>score_log_window</code>, <code>extract_utf8_token_spans</code>, <code>accumulate_signed_deltas</code>).</li>
+<li><em>Why we built it this way</em>: Shifting each sliding window by its first element (<code>v - anchor</code>) preserves full 53-bit <code>f64</code> precision at <code>10^9</code> offsets, eliminating pairwise-vs-sequential summation drift discovered in the companion engineering notes Entry 3.</li>
+<li><strong>Stop 2 — PyO3 <code>0.30.1</code> Reference Crate &amp; Kill-Switch Dispatch</strong> (<a href="../app/rust_hotpath/src/lib.rs" target="_blank" rel="noopener">../app/rust_hotpath/src/lib.rs</a> &amp; <a href="../app/hotpath_dispatch.py" target="_blank" rel="noopener">../app/hotpath_dispatch.py</a>):</li>
+<li><em>What happens here</em>: <code>lib.rs</code> pins <code>pyo3 = &quot;0.30.1&quot;</code> using <code>Python::attach</code>, <code>py.detach</code>, <code>.cast::&lt;PyList&gt;()</code>, <code>.cast::&lt;PyString&gt;()</code>, and checked <code>i128</code> accumulation. <code>hotpath_dispatch.py</code> implements <code>FAST_ANYTHING_DISABLE=1</code>, audits <code>lib.rs</code> statically (plus runs <code>cargo check</code> if installed), and guards against PEP 420 namespace shadowing (Entry 2 of the companion engineering notes).</li>
+<li><strong>Stop 3 — Differential Parity Oracle</strong> (<a href="../app/differential_oracle.py" target="_blank" rel="noopener">../app/differential_oracle.py</a>):</li>
+<li><em>What happens here</em>: Runs 50 normal unit tests alongside 500 seeded property-fuzzing inputs across NaN propagation, UTF-8 multi-byte slicing, <code>i64</code> overflow, empty slices, and floating-point cancellation—quantifying the <code>91.4</code>-point parity illusion gap (<code>98.0%</code> -&gt; <code>6.6%</code>).</li>
+<li><strong>Stop 4 — <code>30×</code> Interleaved Statistical Gate &amp; Cloud ROI</strong> (<a href="../app/timing_harness.py" target="_blank" rel="noopener">../app/timing_harness.py</a> &amp; <a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a>):</li>
+<li><em>What happens here</em>: Interleaves 30 <code>Control -&gt; Candidate -&gt; Control</code> triplets with GC paused, measures the A/A noise floor (<code>1.10%</code> drift), runs a tie-corrected Mann-Whitney U test + 1,000-resample bootstrap 95% CI, and verifies the negative control (<code>0.833×</code>) is rejected.</li>
+<li><strong>Stop 5 — Ephemeral Multi-Cloud IaC</strong> (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> &amp; <a href="../infra/gcp/main.tf" target="_blank" rel="noopener">../infra/gcp/main.tf</a>):</li>
+<li><em>What happens here</em>: AWS explicitly sets <code>architectures = [&quot;arm64&quot;]</code> + IAM Function URL (avoiding API Gateway <code>$3.50/1M</code> fees), while GCP sets <code>min_instance_count = 0</code>, <code>cpu_idle = true</code>, and <code>max_instance_request_concurrency = var.container_concurrency</code> (demonstrating the <code>100 ms</code> floor at <code>c=1</code> vs. amortization at <code>c=10</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Optional Live API / Cloud Track &amp; Verified <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Offline Terraform Schema Validation (<code>$0.00</code>, zero cloud creds)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider aws -Action validate-offline
+  .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider gcp -Action validate-offline</code></pre></div>
+<ul>
+<li><strong>Optional Live API Smoke Check (<code>&lt;$0.50</code>, requires <code>ANTHROPIC_API_KEY</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmark.py --mode live --smoke</code></pre></div>
+<ul>
+<li><strong>Verified <code>$0.00</code> Cloud Teardown (If Optional Cloud Stacks Were Deployed)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider aws -Action destroy
+  .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider gcp -Action destroy</code></pre></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/borrow_checker_retry_terminal.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/borrow_checker_retry_terminal.gif" alt="borrow_checker_retry_terminal.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>borrow_checker_retry_terminal.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/hotpath_porting_verification.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/hotpath_porting_verification.gif" alt="hotpath_porting_verification.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hotpath_porting_verification.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/serverless_granularity_roi_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/serverless_granularity_roi_eq.png" alt="serverless_granularity_roi_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>serverless_granularity_roi_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/differential_fuzz_pipeline.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/differential_fuzz_pipeline.png" alt="differential_fuzz_pipeline.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>differential_fuzz_pipeline.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_borrow_checker_loops.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_borrow_checker_loops.png" alt="scenario_borrow_checker_loops.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_borrow_checker_loops.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_hotpath_and_ffi_trap.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_hotpath_and_ffi_trap.png" alt="scenario_hotpath_and_ffi_trap.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_hotpath_and_ffi_trap.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_parity_fuzz_vs_unit.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_parity_fuzz_vs_unit.png" alt="scenario_parity_fuzz_vs_unit.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_parity_fuzz_vs_unit.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_serverless_billing_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_serverless_billing_cliff.png" alt="scenario_serverless_billing_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_serverless_billing_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/interleaved_speedup_bars.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/interleaved_speedup_bars.png" alt="interleaved_speedup_bars.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>interleaved_speedup_bars.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/lambda_vs_cloudrun_roi.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/lambda_vs_cloudrun_roi.png" alt="lambda_vs_cloudrun_roi.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>lambda_vs_cloudrun_roi.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/parity_illusion_dumbbell.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/parity_illusion_dumbbell.png" alt="parity_illusion_dumbbell.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>parity_illusion_dumbbell.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/differential_defect_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/differential_defect_matrix.png" alt="differential_defect_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>differential_defect_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_30x_interleaved_timing.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_30x_interleaved_timing.png" alt="poc_30x_interleaved_timing.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_30x_interleaved_timing.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_differential_fuzz_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_differential_fuzz_receipt.png" alt="poc_differential_fuzz_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_differential_fuzz_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pep420_pytest_failure.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pep420_pytest_failure.png" alt="poc_pep420_pytest_failure.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pep420_pytest_failure.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust?</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Profile-Guided 5% Selection + PyO3 0.30.1 FFI] ──▶ [2. Differential Parity Fuzzing (5 Silent Defects)] ──▶ [3. 30x Interleaved A/A Timing Gate] ──▶ [4. 3-Arm Agent Economics &amp; Lambda vs. Cloud Run Billing Cliff]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Real <code>cProfile</code> slow-5% hotspot extractor</td><td><a href="../app/profiler_selector.py" target="_blank" rel="noopener">../app/profiler_selector.py</a></td><td><a href="../outputs/profiler_hotspots.json" target="_blank" rel="noopener">../outputs/profiler_hotspots.json</a></td></tr>
+<tr><td>PyO3 <code>0.30.1</code> Rust crate (<code>attach</code>/<code>detach</code>/<code>.cast()</code>)</td><td><a href="../app/rust_hotpath/src/lib.rs" target="_blank" rel="noopener">../app/rust_hotpath/src/lib.rs</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>pyo3_030_crate_audit</code>)</td></tr>
+<tr><td><code>FAST_ANYTHING_DISABLE=1</code> kill-switch &amp; PEP 420 guard</td><td><a href="../app/hotpath_dispatch.py" target="_blank" rel="noopener">../app/hotpath_dispatch.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>kill_switch_verification</code>)</td></tr>
+<tr><td>5-defect differential parity oracle (<code>98%</code> vs. <code>6.6%</code>)</td><td><a href="../app/differential_oracle.py" target="_blank" rel="noopener">../app/differential_oracle.py</a></td><td><a href="../outputs/differential_fuzz_audit.json" target="_blank" rel="noopener">../outputs/differential_fuzz_audit.json</a></td></tr>
+<tr><td><code>30×</code> interleaved <code>Control -&gt; Candidate -&gt; Control</code> + FFI dict negative control</td><td><a href="../app/timing_harness.py" target="_blank" rel="noopener">../app/timing_harness.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>timing_30x_interleaved</code>)</td></tr>
+<tr><td>3-arm porting cost &amp; Lambda (<code>1 ms</code>) vs. Cloud Run (<code>100 ms</code>) ROI</td><td><a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a></td></tr>
+<tr><td>Ephemeral AWS Lambda ARM64 &amp; GCP Cloud Run v2 Terraform</td><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <a href="../infra/gcp/main.tf" target="_blank" rel="noopener">../infra/gcp/main.tf</a></td><td>Validated offline via <code>poc-infra.ps1 -Action validate-offline</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Profile-Guided Hot-Path Porting &amp; PyO3 <code>0.30.1</code> API Drift</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: local-llm-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Rather than rewriting an entire Python service in Rust (which cost GitHub Copilot <code>~$120,000</code> in tokens over 14.5 weeks), profile-guided porting uses <code>cProfile</code>/<code>Scalene</code> to isolate the deterministic ~5% of functions burning ~90% of CPU, wraps them in a <code>PyO3 0.30.1</code> + <code>maturin 1.16.0</code> extension, and keeps the surrounding 95% orchestration in Python with an environment-variable kill-switch (<code>FAST_ANYTHING_DISABLE=1</code>).</li>
+<li>In PyO3 <code>0.26–0.30</code>, the GIL attachment and downcasting APIs underwent breaking renames: <code>Python::with_gil</code> became <code>Python::attach</code>, <code>py.allow_threads</code> became <code>py.detach</code>, and <code>.downcast::&lt;T&gt;()</code> became <code>.cast::&lt;T&gt;()</code>. Coding agents trained on pre-0.27 Rust repos routinely generate legacy syntax that burns extra compiler-repair turns.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Any Rust call is automatically faster than Python.&quot;</em> False: crossing the FFI boundary per token and allocating a Python <code>dict</code> per element can run <strong>slower</strong> than pure Python or <code>orjson</code>—you must batch whole streams and return primitive vectors/bytes.</li>
+<li><em>&quot;Putting <code>try: import my_rust_ext except ImportError:</code> cleanly falls back when Cargo hasn&#x27;t built the wheel.&quot;</em> False when the crate directory shares the module name on <code>sys.path</code>: Python&#x27;s PEP 420 implicit namespace package loader imports the empty folder instead of raising <code>ImportError</code>!</li>
+</ul>
+<h3>3. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Profiler Receipt</strong>: In <a href="../outputs/profiler_hotspots.json" target="_blank" rel="noopener">../outputs/profiler_hotspots.json</a>, our 3 target functions (<code>score_log_window</code> <code>82.85%</code>, <code>extract_utf8_token_spans</code> <code>9.84%</code>, <code>accumulate_signed_deltas</code> <code>1.28%</code>) account for <strong><code>93.98%</code> cumulative CPU</strong> across 19 observed functions.</li>
+<li><strong>Negative Control Receipt</strong>: Allocating a Python <code>dict</code> per element across our pipeline slowed median latency from <code>13.974 ms</code> to <code>16.009 ms</code> (<strong><code>0.873×</code></strong>, rejected by the 30× statistical gate).</li>
+<li><strong>Build Journal Friction</strong>: See the companion engineering notes Entry 2 for the real PEP 420 namespace shadowing failure we hit on our first <code>pytest</code> run.</li>
+<li><strong>Visual Study Aids</strong>: <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Blueprint</a> · <a href="./assets/animations/hotpath_porting_verification.gif" target="_blank" rel="noopener">4-Step Concept Animation</a> · <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">Hero Cover</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Profile-guided porting replaces only the deterministic 5% of functions burning ~90% of CPU with batched PyO3 <code>0.30.1</code> (<code>attach</code>/<code>detach</code>/<code>.cast()</code>) kernels behind a <code>FAST_ANYTHING_DISABLE=1</code> kill-switch. Keeping orchestration in Python avoids <code>$120k</code>-scale full rewrites while batching outputs avoids per-element FFI dict allocation overhead.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: The Generator-Verifier Gap &amp; 5 Silent Translation Defects</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: local-llm-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<ul>
+<li>Rust&#x27;s borrow checker proves memory safety, <strong>not</strong> semantic equivalence with Python. As <code>arXiv:2611.23839</code> (<code>11/11</code> audited translators shipped defective code) and Anthropic&#x27;s Rust migration (<code>98%</code> ported unit tests vs. <code>~25%</code> initial live parity) demonstrated, happy-path unit tests miss five recurring Python-to-Rust divergences:</li>
+</ul>
+<ol>
+<li><strong>NaN propagation</strong> (Rust filtering/clamping <code>NaN</code> vs. IEEE-754 propagation).</li>
+<li><strong>UTF-8 byte vs. code-point indexing</strong> (<code>&amp;str</code> byte slices vs. Python <code>str</code> character indices).</li>
+<li><strong>Signed <code>i64</code> overflow wraparound</strong> vs. Python arbitrary-precision <code>int</code> (requires checked <code>i128</code> + fallback).</li>
+<li><strong>Empty-slice edge cases</strong> (returning <code>[0.0]</code> instead of <code>[]</code>).</li>
+<li><strong>Floating-point catastrophic cancellation &amp; summation-order drift</strong> (<code>E[X^2] - E[X]^2</code> or pairwise vs. sequential summation at <code>10^9</code> offsets).</li>
+</ol>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <a href="../outputs/differential_fuzz_audit.json" target="_blank" rel="noopener">../outputs/differential_fuzz_audit.json</a>, <code>naive_llm_port</code> passes <strong><code>98.0%</code></strong> (49/50) of normal ASCII/small-int unit tests yet drops to <strong><code>6.6%</code></strong> across 500 adversarial fuzz inputs (all 5/5 silent defects exposed — a <strong><code>91.4</code>-point parity illusion</strong>).</li>
+<li>Even better, our own differential fuzzer caught a <strong>real</strong> bug in our first verified NumPy kernel (<code>92–94%</code> pass rate) caused by NumPy&#x27;s pairwise summation vs. CPython&#x27;s sequential summation at <code>10^9</code> offsets! Switching all three implementations (Python, NumPy, Rust) to first-element anchor shifting (<code>v - w[0]</code>) lifted parity to <strong><code>100.0%</code></strong> (500/500).</li>
+<li><strong>Visual Study Aids</strong>: <a href="./assets/diagrams/differential_fuzz_pipeline.png" target="_blank" rel="noopener">Verification Pipeline</a> · <a href="./assets/charts/parity_illusion_dumbbell.png" target="_blank" rel="noopener">Parity Illusion Dumbbell Chart</a> · <a href="./assets/tables/differential_defect_matrix.png" target="_blank" rel="noopener">5-Defect Matrix Table</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Passing 98% of happy-path unit tests hides silent Python-to-Rust semantic bugs (NaNs, UTF-8 byte offsets, <code>i64</code> wraparound, empty slices, float cancellation) because normal inputs never touch those boundaries. Differential property fuzzing against the original Python function catches all 5 classes automatically before cutover.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: <code>30×</code> Interleaved Timing, 3-Arm Agent Economics &amp; Serverless Billing Granularity</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: local-llm-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics</h3>
+<ul>
+<li><strong>Noise-Controlled Benchmarking</strong>: <code>arXiv:2607.07619</code> showed only <code>6.11%</code> of claimed LLM speedups survive <code>30×</code> statistical reruns. Interleaving <code>Control -&gt; Candidate -&gt; Control</code> triplets cancels thermal throttling and OS scheduling drift while an A/A check (<code>Control_before</code> vs. <code>Control_after</code>) measures the host noise floor.</li>
+<li><strong>3-Arm Agent Economics</strong>: Local <code>Qwen4-35B-A3B</code> (<code>24 GB</code>, <code>UD-IQ4_XS</code> + SSD PLE offload) takes more borrow-checker repair turns (<code>4.2</code> vs. <code>1.6</code> for <code>FreeHand</code> + Opus) but burns <strong><code>$0.00</code> API tokens</strong> (<code>$0.0272</code> amortized local GPU + electricity). Meanwhile, <code>FreeHand</code> + Opus (<code>$0.6796</code> total including <code>$0.012</code> sandbox) undercuts <code>Claude Code</code> + Sonnet (<code>$1.0665</code>) by stripping heavy harness preamble overhead (<code>HarnessTax</code>, <code>arXiv:2612.05657</code>)—at the cost of requiring an external OS container/sandbox.</li>
+<li><strong>Serverless Billing Granularity Cliff</strong>: AWS Lambda ARM64 bills in <strong><code>1 ms</code></strong> increments (<code>$0.0000133334/GB-s</code>), directly monetizing a <code>40 ms -&gt; 4 ms</code> speedup (<code>90.0%</code> compute reduction). GCP Cloud Run bills in <strong><code>100 ms</code> minimum increments</strong> per active instance: at <code>concurrency = 1</code>, both <code>40 ms</code> and <code>4 ms</code> round up to <code>100 ms</code>, yielding <strong><code>$0.00</code> saved</strong> unless you raise concurrency (<code>c=10+</code>) to pack multiple requests into each <code>100 ms</code> billing slice!</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>30× Timing Receipt</strong>: <code>36.298 ms -&gt; 13.284 ms</code> (<strong><code>2.733×</code></strong>, 95% bootstrap CI <code>[2.645, 2.897]</code>, Mann-Whitney <code>p = 0.0</code>, A/A drift <code>0.41%</code>, <code>gate = true</code>).</li>
+<li><strong>10M req/mo Cloud ROI Receipt</strong> (<a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a>):</li>
+<li>AWS Lambda ARM64 (<code>1 ms</code>): <code>$7.33 -&gt; $2.53/mo</code> (<code>-$4.80/mo</code>, <code>90.0%</code> compute cut; pays back a <code>$0.68</code> FreeHand + Opus port in <strong><code>4.2 days</code></strong>).</li>
+<li>GCP Cloud Run <code>c=1</code> (<code>100 ms</code> floor): <code>$30.50 -&gt; $30.50/mo</code> (<strong><code>$0.00</code> saved</strong>, payback = never).</li>
+<li><strong>Visual Study Aids</strong>: <a href="./assets/equations/serverless_granularity_roi_eq.png" target="_blank" rel="noopener">Serverless Granularity Equation</a> · <a href="./assets/charts/interleaved_speedup_bars.png" target="_blank" rel="noopener">30× Speedup vs. FFI Dict Chart</a> · <a href="./assets/charts/lambda_vs_cloudrun_roi.png" target="_blank" rel="noopener">Lambda vs. Cloud Run ROI Chart</a> · <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">3-Arm Benchmark Table</a> · <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">Cloud Cost Comparison Table</a> · <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">When-Not-to-Use Decision Matrix</a></li>
+</ul>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust?</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Slow-5% CPU Concentration (<code>cProfile</code>)</strong></td><td><strong><code>93.98%</code> cum CPU</strong> (<code>score_log_window</code>: <code>82.71%</code>)</td><td>3 deterministic functions out of 19 observed dominate almost the entire batch runtime.</td></tr>
+<tr><td><strong>Unit-Test vs. Fuzz Parity Illusion</strong></td><td><strong><code>98.0%</code> unit -&gt; <code>6.6%</code> fuzz</strong> (<code>91.4</code>-pt gap)</td><td>Naive LLM port passes 49/50 normal unit tests while failing all 5 silent defect classes.</td></tr>
+<tr><td><strong>Verified Port Differential Parity</strong></td><td><strong><code>100.0%</code></strong> (<code>500 / 500</code> adversarial cases)</td><td>Anchor-shifted variance + char indexing + checked <code>i128</code> achieves zero silent defects.</td></tr>
+<tr><td><strong>30× Interleaved Speedup &amp; A/A Noise</strong></td><td><strong><code>2.733×</code></strong> (<code>36.298 -&gt; 13.284 ms</code>, A/A <code>0.41%</code>)</td><td>Statistically verified speedup (95% CI <code>[2.645, 2.897]</code>, <code>p = 0.0</code>); FFI dict negative control rejected (<code>0.873×</code>).</td></tr>
+<tr><td><strong>3-Arm Porting Cost (3 Hot Functions)</strong></td><td><strong><code>$0.0272</code> vs. <code>$0.6796</code> vs. <code>$1.0665</code></strong></td><td>Local Qwen4 TCO (<code>$0</code> API) vs. Sandboxed FreeHand+Opus vs. Claude Code+Sonnet (vs. <code>$120k</code> full rewrite).</td></tr>
+<tr><td><strong>10M req/mo Billing Granularity Cliff</strong></td><td><strong>Lambda <code>$7.33 -&gt; $2.53</code> vs. Cloud Run <code>$30.50 -&gt; $30.50</code></strong></td><td><code>40 ms -&gt; 4 ms</code> cuts Lambda ARM64 compute by <code>90.0%</code> (<code>4.2</code>-day payback), but saves <code>$0.00</code> on Cloud Run (<code>c=1</code>).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>Python::with_gil</code> / <code>.downcast()</code> vs. <code>Python::attach</code> / <code>.cast()</code></strong></td><td>PyO3 <code>0.26–0.30</code> renamed GIL attachment and downcasting APIs (<code>with_gil</code> -&gt; <code>attach</code>, <code>allow_threads</code> -&gt; <code>detach</code>, <code>.downcast()</code> -&gt; <code>.cast()</code>).</td><td>LLMs trained on pre-0.27 Rust repos emit legacy calls that fail <code>cargo check</code> and burn extra frontier repair tokens.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Borrow-Checker Safety vs. Behavioral Parity</strong></td><td>Rust&#x27;s compiler proves memory/aliasing safety; differential fuzzing checks identical outputs on edge cases (NaN, UTF-8, <code>i64</code> overflow).</td><td>Safe, compiling Rust can still silently wrap <code>i64</code> or drop <code>NaN</code> values (<code>98%</code> unit pass -&gt; <code>6.6%</code> adversarial parity).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>AWS Lambda <code>1 ms</code> vs. GCP Cloud Run <code>100 ms</code> Billing Floor</strong></td><td>Lambda bills <code>ceil(duration_ms)</code> per invocation; Cloud Run request-based billing rounds active container time to <code>100 ms</code> increments.</td><td>Porting a <code>40 ms</code> function to <code>4 ms</code> yields <code>90%</code> compute savings on Lambda ARM64 but <code>$0.00</code> on low-concurrency Cloud Run.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Pairwise Summation (NumPy/SIMD) vs. Sequential Summation (CPython)</strong></td><td>Pairwise summation reduces rounding error differently than left-to-right loop summation.</td><td>On <code>10^9 + jitter</code> floats, a 1-ULP mean difference creates <code>~1e-6</code> z-score drift that fails <code>1e-9</code> parity unless anchor-shifted (<code>v - w[0]</code>).</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Profile the Slow 5% &amp; Inspect <code>profiler_hotspots.json</code> (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Across 19 functions in our telemetry pipeline, what percentage of total CPU time do you expect the single slowest function (<code>score_log_window</code>) to consume?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/profiler_selector.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/profiler_hotspots.json" target="_blank" rel="noopener">../outputs/profiler_hotspots.json</a> and check <code>selected_hot_cum_cpu_pct</code> (<code>93.98%</code>) and <code>top_10_functions</code> (notice <code>math.isnan</code> alone is called <code>&gt;2M</code> times inside <code>score_log_window</code>!).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Temporarily shrink <code>series_len=380</code> down to <code>series_len=24</code> in a quick one-liner (<code>python -c &quot;import sys; sys.path.insert(0, &#x27;app&#x27;); import baseline_workload as b; print(len(b.generate_workload_batch(series_len=24)))&quot;</code>) or inspect how cold JSONL framing grows when payloads are tiny: observe why porting a hot path only pays off when per-call compute dominates framing/FFI overhead.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Would porting <code>accumulate_signed_deltas</code> (<code>1.23%</code> CPU) ever pay back its maintenance burden by itself, or should you stop after porting the top 1–2 functions?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Trigger the <code>98%</code> Unit-Test vs. <code>6.6%</code> Fuzz Parity Trap (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Which of the 5 silent translation defects (NaN drop, UTF-8 byte slicing, <code>i64</code> overflow, empty slice, or <code>10^9</code> float cancellation) do you think is easiest to miss in code review?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/differential_oracle.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/differential_fuzz_audit.json" target="_blank" rel="noopener">../outputs/differential_fuzz_audit.json</a> and inspect each <code>sample_counterexample</code> under <code>naive_llm_port.differential_fuzz.by_defect_class</code>.</li>
+<li>Compare <code>naive_llm_port</code> (<code>98.0%</code> unit -&gt; <code>6.6%</code> fuzz) against <code>verified_hotpath_port</code> (<code>100.0%</code> / <code>100.0%</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>In <a href="../app/baseline_workload.py" target="_blank" rel="noopener">../app/baseline_workload.py</a>, temporarily replace the anchor-shifted mean (<code>v - anchor</code>) in <code>score_log_window</code> with unshifted <code>sum(w) / len(w)</code> (or remove <code>anchor</code> shifting in <code>hotpath_dispatch.py</code>), re-run <code>differential_oracle.py</code>, and watch <code>verified_hotpath_port</code> drop from <strong><code>100.0%</code> to <code>~94%</code></strong> on <code>10^9 + jitter</code> inputs due to NumPy pairwise vs. CPython sequential summation drift—then restore the anchor shift!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Look at the <code>signed_i64_overflow</code> counterexample (<code>2778540826104739928640</code> vs. <code>-6917529025402365376</code>). How long would that silent sign flip survive in production telemetry before anyone noticed?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Toggle the <code>FAST_ANYTHING_DISABLE=1</code> Kill-Switch &amp; Audit PyO3 <code>0.30.1</code> (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>What happens to runtime backend selection and output checksums when you flip <code>FAST_ANYTHING_DISABLE=1</code> without touching a line of code?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/hotpath_dispatch.py
+   $env:FAST_ANYTHING_DISABLE=&quot;1&quot;
+   python -c &quot;import sys; sys.path.insert(0, &#x27;app&#x27;); import hotpath_dispatch as h; print(&#x27;Kill-switch backend:&#x27;, h.active_backend())&quot;
+   Remove-Item Env:FAST_ANYTHING_DISABLE</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Check <code>deprecated_pre_0_27_symbols_found: []</code> and <code>required_0_30_1_symbols_present</code> (<code>Python::attach</code>, <code>py.detach</code>, <code>.cast::&lt;</code>) in the JSON output, then inspect <a href="../app/rust_hotpath/src/lib.rs" target="_blank" rel="noopener">../app/rust_hotpath/src/lib.rs</a>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Temporarily add a comment or dummy line containing <code>Python::with_gil</code> into a copy of <code>lib.rs</code> (or test <code>audit_pyo3_030_crate</code> on a snippet using <code>.downcast::&lt;PyList&gt;()</code>), run <code>hotpath_dispatch.py</code>, and confirm the static PyO3 <code>0.30.1</code> API-drift guard catches legacy pre-0.27 LLM syntax immediately before <code>cargo</code> ever runs.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Read Entry 2 of the companion engineering notes on PEP 420 namespace shadowing. Would you have caught that bug before shipping a fallback wrapper?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Run the Full 30× Interleaved Timing Gate &amp; Offline Terraform Check (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At 10M req/mo (<code>40 ms -&gt; 4 ms</code>), how many days does it take AWS Lambda ARM64 to pay back a <code>$0.68</code> FreeHand + Opus port vs. GCP Cloud Run (<code>c=1</code>)?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   pytest app/tests/test_poc.py -v
+   python app/run_benchmark.py --mode replay
+   .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider aws -Action validate-offline
+   .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider gcp -Action validate-offline</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>timing_30x_interleaved</code> (<code>2.733×</code>, <code>gate = true</code>) vs. <code>timing_negative_control_ffi_dict</code> (<code>0.873×</code>, <code>gate = false</code>) in <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>.</li>
+<li>Compare <a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> (<code>architectures = [&quot;arm64&quot;]</code>) with <a href="../infra/gcp/main.tf" target="_blank" rel="noopener">../infra/gcp/main.tf</a> (<code>min_instance_count = 0</code>, <code>cpu_idle = true</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Open Tab 5 (<strong>Interactive Cost &amp; Crossover Lab</strong>) and drag <strong>Cloud Run Effective Concurrency</strong> from <code>1</code> to <code>10</code> (or edit <code>py_ms</code> from <code>40 ms</code> to <code>120 ms</code>), observing the exact boundary where Cloud Run crosses off the <code>100 ms</code> billing floor and finally starts monetizing a Rust speedup—and inspect how <code>timing_negative_control_ffi_dict</code> turns a Rust rewrite into a <code>0.87×</code> slowdown when returning a Python <code>dict</code> per token.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>What surprised you most about the <code>$0.00</code> savings on GCP Cloud Run <code>c=1</code>, and how would you decide between raising concurrency vs. migrating a sub-50 ms hot path to Lambda ARM64?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust? Benchmarking Qwen4-35B-A3B vs. FreeHand + Opus on Borrow-Checker Loops and Parity Fuzzing</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism</th><th>Primary Verified Source</th><th>Category</th></tr></thead>
+<tbody>
+<tr><td>Official npm package distribution for fast-anything (initial release late Nov 2026; v1.7.0 in early Dec 2026),</td><td><a href="https://www.npmjs.com/package/@el4cteo/fast-anything" target="_blank" rel="noopener">@el4cteo/fast-anything — npm</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Official PyO3 documentation covering 0.25-0.30 breaking changes: 0.30 raises MSRV to Rust 1.85, drops Python 3</td><td><a href="https://pyo3.rs/" target="_blank" rel="noopener">PyO3 User Guide &amp; Migration Guide</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Controlled 7,200-call study using Python Scalene profiles shows one-shot upfront profiles do not measurably im</td><td><a href="https://arxiv.org/abs/2612.06881" target="_blank" rel="noopener">Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>Benchmarks 498 real-world repo optimization tasks (numpy, pandas, scipy) under tight agent cost caps (e.g., $1</td><td><a href="https://arxiv.org/abs/2511.06090" target="_blank" rel="noopener">SWE-fficiency: Can Language Models Optimize Real-World Repositories on Real Workloads?</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>Parity-first incremental Rust migration CLI and MCP server (~15.5k+ stars, MIT/Apache-2.0, active through v5.3</td><td><a href="https://github.com/erkamyaman/rust-anything" target="_blank" rel="noopener">erkamyaman/rust-anything: Rewrite your app in Rust, piece by piece, checked against the original at every step</a></td><td><code>repo</code></td></tr>
+<tr><td>30x statistical reruns show only 6.11% of claimed LLM speedups survive noise-controlled testing</td><td><a href="https://arxiv.org/abs/2607.07619" target="_blank" rel="noopener">Rethinking Code Performance Benchmarks for LLMs</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>Interleaved Control-&gt;Candidate-&gt;Control local LLM optimization &amp; memory watchdogs</td><td><a href="https://github.com/sybil-solutions/inference-optimisation-skill" target="_blank" rel="noopener">sybil-solutions/inference-optimisation-skill GitHub Repository</a></td><td><code>repo</code></td></tr>
+<tr><td>FreeHand minimal ~200-word prompt &amp; 1-bash-tool harness cutting frontier costs 45%-49%</td><td><a href="https://arxiv.org/abs/2612.02442" target="_blank" rel="noopener">Freehand: The Bitter Lesson Comes to Agent Harnesses (arXiv:2612.02442)</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>HarnessTax 72-comparison audit showing 1.33x-5.1x token overhead across harnesses (Claude Code 2.1x Pi)</td><td><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener">HarnessTax: How Much Does the Harness Matter for Coding Agents? (arXiv:2612.05657)</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>Qwen4-35B-A3B 3B-active MoE + offloadable 20B PLE table running on 24GB consumer hardware</td><td><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" target="_blank" rel="noopener">Qwen/Qwen4-35B-A3B Hugging Face Model Card</a></td><td><code>official_docs</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path</h2>
+<ol>
+<li><strong><a href="https://www.npmjs.com/package/@el4cteo/fast-anything" target="_blank" rel="noopener">@el4cteo/fast-anything — npm</a></strong> — <em>EL4CTEO</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Official npm package distribution for fast-anything (initial release late Nov 2026; v1.7.0 in early Dec 2026), installed via npm i -g @el4cteo/fast-anything alongside Cargo distribution.</li>
+</ul>
+<ol>
+<li><strong><a href="https://pyo3.rs/" target="_blank" rel="noopener">PyO3 User Guide &amp; Migration Guide</a></strong> — <em>PyO3 Project</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Official PyO3 documentation covering 0.25-0.30 breaking changes: 0.30 raises MSRV to Rust 1.85, drops Python 3.8, adds Python 3.15 and abi3t free-threaded support, introduces scoped PyBufferView&lt;T&gt;, defaults skip_from_py_object, and removes private _Py* FFI APIs; 0.26-0.27 renamed with_gil/allow_threads to attach/detach and .downcast() to .cast().</li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2612.06881" target="_blank" rel="noopener">Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models</a></strong> — <em>Nafis Tahmid, Mohammad Sadat Hossain, Rifat Shahriyar</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Controlled 7,200-call study using Python Scalene profiles shows one-shot upfront profiles do not measurably improve LLM code rewrites, whereas iterative profile feedback delivers a 1.20x speedup (95% CI 1.08-1.33) on hidden bottlenecks and raises functional correctness by 11 percentage points.</li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2511.06090" target="_blank" rel="noopener">SWE-fficiency: Can Language Models Optimize Real-World Repositories on Real Workloads?</a></strong> — <em>Jeffrey Jian Ma, Milad Hashemi, Amir Yazdanbakhsh, Kevin Swersky, Ofir Press, Enhui Li, Vijay Janapa Reddi, Parthasarathy Ranganathan</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Benchmarks 498 real-world repo optimization tasks (numpy, pandas, scipy) under tight agent cost caps (e.g., $1/task in SWE-agent); top agents achieve &lt;0.15x-0.23x expert speedup ratio due to bottleneck localization and cross-function semantic errors.</li>
+</ul>
+<ol>
+<li><strong><a href="https://github.com/erkamyaman/rust-anything" target="_blank" rel="noopener">erkamyaman/rust-anything: Rewrite your app in Rust, piece by piece, checked against the original at every step</a></strong> — <em>Erkam Yaman (erkamyaman)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Parity-first incremental Rust migration CLI and MCP server (~15.5k+ stars, MIT/Apache-2.0, active through v5.3.0) across 12 languages via Record (cases.jsonl), Port (PyO3/napi-rs/cgo bridges with fallback), Check (100% behavioral match gate, shadow proxy, grouped JSON diff mismatches, --redact PII stripping, stub/unsafe/hardcode checks), and Lift with zero LLM tokens used in local analysis.</li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>1. Official Specifications, SDKs &amp; Cloud Pricing</h3>
+<ul>
+<li><a href="https://www.npmjs.com/package/@el4cteo/fast-anything" target="_blank" rel="noopener">@el4cteo/fast-anything — npm</a> — <em>EL4CTEO</em>: Official npm package distribution for fast-anything (initial release late Nov 2026; v1.7.0 in early Dec 2026), installed via npm i -g @el4cteo/fast-anything alongside Cargo distribution.</li>
+<li><a href="https://pyo3.rs/" target="_blank" rel="noopener">PyO3 User Guide &amp; Migration Guide</a> — <em>PyO3 Project</em>: Official PyO3 documentation covering 0.25-0.30 breaking changes: 0.30 raises MSRV to Rust 1.85, drops Python 3.8, adds Python 3.15 and abi3t free-threaded support, introduces scoped PyBufferView&lt;T&gt;, defaults skip_from_py_object, and removes private _Py* FFI APIs; 0.26-0.27 renamed with_gil/allow_threads to attach/detach and .downcast() to .cast().</li>
+<li><a href="https://maturin.rs/" target="_blank" rel="noopener">Maturin User Guide</a> — <em>PyO3 / Maturin Maintainers</em>: Official Maturin documentation detailing [tool.maturin] pyproject.toml configuration, abi3 wheel builds, auditwheel manylinux tagging, and Zig cross-compilation workflows for Linux x86_64/arm64 targets.</li>
+<li><a href="https://hypothesis.readthedocs.io/en/latest/changelog.html" target="_blank" rel="noopener">Hypothesis Changelog &amp; Documentation</a> — <em>HypothesisWorks</em>: Hypothesis (v6.170.17, Nov 20, 2026) supports property-based differential testing via @given and ghostwriter.equivalent, thread-safe execution (since v6.136.9), 100% typed public API, and fixed a Python 3.12/3.13 sys.monitoring leak.</li>
+<li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Claude API Pricing</a> — <em>Anthropic</em>: Official Claude API pricing: Haiku 5.5 ($0.10/$0.50 per MTok &lt;=100k), Sonnet 5.5 ($2.00/$10.00 per MTok), Opus 5.5 ($4.00/$20.00 per MTok), Fable 5.2 ($8.00/$40.00 per MTok), with prompt cache reads down to $0.20/MTok and 50% Batch API discounts.</li>
+<li><a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">AWS Lambda Pricing</a> — <em>Amazon Web Services</em>: AWS Lambda ARM64 (Graviton) charges $0.0000133334 per GB-sec (20% discount vs x86_64) plus $0.20/1M requests at 1 ms billing granularity (free tier: 1M requests + 400k GB-sec/mo), directly monetizing sub-50ms Rust hot-path speedups.</li>
+<li><a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Cloud Run pricing</a> — <em>Google Cloud</em>: Cloud Run request-based billing decouples vCPU ($0.000024/vCPU-sec) and memory ($0.0000025/GiB-sec) plus $0.40/1M requests (free tier: 2M requests, 180k vCPU-sec, 360k GiB-sec/mo) with multi-request container concurrency.</li>
+<li><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_function" target="_blank" rel="noopener">Terraform AWS Provider: aws_lambda_function</a> — <em>HashiCorp / Terraform Registry</em>: Terraform aws_lambda_function explicitly sets architectures = [&quot;arm64&quot;] (default [&quot;x86_64&quot;]) to match maturin --target aarch64-unknown-linux-gnu Graviton builds.</li>
+</ul>
+<h3>2. Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.06881" target="_blank" rel="noopener">Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models</a> — <em>Nafis Tahmid, Mohammad Sadat Hossain, Rifat Shahriyar</em>: Controlled 7,200-call study using Python Scalene profiles shows one-shot upfront profiles do not measurably improve LLM code rewrites, whereas iterative profile feedback delivers a 1.20x speedup (95% CI 1.08-1.33) on hidden bottlenecks and raises functional correctness by 11 percentage points.</li>
+<li><a href="https://arxiv.org/abs/2511.06090" target="_blank" rel="noopener">SWE-fficiency: Can Language Models Optimize Real-World Repositories on Real Workloads?</a> — <em>Jeffrey Jian Ma, Milad Hashemi, Amir Yazdanbakhsh, Kevin Swersky, Ofir Press, Enhui Li, Vijay Janapa Reddi, Parthasarathy Ranganathan</em>: Benchmarks 498 real-world repo optimization tasks (numpy, pandas, scipy) under tight agent cost caps (e.g., $1/task in SWE-agent); top agents achieve &lt;0.15x-0.23x expert speedup ratio due to bottleneck localization and cross-function semantic errors.</li>
+<li><a href="https://arxiv.org/abs/2611.23839" target="_blank" rel="noopener">Re-Testing LLM-Based C-to-Rust Translations Against Their Original C</a> — <em>Muhammad Hassnain</em>: Surveyed 34 LLM C-to-Rust translators and differentially re-tested all 11 systems with runnable code: 11/11 shipped defective translations (160 defects across 126 translations, 93 errors on ordinary inputs), and built-in checks accepted 86 defective outputs (81 never tested exposing inputs).</li>
+<li><a href="https://arxiv.org/abs/2510.07604" target="_blank" rel="noopener">RustAssure: Differential Symbolic Testing for LLM-Transpiled C-to-Rust Code</a> — <em>Yubo Bai, Tapti Palit</em>: Applies differential symbolic testing across 5 real-world C libraries/apps: 89.8% of C functions compiled to Rust, and 69.9%-72% of compilable functions achieved verified symbolic return-value equivalence, catching semantic bugs missed by standard unit tests.</li>
+<li><a href="https://arxiv.org/abs/2503.12511" target="_blank" rel="noopener">SACTOR: LLM-Driven Correct and Idiomatic C to Rust Translation with Static Analysis and FFI-Based Verification</a> — <em>Tianyang Zhou, Ziyi Zhang, Haowen Lin, Somesh Jha, Mihai Christodorescu, Kirill Levchenko, Varun Chandrasekaran</em>: Two-step C-to-Rust pipeline preserving semantics first via FFI end-to-end verification before idiomatic refactoring; reaches up to 93% correctness on public datasets (DeepSeek-R1) and 7x fewer Clippy warnings across 200 programs.</li>
+<li><a href="https://arxiv.org/abs/2505.10708" target="_blank" rel="noopener">SafeTrans: LLM-assisted Transpilation from C to Rust</a> — <em>Muhammad Farrukh, Baris Coskun, Tapti Palit, Michalis Polychronakis</em>: Across 15,918 C-to-Rust translations (2,653 programs, 6 LLMs), few-shot guided iterative repair achieves 93.5% compilation repair (GPT-4o) and 89.8% (DeepSeek-V3), lifting successful translation from 54% to 80% and resolving 74.2% of borrow-checker errors.</li>
+<li><a href="https://arxiv.org/abs/2412.14234" target="_blank" rel="noopener">Syzygy: Dual Code-Test C to (safe) Rust Translation using LLMs and Dynamic Analysis</a> — <em>Manish Shetty, Naman Jain, Adwait Godbole, Sanjit A. Seshia, Koushik Sen</em>: Dual code-test LLM translation guided by dynamic analysis and equivalence testing translates Zopfli (~3,000 LoC C across 98 functions) into ~4,500 lines of safe Rust verified across broad inputs.</li>
+<li><a href="https://arxiv.org/abs/2501.09475" target="_blank" rel="noopener">Guided Debugging of Auto-Translated Code Using Differential Testing</a> — <em>Shengnan Wu, Xinyu Sun, Xin Wang, Yangfan Zhou</em>: Combines fuzzing, differential testing, and heuristic error localization to isolate translation bugs, cutting manual debugging lines reviewed by 71% and boosting single-query LLM fix success by 59%.</li>
+</ul>
+<h3>3. Reference Repositories &amp; Tooling</h3>
+<ul>
+<li><a href="https://github.com/erkamyaman/rust-anything" target="_blank" rel="noopener">erkamyaman/rust-anything: Rewrite your app in Rust, piece by piece, checked against the original at every step</a> — <em>Erkam Yaman (erkamyaman)</em>: Parity-first incremental Rust migration CLI and MCP server (~15.5k+ stars, MIT/Apache-2.0, active through v5.3.0) across 12 languages via Record (cases.jsonl), Port (PyO3/napi-rs/cgo bridges with fallback), Check (100% behavioral match gate, shadow proxy, grouped JSON diff mismatches, --redact PII stripping, stub/unsafe/hardcode checks), and Lift with zero LLM tokens used in local analysis.</li>
+<li><a href="https://github.com/EL4CTEO/fast-anything" target="_blank" rel="noopener">EL4CTEO/fast-anything: Don&#x27;t rewrite it in Rust. Rewrite the 5% that&#x27;s slow.</a> — <em>EL4CTEO</em>: Open-source CLI/MCP/skill workflow (&#x27;Don&#x27;t rewrite it in Rust. Rewrite the 5% that&#x27;s slow.&#x27;, ~6k-7k+ stars, MIT) supporting Python, Node/TS, Ruby, Java, Go, PHP, C/C++, C#, and R: profiles bottlenecks, dispatches Claude Code/Codex with scoped TASK.md to port via PyO3/napi-rs, verifies up to 500 recorded calls + synthetic edge cases (NaN, +/-Inf, -0.0, 1e-9 float tolerance), enforces A/A noise-controlled no-slowdown gates, and supports instant rollback via FAST_ANYTHING_DISABLE=1.</li>
+<li><a href="https://github.com/PyO3/pyo3/releases" target="_blank" rel="noopener">PyO3 GitHub Releases</a> — <em>PyO3 Project</em>: Release changelog tracking PyO3 v0.30.1 (Oct 14, 2026), soundness fixes tightening pyo3-ffi boundaries, experimental-inspect stub generation, and free-threaded CPython readiness.</li>
+<li><a href="https://github.com/PyO3/maturin/releases" target="_blank" rel="noopener">PyO3/maturin Releases</a> — <em>PyO3 / Maturin Maintainers</em>: Maturin v1.16.0 (Oct 29, 2026) aligns with PyO3 0.30, unifies venv/conda/pixi/uv interpreter resolution, tightens sdist target/cache exclusions, and expands PyPy 3.12, GraalPy, and Emscripten wheel support.</li>
+<li><a href="https://github.com/plasma-umass/scalene" target="_blank" rel="noopener">plasma-umass/scalene: CPU, GPU, and memory profiler for Python</a> — <em>PLASMA Lab, UMass Amherst (plasma-umass)</em>: Scalene (v2.3.0 in mid-2026; rolling updates Oct-Dec 2026, Apache-2.0) provides line-level Python vs. native CPU/GPU/memory attribution, cp313t/cp314t free-threaded wheels, sys.monitoring async profiling, and M4+ SME signal-free sampling fixes.</li>
+<li><a href="https://github.com/benfred/py-spy" target="_blank" rel="noopener">benfred/py-spy: Sampling profiler for Python programs</a> — <em>Ben Frederickson (benfred)</em>: Out-of-process Rust sampling profiler for Python (MIT, v0.4.x up to v0.4.4) offering zero-code-change flamegraphs and Windows ARM64/AMD64 wheel updates.</li>
+<li><a href="https://github.com/rust-fuzz/cargo-fuzz" target="_blank" rel="noopener">rust-fuzz/cargo-fuzz: Command line helpers for fuzzing</a> — <em>Rust Fuzz Working Group (rust-fuzz)</em>: cargo-fuzz (v0.13.2, June 2025, MIT/Apache-2.0) provides libFuzzer coverage-guided Rust fuzzing with --disable-branch-folding, --strip-dead-code, default codegen-units=1, and initial Windows MSVC support.</li>
+<li><a href="https://github.com/QwenLM/Qwen4" target="_blank" rel="noopener">QwenLM/Qwen4 GitHub Repository</a> — <em>Alibaba Qwen Team</em>: Official Qwen4 organization repository tracking implementation details, inference integrations, and ecosystem resources.</li>
+</ul>
+<h3>4. Practitioner Articles (Medium Priority)</h3>
+<ul>
+<li><a href="https://levelup.gitconnected.com/can-a-coding-agent-make-my-python-35x-faster-without-a-rust-rewrite-i-tried-fast-anything-04ae9ad78014" target="_blank" rel="noopener">Can a Coding Agent Make My Python 35x Faster Without a Rust Rewrite? I Tried fast-anything</a> — <em>Joe T. Santhanavanich (Level Up Coding) (<a href="https://medium.com/@thunyatheps" target="_blank" rel="noopener">@thunyatheps</a>)</em>: Hands-on trial of fast-anything + Codex on a real Python GIS workload: cProfile isolated the single bottleneck function, Codex ported it on the first try, cutting function runtime from 2,682 ms to 39.7 ms (67x) and end-to-end runtime from 2.75 s to 78 ms (35x) with 100% output parity on recorded calls.</li>
+<li><a href="https://levelup.gitconnected.com/calling-rust-from-python-made-my-parser-slower-until-i-stopped-returning-dicts-4d2046409df3" target="_blank" rel="noopener">Calling Rust From Python Made My Parser Slower, Until I Stopped Returning Dicts</a> — <em>Nazmul Hasan (Level Up Coding) (<a href="https://medium.com/@nazmul_hasan" target="_blank" rel="noopener">@nazmul_hasan</a>)</em>: Empirical PyO3 FFI boundary benchmark inspired by Anthropic&#x27;s partial port: a Rust call costs only ~10 ns, but returning a Python dict per token runs no faster than orjson (65% slower without intern!). Batching whole streams and returning raw bytes achieved 2.8x-6x speedups, scaling further on free-threaded Python 3.14t.</li>
+<li><a href="https://levelup.gitconnected.com/rust-made-our-python-ml-system-7-4-faster-then-our-team-started-falling-apart-90ce64560fd1" target="_blank" rel="noopener">Rust Made Our Python ML System 7.4× Faster — Then Our Team Started Falling Apart</a> — <em>Aditya Suryawanshi (Level Up Coding) (<a href="https://medium.com/@suryawanshiaditya159" target="_blank" rel="noopener">@suryawanshiaditya159</a>)</em>: Production fraud-scoring ML postmortem: py-spy showed the ML model took only 21% of inference time while a pure-Python BPE tokenizer took 58% and dict allocation 14%. Porting to Rust via PyO3 boosted throughput 7.4x (10,978 -&gt; 80,731 req/s; p50 310ms -&gt; 41ms; p99 740ms -&gt; 94ms) but caused 11+ min CI cold-builds, cross-FFI debugging friction, and team siloing.</li>
+<li><a href="https://levelup.gitconnected.com/anthropics-rust-rewrite-passed-98-of-its-tests-45ddf3956ffe" target="_blank" rel="noopener">Anthropic&#x27;s Rust Rewrite Passed 98% of Tests — and Failed 75% of Real Traffic. Here&#x27;s How to Verify AI Code Properly</a> — <em>Prem Chandak (Level Up Coding) (<a href="https://medium.com/@premchandak_11" target="_blank" rel="noopener">@premchandak_11</a>)</em>: Breaks down the generator-verifier gap in agent-assisted Python-to-Rust rewrites: why passing 98% of ~700 ported integration tests still produced ~24-25% live traffic parity due to &gt;100 weakened assertions, and how traffic-shadowing verification prevents silent breakage.</li>
+<li><a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener">Migrating our Messages API to Rust</a> — <em>Anthropic Engineering</em>: First-hand Python-to-Rust Messages API migration postmortem (1,800x traffic growth): Claude wrote the core path in ~1 week, but verification dominated—98% ported test pass rate vs. ~25% initial production match (&gt;100 weakened assertions), and an earlier PyO3 partial token parser saved only 8-10% CPU due to per-token crossings. Privacy-preserving shadow traffic drove parity and delivered ~70% less CPU, &gt;80% less memory, and ~20% lower median TTFT.</li>
+<li><a href="https://github.blog/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/" target="_blank" rel="noopener">Migrating the GitHub Copilot runtime to Rust, using Copilot</a> — <em>Stephen Toub (The GitHub Blog)</em>: Empirical full-rewrite baseline: 1 lead engineer + Copilot agents migrated 430k lines of TypeScript/Node.js to 832,378 lines of Rust over 14.5 weeks (128 PRs, 135 releases) for ~$120,000 in token spend (~136B cached tokens) and ~3 human weeks, gaining 3x-6x out-of-process / 6x-21x in-process / 15.9x session throughput and cutting 10-client peak memory from 1,383 MB to 126 MB. Warned against mixing redesigns with 1:1 ports and guarding tests from agent goalpost-moving.</li>
+<li><a href="https://dev.to/erkamyaman/rust-anything-port-your-app-to-rust-and-prove-it-still-behaves-the-same-4f2f" target="_blank" rel="noopener">Rust Anything: port your app to Rust, and prove it still behaves the same</a> — <em>Erkam Yaman (DEV Community)</em>: Creator&#x27;s architectural breakdown of rust-anything (13.7k stars in 18 days): clarifies that rust-anything contains no transpiler and walks through Record -&gt; Port -&gt; Replay -&gt; Gate -&gt; Switch across 12 languages, including checks that reject stubs, unsafe code, and hardcoded recorded answers.</li>
+<li><a href="https://volodymyrpavlyshyn.substack.com/p/rust-wont-save-you-from-your-ai-agents" target="_blank" rel="noopener">Rust Won&#x27;t Save You From Your AI Agent&#x27;s Bugs</a> — <em>Volodymyr Pavlyshyn (Sovereign Agentic AI on Substack)</em>: Critiques the &#x27;Rust + green CI = safe AI port&#x27; assumption: the borrow checker proves memory safety, not behavioral correctness, while agent-written code and tests create cognitive and review debt (e.g., bitmask ring-buffer bugs compiling cleanly in safe Rust). Advocates pairing Rust with a machine-checked specification layer.</li>
+</ul>
+<h3>5. Secondary Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=UilujdubqVU" target="_blank" rel="noopener">How Python Harnesses Rust through PyO3</a> — <em>David Hewitt (PyCon US)</em>: Core PyO3 maintainer walks through CPython C-API bindings, GIL management, and safe Rust extension architecture.</li>
+<li><a href="https://www.youtube.com/watch?v=Lph_7Yr9Fy0" target="_blank" rel="noopener">Do Pythons Rust? How we used PyO3 to build a Python Stream Processor w/ a Rust Heart</a> — <em>Zander Matheson (PyData)</em>: Production case study pairing a Python user-facing API with a high-throughput PyO3 Rust stream engine.</li>
+<li><a href="https://www.youtube.com/watch?v=6Hdn8hBw_Gs" target="_blank" rel="noopener">Introduction to Property Based Testing</a> — <em>Zac Hatfield-Dodds (PyCon US)</em>: Tutorial on building Hypothesis strategies, differential invariants, and minimal counterexample shrinking.</li>
+<li><a href="https://www.youtube.com/watch?v=ycRwD60RGzc" target="_blank" rel="noopener">Run Qwen 3.6 35B on an 8GB GPU at 35 tok/s (llama.cpp MoE Cache)</a> — <em>Xao Me Dev</em>: Consumer-GPU walkthrough of <code>llama.cpp</code> MoE expert caching and memory tiering flags for sparse Qwen models.</li>
+<li><a href="https://www.youtube.com/watch?v=bg__qaSKLrI" target="_blank" rel="noopener">Rust vs Python for AWS Lambda. Performance and Code.</a> — <em>DataEngineeringDan</em>: Side-by-side AWS Lambda latency and per-millisecond billing comparison between Rust and Python handlers.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "local-qwen4-python-to-rust-pyo3-porting", "title": "Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust?", "public_reader": true, "flashcards": [{"term": "PyO3 0.30.1 (`attach` / `detach` / `.cast()`)", "category": "Core Domain & Protocol Terms", "intuition": "The modern Rust-to-CPython FFI bridge that compiles Rust functions into native Python modules.", "definition": "Rust bindings for Python (MSRV Rust `1.85`, Python `3.9–3.15`, `abi3t` free-threaded support) replacing legacy `with_gil`/`allow_threads`/`.downcast()` APIs with `Python::attach`, `py.detach`, and `.cast::<T>()`.", "relevance": "Our reference crate (`poc/app/rust_hotpath/src/lib.rs`) is statically audited for zero deprecated `<0.27` symbols so readers avoid LLM API-drift compile loops.", "contrast": "`ctypes` or `cffi`, which call C ABIs dynamically without Rust's compile-time Python object lifetime bindings.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "FAST_ANYTHING_DISABLE Kill-Switch", "category": "Core Domain & Protocol Terms", "intuition": "A single environment variable that instantly switches your hot path back to pure Python without redeploying.", "definition": "Runtime dispatch guard (`FAST_ANYTHING_DISABLE=1`, popularized by `EL4CTEO/fast-anything`) checked at hot-path entry to bypass compiled Rust/C extensions and execute the reference Python implementation.", "relevance": "Verified in `hotpath_dispatch.py` and `test_poc.py`, giving teams a zero-downtime escape hatch if a live edge case diverges.", "contrast": "Build-time feature flags, which require recompiling wheels and redeploying containers to roll back.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "PEP 420 Namespace Package Shadowing", "category": "Core Domain & Protocol Terms", "intuition": "Python silently importing your empty Rust source folder instead of throwing `ImportError` when no wheel is compiled.", "definition": "Implicit namespace packages (PEP 420) allow any directory without `__init__.py` on `sys.path` to satisfy `import <dirname>` with `__file__ = None`.", "relevance": "Caused our first 6 pytest failures until `hotpath_dispatch.py` checked both `__file__ is not None` and exported function attributes (the companion engineering notes Entry 2).", "contrast": "Missing `maturin develop` installs on an out-of-tree crate, which correctly raise `ModuleNotFoundError`.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "Anchor-Shifted Two-Pass Variance", "category": "Core Domain & Protocol Terms", "intuition": "Subtracting the first number in a window before averaging so huge baseline offsets don't destroy decimal precision.", "definition": "Computing `shifted = x_i - x_0` prior to `mean_shifted` and `sum((shifted - mean_shifted)^2) / n`, preserving all 53 bits of IEEE-754 `f64` mantissa on large-offset series (`10^9 + jitter`).", "relevance": "Fixed a real `92% -> 100%` differential fuzzing failure caused by NumPy pairwise vs. CPython sequential summation ULP drift (the companion engineering notes Entry 3).", "contrast": "Naive single-pass `E[X^2] - E[X]^2`, which suffers catastrophic cancellation and produces `0.0` or negative variance at `10^8+` offsets.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "Serverless Billing Granularity Cliff", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Making code 10× faster saves zero dollars if your cloud provider still rounds the bill up to 100 ms.", "definition": "The mismatch between sub-100 ms execution improvements and coarse cloud metering steps (AWS Lambda `1 ms` vs. GCP Cloud Run `100 ms` request-based minimum).", "relevance": "At 10M req/mo (`40 ms -> 4 ms`), Lambda ARM64 drops `$7.33 -> $2.53/mo` (`4.2`-day payback on FreeHand+Opus), while Cloud Run `c=1` stays stuck at `$30.50/mo` (`$0.00` saved).", "contrast": "Cold-start latency penalties, which affect tail p99 duration rather than warm per-request metering floors.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "HarnessTax", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "The hidden token surcharge paid to bulky agent system prompts, tool schemas, and multi-turn transcripts.", "definition": "Empirical finding (`arXiv:2612.05657`) that heavy agent harnesses (e.g., Claude Code vs. minimal Pi/FreeHand) rarely change task success rates yet add a `1.33×` median to `2.1×–5.1×` token cost multiplier.", "relevance": "Explains why Sandboxed `FreeHand` + Opus (`$0.6796`) undercuts `Claude Code` + Sonnet (`$1.0665`) in our 3-arm porting matrix despite Opus costing more per token.", "contrast": "Base model per-token list pricing, which ignores how many preamble and transcript tokens the harness sends every turn.", "reach": "ai-specialist", "series_cluster": "agent-harnesses-mcp"}, {"term": "Qwen4-35B-A3B PLE / Engram SSD Offload", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Keeping a 35B MoE model's active 3B weights in 24GB VRAM while streaming its 20B lookup table from RAM/NVMe.", "definition": "Tiered memory partitioning for Qwen4-35B-A3B (`UD-IQ4_XS` + `--ple` offload) placing active MoE layers on GPU and offloading the ~11.5 GB 4-bit n-gram/PLE table to host memory/SSD.", "relevance": "Enables `$0.00` API-token local Rust porting (`$0.0272` amortized GPU + power per session) on consumer 24GB hardware.", "contrast": "Full CPU layer offloading (`--cpu-moe`), which slows token generation drastically across every transformer block.", "reach": "ai-specialist", "series_cluster": "local-llm-economics"}, {"term": "Differential Property Fuzzing Oracle", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Feeding hundreds of weird, edge-case inputs to both the old Python and new Rust functions and failing on any tiny mismatch.", "definition": "Automated black-box equivalence checking (`Hypothesis` `@given` or seeded property generator) asserting `|f_py(x) - f_rs(x)| <= 1e-9` (with exact `NaN`, Unicode, and big-int parity) across randomized boundary inputs.", "relevance": "Exposed all 5/5 silent defects (`98.0%` unit pass -> `6.6%` fuzz parity) AND caught our own IEEE-754 summation drift before publication.", "contrast": "Agent-authored unit tests, which often test happy-path ASCII/small-int cases or weaken assertions (`Anthropic` postmortem).", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "30× Interleaved Control-Candidate-Control Gate", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Running old, new, and old back-to-back 30 times so CPU throttling can't fake a speedup.", "definition": "Paired `Control -> Candidate -> Control` timing protocol (`inference-optimisation-skill` + `arXiv:2607.07619`) combining an A/A drift check, two-sided Mann-Whitney U test (`p < 0.01`), and 1,000-resample bootstrap 95% CI.", "relevance": "Passed our batched kernel (`2.733×`, A/A drift `0.41%`, `p = 0.0`) while rejecting our per-token FFI dict negative control (`0.873×`, `gate = false`).", "contrast": "Single-shot `time.time()` before/after scripts, where >93% of claimed LLM micro-speedups fail statistical reruns.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}], "defense_qa": [{"question": "Why didn't you compile the Rust extension on your Windows benchmark machine — doesn't that invalidate the 30× timing harness?", "answer_html": "We explicitly report <code>cargo_available: false</code> and <code>active_runtime_backend: &quot;accelerated_c_kernel&quot;</code> in <a href=\"../outputs/benchmark_results.json\" target=\"_blank\" rel=\"noopener\">../outputs/benchmark_results.json</a> so zero claims are overstated. The PoC ships a complete, statically audited PyO3 <code>0.30.1</code> crate (<a href=\"../app/rust_hotpath/src/lib.rs\" target=\"_blank\" rel=\"noopener\">../app/rust_hotpath/src/lib.rs</a>) ready for <code>maturin develop --release</code>, while the C-backed NumPy/regex fallback proves the exact 30× interleaved statistical harness (<code>2.733×</code>, A/A drift <code>0.41%</code>, negative control rejected at <code>0.873×</code>) on any reader&#x27;s machine at <code>$0.00</code>."}, {"question": "Wait — on GCP Cloud Run you can set concurrency=80! Isn't claiming `$0.00` savings at `c=1` a strawman?", "answer_html": "That&#x27;s exactly why <a href=\"../app/run_benchmark.py\" target=\"_blank\" rel=\"noopener\">../app/run_benchmark.py</a> and <a href=\"./assets/tables/arch_cost_comparison.json\" target=\"_blank\" rel=\"noopener\">./assets/tables/arch_cost_comparison.json</a> model <strong>both</strong> <code>c=1</code> (<code>$30.50 -&gt; $30.50/mo</code>, <code>$0</code> saved) AND <code>c=10</code> (<code>$6.65/mo</code>, amortizing the <code>100 ms</code> container slice). For bursty or low-RPS CPU-bound services where instances rarely receive simultaneous requests inside the same <code>100 ms</code> window, Cloud Run still hits the <code>100 ms</code> floor even with high max concurrency configured—whereas AWS Lambda ARM64&#x27;s <code>1 ms</code> step pays out immediately."}, {"question": "If FreeHand + Opus only costs `$0.68` per ported function, why bother running a 24GB local Qwen4-35B-A3B model at all?", "answer_html": "For one-off public hot-path ports, <code>$0.68</code> in a sandboxed FreeHand + Opus run wins on speed (<code>4.8 min</code> vs. <code>14.0 min</code> and <code>1.6</code> vs. <code>4.2</code> borrow-checker turns). Local <code>Qwen4-35B-A3B</code> (<code>$0.00</code> API / <code>$0.0272</code> local TCO) wins when code cannot leave private networks (proprietary telemetry/compliance), when running hundreds of overnight fuzz-and-repair loops across a monorepo, or when paired with zero-data-egress CI runners."}, {"question": "Why did your own 'verified' NumPy kernel fail differential fuzzing at `10^9` offsets even though it used two-pass variance?", "answer_html": "Two-pass variance avoids single-pass <code>E[X^2] - E[X]^2</code> catastrophic cancellation, <strong>not</strong> summation-order drift. NumPy&#x27;s <code>mean(axis=1)</code> uses pairwise summation whereas CPython&#x27;s loop uses left-to-right sequential summation; at <code>10^9</code>, a 1-ULP (<code>~1.2e-7</code>) mean difference divided by a small standard deviation (<code>~0.1</code>) creates <code>~1.2e-6</code> z-score drift, breaking <code>1e-9</code> parity (the companion engineering notes Entry 3). Subtracting the first element (<code>v - w[0]</code>) before averaging in Python, NumPy, and Rust restored full 53-bit precision and lifted fuzz parity from <code>94.0%</code> to <code>100.0%</code> (<code>500/500</code>)."}, {"question": "Isn't `FreeHand` dangerous to recommend in production if it ships with zero OS sandboxing or approval prompts?", "answer_html": "Yes—which is why Arm B in the companion article, <code>poc/outputs/benchmark_results.json</code>, and <code>assets/tables/when_not_to_use_matrix.png</code> explicitly names it <strong>Sandboxed <code>FreeHand</code> + Opus</strong>, includes <code>$0.012</code> of ephemeral container compute in its total <code>$0.6796</code> cost, and warns never to run bare <code>FreeHand</code> on a developer laptop or host with live cloud credentials. If a team wants turnkey OS sandboxing (Seatbelt/bubblewrap) out of the box without managing containers, Arm C (<code>Claude Code</code>) is worth the <code>$0.39</code> HarnessTax delta."}], "readings": [{"title": "@el4cteo/fast-anything — npm", "url": "https://www.npmjs.com/package/@el4cteo/fast-anything", "meta": "EL4CTEO* (`~10 min`)"}, {"title": "PyO3 User Guide & Migration Guide", "url": "https://pyo3.rs/", "meta": "PyO3 Project* (`~10 min`)"}, {"title": "Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models", "url": "https://arxiv.org/abs/2612.06881", "meta": "Nafis Tahmid, Mohammad Sadat Hossain, Rifat Shahriyar* (`~10 min`)"}, {"title": "SWE-fficiency: Can Language Models Optimize Real-World Repositories on Real Workloads?", "url": "https://arxiv.org/abs/2511.06090", "meta": "Jeffrey Jian Ma, Milad Hashemi, Amir Yazdanbakhsh, Kevin Swersky, Ofir Press, Enhui Li, Vijay Janapa Reddi, Parthasarathy Ranganathan* (`~10 min`)"}, {"title": "erkamyaman/rust-anything: Rewrite your app in Rust, piece by piece, checked against the original at every step", "url": "https://github.com/erkamyaman/rust-anything", "meta": "Erkam Yaman (erkamyaman)* (`~10 min`)"}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "Serverless Billing Granularity Cliff: AWS Lambda ARM64 (1 ms) vs. GCP Cloud Run (100 ms)", "description": "Drag Python latency, Rust speedup, monthly volume, and Cloud Run concurrency to see where a 10x Rust speedup cuts Lambda bills by 90% compute yet saves $0.00 on Cloud Run c=1.", "sliders": [{"id": "req_m", "label": "Monthly Requests (Millions)", "min": 1, "max": 100, "step": 1, "default": 10, "unit": "M req/mo"}, {"id": "py_ms", "label": "Pure-Python Hot-Path Duration", "min": 10, "max": 250, "step": 5, "default": 40, "unit": " ms"}, {"id": "speedup", "label": "Verified Rust Hot-Path Speedup", "min": 2, "max": 20, "step": 1, "default": 10, "unit": "x"}, {"id": "cr_conc", "label": "Cloud Run Effective Concurrency", "min": 1, "max": 20, "step": 1, "default": 1, "unit": " req/inst"}], "series": [{"label": "AWS Lambda ARM64 — Pure Python (1 ms step)", "color": "#f59e0b", "format": "usd", "expr": "(req_m * 1e6) * (Math.ceil(py_ms) / 1000) * 0.0000133334 + req_m * 0.20"}, {"label": "AWS Lambda ARM64 — PyO3 0.30 Rust (1 ms step)", "color": "#10b981", "format": "usd", "expr": "(req_m * 1e6) * (Math.max(1, Math.ceil(py_ms / speedup)) / 1000) * 0.0000133334 + req_m * 0.20"}, {"label": "GCP Cloud Run — Pure Python (100 ms floor)", "color": "#ef4444", "format": "usd", "expr": "(req_m * 1e6) * ((cr_conc <= 1 ? Math.max(100, Math.ceil(py_ms / 100) * 100) : Math.max(py_ms / cr_conc, 100 / cr_conc)) / 1000) * 0.0000265 + req_m * 0.40"}, {"label": "GCP Cloud Run — PyO3 0.30 Rust (100 ms floor)", "color": "#38bdf8", "format": "usd", "expr": "(req_m * 1e6) * ((cr_conc <= 1 ? Math.max(100, Math.ceil((py_ms / speedup) / 100) * 100) : Math.max((py_ms / speedup) / cr_conc, 100 / cr_conc)) / 1000) * 0.0000265 + req_m * 0.40"}], "insight_expr": "(() => { const lamPy = (req_m * 1e6) * (Math.ceil(py_ms) / 1000) * 0.0000133334 + req_m * 0.20; const lamRs = (req_m * 1e6) * (Math.max(1, Math.ceil(py_ms / speedup)) / 1000) * 0.0000133334 + req_m * 0.20; const crPy = (req_m * 1e6) * ((cr_conc <= 1 ? Math.max(100, Math.ceil(py_ms / 100) * 100) : Math.max(py_ms / cr_conc, 100 / cr_conc)) / 1000) * 0.0000265 + req_m * 0.40; const crRs = (req_m * 1e6) * ((cr_conc <= 1 ? Math.max(100, Math.ceil((py_ms / speedup) / 100) * 100) : Math.max((py_ms / speedup) / cr_conc, 100 / cr_conc)) / 1000) * 0.0000265 + req_m * 0.40; const lamSave = Math.max(0, lamPy - lamRs); const crSave = Math.max(0, crPy - crRs); const payback = lamSave > 0 ? ((0.6796 / lamSave) * 30).toFixed(1) + ' days' : 'N/A'; return '<strong>Lambda ARM64 saves $' + lamSave.toFixed(2) + '/mo</strong> (FreeHand+Opus payback: <strong>' + payback + '</strong>) vs. <strong>Cloud Run saves $' + crSave.toFixed(2) + '/mo</strong> at c=' + cr_conc + '.'; })()"}, {"title": "3-Setup Agent Porting Cost & HarnessTax Explorer", "description": "Compare total porting spend across N hot-path functions for Local Qwen4-35B-A3B (24GB TCO), Sandboxed FreeHand + Frontier Opus, and Structured Claude Code + Frontier Sonnet.", "sliders": [{"id": "n_funcs", "label": "Hot-Path Functions Ported per Month", "min": 1, "max": 200, "step": 1, "default": 20, "unit": " funcs"}, {"id": "gpu_monthly", "label": "Amortized 24GB Local GPU Fixed Cost", "min": 0, "max": 100, "step": 5, "default": 50, "unit": " $/mo"}], "series": [{"label": "Local Qwen4-35B-A3B (Owned GPU amort + electricity)", "color": "#10b981", "format": "usd", "expr": "gpu_monthly + n_funcs * 0.0112"}, {"label": "Sandboxed FreeHand + Frontier Opus ($0.68/func)", "color": "#38bdf8", "format": "usd", "expr": "n_funcs * 0.6796"}, {"label": "Structured Claude Code + Frontier Sonnet ($1.07/func)", "color": "#f59e0b", "format": "usd", "expr": "n_funcs * 1.0665"}], "insight_expr": "(() => { const beOpus = Math.ceil(gpu_monthly / Math.max(0.01, 0.6796 - 0.0112)); const beSonnet = Math.ceil(gpu_monthly / Math.max(0.01, 1.0665 - 0.0112)); return 'At $' + gpu_monthly + '/mo GPU amortization, Local Qwen4 beats <strong>FreeHand+Opus above ~' + beOpus + ' ported functions/mo</strong> and beats <strong>Claude Code+Sonnet above ~' + beSonnet + ' functions/mo</strong> (or immediately if you already own the 24GB GPU / require zero code egress).'; })()"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

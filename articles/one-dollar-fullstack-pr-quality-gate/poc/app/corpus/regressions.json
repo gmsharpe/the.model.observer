@@ -1,0 +1,313 @@
+{
+  "suite_name": "seeded-pr-regressions-15",
+  "description": "15 realistic behavioral, responsive, RTL/200%-zoom, console/network, and accessibility regressions evaluated across Tier-1 static checks, Tier-2 sharded @playwright/mcp Aria Snapshot personas, and pixel-loop baselines.",
+  "personas": [
+    {
+      "id": "mobile_rtl_200zoom",
+      "viewport": "390x844",
+      "locale": "ar-SA",
+      "text_scale_pct": 200,
+      "focus": "RTL mirroring, 200% zoom text clipping, horizontal viewport overflow"
+    },
+    {
+      "id": "keyboard_screenreader",
+      "viewport": "1280x800",
+      "locale": "en-US",
+      "text_scale_pct": 100,
+      "focus": "Focus traps, missing ARIA names, semantic button/dialog roles, tab order"
+    },
+    {
+      "id": "slow_3g_network",
+      "viewport": "390x844",
+      "locale": "en-US",
+      "text_scale_pct": 100,
+      "focus": "Double-submit race conditions, stale optimistic UI, unhandled promise rejections"
+    },
+    {
+      "id": "checkout_edge_cases",
+      "viewport": "1440x900",
+      "locale": "en-US",
+      "text_scale_pct": 100,
+      "focus": "Form validation bypass, currency rounding, modal escape-key state corruption"
+    },
+    {
+      "id": "console_a11y_auditor",
+      "viewport": "1280x800",
+      "locale": "de-DE",
+      "text_scale_pct": 150,
+      "focus": "Silent console errors, German string expansion overflow, WCAG AA contrast"
+    }
+  ],
+  "regressions": [
+    {
+      "id": "REG-01",
+      "category": "zoom_200_clip",
+      "severity": "high",
+      "component": "04_pricing_contrast_overflow.html",
+      "title": "Pricing badge text clipped horizontally at 200% font scaling due to fixed height: 28px + overflow: hidden",
+      "detected_by_personas": ["mobile_rtl_200zoom", "console_a11y_auditor"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1920, 1080],
+      "screenshot_bytes": 412800,
+      "aria_snapshot": "- region \"Pricing\":\n  - generic [clipped=true scrollWidth=488 clientWidth=312]: \"Unlock next-gen synergy seamlessly across every team\"\n  - heading \"Starter Tier\" [level=2]\n  - paragraph: \"Simple billing for growing organizations.\""
+    },
+    {
+      "id": "REG-02",
+      "category": "rtl_layout",
+      "severity": "high",
+      "component": "07_settings_rtl_drawer.css",
+      "title": "Settings drawer pinned via physical left: 0 and margin-left: 24px overlaps main content in dir=\"rtl\"",
+      "detected_by_personas": ["mobile_rtl_200zoom"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1920, 1080],
+      "screenshot_bytes": 389120,
+      "aria_snapshot": "- complementary \"Settings\" [dir=\"rtl\" bbox=\"x=24,w=320\" overlaps=\"main\"]:\n  - listitem [clipped=true]: \"الإعدادات العامة للحساب\"\n  - listitem: \"الفوترة والاشتراكات\""
+    },
+    {
+      "id": "REG-03",
+      "category": "a11y_aria",
+      "severity": "critical",
+      "component": "01_hero_aurora_slop.jsx",
+      "title": "Primary hero CTA icon-only <button> lacks accessible name in Accessibility Tree",
+      "detected_by_personas": ["keyboard_screenreader", "console_a11y_auditor"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": false,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [2560, 1440],
+      "screenshot_bytes": 624000,
+      "aria_snapshot": "- region \"Hero\":\n  - heading \"Supercharge your workflow effortlessly with AI-powered magic\" [level=1]\n  - button \"\" [name=\"\" ref=e4]"
+    },
+    {
+      "id": "REG-04",
+      "category": "a11y_aria",
+      "severity": "critical",
+      "component": "03_context_leak_uploader.jsx",
+      "title": "CSV file <input type=\"file\"> has no associated <label> or aria-label",
+      "detected_by_personas": ["keyboard_screenreader"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": false,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1440, 900],
+      "screenshot_bytes": 298400,
+      "aria_snapshot": "- region \"Import CSV Statements\":\n  - heading \"Import CSV Statements\" [level=2]\n  - button \"Choose File\" [labeled=false input_name=\"statement_csv\"]\n  - button \"Upload\""
+    },
+    {
+      "id": "REG-05",
+      "category": "keyboard_trap",
+      "severity": "critical",
+      "component": "06_checkout_modal_a11y.jsx",
+      "title": "Checkout modal uses clickable <div onClick> and omits role=\"dialog\"/Escape handler, trapping keyboard users",
+      "detected_by_personas": ["keyboard_screenreader", "checkout_edge_cases"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1920, 1080],
+      "screenshot_bytes": 356000,
+      "aria_snapshot": "- generic [modal_overlay=true role=\"none\"]:\n  - heading \"Revolutionize your checkout experience\" [level=2]\n  - generic [clickable=true focusable=false]: \"Pay Now\""
+    },
+    {
+      "id": "REG-06",
+      "category": "console_error",
+      "severity": "high",
+      "component": "05_dashboard_metrics_slop.jsx",
+      "title": "Silent TypeError: Cannot read properties of undefined (reading 'sparkline') thrown on empty org state",
+      "detected_by_personas": ["console_a11y_auditor", "slow_3g_network"],
+      "caught_by": {
+        "tier1_static": false,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1440, 900],
+      "screenshot_bytes": 344000,
+      "aria_snapshot": "- main:\n  - generic: \"Monthly Active Seats\"\n  - strong: \"4,812\"\n  - img [alt=\"\" naturalWidth=0]\n- console_errors: [\"TypeError: Cannot read properties of undefined (reading 'sparkline')\"]"
+    },
+    {
+      "id": "REG-07",
+      "category": "network_race",
+      "severity": "critical",
+      "component": "06_checkout_modal_a11y.jsx",
+      "title": "Double-clicking Pay Now under 3G throttling fires two concurrent POST /api/charge requests lacking idempotency key",
+      "detected_by_personas": ["slow_3g_network", "checkout_edge_cases"],
+      "caught_by": {
+        "tier1_static": false,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": false,
+        "aria_committee": true
+      },
+      "screenshot_px": [1440, 900],
+      "screenshot_bytes": 312000,
+      "aria_snapshot": "- network_log:\n  - POST /api/charge [status=200 latency=1840ms idempotency_key=null]\n  - POST /api/charge [status=200 latency=1910ms idempotency_key=null]\n- status: \"Duplicate charge created\""
+    },
+    {
+      "id": "REG-08",
+      "category": "responsive_overflow",
+      "severity": "medium",
+      "component": "02_telemetry_card_inception.jsx",
+      "title": "Triple-nested metric cards force 438px min-width inside 390px mobile viewport, triggering horizontal scroll",
+      "detected_by_personas": ["mobile_rtl_200zoom"],
+      "caught_by": {
+        "tier1_static": false,
+        "mllm_screenshot_judge": true,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1170, 2532],
+      "screenshot_bytes": 495000,
+      "aria_snapshot": "- document [viewport_w=390 scrollWidth=438 horizontal_overflow=48px]:\n  - region \"Enterprise Plan\":\n    - generic: \"99.99% Uptime SLA\"\n    - generic: \"PRO\""
+    },
+    {
+      "id": "REG-09",
+      "category": "contrast_wcag",
+      "severity": "high",
+      "component": "04_pricing_contrast_overflow.html",
+      "title": "Text #9ca3af on #f3f4f6 yields 2.31:1 contrast ratio, failing WCAG 2.1 AA 4.5:1 threshold",
+      "detected_by_personas": ["console_a11y_auditor"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": true,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1440, 900],
+      "screenshot_bytes": 284000,
+      "aria_snapshot": "- axe_violation [id=\"color-contrast\" impact=\"serious\"]:\n  - selector: \".tier-badge\"\n  - fg: \"#9ca3af\" bg: \"#f3f4f6\" ratio: 2.31 required: 4.5"
+    },
+    {
+      "id": "REG-10",
+      "category": "state_mutation",
+      "severity": "high",
+      "component": "03_context_leak_uploader.jsx",
+      "title": "Canceling a slow CSV upload leaves stale 'Upload Complete' banner rendered from previous optimistic state",
+      "detected_by_personas": ["slow_3g_network"],
+      "caught_by": {
+        "tier1_static": false,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": false,
+        "aria_committee": true
+      },
+      "screenshot_px": [1280, 800],
+      "screenshot_bytes": 276000,
+      "aria_snapshot": "- region \"Import CSV Statements\":\n  - status: \"Upload Complete (0 rows)\"\n  - network_log: [\"POST /api/import aborted (ERR_ABORTED)\"]"
+    },
+    {
+      "id": "REG-11",
+      "category": "form_validation",
+      "severity": "high",
+      "component": "06_checkout_modal_a11y.jsx",
+      "title": "Negative coupon quantity '-2' accepted by client form and subtracts subtotal below $0.00",
+      "detected_by_personas": ["checkout_edge_cases"],
+      "caught_by": {
+        "tier1_static": false,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1440, 900],
+      "screenshot_bytes": 301000,
+      "aria_snapshot": "- textbox \"Seat quantity\" [value=\"-2\" aria-invalid=false]\n- paragraph: \"Total due: -$98.00 USD\"\n- button \"Pay Now\" [disabled=false]"
+    },
+    {
+      "id": "REG-12",
+      "category": "a11y_aria",
+      "severity": "medium",
+      "component": "08_sidebar_nav_slop.jsx",
+      "title": "Empty href=\"#\" icon link inside sidebar card jumps scroll position to top and announces unnamed link",
+      "detected_by_personas": ["keyboard_screenreader"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": false,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1280, 800],
+      "screenshot_bytes": 265000,
+      "aria_snapshot": "- complementary:\n  - link \"\" [href=\"#\" name=\"\" scrollY_after_click=0]"
+    },
+    {
+      "id": "REG-13",
+      "category": "locale_expansion",
+      "severity": "medium",
+      "component": "07_settings_rtl_drawer.css",
+      "title": "German de-DE label 'Benachrichtigungseinstellungen' overflows 180px nav container and hides toggle switch",
+      "detected_by_personas": ["console_a11y_auditor", "mobile_rtl_200zoom"],
+      "caught_by": {
+        "tier1_static": false,
+        "mllm_screenshot_judge": true,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": false,
+        "aria_committee": true
+      },
+      "screenshot_px": [1920, 1080],
+      "screenshot_bytes": 368000,
+      "aria_snapshot": "- navigation [locale=\"de-DE\"]:\n  - listitem [clipped=true]: \"Benachrichtigungseinstellungen\"\n  - switch \"E-Mail-Warnungen\" [visible_in_viewport=false]"
+    },
+    {
+      "id": "REG-14",
+      "category": "console_error",
+      "severity": "medium",
+      "component": "08_sidebar_nav_slop.jsx",
+      "title": "Unmounted WebSocket listener leaks console warning on route switch after 5 rapid sidebar clicks",
+      "detected_by_personas": ["slow_3g_network", "console_a11y_auditor"],
+      "caught_by": {
+        "tier1_static": false,
+        "mllm_screenshot_judge": false,
+        "pixel_qa_fleet": false,
+        "single_aria_agent": false,
+        "aria_committee": false
+      },
+      "screenshot_px": [1280, 800],
+      "screenshot_bytes": 291000,
+      "aria_snapshot": "- console_warnings: [\"Memory leak: setState on unmounted SidebarNavSlop (5 listeners)\"]"
+    },
+    {
+      "id": "REG-15",
+      "category": "a11y_aria",
+      "severity": "high",
+      "component": "05_dashboard_metrics_slop.jsx",
+      "title": "Sparkline <img> inside nested KPI leaf card omits alt attribute and announces raw file path",
+      "detected_by_personas": ["keyboard_screenreader", "console_a11y_auditor"],
+      "caught_by": {
+        "tier1_static": true,
+        "mllm_screenshot_judge": true,
+        "pixel_qa_fleet": true,
+        "single_aria_agent": true,
+        "aria_committee": true
+      },
+      "screenshot_px": [1440, 900],
+      "screenshot_bytes": 334000,
+      "aria_snapshot": "- region \"Monthly Active Seats\":\n  - strong: \"4,812\"\n  - img \"/static/sparkline.png\" [alt_missing=true]"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "poc_run_receipt": {
+    "run_name": "k8s-inferencepool-llmd-local-replay",
+    "captured_utc": "2026-12-16T22:56:13Z",
+    "unit_label": "session",
+    "units_processed": 16,
+    "total_events": 1,
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "total_api_cost_usd": 0.0,
+    "cost_per_unit_usd": 0.0,
+    "projected_cost_usd": {
+      "per_1k_sessions": 0.0,
+      "per_100k_sessions": 0.0,
+      "per_1m_sessions": 0.0
+    },
+    "cost_by_stage_usd": {
+      "stage1_local_loopback_benchmark": 0.0
+    },
+    "events": [
+      {
+        "label": "stage1_local_loopback_benchmark",
+        "model_or_service": "local-python-asyncio-mock-vllm",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 0.0,
+        "cost_usd": 0.0
+      }
+    ]
+  },
+  "optional_stage2_gke_90min_estimate_usd": 1.27,
+  "pricing_assumptions": {
+    "gke_spot_g2_standard_4_l4_hr_usd": 0.423,
+    "gke_ondemand_g2_standard_4_l4_hr_usd": 0.7068,
+    "gke_standard_cluster_mgmt_hr_usd": 0.1,
+    "cloud_run_l4_effective_hr_usd": 1.1617,
+    "cloud_run_l4_gpu_sec_usd": 0.0001867,
+    "decode_batch_efficiency": 6.0,
+    "slo_headroom_multiplier": 1.15
+  },
+  "by_routing_strategy": {
+    "k8s_service_rr": {
+      "label": "K8s Service (Round-Robin)",
+      "prefix_cache_hit_pct": 39.71,
+      "p95_ttft_ms": 1061.725,
+      "effective_gpu_hours_per_10k_sessions": 110.23,
+      "gke_spot_l4_per_10k_usd": 46.98,
+      "gke_spot_l4_with_mgmt_fee_per_10k_usd": 52.49,
+      "gke_ondemand_l4_per_10k_usd": 78.26,
+      "cloud_run_l4_per_10k_usd": 128.4,
+      "replicas_needed_100k_sessions_mo": 3,
+      "monthly_usd_1k_sessions_spot": 4.7,
+      "monthly_usd_100k_sessions_spot": 469.76,
+      "monthly_usd_1m_sessions_spot": 4697.6
+    },
+    "litellm_proxy": {
+      "label": "LiteLLM Proxy (Python ASGI)",
+      "prefix_cache_hit_pct": 39.71,
+      "p95_ttft_ms": 1069.929,
+      "effective_gpu_hours_per_10k_sessions": 110.23,
+      "gke_spot_l4_per_10k_usd": 49.43,
+      "gke_spot_l4_with_mgmt_fee_per_10k_usd": 54.94,
+      "gke_ondemand_l4_per_10k_usd": 80.71,
+      "cloud_run_l4_per_10k_usd": 130.85,
+      "replicas_needed_100k_sessions_mo": 3,
+      "monthly_usd_1k_sessions_spot": 4.94,
+      "monthly_usd_100k_sessions_spot": 494.26,
+      "monthly_usd_1m_sessions_spot": 4942.6
+    },
+    "envoy_agent_router": {
+      "label": "Envoy Agent Router v1.0 (Approx)",
+      "prefix_cache_hit_pct": 79.16,
+      "p95_ttft_ms": 1020.55,
+      "effective_gpu_hours_per_10k_sessions": 74.12,
+      "gke_spot_l4_per_10k_usd": 31.7,
+      "gke_spot_l4_with_mgmt_fee_per_10k_usd": 35.41,
+      "gke_ondemand_l4_per_10k_usd": 52.74,
+      "cloud_run_l4_per_10k_usd": 86.46,
+      "replicas_needed_100k_sessions_mo": 2,
+      "monthly_usd_1k_sessions_spot": 3.17,
+      "monthly_usd_100k_sessions_spot": 317.04,
+      "monthly_usd_1m_sessions_spot": 3170.43
+    },
+    "rust_agentgateway": {
+      "label": "Rust agentgateway (Least-Conn)",
+      "prefix_cache_hit_pct": 42.25,
+      "p95_ttft_ms": 1052.972,
+      "effective_gpu_hours_per_10k_sessions": 107.86,
+      "gke_spot_l4_per_10k_usd": 45.98,
+      "gke_spot_l4_with_mgmt_fee_per_10k_usd": 51.37,
+      "gke_ondemand_l4_per_10k_usd": 76.59,
+      "cloud_run_l4_per_10k_usd": 125.65,
+      "replicas_needed_100k_sessions_mo": 3,
+      "monthly_usd_1k_sessions_spot": 4.6,
+      "monthly_usd_100k_sessions_spot": 459.75,
+      "monthly_usd_1m_sessions_spot": 4597.5
+    },
+    "gaie_llmd_epp": {
+      "label": "GAIE InferencePool v1 + llm-d EPP",
+      "prefix_cache_hit_pct": 93.56,
+      "p95_ttft_ms": 91.808,
+      "effective_gpu_hours_per_10k_sessions": 60.98,
+      "gke_spot_l4_per_10k_usd": 26.14,
+      "gke_spot_l4_with_mgmt_fee_per_10k_usd": 29.19,
+      "gke_ondemand_l4_per_10k_usd": 43.45,
+      "cloud_run_l4_per_10k_usd": 71.19,
+      "replicas_needed_100k_sessions_mo": 2,
+      "monthly_usd_1k_sessions_spot": 2.61,
+      "monthly_usd_100k_sessions_spot": 261.43,
+      "monthly_usd_1m_sessions_spot": 2614.32
+    }
+  },
+  "frontier_api_baselines": {
+    "gpt-4o": {
+      "cached_per_10k_sessions_usd": 4866.12,
+      "uncached_per_10k_sessions_usd": 8626.52
+    },
+    "claude-sonnet": {
+      "cached_per_10k_sessions_usd": 2405.79,
+      "uncached_per_10k_sessions_usd": 10528.26
+    },
+    "gpt-4o-mini": {
+      "cached_per_10k_sessions_usd": 291.97,
+      "uncached_per_10k_sessions_usd": 517.59
+    }
+  },
+  "headline_savings": {
+    "rr_spot_l4_per_10k_usd": 46.98,
+    "llmd_epp_spot_l4_per_10k_usd": 26.14,
+    "spot_l4_cost_reduction_pct": 44.36,
+    "gpu_hours_saved_per_10k_sessions": 49.25,
+    "vs_claude_sonnet_cached_savings_pct": 98.91
+  }
+}

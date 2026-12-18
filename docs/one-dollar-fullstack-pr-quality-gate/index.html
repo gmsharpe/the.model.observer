@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — The $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Batched Playwright MCP</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: The $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Batched Playwright MCP</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-qa-governance</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 8</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 6</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (20)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (8)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (6)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Build a $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Framing-Hardened Batched Playwright MCP QA Agents</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Hypotheses Verified</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: You do not need an <code>$8.25/PR</code> macOS pixel-loop agent fleet—nor a brittle <code>$0.81/PR</code> MLLM screenshot judge stuck at the <code>24.7%</code> AUV-Bench diagnosis ceiling—to block AI-generated frontend UI slop and behavioral regressions in CI. Splitting verification into <strong>Tier 1</strong> (<code>$0.00</code>, <code>165.44 ms</code> local deterministic anti-slop + W3C DTCG <code>2025.10</code> + WCAG/ARIA checks), <strong>Tier 2</strong> (<code>$0.006/min</code> Ubuntu Linux sharded <code>@playwright/mcp</code> Aria Snapshot QA committee), and <strong>Tier 3</strong> (neutral task-framing sanitizer + progress-aware Termination Lag early-stop hook) brings full-stack PR gating down to <strong><code>$0.26/PR</code></strong> (<strong><code>$0.005/confirmed bug</code></strong>, combined <strong>F1 <code>0.990</code></strong>, behavioral committee <strong>F1 <code>0.9655</code></strong>).</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [W3C DTCG 2025.10 Tokens + 12 UI Fixtures]
+        │
+        ▼ (Tier 1: $0.00, 165.44 ms, F1=1.000)
+  [style_dictionary_compiler.py -&gt; Tailwind v4 @theme -&gt; tier1_anti_slop.py]
+        │  (Blocks 100% static UI smells &amp; static ARIA/WCAG/RTL defects before any LLM wakes up)
+        ▼ (Tier 2 + Tier 3: $0.102 Linux CI + $0.155 Haiku/Sonnet tokens)
+  [tier3_turn_guardrails.py (Neutral Prompt + Early-Stop)] ──▶ [5 Sharded @playwright/mcp Aria Personas]
+        │
+        ▼ (Deterministic Evidence + Quorum Dedup: 0.7857 -&gt; 0.9655 F1)
+  [run_benchmark.py + CostTracker] ──▶ [poc/outputs/*.json &amp; assets/tables/arch_cost_comparison.json]</code></pre></div>
+<ul>
+<li><strong>Protocol &amp; Toolchain Landmines Engineered Around</strong>:</li>
+<li><strong><code>computer_toolset_20260801</code> pixel overhead &amp; resize cliff</strong>: Adds <code>~4,500</code> fixed input tokens/turn and rejects unresized screenshots <code>&gt; 1,568 px</code> (<code>6/15</code> regressions—<code>40%</code> of our corpus—would trigger client-resize overhead). Switching to <code>@playwright/mcp</code> Aria Snapshots drops per-turn payloads from <code>6,320.0</code> to <code>420.1</code> input tokens (<code>-93.35%</code>).</li>
+<li><strong>GitHub Actions <code>10.3×</code> macOS runner multiplier &amp; whole-minute rounding</strong>: macOS costs <code>$0.062/min</code> vs. Linux <code>$0.006/min</code> and caps public repos at 5 concurrent jobs (<code>4</code> sequential waves on a 20-agent fleet).</li>
+<li><strong><code>anthropics/claude-code-action@v1</code> breaking migration</strong>: Deprecated v0.x inputs (<code>direct_prompt</code>, <code>allowed_tools</code>, <code>custom_instructions</code>) in favor of unified <code>prompt</code> + <code>claude_args</code>—enforced directly by a unit test on our workflow template.</li>
+<li><strong>Windows <code>pytest11</code> autoload stalls</strong>: Always pass <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> so <code>pytest</code> runs in <code>0.64 s</code> instead of stalling <code>14s–55s</code> on global plugins.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><strong>Python 3.10+ (stdlib only for replay)</strong>: <code>tier1_anti_slop.py</code>, <code>tier2_qa_committee.py</code>, <code>tier3_turn_guardrails.py</code>, and <code>run_benchmark.py --mode replay</code> use zero third-party packages so anyone can verify the <code>$0.00</code> receipts immediately without dependency rot.</li>
+<li><strong><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code></strong>: Prevents globally installed Windows pytest plugins from running outbound version checks before tests start.</li>
+<li><strong><code>poc/.env.example</code></strong>: Lists optional <code>ANTHROPIC_API_KEY</code>, env-overridable model defaults (<code>ANTHROPIC_PRIMARY_MODEL=claude-sonnet-4-6</code>, <code>ANTHROPIC_FAST_MODEL=claude-haiku-4-5-20251001</code>), and <code>LIVE_SMOKE_MAX_USD=0.50</code> strictly for optional <code>--mode live --smoke</code> verification.</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  pip install -r requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/tier1_anti_slop.py</code></pre></div>
+<p>You should see <code>Tier-1 Zero-LLM Gate: 12 components | TP=37 FP=0 FN=0 | P=1.000 R=1.000 F1=1.000 | cost=$0.00</code> in under <code>250 ms</code>.</p></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Replay &amp; Unit Tests</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  python app/run_benchmark.py --mode replay
+  python -m pytest app/tests/test_poc.py -v</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the <code>../outputs/</code> JSON Receipts</strong>:</li>
+<li><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a>: Check <code>metrics.total_wall_ms</code> (<code>165.435 ms</code>), <code>metrics.f1</code> (<code>1.0</code>), <code>clean_components_passed</code> (<code>4 / 4</code>), and <code>violations</code> (all <code>37</code> concrete static defects across the <code>8</code> seeded components).</li>
+<li><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>: Inspect <code>architectures[]</code> comparing <code>total_usd_per_pr</code>, <code>usd_per_confirmed_bug</code>, <code>combined_f1</code>, and <code>p95_ci_wall_clock_min</code>, plus <code>pricing_sensitivity_5_5_tier</code> showing that under Claude 5.5 pricing (<code>$0.133/PR</code>), Linux CI compute (<code>$0.102/PR</code>) overtakes LLM token spend (<code>$0.031/PR</code>).</li>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a>: Check <code>cost_by_stage_usd</code> (<code>tier1_zero_llm_anti_slop: 0.0</code>, <code>ci_linux_runner_tier1_plus_5_shards: 0.102</code>, <code>tier2_aria_shard_1..5: 0.025386</code> each, <code>tier2_committee_dedup_synthesis: 0.02805</code>) and <code>projected_cost_usd</code> (<code>per_1k_prs: $256.98</code>).</li>
+<li><a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a>: Ready-to-render table spec for <code>100 / 1,000 / 10,000 PRs/mo</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; Real Bugs Caught</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — W3C DTCG <code>2025.10</code> Strict Token Compiler</strong> (<a href="../app/tokens/style_dictionary_compiler.py" target="_blank" rel="noopener">../app/tokens/style_dictionary_compiler.py</a>):</li>
+<li><em>What happens here</em>: Recursively extracts leaf <code>$value</code> tokens from <a href="../app/tokens/design-tokens.json" target="_blank" rel="noopener">../app/tokens/design-tokens.json</a>, enforces Style Dictionary v5 direct-<code>$value</code> alias resolution (raising <code>TokenCompilationError</code> on unresolved or circular aliases), and emits Tailwind CSS v4 <code>@theme</code> custom properties (<code>tokens/generated_theme.css</code>).</li>
+<li><em>Why we built it this way</em>: Tailwind v4 deleted JS <code>resolveConfig</code>, so token linters must validate against compiled CSS custom properties (<code>var(--color-*)</code>), not legacy <code>tailwind.config.js</code>.</li>
+<li><strong>Stop 2 — Zero-LLM Anti-Slop &amp; Structural ARIA Engine</strong> (<a href="../app/tier1_anti_slop.py" target="_blank" rel="noopener">../app/tier1_anti_slop.py</a>):</li>
+<li><em>What happens here</em>: Strips line-leading JS comments (so <code>// 01 // compute subtotal</code> in clean fixture <code>09</code> never false-positives), tracks exact HTML/JSX card-nesting depth via <code>_MarkupStructureParser</code>, enforces Taylor Finley&#x27;s &quot;motivated move&quot; rule (allowing <code>animate-pulse</code> only alongside <code>aria-busy=&quot;true&quot;</code> or <code>data-live-source=</code>), and computes exact WCAG 2.1 sRGB contrast ratios (<code>wcag_contrast_ratio()</code>).</li>
+<li><em>the companion engineering notes discovery</em>: Exact WCAG math caught that <code>#9ca3af</code> on <code>#f3f4f6</code> is <code>2.31:1</code> (not our hand-estimated <code>2.28:1</code>) AND unexpectedly surfaced a second contrast failure (<code>3.61:1</code> for <code>#e5e7eb</code> on <code>#6366f1</code>) in the RTL settings drawer!</li>
+<li><strong>Stop 3 — Aria Snapshot Compression &amp; Evidence-Gated Committee Dedup</strong> (<a href="../app/tier2_qa_committee.py" target="_blank" rel="noopener">../app/tier2_qa_committee.py</a>):</li>
+<li><em>What happens here &amp; the companion engineering notes discovery</em>: Our first committee rule (<code>votes &gt;= 2</code> for medium bugs) silently dropped two real specialist-only regressions (<code>REG-08</code> mobile overflow and <code>REG-12</code> keyboard anchor), dragging F1 down to <code>0.8889</code>. Replacing blind quorum voting with <code>votes &gt;= 2 OR has_deterministic_evidence</code> (hard browser telemetry markers in the Aria Snapshot) restored F1 to <code>0.9655</code> while still filtering subjective single-persona false positives (<code>FP-01</code>).</li>
+<li><strong>Stop 4 — Two-Pass Framing Sanitizer &amp; Progress-Aware Early-Stop Hook</strong> (<a href="../app/tier3_turn_guardrails.py" target="_blank" rel="noopener">../app/tier3_turn_guardrails.py</a>):</li>
+<li><em>What happens here &amp; the companion engineering notes discovery</em>: Two real bugs broke our first implementation: (a) single-pass regex stripping deleted compound sentences before downstream framing triggers were scored (fixed via two-pass scan on <code>raw_prompt</code>), and (b) a naive <code>zero_yield_patience=2</code> breaker killed active route navigation at turn <code>5</code> before bugs on turns <code>6</code> and <code>8</code> ran! Adding <code>routes_remaining</code> tracking ensured active exploration runs cleanly to turn <code>9</code> (<code>DETERMINISTIC_PASS_REACHED</code>, cutting <code>24 -&gt; 9</code> turns = <code>-62.5%</code> lag).</li>
+<li><strong>Stop 5 — CostTracker Orchestration &amp; Free <code>models.list()</code> Pre-Flight</strong> (<a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a>):</li>
+<li><em>How unit economics are metered</em>: <code>_simulate_multi_turn_llm_cost()</code> models realistic growing history per turn with prompt-cache read rebates (<code>0.10×</code>), paired with <code>compute_ci_runner_cost()</code> whole-minute GitHub Actions rounding. In <code>--mode live --smoke</code>, <code>preflight_anthropic_models()</code> calls free <code>GET /v1/models</code> before any billable <code>/v1/messages</code> request.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Workflow Template &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 20 Visuals From PoC Telemetry</strong> <em>(verified in <code>/article-assets</code>)</em>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Output -&gt; Visual Lineage Map (100% Driven by <code>../outputs/*.json</code> + Live PoC CLI Stdout)</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th><code>../</code> Seam or Output JSON</th><th>Rendered Asset in <code>./assets/</code></th><th>Renderer &amp; Purpose</th></tr></thead>
+<tbody>
+<tr><td><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a> + <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">./assets/diagrams/hero_cover.png</a> (<code>442.0 KB</code>)</td><td>Deterministic 16:9 non-AI dark-slate hero cover (<code>165.4 ms</code>, <code>-93.4%</code> tokens, <code>$0.26</code> vs <code>$8.25/PR</code>)</td></tr>
+<tr><td><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a> + <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> + <a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a></td><td><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">./assets/diagrams/poc_setup_overview.png</a> (<code>520.7 KB</code>)</td><td><code>render_blueprint.py</code> — Opening 3-tier <code>$1</code> PR gate setup blueprint</td></tr>
+<tr><td><a href="../app/.github/workflows/pr-quality-gate.yml" target="_blank" rel="noopener">../app/.github/workflows/pr-quality-gate.yml</a> + <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td><td><a href="./assets/diagrams/three_tier_ci_pipeline.png" target="_blank" rel="noopener">./assets/diagrams/three_tier_ci_pipeline.png</a> (<code>527.9 KB</code>)</td><td><code>render_blueprint.py</code> — 4-stage GitHub Actions CI pipeline, Linux vs. macOS split &amp; <code>routes_remaining</code> breaker</td></tr>
+<tr><td><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a></td><td><a href="./assets/diagrams/scenario_tier1_zero_llm_filter.png" target="_blank" rel="noopener">./assets/diagrams/scenario_tier1_zero_llm_filter.png</a> (<code>452.4 KB</code>)</td><td><code>render_scenario_graphics()</code> — Scenario 1: Tier-1 zero-LLM slop blocks (<code>37/37</code> TP) vs. adversarial clean controls (<code>4/4</code> PASS, <code>0</code> FP)</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> + <a href="../app/corpus/regressions.json" target="_blank" rel="noopener">../app/corpus/regressions.json</a></td><td><a href="./assets/diagrams/scenario_aria_vs_pixel_payload.png" target="_blank" rel="noopener">./assets/diagrams/scenario_aria_vs_pixel_payload.png</a> (<code>396.0 KB</code>)</td><td><code>render_scenario_graphics()</code> — Scenario 2: Pixel loops (<code>6,320</code> tok/turn, blind to <code>REG-03</code>) vs. <code>@playwright/mcp</code> Aria YAML (<code>420.1</code> tok/turn, <code>-93.4%</code>)</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> + <a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> + <a href="../app/tier3_turn_guardrails.py" target="_blank" rel="noopener">../app/tier3_turn_guardrails.py</a></td><td><a href="./assets/diagrams/scenario_framing_and_lag_timeline.png" target="_blank" rel="noopener">./assets/diagrams/scenario_framing_and_lag_timeline.png</a> (<code>345.9 KB</code>)</td><td><code>render_scenario_graphics()</code> — Scenario 3: 3-lane QA trajectory (<code>24</code>-turn unhardened lag vs. <code>5</code>-turn naive early kill vs. <code>9</code>-turn route-aware stop)</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> + <a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a></td><td><a href="./assets/diagrams/scenario_ci_compute_crossover.png" target="_blank" rel="noopener">./assets/diagrams/scenario_ci_compute_crossover.png</a> (<code>376.5 KB</code>)</td><td><code>render_scenario_graphics()</code> — Scenario 4: Proportional Linux CI compute vs. LLM token split (<code>39.7%</code> at <code>$0.257/PR</code> flipping to <code>76.6%</code> at <code>$0.133/PR</code> on Claude 5.5)</td></tr>
+<tr><td><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a> + <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td><td><a href="./assets/animations/three_tier_pr_gate_flow.gif" target="_blank" rel="noopener">./assets/animations/three_tier_pr_gate_flow.gif</a> (<code>439.7 KB</code>)</td><td><code>render_animation.py</code> (<code>manim_dark</code>) — 4-step looping GIF (<code>37/37 TP</code>, <code>-93.4%</code>, <code>0.786 -&gt; 0.966</code>, <code>24 -&gt; 9</code> turns)</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> + <a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a></td><td><a href="./assets/animations/tier1_to_tier3_cost_ticker.gif" target="_blank" rel="noopener">./assets/animations/tier1_to_tier3_cost_ticker.gif</a> (<code>463.9 KB</code>)</td><td><code>render_animation.py</code> (<code>editorial_light</code> <code>bar_meter</code>) — 4-step PR cost race (<code>$8.25</code> pixel QA vs. <code>$0.00 -&gt; $0.23 -&gt; $0.26</code> 3-Tier Gate, <code>32.1×</code> cut)</td></tr>
+<tr><td>Live <code>python app/tier1_anti_slop.py</code> (<a href="../app/tier1_anti_slop.py" target="_blank" rel="noopener">../app/tier1_anti_slop.py</a>)</td><td><a href="./assets/screenshots/poc_tier1_antislop_stdout.png" target="_blank" rel="noopener">./assets/screenshots/poc_tier1_antislop_stdout.png</a> (<code>174.5 KB</code>)</td><td><code>render_terminal_screenshot.py</code> — Live verbatim Tier-1 stdout (<code>01–08</code> red slop/WCAG/<code>animate-pulse</code> fails vs. <code>09–12</code> green clean controls, <code>$0.00</code>)</td></tr>
+<tr><td>Live <code>python app/tier3_turn_guardrails.py</code> (<a href="../app/tier3_turn_guardrails.py" target="_blank" rel="noopener">../app/tier3_turn_guardrails.py</a>)</td><td><a href="./assets/screenshots/poc_tier3_early_stop_trace.png" target="_blank" rel="noopener">./assets/screenshots/poc_tier3_early_stop_trace.png</a> (<code>171.2 KB</code>)</td><td><code>render_terminal_screenshot.py</code> — Live verbatim Tier-3 prompt sanitizer (<code>4/4</code> triggers) + Turn-9 <code>DETERMINISTIC_PASS_REACHED</code> trace (<code>-62.5%</code> lag)</td></tr>
+<tr><td>Live <code>python app/run_benchmark.py --mode replay</code> + <code>pytest -v</code></td><td><a href="./assets/screenshots/poc_full_benchmark_and_pytest.png" target="_blank" rel="noopener">./assets/screenshots/poc_full_benchmark_and_pytest.png</a> (<code>257.9 KB</code>)</td><td><code>render_terminal_screenshot.py</code> — Live 4-architecture replay (<code>$8.25 -&gt; $0.26</code>, <code>32.1×</code> cut, <code>0.990</code> F1) + <code>10 passed</code> pytest suite</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td><td><a href="./assets/equations/cost_per_confirmed_bug_eq.png" target="_blank" rel="noopener">./assets/equations/cost_per_confirmed_bug_eq.png</a> (<code>106.4 KB</code>)</td><td><code>render_equation.py</code> — Computer Modern <code>USD / Confirmed Bug</code> formula &amp; plain-English intuition card</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td><td><a href="./assets/charts/pr_cost_vs_f1_comparison.png" target="_blank" rel="noopener">./assets/charts/pr_cost_vs_f1_comparison.png</a> (<code>224.7 KB</code>)</td><td><code>render_chart.py</code> (<code>grouped_bar</code> + definitions footer) — 4 architectures: static catch, combined F1 &amp; spend/10 PRs</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td><td><a href="./assets/charts/pr_cost_reduction_waterfall.png" target="_blank" rel="noopener">./assets/charts/pr_cost_reduction_waterfall.png</a> (<code>150.7 KB</code>)</td><td><code>render_chart.py</code> (<code>waterfall</code>) — Step-by-step savings from <code>$8.25</code> macOS fleet to <code>$0.26</code> 3-Tier Gate (<code>-96.9%</code>)</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td><td><a href="./assets/charts/committee_and_lag_dumbbell.png" target="_blank" rel="noopener">./assets/charts/committee_and_lag_dumbbell.png</a> (<code>206.8 KB</code>)</td><td><code>render_chart.py</code> (<code>dumbbell</code>) — Paired before/after lift across F1 (<code>+18.0 pp</code>), turns (<code>-62.5%</code>) &amp; Aria tokens (<code>-93.4%</code>)</td></tr>
+<tr><td><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a></td><td><a href="./assets/tables/tier1_corpus_audit.png" target="_blank" rel="noopener">./assets/tables/tier1_corpus_audit.png</a> (<code>190.7 KB</code>)</td><td><code>render_table.py</code> — Per-fixture Tier-1 audit (<code>165.44 ms</code>, <code>37 TP / 0 FP</code>, WCAG <code>2.31:1</code> &amp; <code>3.61:1</code> catches)</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> + <a href="../app/corpus/regressions.json" target="_blank" rel="noopener">../app/corpus/regressions.json</a></td><td><a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">./assets/tables/benchmark_summary.png</a> (<code>88.1 KB</code>)</td><td><code>render_table.py</code> — 4-architecture summary (<code>USD/PR</code>, <code>USD/bug</code>, static catch, behavioral, combined F1, p95 CI min)</td></tr>
+<tr><td><a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a></td><td><a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.png</a> (<code>91.7 KB</code>)</td><td><code>render_table.py</code> — Monthly unit economics (<code>100 / 1k / 10k PRs/mo</code>) + Claude 5.5 sensitivity (<code>$0.133/PR</code>)</td></tr>
+<tr><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> + <a href="../app/pricing.py" target="_blank" rel="noopener">../app/pricing.py</a></td><td><a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">./assets/tables/when_not_to_use_matrix.png</a> (<code>115.8 KB</code>)</td><td><code>render_table.py</code> — Engineering decision matrix across Tier 1, Linux Aria, pixel fleets &amp; real device farms</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>PoC Seams &amp; Visuals -&gt; the companion article Section Map</strong> <em>(updated with all 20 visuals &amp; 4 plain-English pull quotes)</em>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>the companion article Section</th><th>Verbatim PoC Code Seam (Lines)</th><th>Embedded Figure(s)</th></tr></thead>
+<tbody>
+<tr><td>Opening Stack, Hook &amp; Executive TL;DR</td><td>— <em>(grounded in <code>poc/outputs/*.json</code>)</em></td><td><strong>Unnumbered Cover</strong> (<code>hero_cover.png</code>)</td></tr>
+<tr><td>High-Level Blueprint &amp; Basic Setup / Cost</td><td>— <em>(grounded in <code>poc/RUNNING.md</code>, <code>requirements.txt</code>)</em></td><td><strong>Figure 1</strong> (<code>poc_setup_overview.png</code>)</td></tr>
+<tr><td>Architectural Why: Guides vs. Sensors</td><td>— <em>(Feed-Forward Guides vs. Feedback Sensors)</em></td><td><strong>Figure 2</strong> (<code>three_tier_pr_gate_flow.gif</code>)</td></tr>
+<tr><td>Tier 1: Zero-LLM Anti-Slop &amp; DTCG Gate</td><td><code>style_dictionary_compiler.py</code> (<code>L62–84</code>), <code>tier1_anti_slop.py</code> (<code>L262–288</code>, <code>L98–114</code> + live stdout)</td><td><strong>Figure 3</strong> (<code>scenario_tier1_zero_llm_filter.png</code>), <strong>Figure 4</strong> (<code>tier1_corpus_audit.png</code>), <strong>Figure 5</strong> (<code>poc_tier1_antislop_stdout.png</code>)</td></tr>
+<tr><td>Tier 2: Linux <code>@playwright/mcp</code> Committee</td><td><code>tier2_qa_committee.py</code> (<code>L154–183</code>), <code>pr-quality-gate.yml</code> (<code>L45–78</code>)</td><td><strong>Figure 6</strong> (<code>scenario_aria_vs_pixel_payload.png</code>), <strong>Figure 7</strong> (<code>three_tier_ci_pipeline.png</code>)</td></tr>
+<tr><td>Tier 3: Framing Drift &amp; Termination Lag</td><td><code>tier3_turn_guardrails.py</code> (<code>L145–179</code> + live stdout)</td><td><strong>Figure 8</strong> (<code>scenario_framing_and_lag_timeline.png</code>), <strong>Figure 9</strong> (<code>tier1_to_tier3_cost_ticker.gif</code>), <strong>Figure 10</strong> (<code>poc_tier3_early_stop_trace.png</code>), <strong>Figure 11</strong> (<code>committee_and_lag_dumbbell.png</code>)</td></tr>
+<tr><td>What Actually Broke (the companion engineering notes)</td><td>— <em>(4 real test catches from <code>test_poc.py</code>)</em></td><td>—</td></tr>
+<tr><td>4-Architecture Benchmark &amp; Scale Economics</td><td><code>run_benchmark.py</code> + <code>test_poc.py</code> live stdout</td><td><strong>Figures 12–18</strong> (<code>cost_per_confirmed_bug_eq.png</code>, <code>pr_cost_vs_f1_comparison.png</code>, <code>benchmark_summary.png</code>, <code>poc_full_benchmark_and_pytest.png</code>, <code>pr_cost_reduction_waterfall.png</code>, <code>arch_cost_comparison.png</code>, <code>scenario_ci_compute_crossover.png</code>)</td></tr>
+<tr><td>When Simpler Wins, Caveats &amp; <code>$0</code> Teardown</td><td>— <em>(scope boundaries + <code>REG-14</code> miss + teardown)</em></td><td><strong>Figure 19</strong> (<code>when_not_to_use_matrix.png</code>)</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Optional Live API / CI Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Local execution provisions <strong>zero</strong> cloud infrastructure (<code>$0.00</code> idle cost).</li>
+<li>If you copy <a href="../app/.github/workflows/pr-quality-gate.yml" target="_blank" rel="noopener">../app/.github/workflows/pr-quality-gate.yml</a> to a private GitHub repository, disable the workflow and delete the <code>ANTHROPIC_API_KEY</code> secret to return ongoing spend to <code>$0.00</code>.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/three_tier_pr_gate_flow.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/three_tier_pr_gate_flow.gif" alt="three_tier_pr_gate_flow.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>three_tier_pr_gate_flow.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/tier1_to_tier3_cost_ticker.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/tier1_to_tier3_cost_ticker.gif" alt="tier1_to_tier3_cost_ticker.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>tier1_to_tier3_cost_ticker.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/cost_per_confirmed_bug_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/cost_per_confirmed_bug_eq.png" alt="cost_per_confirmed_bug_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_per_confirmed_bug_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_aria_vs_pixel_payload.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_aria_vs_pixel_payload.png" alt="scenario_aria_vs_pixel_payload.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_aria_vs_pixel_payload.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_ci_compute_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_ci_compute_crossover.png" alt="scenario_ci_compute_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_ci_compute_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_framing_and_lag_timeline.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_framing_and_lag_timeline.png" alt="scenario_framing_and_lag_timeline.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_framing_and_lag_timeline.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_tier1_zero_llm_filter.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_tier1_zero_llm_filter.png" alt="scenario_tier1_zero_llm_filter.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_tier1_zero_llm_filter.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/three_tier_ci_pipeline.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/three_tier_ci_pipeline.png" alt="three_tier_ci_pipeline.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>three_tier_ci_pipeline.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/committee_and_lag_dumbbell.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/committee_and_lag_dumbbell.png" alt="committee_and_lag_dumbbell.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>committee_and_lag_dumbbell.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/pr_cost_reduction_waterfall.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/pr_cost_reduction_waterfall.png" alt="pr_cost_reduction_waterfall.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pr_cost_reduction_waterfall.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/pr_cost_vs_f1_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/pr_cost_vs_f1_comparison.png" alt="pr_cost_vs_f1_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pr_cost_vs_f1_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/tier1_corpus_audit.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/tier1_corpus_audit.png" alt="tier1_corpus_audit.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>tier1_corpus_audit.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_full_benchmark_and_pytest.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_full_benchmark_and_pytest.png" alt="poc_full_benchmark_and_pytest.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_full_benchmark_and_pytest.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_tier1_antislop_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_tier1_antislop_stdout.png" alt="poc_tier1_antislop_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_tier1_antislop_stdout.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_tier3_early_stop_trace.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_tier3_early_stop_trace.png" alt="poc_tier3_early_stop_trace.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_tier3_early_stop_trace.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Build a $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Framing-Hardened Batched Playwright MCP QA Agents</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. W3C DTCG 2025.10 &amp; Zero-LLM Anti-Slop Gate] ──▶ [2. Aria Snapshots vs. Pixel Loops &amp; Linux vs. macOS CI] ──▶ [3. Evidence-Gated QA Committees] ──▶ [4. Framing Drift &amp; Termination-Lag Guardrails]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>W3C DTCG <code>2025.10</code> -&gt; Tailwind v4 <code>@theme</code> compiler</td><td><a href="../app/tokens/style_dictionary_compiler.py" target="_blank" rel="noopener">../app/tokens/style_dictionary_compiler.py</a></td><td><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a> (<code>compiled_token_count: 27</code>, <code>10.53 ms</code>)</td></tr>
+<tr><td>Zero-LLM Anti-Slop, Card Inception &amp; WCAG/ARIA Gate</td><td><a href="../app/tier1_anti_slop.py" target="_blank" rel="noopener">../app/tier1_anti_slop.py</a></td><td><a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a> (<code>F1: 1.0</code>, <code>37</code> TP, <code>0</code> FP, <code>165.44 ms</code>, <code>$0.00</code>)</td></tr>
+<tr><td>Aria Snapshot vs. <code>computer_toolset_20260801</code> payload &amp; runner math</td><td><a href="../app/tier2_qa_committee.py" target="_blank" rel="noopener">../app/tier2_qa_committee.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>420.1</code> vs <code>6,320.0</code> tok/turn, <code>-93.35%</code>)</td></tr>
+<tr><td>5-Persona Committee Deduplication &amp; Evidence Gate</td><td><a href="../app/tier2_qa_committee.py" target="_blank" rel="noopener">../app/tier2_qa_committee.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>0.7857 -&gt; 0.9655</code> F1)</td></tr>
+<tr><td>Neutral Prompt Sanitizer &amp; Termination-Lag Breaker</td><td><a href="../app/tier3_turn_guardrails.py" target="_blank" rel="noopener">../app/tier3_turn_guardrails.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>4</code> triggers stripped, <code>24 -&gt; 9</code> turns)</td></tr>
+<tr><td>4-Architecture CostTracker &amp; Claude 5.5 Sensitivity</td><td><a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Why Zero-LLM Deterministic Anti-Slop Gates Beat MLLM Screenshot Judges</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-qa-governance</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Unconstrained AI coding agents converge on high-probability training patterns (<em>Design Creativity Bench</em>, <code>0.592</code> originality vs. <code>0.902</code> human): indigo/purple aurora gradients (<code>#6366f1</code>/<code>#8b5cf6</code>), numbered monospace eyebrows (<code>01 // OVERVIEW</code>), pulsing live dots on static cards, triple-nested cards, and hype microcopy.</li>
+<li>Instead of sending rendered screenshots to a multimodal LLM—which peaks at <code>24.7%</code> aesthetic diagnosis-chain success on <em>AUV-Bench</em>—Tier 1 compiles a machine-readable <strong>W3C DTCG <code>2025.10</code></strong> JSON token contract into <strong>Tailwind CSS v4 <code>@theme</code></strong> CSS custom properties (<code>--color-*</code>), then runs pure AST/DOM/regex/luminance checks directly on source JSX/HTML/CSS before CI even provisions a browser.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Design tokens alone stop AI UI slop.&quot;</em> — As Matt Bentley notes, tokens without structural rules just produce &quot;better-dressed slop&quot; (valid token colors wrapped in 3-deep card inception and fake pulsing badges).</li>
+<li><em>&quot;Regex linting breaks on legitimate code.&quot;</em> — Naive regexes false-positive on JS <code>//</code> comments and legitimate loading skeletons. Structural comment stripping and semantic exemptions (<code>aria-busy=&quot;true&quot;</code>, <code>data-live-source=</code>) eliminate false positives while keeping runtime under <code>200 ms</code>.</li>
+</ul>
+<h3>3. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a></strong>: Across 12 real fixtures (<code>8</code> defect-seeded + <code>4</code> clean), Tier 1 ran live in <strong><code>165.44 ms</code></strong> (<code>$0.00</code>), achieving <strong><code>37</code> TP / <code>0</code> FP / <code>0</code> FN (<code>F1 = 1.000</code>)</strong> and catching a second unplanned <code>3.61:1</code> WCAG contrast failure in <code>07_settings_rtl_drawer.css</code> (logged in the companion engineering notes). By contrast, the modeled MLLM Screenshot Judge costs <strong><code>$0.81/PR</code></strong> and stalls at <strong><code>0.356</code> F1</strong> (<code>24.3%</code> static smell catch rate).</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Blueprint</a> | <a href="./assets/tables/tier1_corpus_audit.png" target="_blank" rel="noopener">12-Fixture Tier-1 Audit Table</a> | <a href="./assets/charts/pr_cost_vs_f1_comparison.png" target="_blank" rel="noopener">4-Architecture Cost vs. F1 Chart</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Deterministic static checks parse source tokens, HTML nesting depth, and WCAG luminance math directly in <code>&lt;200 ms</code> at <code>$0.00</code> with <code>1.00</code> precision, whereas MLLM visual judges burn thousands of image tokens per turn only to miss raw hex leaks, missing ARIA labels, and exact contrast ratios. Always fail fast on static invariants before waking up an LLM browser agent.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Aria Snapshots vs. Pixel Computer Use &amp; The <code>10.3×</code> Runner OS Multiplier</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-qa-governance</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Pixel-driven <code>computer_toolset_20260801</code> injects <code>~4,500</code> fixed input tokens of tool/system scaffolding on every single turn plus <code>~1,600</code> image tokens per resized screenshot—and throws API validation errors if tool-result screenshots exceed <code>1,568 px</code> / <code>2,576 px</code> without client-side resizing and coordinate rescaling.</li>
+<li><code>@playwright/mcp</code> exposes the browser&#x27;s structured <strong>Accessibility Tree (Aria Snapshot)</strong> as compact YAML (<code>roles</code>, <code>names</code>, <code>states</code>, bounding overflow flags, console/network errors)—cutting per-turn input payloads by <strong><code>93.35%</code></strong> (<code>420.1</code> vs. <code>6,320.0</code> tokens/turn) while simultaneously surfacing invisible ARIA defects (<code>name=&quot;&quot;</code>, <code>alt_missing=true</code>) that pixel judges cannot see.</li>
+<li>On CI compute, GitHub Actions bills private Ubuntu Linux runners at <strong><code>$0.006/min</code></strong> vs. macOS runners at <strong><code>$0.062/min</code></strong> (<code>10.3×</code>), rounded up to whole minutes per job, with public repos capped at <code>5</code> concurrent macOS runners.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></strong>: Moving from a 5-shard macOS pixel fleet (<code>$8.25/PR</code>, <code>$3.844</code> CI + <code>$4.405</code> LLM) to 5 Linux <code>@playwright/mcp</code> Aria Snapshot shards with Tier-1 and Tier-3 guardrails drops total cost to <strong><code>$0.26/PR</code></strong> (<code>$0.102</code> Linux CI + <code>$0.155</code> LLM)—a <strong><code>32×</code></strong> per-PR reduction and <strong><code>69×</code></strong> reduction in USD per confirmed bug (<code>$0.344 -&gt; $0.005/bug</code>). Under Claude 5.5 pricing (<code>$0.133/PR</code>), Linux CI compute (<code>$0.102</code>) actually becomes the dominant bill line item!</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">Hero Cover (Aria Payload &amp; Cost Cliff)</a> | <a href="./assets/charts/pr_cost_reduction_waterfall.png" target="_blank" rel="noopener">Per-PR Cost Reduction Waterfall</a> | <a href="./assets/equations/cost_per_confirmed_bug_eq.png" target="_blank" rel="noopener">USD/Confirmed Bug Equation</a> | <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">Monthly Cost Comparison Table</a> | <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">When Not to Use Matrix</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Sending raw pixels to a QA agent pays a triple tax: <code>4,500+</code> fixed toolset tokens per turn, <code>10×</code> macOS runner bills when coupled to iOS/macOS fleets, and blind spots on non-visual ARIA/console bugs. Reading Accessibility Tree Aria Snapshots on headless Linux runners shrinks turn payloads by <code>93%</code> and unlocks exact screen-reader and DOM telemetry.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Evidence-Gated QA Committees &amp; Tier-3 Turn-Economy Guardrails</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-qa-governance</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Multi-Agent Persona Sharding</strong>: Splitting QA into 5 narrow personas (<code>mobile_rtl_200zoom</code>, <code>keyboard_screenreader</code>, <code>slow_3g_network</code>, <code>checkout_edge_cases</code>, <code>console_a11y_auditor</code>) catches specialist edge cases a single generalist misses—raising behavioral F1 from <code>0.7857</code> to <code>0.9655</code>. Crucially (Catch #1 in the companion engineering notes), naive <code>votes &gt;= 2</code> quorum voting breaks when specialist personas have disjoint coverage; pairing quorum voting with deterministic browser telemetry (<code>has_deterministic_evidence</code>) preserves specialist catches while filtering single-persona hallucinations.</li>
+<li><strong>Task-Framing Drift &amp; Termination Lag</strong>: Xinya Du&#x27;s Nov 2026 study showed anxious/unreviewed-training-data framing inflates turns <code>+62%</code> (<code>22.9 -&gt; 37.0</code>) and 20-min timeouts <code>5% -&gt; 39%</code>, while <em>Termination Lag</em> (<code>arXiv:2611.14960</code>) showed agents waste <code>35%–60%</code> of steps <em>after</em> solving a task. Because <code>97.4%</code> of coding-agent tokens are history re-reads, every extra turn compounds costs super-linearly.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured in <a href="../app/tier3_turn_guardrails.py" target="_blank" rel="noopener">../app/tier3_turn_guardrails.py</a></strong>: Our two-pass <code>sanitize_qa_prompt()</code> deterministically strips all <code>4</code> framing-drift triggers order-independently, and our <code>routes_remaining</code>-aware <code>TerminationLagCircuitBreaker</code> halts shards immediately upon <code>DETERMINISTIC_PASS_REACHED</code> (<code>24 -&gt; 9</code> turns, <strong><code>-62.5%</code></strong> wasted lag eliminated) without prematurely terminating active exploration (Catch #2 in the companion engineering notes).</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/animations/three_tier_pr_gate_flow.gif" target="_blank" rel="noopener">4-Step Animated PR Gate Flow (GIF)</a> | <a href="./assets/diagrams/three_tier_ci_pipeline.png" target="_blank" rel="noopener">3-Tier GitHub Actions CI Pipeline</a> | <a href="./assets/charts/committee_and_lag_dumbbell.png" target="_blank" rel="noopener">Committee &amp; Early-Stop Dumbbell Chart</a> | <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">4-Architecture Benchmark Summary Table</a></li>
+</ul>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Build a $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Framing-Hardened Batched Playwright MCP QA Agents</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Tier-1 Zero-LLM Gate Speed &amp; F1</strong></td><td><strong><code>165.44 ms</code> · <code>F1 1.000</code> · <code>$0.00</code></strong></td><td>Compiles 27 W3C DTCG tokens &amp; catches 37/37 static UI smells/ARIA defects across 12 components (<code>0</code> FP) before any LLM starts.</td></tr>
+<tr><td><strong>Aria Snapshot vs. Pixel Token Cut</strong></td><td><strong><code>420.1</code> vs. <code>6,320.0</code> tok/turn (<code>-93.35%</code>)</strong></td><td><code>@playwright/mcp</code> Accessibility Trees eliminate <code>computer_toolset_20260801</code>&#x27;s <code>4,500</code>-token overhead + <code>1,600</code>-token screenshots.</td></tr>
+<tr><td><strong>Committee F1 Lift (15 Regressions)</strong></td><td><strong><code>0.7857</code> -&gt; <code>0.9655</code> (<code>+0.18 F1</code>)</strong></td><td>5 sharded personas + deterministic-evidence dedup catch <code>14/15</code> bugs (<code>0</code> FP) vs. <code>11/15</code> (<code>2</code> FP) for a solo agent.</td></tr>
+<tr><td><strong>3-Tier Gate vs. macOS Pixel Fleet</strong></td><td><strong><code>$0.26/PR</code> vs. <code>$8.25/PR</code> (<code>32×</code> cheaper)</strong></td><td>Drops cost per confirmed bug <strong><code>69×</code></strong> (<code>$0.344 -&gt; $0.005/bug</code>) while lifting combined F1 from <code>0.585</code> to <code>0.990</code>.</td></tr>
+<tr><td><strong>GitHub Actions OS Multiplier</strong></td><td><strong><code>$0.006/min</code> Linux vs. <code>$0.062/min</code> macOS</strong></td><td>macOS runners cost <code>10.3×</code> Linux, bill in whole-minute increments, and cap public repos at <code>5</code> concurrent jobs.</td></tr>
+<tr><td><strong>Tier-3 Turn-Economy Savings</strong></td><td><strong><code>24 -&gt; 9</code> turns (<code>-62.5%</code> lag)</strong></td><td>Neutral prompt sanitizer strips <code>4</code> Xinya Du framing triggers (<code>+62%</code> drift) and early-stop hook eliminates post-pass turns.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>Aria Snapshot vs. Screenshot Pixel Loop</strong></td><td>Aria Snapshots serialize the browser&#x27;s semantic Accessibility Tree as compact YAML (<code>~420</code> tok/turn); pixel loops send raster PNGs (<code>~6,320</code> tok/turn with <code>computer_toolset_20260801</code>).</td><td>Pixel loops cost <code>15×</code> more input tokens per turn, throw HTTP 400 on <code>&gt;1,568px</code> unresized images, and cannot inspect invisible ARIA names or console errors.</td></tr>
+<tr><td><strong>Quorum Voting vs. Evidence-Gated Committee</strong></td><td>Blind quorum (<code>votes &gt;= 2</code>) requires two personas to observe the same bug; evidence-gated committees accept single-specialist findings backed by hard browser telemetry (<code>horizontal_overflow=</code>, <code>name=&quot;&quot;</code>).</td><td>Blind quorum drops specialist-only bugs (e.g., RTL mobile or keyboard-only regressions), cutting our PoC committee F1 from <code>0.9655</code> down to <code>0.8889</code>.</td></tr>
+<tr><td><strong>Task-Framing Drift vs. Termination Lag</strong></td><td>Framing drift is <em>pre-run</em> prompt anxiety (<code>+62%</code> turns from &quot;unreviewed training data&quot; / threat clauses); Termination Lag is <em>post-solution</em> inertia (<code>35%–60%</code> wasted turns after checks already pass).</td><td>Fixing only prompts still leaves post-pass turn burn; fixing only stop hooks still triggers anxious mid-run thrashing and timeouts.</td></tr>
+<tr><td><strong>W3C DTCG <code>2025.10</code> vs. Tailwind v4 <code>@theme</code></strong></td><td>W3C DTCG <code>2025.10</code> is the vendor-neutral JSON design-token contract (<code>$value</code>/<code>$type</code>); Tailwind v4 <code>@theme</code> is the compiled CSS-first custom-property output (<code>--color-*</code>).</td><td>Tailwind v4 removed JS <code>resolveConfig</code>, so CI linters must compile DTCG JSON -&gt; <code>@theme</code> CSS vars rather than reading <code>tailwind.config.js</code>.</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Run Tier-1 Live Anti-Slop Gate &amp; Inspect False-Positive Resistance (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running Tier 1, how fast do you expect Python to compile 27 W3C DTCG <code>2025.10</code> tokens into Tailwind v4 <code>@theme</code> CSS and lint 12 real JSX/HTML/CSS components—and will clean component <code>09</code> (which contains a JS <code>// 01 //</code> comment) or <code>10</code> (which uses <code>animate-pulse</code> on an <code>aria-busy=&quot;true&quot;</code> loading skeleton) trigger any false positives?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/tier1_anti_slop.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/tier1_audit.json" target="_blank" rel="noopener">../outputs/tier1_audit.json</a> and check <code>metrics.total_wall_ms</code> (<code>~163 ms</code>), <code>clean_components_passed</code> (<code>4/4</code>), and <code>violations</code> (notice the unplanned <code>3.61:1</code> WCAG contrast catch on <code>07_settings_rtl_drawer.css</code>!).</li>
+<li>Inspect <code>_strip_comments()</code> and <code>audit_component_file()</code> in <a href="../app/tier1_anti_slop.py" target="_blank" rel="noopener">../app/tier1_anti_slop.py</a>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which of Taylor Finley&#x27;s LLM UI smells felt easiest to enforce deterministically, and which one required the sharpest false-positive exemption?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Compare Aria Snapshot vs. Pixel Payloads &amp; Whole-Minute macOS Runner Bills (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Between LLM inference tokens and GitHub Actions runner compute, which one dominates an unhardened macOS pixel QA fleet—and does that flip on our Linux Aria Snapshot gate under Claude 5.5 pricing?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/tier2_qa_committee.py
+   python app/run_benchmark.py --mode replay</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>tier2_summary</code>, <code>architectures</code>, and <code>pricing_sensitivity_5_5_tier</code> inside <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>.</li>
+<li>Compare <code>ci_runner_usd_per_pr</code> (<code>$0.102</code> Linux vs. <code>$3.844</code> macOS) and <code>avg_aria_turn_tokens</code> (<code>420.1</code>) vs. <code>avg_pixel_turn_tokens</code> (<code>6,320.0</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Were you surprised that at Claude 5.5 pricing (<code>$0.133/PR</code>), basic GitHub Actions Ubuntu compute (<code>$0.102</code>) costs more than 5 parallel AI QA agents plus Sonnet deduplication (<code>$0.031</code>)?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Stress-Test Tier-3 Prompt Sanitizer &amp; Early-Stop Termination-Lag Hook (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>What happens if you feed a single compound sentence containing 3 different framing-drift triggers into a naive single-pass regex stripper—or set a zero-yield early-stop breaker without tracking <code>routes_remaining</code>?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/tier3_turn_guardrails.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Read <code>sanitize_qa_prompt()</code> and <code>TerminationLagCircuitBreaker.evaluate_turn()</code> in <a href="../app/tier3_turn_guardrails.py" target="_blank" rel="noopener">../app/tier3_turn_guardrails.py</a>.</li>
+<li>Cross-reference Catch #2 and Catch #3 in the companion engineering notes showing how our own unit tests caught both bugs.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>What guardrails would you put in a production <code>.github/workflows/pr-quality-gate.yml</code> so an early-stop hook never silently hides an incomplete QA shard?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Run the Full 10-Test Suite &amp; Break a W3C DTCG Token Alias (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>How fast does <code>pytest</code> run on Windows once <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> is set, and how does Style Dictionary v5 strict alias resolution behave on circular vs. missing token paths?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   python -m pytest app/tests/test_poc.py -v</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>test_dtcg_compiler_rejects_unresolved_and_circular_aliases()</code> and <code>test_github_actions_workflow_uses_claude_code_action_v1_inputs()</code> in <a href="../app/tests/test_poc.py" target="_blank" rel="noopener">../app/tests/test_poc.py</a>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which test in <code>test_poc.py</code> gave you the highest confidence to defend this architecture in Hacker News / Medium comments?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Build a $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Framing-Hardened Batched Playwright MCP QA Agents</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism</th><th>Primary Verified Source</th><th>Category</th></tr></thead>
+<tbody>
+<tr><td>Documents computer_toolset_20260801 (~4,500 input tokens of fixed tool/prompt overhead per request), strict im</td><td><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Computer use tool - Claude Platform Docs</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Official per-MTok token pricing across Anthropic model tiers—Haiku 5.5 (from $0.10 input / $0.50 output), Sonn</td><td><a href="https://platform.claude.com/docs/en/about-claude/models/pricing" target="_blank" rel="noopener">Models &amp; Pricing - Claude Platform Docs</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Comprehensive survey of LLM/VLM-powered phone automation GUI agents, benchmarks (AndroidWorld, A3), and the ac</td><td><a href="https://arxiv.org/abs/2504.19838" target="_blank" rel="noopener">LLM-Powered GUI Agents in Phone Automation: Surveying Progress and Prospects</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>Five-agent mobile GUI testing pipeline (Observer, Decider, Executor, Supervisor, Recorder) for scenario-guided</td><td><a href="https://arxiv.org/abs/2506.05079" target="_blank" rel="noopener">Scenario-Guided LLM-based Mobile App GUI Testing (ScenGen)</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>Open-source GitHub Actions matrix template spinning up to 20 parallel headless Claude Code (claude -p) agents</td><td><a href="https://github.com/pierridotite/mobile-agent-testers" target="_blank" rel="noopener">pierridotite/mobile-agent-testers: Parallel AI exploratory beta-testing for mobile apps</a></td><td><code>repo</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path</h2>
+<ol>
+<li><strong><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Computer use tool - Claude Platform Docs</a></strong> — <em>Anthropic</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Documents computer_toolset_20260801 (~4,500 input tokens of fixed tool/prompt overhead per request), strict image handling (API does not auto-resize tool_result screenshots; exceeding 1,568 px or 2,576 px long-edge limits throws validation errors requiring client-side resize and coordinate rescaling), zoom action, and indirect prompt injection mitigations requiring isolated VMs/containers.</li>
+</ul>
+<ol>
+<li><strong><a href="https://platform.claude.com/docs/en/about-claude/models/pricing" target="_blank" rel="noopener">Models &amp; Pricing - Claude Platform Docs</a></strong> — <em>Anthropic</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Official per-MTok token pricing across Anthropic model tiers—Haiku 5.5 (from $0.10 input / $0.50 output), Sonnet 5/5.5 ($2 / $10), Opus 5/5.5 ($4 / $20), and Fable 5/5.2 ($8–$10 / $40–$50)—plus prompt cache read discounts and web search add-on billing (~$10 per 1,000 searches) for modeling QA agent fleet unit economics.</li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2504.19838" target="_blank" rel="noopener">LLM-Powered GUI Agents in Phone Automation: Surveying Progress and Prospects</a></strong> — <em>Guangyi Liu, Pengxiang Zhao, Yaozhen Liang, et al.</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Comprehensive survey of LLM/VLM-powered phone automation GUI agents, benchmarks (AndroidWorld, A3), and the accuracy vs latency/cost trade-offs of multimodal screen grounding.</li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2506.05079" target="_blank" rel="noopener">Scenario-Guided LLM-based Mobile App GUI Testing (ScenGen)</a></strong> — <em>Shengcheng Yu, Yuchen Ling, Chunrong Fang, Quan Zhou, Yi Zhao, Chunyang Chen, Shaomin Zhu, Zhenyu Chen</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Five-agent mobile GUI testing pipeline (Observer, Decider, Executor, Supervisor, Recorder) for scenario-guided exploration beyond random clicking, achieving 96.08% initial / 97.06% self-corrected decision accuracy and catching 100% of baseline bugs plus deeper business-logic defects.</li>
+</ul>
+<ol>
+<li><strong><a href="https://github.com/pierridotite/mobile-agent-testers" target="_blank" rel="noopener">pierridotite/mobile-agent-testers: Parallel AI exploratory beta-testing for mobile apps</a></strong> — <em>Pierre Raffalli (@pierridotite)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Open-source GitHub Actions matrix template spinning up to 20 parallel headless Claude Code (claude -p) agents across isolated Android emulators (adb) and iOS Simulators with synthetic personas (locales, RTL, 200% text scaling, adb network throttling), public-key encrypted screenshot artifacts, and SUMMARY.md deduplication; reported sweeps include LocalSend (20 agents, 46 bugs in ~69 min), AnkiDroid (10 Android agents, 43 bugs in &lt;10 min), and ~100 issues for ~$4.62 in API tokens (~$0.15–$0.55/agent).</li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>1. Official Specifications, SDKs &amp; Cloud Pricing</h3>
+<ul>
+<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool" target="_blank" rel="noopener">Computer use tool - Claude Platform Docs</a> — <em>Anthropic</em>: Documents computer_toolset_20260801 (~4,500 input tokens of fixed tool/prompt overhead per request), strict image handling (API does not auto-resize tool_result screenshots; exceeding 1,568 px or 2,576 px long-edge limits throws validation errors requiring client-side resize and coordinate rescaling), zoom action, and indirect prompt injection mitigations requiring isolated VMs/containers.</li>
+<li><a href="https://platform.claude.com/docs/en/about-claude/models/pricing" target="_blank" rel="noopener">Models &amp; Pricing - Claude Platform Docs</a> — <em>Anthropic</em>: Official per-MTok token pricing across Anthropic model tiers—Haiku 5.5 (from $0.10 input / $0.50 output), Sonnet 5/5.5 ($2 / $10), Opus 5/5.5 ($4 / $20), and Fable 5/5.2 ($8–$10 / $40–$50)—plus prompt cache read discounts and web search add-on billing (~$10 per 1,000 searches) for modeling QA agent fleet unit economics.</li>
+<li><a href="https://code.claude.com/docs/en/changelog" target="_blank" rel="noopener">Claude Code Changelog</a> — <em>Anthropic</em>: Tracks 2026 Claude Code CLI updates (past v2.1.341 by Dec 2026): stricter default sandbox restrictions blocking saved login credential reads, shift from legacy global npm installs to native install scripts, customHeadersHelper for short-lived gateway tokens, and 2026-10-21 API version alignment.</li>
+<li><a href="https://aws.amazon.com/device-farm/pricing/" target="_blank" rel="noopener">AWS Device Farm Pricing</a> — <em>Amazon Web Services</em>: Managed physical-device cloud pricing baseline: $0.17/device-minute pay-as-you-go (after 1,000 free trial minutes), $250/month per unmetered device slot, or $200+/month per private device—sharply contrasting with Linux/macOS CI emulator unit economics.</li>
+<li><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/devicefarm_project" target="_blank" rel="noopener">aws_devicefarm_project Resource - Terraform AWS Provider</a> — <em>HashiCorp</em>: Official Terraform AWS provider resource for provisioning and tearing down ephemeral AWS Device Farm projects (alongside aws_devicefarm_device_pool, aws_devicefarm_upload, and aws_devicefarm_test_grid_project) for reproducible $0-teardown comparisons.</li>
+<li><a href="https://firebase.google.com/docs/test-lab/migrate-faq" target="_blank" rel="noopener">Firebase Test Lab Migration FAQ</a> — <em>Google Firebase / Google Cloud</em>: Official deprecation notice: Firebase Test Lab ($1/hr virtual, $5/hr physical on Blaze; 15 free daily runs on Spark) shuts down September 30, 2027, requiring CI migration to Google Cloud&#x27;s Developer Device Platform (gcloud beta device-run) with an active Cloud billing account.</li>
+<li><a href="https://www.designtokens.org/TR/2025.10/format/" target="_blank" rel="noopener">Design Tokens Format Module 2025.10</a> — <em>W3C Design Tokens Community Group (DTCG)</em>: First stable W3C DTCG spec (Version 2025.10, released Oct 28, 2025 alongside Color and Resolver modules), standardizing $value/$type JSON schemas, curly-brace aliases, multi-brand theming, CSS Color 4 (Oklch, Display P3), and 13 token types as a machine-readable contract for AI coding agents and deterministic linters.</li>
+<li><a href="https://tailwindcss.com/docs/upgrade-guide" target="_blank" rel="noopener">Upgrade Guide - Tailwind CSS</a> — <em>Tailwind Labs</em>: Tailwind v4 shifts from tailwind.config.js to CSS-first @theme blocks generating native CSS custom properties (--color-<em>, --spacing-</em>). Breaking changes: JS config files require explicit @config loading, corePlugins/safelist/separator and JS resolveConfig are removed, upgrade CLI requires Node 20+, and theme() drops negative scales—requiring token linters to parse CSS variables rather than JS configs.</li>
+</ul>
+<h3>2. Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2504.19838" target="_blank" rel="noopener">LLM-Powered GUI Agents in Phone Automation: Surveying Progress and Prospects</a> — <em>Guangyi Liu, Pengxiang Zhao, Yaozhen Liang, et al.</em>: Comprehensive survey of LLM/VLM-powered phone automation GUI agents, benchmarks (AndroidWorld, A3), and the accuracy vs latency/cost trade-offs of multimodal screen grounding.</li>
+<li><a href="https://arxiv.org/abs/2506.05079" target="_blank" rel="noopener">Scenario-Guided LLM-based Mobile App GUI Testing (ScenGen)</a> — <em>Shengcheng Yu, Yuchen Ling, Chunrong Fang, Quan Zhou, Yi Zhao, Chunyang Chen, Shaomin Zhu, Zhenyu Chen</em>: Five-agent mobile GUI testing pipeline (Observer, Decider, Executor, Supervisor, Recorder) for scenario-guided exploration beyond random clicking, achieving 96.08% initial / 97.06% self-corrected decision accuracy and catching 100% of baseline bugs plus deeper business-logic defects.</li>
+<li><a href="https://arxiv.org/abs/2311.08649" target="_blank" rel="noopener">Autonomous Large Language Model Agents Enabling Intent-Driven Mobile GUI Testing (DroidAgent)</a> — <em>Juyeon Yoon, Robert Feldt, Shin Yoo</em>: Introduces DroidAgent, an intent-driven autonomous Android GUI testing agent using short- and long-term memory for semantic activity coverage.</li>
+<li><a href="https://arxiv.org/abs/2601.22759" target="_blank" rel="noopener">Qualitative Evaluation of LLM-Designed GUI</a> — <em>Bartosz Sawicki, Tomasz Leś, Dariusz Parzych, Aleksandra Wycisk-Ficek, Paweł Trębacz, Paweł Zawadzki</em>: Evaluates LLM-designed GUIs (GPT-o3-mini-high, DeepSeek R1, Claude 3.5 Sonnet) and finds persistent WCAG accessibility and interactive-logic gaps without deterministic checks or human oversight.</li>
+<li><a href="https://arxiv.org/abs/2506.16042" target="_blank" rel="noopener">OSWorld-Human: Benchmarking the Efficiency of Computer-Use Agents</a> — <em>Reyna Abhyankar, Qi Qi, Yiying Zhang</em>: Evaluated 16 computer-use agents across 369 human-annotated OSWorld trajectories: planning/reflection LLM calls consume 75%–94% of total task time, later steps run up to 3x slower from expanding screenshot/DOM context, and agents execute 1.4x–4.3x more steps than humans.</li>
+<li><a href="https://arxiv.org/abs/2606.29537" target="_blank" rel="noopener">OSWorld 2.0: Benchmarking Computer Use Agents on Long-Horizon Real-World Tasks</a> — <em>Mengqi Yuan, Zilong Zhou, Xinzhuang Xiong, Tianbao Xie, Tao Yu, et al. (XLANG Lab)</em>: Across 108 long-horizon workflows averaging 318 tool calls (vs. ~30 in OSWorld 1.0) under a 500-step cap, frontier agents peak at 20.6% binary completion (Claude Opus 4.8 with max thinking + batched tool calls) and 13% (GPT-5.5), quantifying how long-horizon cost and failure rates scale.</li>
+<li><a href="https://arxiv.org/abs/2603.10268" target="_blank" rel="noopener">SpecOps: A Fully Automated AI Agent Testing Framework in Real-World GUI Environments</a> — <em>Syed Yusuf Ahmed, Shiwei Feng, Chanwoo Bae, Calix Barrus, Xiangyu Zhang (Purdue University, UT San Antonio)</em>: Four-phase multi-agent GUI testing framework (ICSE 2026) that discovered 164 true bugs at 0.89 F1, &lt;$0.73 USD per test, and &lt;8 minutes per test, providing a concrete unit-cost and runtime baseline for autonomous QA agents.</li>
+<li><a href="https://arxiv.org/abs/2512.21352" target="_blank" rel="noopener">Multi-Agent LLM Committees for Autonomous Software Beta Testing</a> — <em>Sumanth Bharadwaj Hachalli Karanam, Dhiwahar Adhithya Kennady</em>: Multi-agent vision-enabled LLM voting committees achieved 0.91 F1 (0.94 precision, 0.89 recall) across 20 injected regressions vs. 0.78 F1 (0.82 precision, 0.75 recall) for single-agent baselines, quantifying the quality gain of parallel/committee QA over solo agents.</li>
+</ul>
+<h3>3. Reference Repositories &amp; Tooling</h3>
+<ul>
+<li><a href="https://github.com/pierridotite/mobile-agent-testers" target="_blank" rel="noopener">pierridotite/mobile-agent-testers: Parallel AI exploratory beta-testing for mobile apps</a> — <em>Pierre Raffalli (@pierridotite)</em>: Open-source GitHub Actions matrix template spinning up to 20 parallel headless Claude Code (claude -p) agents across isolated Android emulators (adb) and iOS Simulators with synthetic personas (locales, RTL, 200% text scaling, adb network throttling), public-key encrypted screenshot artifacts, and SUMMARY.md deduplication; reported sweeps include LocalSend (20 agents, 46 bugs in ~69 min), AnkiDroid (10 Android agents, 43 bugs in &lt;10 min), and ~100 issues for ~$4.62 in API tokens (~$0.15–$0.55/agent).</li>
+<li><a href="https://github.com/anthropics/claude-code-action/releases/tag/v1" target="_blank" rel="noopener">anthropics/claude-code-action v1 Release</a> — <em>Anthropic</em>: v1.0 release introduced breaking workflow migrations from v0.x: consolidated mode, direct_prompt, and override_prompt into unified prompt; deprecated custom_instructions, model, allowed_tools, mcp_config, disallowed_tools, anthropic_model, trigger_phrase, and timeout_minutes in favor of claude_args and automatic mode detection.</li>
+<li><a href="https://github.com/mobile-next/mobile-mcp" target="_blank" rel="noopener">mobile-next/mobile-mcp (v1.0.21)</a> — <em>mobile-next</em>: Open-source MCP server (latest v1.0.21) enabling AI agents to drive iOS Simulators, Android emulators, and real devices primarily via accessibility trees for lower token usage compared to pixel-only vision loops, with Streamable HTTP transport, batch execution tools, and screenshot clip regions.</li>
+<li><a href="https://github.com/mobile-dev-inc/Maestro/releases" target="_blank" rel="noopener">mobile-dev-inc/Maestro Releases (v2.0.0 - CLI 2.13.0)</a> — <em>Mobile.dev</em>: Deterministic mobile/web E2E YAML runner with native Maestro MCP support. Breaking changes: v2.0.0 requires Java 17+, switched JS engine from Rhino to GraalJS, and removed URLs in appId (use url field); v2.12–v2.13 fail on out-of-range scroll speeds (0–100), require referenced runFlow/runScript/addMedia files to exist during check-syntax, and exit 2 with stdout error routing.</li>
+<li><a href="https://github.com/stylelint/stylelint/releases" target="_blank" rel="noopener">stylelint/stylelint Releases (v17.0.0 - v18.0.0)</a> — <em>Stylelint</em>: Stylelint v17.0.0 (Jan 2026) moved to ESM-only on Node 20.19.0+ and updated selector-max-* and CSS nesting rules; v18.0.0 (Nov 2026) introduced 13 breaking changes (dropping EOL Node versions and legacy filename-less CommonJS patterns) plus multi-pass autofixing—directly governing compatibility of deterministic token-lint gates like stylelint-declaration-strict-value.</li>
+<li><a href="https://github.com/dequelabs/axe-core/releases/tag/v4.11.0" target="_blank" rel="noopener">dequelabs/axe-core v4.11.0 Release</a> — <em>Deque Systems</em>: Adds Element Internals support and RGAA tags while deprecating landmark-complementary-is-top-level (building on v4.10&#x27;s summary accessible-name rule), shifting deterministic CI accessibility counts when gating AI-generated UIs.</li>
+<li><a href="https://github.com/pbakaus/impeccable" target="_blank" rel="noopener">Impeccable</a> — <em>Paul Bakaus</em>: Open-source design skill and anti-slop toolkit featuring ~20 steering commands (/audit, /polish, /distill) and 62 deterministic local rules that catch UI slop without LLM calls.</li>
+<li><a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Unslop</a> — <em>Damir Sokolovsky</em>: Claude Code anti-slop plugin that audits vibecoded UIs and applies nine ordered remediation passes (Spacing, Color, Icons, Copy, Type, Layout, Details, Visuals, Motion).</li>
+</ul>
+<h3>4. Practitioner Articles (Medium Priority)</h3>
+<ul>
+<li><a href="https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb" target="_blank" rel="noopener">LLM UI Smells &amp; How to Avoid Them</a> — <em>Taylor Finley (@birep)</em>: Viral December 2026 taxonomy of AI-generated UI tells (&#x27;LLM UI smells&#x27;)—monospace all-caps eyebrows, pulsing telemetry dots on static pages, context leakage in microcopy (&#x27;All files processed locally in your browser&#x27;), purple/aurora monoculture (#6366f1/#8b5cf6), fingernail cards/card inception, and performative marketing copy—framed around film theory&#x27;s &#x27;motivated move&#x27; and structured as a self-audit checklist for coding agents.</li>
+<li><a href="https://medium.com/@poorvaramani/writing-playwright-tests-with-claude-codes-a-senior-qas-reflective-experiment-f88bbe283fc4" target="_blank" rel="noopener">Writing Playwright Tests with Claude Code: A Senior QA&#x27;s Reflective Experiment</a> — <em>Poorva Ramani (<a href="https://medium.com/@poorvaramani" target="_blank" rel="noopener">@poorvaramani</a>)</em>: Senior QA evaluation finding Claude Code effective as a &#x27;fast junior&#x27; for scaffolding Playwright tests and diagnosing CLI failures, but requiring explicit CLAUDE.md guardrails (getByRole/data-testid locators, banning waitForTimeout, strict DB resets) to prevent brittle tests, missed boundary states, and assertion gaming.</li>
+<li><a href="https://simonwillison.net/2026/Dec/7/llm-ui-smells/" target="_blank" rel="noopener">LLM UI Smells</a> — <em>Simon Willison</em>: Contextualizes Taylor Finley&#x27;s &#x27;LLM UI Smells&#x27; taxonomy alongside linguistic LLM tells and explains why distributional convergence and RLHF preferences push unconstrained coding agents toward unmotivated visual flourishes.</li>
+<li><a href="https://uxdesign.cc/design-md-the-one-standard-file-carries-your-visual-identity-for-humans-and-agents-7d0e41a1cf1a" target="_blank" rel="noopener">Design.md: the one standard file carries your visual identity, for humans and agents</a> — <em>Patrick Neeman (<a href="https://medium.com/@patrickneeman" target="_blank" rel="noopener">@patrickneeman</a>)</em>: Advocates DESIGN.md as a shared, machine-readable visual identity specification bridging human designers and AI coding agents so agents stop guessing styles and defaulting to generic templates.</li>
+<li><a href="https://levelup.gitconnected.com/dont-do-design-by-coincidence-your-ai-design-tools-are-still-producing-slop-its-just-better-da9ae077a922" target="_blank" rel="noopener">Don&#x27;t Do Design by Coincidence. Your AI design tools are still producing slop, it&#x27;s just better dressed. Here&#x27;s the workflow and stack I use to escape it.</a> — <em>Matt Bentley (<a href="https://medium.com/@mattbentley" target="_blank" rel="noopener">@mattbentley</a>)</em>: Argues that wrapping AI UI generation in basic design tokens merely produces &#x27;better-dressed slop&#x27;; advocates pairing token contracts with intentional rules and deterministic review workflows.</li>
+<li><a href="https://medium.com/javascript-in-plain-english/impeccable-62-rules-that-catch-ai-slop-without-an-llm-da209f874937" target="_blank" rel="noopener">Impeccable: 62 Rules That Catch AI Slop Without an LLM</a> — <em>Ray Hu (<a href="https://medium.com/@rayhu3" target="_blank" rel="noopener">@rayhu3</a>)</em>: Demonstrates replacing slow, expensive LLM-as-a-judge UI reviews with Impeccable&#x27;s 62 deterministic, zero-LLM local rules and Claude Code hooks that catch raw hex colors, unknown components, and nested cards before code lands.</li>
+<li><a href="https://medium.com/@ali.afsah/your-ai-coding-agent-is-only-as-good-as-your-design-system-e31d044f77c3" target="_blank" rel="noopener">Your AI Coding Agent Is Only as Good as Your Design System</a> — <em>Ali Afsah-Noudeh (<a href="https://medium.com/@ali.afsah" target="_blank" rel="noopener">@ali.afsah</a>)</em>: Shows how structured JSON design token contracts and strict component-system constraints govern LLM frontend output quality.</li>
+<li><a href="https://medium.com/@aithajayanth/give-your-ai-coding-agent-eyes-playwright-mcp-with-claude-copilot-and-codex-c0d12e84860b" target="_blank" rel="noopener">Give Your AI Coding Agent Eyes: Playwright MCP with Claude, Copilot, and Codex</a> — <em>Jayanth Kumar Aitha (<a href="https://medium.com/@aithajayanth" target="_blank" rel="noopener">@aithajayanth</a>)</em>: Compares exposing browser accessibility trees via Playwright MCP versus raw pixel screenshots for Claude Code, Copilot, and Codex QA/verification loops, reducing selector fragility and token overhead.</li>
+</ul>
+<h3>5. Verified Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=P4R6hnsE0UY" target="_blank" rel="noopener">Getting started with ARIA Snapshots</a> — <em>Playwright (Microsoft)</em>: Official walkthrough of Accessibility Tree YAML snapshots for semantic UI verification without pixel loops.</li>
+<li><a href="https://www.youtube.com/watch?v=nhOEs7WQqNA" target="_blank" rel="noopener">Playwright MCP Overview: Accessibility-Tree Automation for AI Web Testing</a> — <em>Alex Hitt</em>: Demonstrates connecting AI agents to Playwright MCP using structured ARIA snapshots and element refs.</li>
+<li><a href="https://www.youtube.com/watch?v=hARwr6fVhLc" target="_blank" rel="noopener">Tailwind CSS v4.0 Engine Explained in 100s (Blog to Motion Video)</a> — <em>ProseReel</em>: Fast visual breakdown of Tailwind v4&#x27;s CSS-first <code>@theme</code> blocks and native CSS custom properties.</li>
+<li><a href="https://www.youtube.com/watch?v=aZLr962R6Ag" target="_blank" rel="noopener">Building with MCP and the Claude API</a> — <em>Anthropic</em>: Official engineering talk on MCP tool architecture, context-window hygiene, and agentic tool routing.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "one-dollar-fullstack-pr-quality-gate", "title": "The $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Batched Playwright MCP", "public_reader": true, "flashcards": [{"term": "W3C DTCG `2025.10` (Design Tokens Format Module)", "category": "Core Domain & Protocol Terms", "intuition": "A universal JSON contract declaring every approved brand color, spacing step, font, and radius so AI agents stop inventing random hex codes.", "definition": "The October 28, 2025 first stable W3C Design Tokens Community Group specification standardizing `$value`/`$type` token schemas, curly-brace aliases (`{color.brand.primary}`), and CSS Color 4 spaces.", "relevance": "Compiled deterministically by `poc/app/tokens/style_dictionary_compiler.py` (`27` tokens in `10.53 ms`) into Tailwind v4 `@theme` variables to power our `$0.00` Tier-1 raw-hex gate.", "contrast": "Hardcoded Tailwind utility palettes or legacy JavaScript `tailwind.config.js` objects.", "reach": "", "series_cluster": ""}, {"term": "LLM UI Smells (\"Motivated Move\" Taxonomy)", "category": "Core Domain & Protocol Terms", "intuition": "The unmistakable visual tells of vibecoded frontends—purple aurora gradients, `01 // OVERVIEW` monospace eyebrows, fake pulsing live dots, and card-inside-card inception.", "definition": "Taylor Finley's December 2026 taxonomy of AI distributional-convergence UI anti-patterns evaluated against film theory's \"motivated move\" standard (every visual flourish must reflect real state or hierarchy).", "relevance": "Forms the exact 8-rule Tier-1 static corpus in `poc/app/corpus/components/` (`37` seeded defects caught at `1.000` F1 and `$0.00`).", "contrast": "Functional runtime regressions like 3G double-submit races, which require Tier-2 live browser execution.", "reach": "", "series_cluster": ""}, {"term": "Playwright MCP Aria Snapshot (`@playwright/mcp`)", "category": "Core Domain & Protocol Terms", "intuition": "A compact, structured text outline of what a screen reader and browser DOM actually see—roles, accessible names, clipping flags, and states—instead of a massive PNG screenshot.", "definition": "Model Context Protocol browser inspection representation exposing the Chromium Accessibility Tree as indented YAML alongside console and network telemetry.", "relevance": "Cuts per-turn QA input payloads by `93.35%` (`420.1` vs. `6,320.0` tokens/turn) across our 15 seeded regressions while surfacing missing ARIA labels directly.", "contrast": "`computer_toolset_20260801` raw pixel coordinate loops, which add `4,500` fixed input tokens/turn and require `<=1,568px` client-side image resizing.", "reach": "", "series_cluster": ""}, {"term": "Whole-Minute Runner Rounding & The `10.3×` macOS Multiplier", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Running a 2.4-minute CI job on GitHub Actions bills you for 3 full minutes—and picking macOS instead of Linux multiplies every minute by more than ten.", "definition": "GitHub Actions private-repo billing model charging `$0.006/min` for standard 2-core Linux vs. `$0.062/min` for standard macOS (`10.33×`), rounded up via `ceil(minutes)` per job, with a 5-concurrent macOS cap on public repos.", "relevance": "Accounts for `$3.844/PR` on a 5-shard macOS pixel fleet vs. `$0.102/PR` on our Linux Tier-1+Tier-2 pipeline—and overtakes LLM token spend (`$0.031/PR`) under Claude 5.5 pricing.", "contrast": "Per-second serverless billing (like AWS Lambda or Cloud Run).", "reach": "", "series_cluster": ""}, {"term": "Task-Framing Drift", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Adding anxious, high-stakes, or \"no human reviews this\" sentences to an agent prompt makes it over-verify and burn 60% more turns without improving pass rates.", "definition": "Behavioral turn-inflation phenomenon documented by Xinya Du (Nov 2026) where contextual framing shifted Claude Code from `22.9` to `37.0` mean turns (`+61.6%`), `+42%` wall-clock time, and `5% -> 39%` 20-minute timeouts.", "relevance": "Countered deterministically by our two-pass `sanitize_qa_prompt()` in `poc/app/tier3_turn_guardrails.py`, which strips 4 trigger families before invoking `claude-code-action@v1`.", "contrast": "Prompt injection or intentional model sabotage.", "reach": "", "series_cluster": ""}, {"term": "Termination Lag", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Coding and QA agents that already finished the job on turn 9 yet keep nervously poking around until turn 24, burning half your budget and occasionally breaking their own fix.", "definition": "Post-solution step waste documented by Cim et al. (`arXiv:2611.14960`), consuming `35%–60%` of total agent turns after the earliest passing state and regressing valid fixes in `1%–8%` of runs.", "relevance": "Eliminated by `TerminationLagCircuitBreaker` (`24 -> 9` turns, `-62.5%` lag) using `routes_remaining` progress tracking so active exploration is never killed prematurely.", "contrast": "Infinite tool-call errors (which occur *before* a passing state is reached).", "reach": "", "series_cluster": ""}, {"term": "Judgment-Action Gap (`AUV-Bench`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Even when a vision LLM can vaguely critique a screenshot, it still fails 3 out of 4 times to pinpoint and diagnose concrete UI defects end-to-end.", "definition": "Empirical finding from *AUV-Bench* (`arXiv:2609.34854`, 1,395 executable web UIs) showing frontier MLLMs peak at `24.7%` aesthetic diagnosis-chain success.", "relevance": "Explains why our modeled MLLM Screenshot Judge scores only `0.356` combined F1 (`$0.062/bug`) compared to our 3-Tier Gate's `0.990` F1 (`$0.005/bug`).", "contrast": "General visual question answering (VQA) accuracy on static natural images.", "reach": "", "series_cluster": ""}, {"term": "USD per Confirmed Bug", "category": "Evaluation, Security & Statistical Metrics", "intuition": "The only QA FinOps metric that stops you from celebrating a cheap linter that misses every real bug—or an expensive fleet that floods PRs with duplicates.", "definition": "Total end-to-end PR gate spend (`LLM tokens + CI runner compute`) divided by deduplicated True Positive defects confirmed against ground truth.", "relevance": "Exposes the `69×` efficiency gap between our 3-Tier `$1` PR Gate (`$0.005/confirmed bug`) and an unhardened macOS pixel QA fleet (`$0.344/confirmed bug`).", "contrast": "Raw API token cost per agent (which ignores CI runner bills, duplicates, and missed bugs).", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Why not just use an MLLM screenshot judge with a really good prompt—isn't maintaining CSS/AST rules brittle?", "answer_html": "<em>AUV-Bench</em> (<code>arXiv:2609.34854</code>) measured frontier MLLMs peaking at <code>24.7%</code> aesthetic diagnosis-chain success, and <em>UI-Lens</em> found <code>20%–34%</code> F1 on layout overlap/overflow. In our PoC (<a href=\"../outputs/tier1_audit.json\" target=\"_blank\" rel=\"noopener\">../outputs/tier1_audit.json</a>), a deterministic Python gate compiled 27 W3C DTCG <code>2025.10</code> tokens and caught 37/37 static smells and ARIA/WCAG/RTL defects in <code>165.44 ms</code> at <code>$0.00</code> with <code>0</code> false positives across 4 adversarial clean components—something a <code>$0.81/PR</code> MLLM judge cannot match."}, {"question": "Isn't `$0.26/PR` artificially low because you used Haiku for the 5 persona shards instead of Opus/Sonnet?", "answer_html": "That hybrid routing is intentional and evidence-backed: each shard runs a narrow, framing-hardened <code>@playwright/mcp</code> Aria Snapshot checklist (averaging <code>420.1</code> new tokens/turn across <code>9</code> capped turns on <code>claude-haiku-4-5-20251001</code>, costing <code>$0.0254/shard</code>), while <code>claude-sonnet-4-6</code> handles the final deduplicated committee triage pass (<code>$0.0281</code>). Even if you ran all 5 shards on <code>claude-sonnet-4-6</code> (<code>3×</code> Haiku list rates), the entire PR gate would still stay comfortably under <code>$1.00/PR</code> (<code>~$0.51/PR</code>), whereas unhardened Linux Aria without Tier 1/Tier 3 jumps to <code>$1.46/PR</code> and macOS pixel fleets hit <code>$8.25/PR</code> (<a href=\"../outputs/benchmark_results.json\" target=\"_blank\" rel=\"noopener\">../outputs/benchmark_results.json</a>)."}, {"question": "Wait—your replay benchmark didn't run live Chromium on GitHub Actions; how much of the PoC is real execution vs. modeled telemetry?", "answer_html": "We separate the two explicitly in <a href=\"../RUNNING.md\" target=\"_blank\" rel=\"noopener\">../RUNNING.md</a> and <a href=\"../outputs/benchmark_results.json\" target=\"_blank\" rel=\"noopener\">../outputs/benchmark_results.json</a>: <strong>Tier 1 runs 100% live</strong> on 12 real JSX/HTML/CSS fixtures and 27 real W3C DTCG <code>2025.10</code> tokens (<code>165.44 ms</code>, <code>37/37</code> TP, <code>0</code> FP); <strong>Tier 2</strong> measures real byte/token sizes across 15 Aria Snapshot YAML fixtures and executes real committee deduplication and whole-minute GitHub Actions runner math; <strong>Tier 3</strong> executes real prompt sanitization and turn-hook state transitions; and multi-turn API token billing is modeled transparently via <code>CostTracker</code> (paired with an optional <code>&lt;$0.50</code> <code>--mode live --smoke</code> check with free <code>models.list()</code> pre-flight)."}, {"question": "What broke when you built the committee deduplicator and early-stop hook?", "answer_html": "Two subtle production failure modes surfaced immediately in our unit tests (the companion engineering notes): (1) naive <code>votes &gt;= 2</code> majority quorum silently dropped specialist-only medium bugs (<code>REG-08</code> mobile overflow and <code>REG-12</code> keyboard anchor), dragging F1 down to <code>0.8889</code> until we added deterministic Aria-telemetry gating (<code>0.9655</code> F1); and (2) a naive <code>zero_yield_patience=2</code> breaker killed active route navigation at turn <code>5</code> before bugs on turns <code>6</code> and <code>8</code> ran, forcing us to track <code>routes_remaining</code> so exploration isn&#x27;t mistaken for Termination Lag."}, {"question": "What happens to the unit economics as inference gets cheaper—won't LLM prices make Tier 1 and Tier 3 unnecessary?", "answer_html": "The exact opposite happens—and our Claude 5.5 pricing sensitivity run proves it (<a href=\"../outputs/benchmark_results.json\" target=\"_blank\" rel=\"noopener\">../outputs/benchmark_results.json</a>). Under Haiku 5.5 (<code>$0.10/$0.50 &lt;= 100K</code>) + Sonnet 5.5 (<code>$2/$10</code>), LLM inference drops to <code>$0.031/PR</code>, so <strong>GitHub Actions Linux compute (<code>$0.102/PR</code> across 17 whole-minute billed runner minutes)</strong> overtakes LLM tokens as <code>76.6%</code> of the total bill (<code>$0.133/PR</code>). Without Tier-1 fail-fast gating and Tier-3 early-stop turn caps, every extra CI minute and every <code>&gt;100K</code> Haiku context cliff (<code>5×</code> token rate jump) still inflates both runner compute and p95 PR latency (<code>7.4m–15.2m</code> vs. <code>3.2m</code>)."}, {"question": "Why did one seeded regression (`REG-14`) still slip past your 3-Tier Gate (`51/52` combined TP)?", "answer_html": "<code>REG-14</code> (an unmounted WebSocket listener warning triggered only after 5 rapid consecutive sidebar route switches) sits outside a fast 9-turn Aria Snapshot sweep. That <code>14/15</code> behavioral catch rate (<code>51/52</code> combined, <code>0</code> FP) illustrates Birgitta Böckeler&#x27;s &quot;illusion of control&quot; rule: deterministic Tier-1 checks + sharded Aria QA agents catch the bulk of frontend slop and regressions for <code>$0.26/PR</code>, while stateful memory-leak stress tests and native WebKit/Canvas checks still belong in targeted unit/integration suites and release-branch gates."}], "readings": [{"title": "Computer use tool - Claude Platform Docs", "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool", "meta": "Anthropic* (`~10 min`)"}, {"title": "Models & Pricing - Claude Platform Docs", "url": "https://platform.claude.com/docs/en/about-claude/models/pricing", "meta": "Anthropic* (`~10 min`)"}, {"title": "LLM-Powered GUI Agents in Phone Automation: Surveying Progress and Prospects", "url": "https://arxiv.org/abs/2504.19838", "meta": "Guangyi Liu, Pengxiang Zhao, Yaozhen Liang, et al.* (`~10 min`)"}, {"title": "Scenario-Guided LLM-based Mobile App GUI Testing (ScenGen)", "url": "https://arxiv.org/abs/2506.05079", "meta": "Shengcheng Yu, Yuchen Ling, Chunrong Fang, Quan Zhou, Yi Zhao, Chunyang Chen, Shaomin Zhu, Zhenyu Chen* (`~10 min`)"}, {"title": "pierridotite/mobile-agent-testers: Parallel AI exploratory beta-testing for mobile apps", "url": "https://github.com/pierridotite/mobile-agent-testers", "meta": "Pierre Raffalli (@pierridotite)* (`~10 min`)"}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "Monthly PR Quality Gate Unit Economics (4 Architectures)", "description": "Measured directly from poc/outputs/benchmark_results.json (claude-sonnet-4-6 / claude-haiku-4-5-20251001 + GitHub Actions whole-minute Linux $0.006/min vs. macOS $0.062/min). Drag Monthly PRs and Shard Count to inspect spend and savings.", "sliders": [{"id": "prs", "label": "Monthly Pull Requests", "min": 50, "max": 10000, "step": 50, "default": 1000, "unit": " PRs/mo"}, {"id": "shards", "label": "Parallel QA Persona Shards", "min": 1, "max": 20, "step": 1, "default": 5, "unit": " shards"}], "series": [{"label": "Unhardened Pixel QA Fleet (macOS $0.062/min)", "color": "#ef4444", "format": "usd", "expr": "prs * (0.124 + shards * (12 * 0.062 + 0.881))"}, {"label": "Linux @playwright/mcp (No Tier-1 / No Tier-3)", "color": "#f59e0b", "format": "usd", "expr": "prs * (0.012 + shards * (7 * 0.006 + 0.2467))"}, {"label": "MLLM Screenshot Judge (computer_toolset_20260801)", "color": "#38bdf8", "format": "usd", "expr": "prs * 0.8104"}, {"label": "3-Tier $1 PR Gate (Ours: Tier-1 + Linux Aria + Tier-3)", "color": "#10b981", "format": "usd", "expr": "prs * (0.012 + 0.02805 + shards * (3 * 0.006 + 0.025386))"}], "insight_expr": "'At ' + prs.toLocaleString() + ' PRs/mo with ' + shards + ' shards, our 3-Tier Gate costs $' + (prs * (0.012 + 0.02805 + shards * (0.018 + 0.025386))).toFixed(2) + '/mo ($' + (0.012 + 0.02805 + shards * 0.043386).toFixed(3) + '/PR) vs. $' + (prs * (0.124 + shards * (0.744 + 0.881))).toFixed(2) + '/mo for an unhardened macOS Pixel Fleet — saving ' + ((1 - (0.04005 + shards * 0.043386) / (0.124 + shards * 1.625)) * 100).toFixed(1) + '%.'"}, {"title": "Tier-3 Turn-Economy & Framing-Drift Impact Simulator", "description": "Models how Xinya Du task-framing drift (+62% turns) and Termination Lag (35%-60% post-pass turns) multiply per-PR Haiku/Sonnet bills as QA turn count grows.", "sliders": [{"id": "base_turns", "label": "Minimal Passing Turns per Shard", "min": 4, "max": 20, "step": 1, "default": 9, "unit": " turns"}, {"id": "drift_pct", "label": "Framing Drift + Lag Overhead", "min": 0, "max": 180, "step": 10, "default": 120, "unit": "%"}], "series": [{"label": "Hardened 3-Tier Gate Turns (5 Shards Total)", "color": "#10b981", "format": "num", "expr": "base_turns * 5"}, {"label": "Unhardened Drifted Turns (5 Shards Total)", "color": "#ef4444", "format": "num", "expr": "base_turns * 5 * (1 + drift_pct / 100)"}, {"label": "Hardened Gate USD / 1,000 PRs", "color": "#38bdf8", "format": "usd", "expr": "1000 * (0.102 + 0.02805 + 5 * base_turns * 0.00282)"}, {"label": "Unhardened Drifted USD / 1,000 PRs (Sonnet)", "color": "#f59e0b", "format": "usd", "expr": "1000 * (0.222 + 5 * base_turns * (1 + drift_pct / 100) * 0.0123)"}], "insight_expr": "'Adding ' + drift_pct + '% framing drift + Termination Lag expands 5 shards from ' + (base_turns * 5) + ' to ' + Math.round(base_turns * 5 * (1 + drift_pct / 100)) + ' LLM turns per PR, inflating 1,000-PR monthly spend by $' + (1000 * (0.222 + 5 * base_turns * (1 + drift_pct / 100) * 0.0123) - 1000 * (0.102 + 0.02805 + 5 * base_turns * 0.00282)).toFixed(2) + '.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

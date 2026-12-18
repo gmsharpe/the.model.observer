@@ -1,0 +1,44 @@
+# Agent Router v1.0 (formerly Envoy AI Gateway) — Retaining aigateway.envoyproxy.io CRDs
+# Wires perimeter model extraction + OpenInference telemetry into GAIE InferencePool v1
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIServiceBackend
+metadata:
+  name: vllm-qwen-inferencepool-backend
+  namespace: llm-serving
+  labels:
+    project: medium-poc
+    article: kubernetes-inferencepool-llmd-vs-round-robin
+    ephemeral: "true"
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    group: inference.networking.k8s.io
+    kind: InferencePool
+    name: vllm-agent-pool-v1
+---
+apiVersion: aigateway.envoyproxy.io/v1alpha1
+kind: AIGatewayRoute
+metadata:
+  name: multi-turn-agent-router
+  namespace: llm-serving
+  labels:
+    project: medium-poc
+    article: kubernetes-inferencepool-llmd-vs-round-robin
+    ephemeral: "true"
+spec:
+  parentRefs:
+    - name: envoy-agent-router-gw
+      kind: Gateway
+      group: gateway.networking.k8s.io
+  rules:
+    - matches:
+        - headers:
+            - type: Exact
+              name: x-ai-eg-model
+              value: qwen2.5-14b-instruct
+      backendRefs:
+        - name: vllm-qwen-inferencepool-backend
+          weight: 100
+      timeouts:
+        request: 300s

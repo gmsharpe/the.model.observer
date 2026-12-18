@@ -1,0 +1,13 @@
+# Optional Linux-only GPU Training & CUDA 2:4 Sparsity Track (Modal L4 / AWS EC2 g6.xlarge)
+# Strictly pinned to prevent unsloth / unsloth-zoo / trl / vllm ABI skew.
+# NOTE: vLLM is unsupported natively on Windows; run inside Linux, WSL2, Docker, Modal, or AWS g6.xlarge.
+-r requirements.txt
+torch==2.5.1
+transformers==4.48.3
+peft==0.14.0
+trl==0.14.0
+bitsandbytes==0.45.2
+accelerate==1.3.0
+unsloth==2025.2.15
+unsloth-zoo==2025.2.7
+vllm==0.7.2

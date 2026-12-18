@@ -1,0 +1,29 @@
+// Cedar Entity & Context Schema for Zero-Trust Autonomous Coding Agents
+
+entity Agent = {
+    spiffe_id: String,
+    role: String,
+    allowed_scopes: Set<String>
+};
+
+entity RepoResource = {
+    repo: String,
+    path: String,
+    sensitivity: String
+};
+
+type DelegationContext = {
+    subject_human: String,
+    hop_depth: Long,
+    actor_chain: Set<String>,
+    effective_scopes: Set<String>,
+    required_scope: String,
+    target_repo: String,
+    tainted_by_untrusted: Bool
+};
+
+action "read_repo", "edit_code", "run_tests", "open_pr", "archive_spec", "write_workflow", "publish_pkg", "shell_egress" appliesTo {
+    principal: [Agent],
+    resource: [RepoResource],
+    context: DelegationContext
+};

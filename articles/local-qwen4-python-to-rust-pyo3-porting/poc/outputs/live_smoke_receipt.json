@@ -1,0 +1,13 @@
+{
+  "captured_utc": "2026-12-16T01:44:23Z",
+  "scope": "single_shot_smoke_pyo3_030_api_check",
+  "preflight_models_listed": 14,
+  "model_used": "claude-haiku-4-5-20251001",
+  "input_tokens": 49,
+  "output_tokens": 160,
+  "estimated_cost_usd": 0.000849,
+  "latency_ms": 2151.36,
+  "contains_attach": false,
+  "contains_cast": true,
+  "response_preview": "# Rust PyO3 0.30.1 Replacement\n\n```rust\nlet result = Python::with_gil(|py| { /* code */ });  // \u274c Deprecated\n\nPython::with_gil_unchecked(|py| { /* code */ });  // \u2705 Modern approach\n\nlet list = obj.downcast::<PyList>()?;  // \u274c Deprecated\nlet list = obj.downcast_into::<PyList>()?;  // \u2705 Modern approach\n```\n\n**Key changes:**\n- `with_gil()` \u2192 `with_gil_unchecked()` (or use `Bound<'py, T>` with borrowe"
+}

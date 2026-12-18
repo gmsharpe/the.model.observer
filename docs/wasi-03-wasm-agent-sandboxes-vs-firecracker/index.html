@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — WASI 0.3 Cuts Agent Sandbox Costs 87%—Until Python Wheels Break It</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: WASI 0.3 Cuts Agent Sandbox Costs 87%—Until Python Wheels Break It</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-security</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 12</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 6</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (17)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (12)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (6)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Sub-Millisecond AI Agent Sandboxes with WASI 0.3 &amp; WASI-NN: Capability-Isolated Tools vs. Firecracker MicroVMs</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses (<code>H1–H5</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>:</li>
+</ul>
+<ol>
+<li><strong>Sub-Millisecond AoT Isolation Without the Idle-Wait Tax</strong>: Our 480-function WAT-&gt;<code>.wasm</code> module (<code>184,044 B</code>) on <strong>Wasmtime <code>51.0.0</code></strong> drops from <strong><code>17.983 ms</code></strong> (Cold-JIT) to <strong><code>0.413 ms</code></strong> (AoT <code>.cwasm</code> deserialize, <strong><code>43.5x</code></strong>) and <strong><code>0.1179 ms</code></strong> (<code>InstancePre</code> warm instantiation, <strong><code>152.5x</code></strong>) while stopping infinite CPU loops in <strong><code>0.1067 ms</code></strong> via fuel metering.</li>
+<li><strong>Host-Cached ONNX Runtime PII Scrubbing (<code>$0.00</code> Token Tax)</strong>: Our pure-Python-compiled <code>pii_ner_mlp.onnx</code> (<code>2,272 B</code>) running in <strong>ONNX Runtime <code>1.32.0</code></strong> lifts PII recall from <strong><code>0.1339</code> (regex-only, F1 <code>0.2362</code>)</strong> to <strong><code>0.9554</code> (F1 <code>0.9772</code>)</strong> at <strong><code>0.1047 ms</code> p50</strong> (<code>0.0%</code> false-positive rate on 16 clean logs)—whereas reloading <code>InferenceSession</code> per call costs <strong><code>1.5356 ms</code> (<code>14.7x</code> slower)</strong>.</li>
+<li><strong>Honest Wasm-to-Firecracker Boundary</strong>: Live wheel inspection found <strong><code>19</code> native <code>.pyd</code> binaries</strong> in <code>numpy</code> and <strong><code>3</code> native <code>.dll</code>/<code>.pyd</code> binaries</strong> in <code>onnxruntime</code>, proving why <code>componentize-py</code> cannot run C-extension wheels and why our Product-Shape router sends <strong><code>85%</code></strong> of stateless MCP traffic to WASI 0.3 and <strong><code>15%</code></strong> (POSIX/C-ext) to Firecracker—cutting 100k-turn monthly spend (<code>15s</code> LLM wait) from <strong><code>$220.61/mo</code></strong> (E2B Wall-Clock) and <strong><code>$144.16/mo</code></strong> (AWS Fargate 2x HA) down to <strong><code>$28.59/mo</code></strong> (<strong><code>-87.0%</code></strong> / <strong><code>-80.2%</code></strong>).</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Agent Turn / MCP Tool Call]
+       │
+       ▼
+  [Product-Shape Capability Router (poc/app/capability_router.py)]
+       ├──(15% POSIX / C-ext wheel / bash)──▶ [Firecracker MicroVM Fallback + Egress Broker]
+       │
+       ▼ (85% Stateless MCP / JSON / Log / Guard tools)
+  [Wasmtime 51 Host (poc/app/wasm_host.py: AoT .cwasm + InstancePre + Fuel/Epoch + 2 MiB Cap)]
+       ├──▶ [Deny-by-Default WASI Tool (0 env, 0 preopen FS, allowlisted host broker)]
+       └──▶ [Host-Cached ONNX Runtime PII Guard (poc/app/pii_guard.py, 0.1047 ms, $0 API)]
+       │
+       ▼
+  [6-Probe Uniform Canary Suite + cost_tracker.py] ──▶ [poc/outputs/*.json] ──▶ [assets/*.png|.gif]</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup (<code>$0.00</code> Local)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>wasmtime&gt;=51.0.0</code>: Compiles WAT-&gt;<code>.wasm</code> via <code>wat2wasm</code>, pre-compiles native <code>.cwasm</code> AoT bytes, and enforces real deny-by-default <code>WasiConfig</code>, fuel metering, epoch deadlines, and <code>Store.set_limits(memory_size=2 MiB)</code>.</li>
+<li><code>onnxruntime&gt;=1.20.0</code> + <code>numpy&gt;=1.26.0</code>: Executes our locally built <code>poc/data/pii_ner_mlp.onnx</code> neural scorer completely offline (<code>$0.00</code>, zero HuggingFace downloads) and provides real native <code>.pyd</code>/<code>.so</code> wheel receipts.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents Windows global <code>pytest11</code> plugin scans (<code>14–55 s</code> delay).</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Prevents HashiCorp outbound checkpoint pings during offline Terraform validation.</li>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python -c &quot;import wasmtime, onnxruntime, numpy; print(&#x27;Wasmtime + ORT + NumPy ready&#x27;)&quot;</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Complete Deterministic <code>$0.00</code> Run &amp; Pytest Suite</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_all.py
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&#x27;1&#x27;
+  pytest -v tests</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read <code>../outputs/</code> JSON Receipts</strong>:</li>
+<li><code>benchmark_results.json</code>: Check <code>summary.cold_jit_compile_p50_ms</code> (<code>17.983</code>), <code>aot_deserialize_p50_ms</code> (<code>0.413</code>), <code>warm_instantiate_pre_p50_ms</code> (<code>0.1179</code>), <code>fuel_dos_stop_ms</code> (<code>0.1067</code>), and <code>abi_payload_sweep</code> (<code>1 KB</code> <code>0.1162 ms</code> -&gt; <code>1024 KB</code> <code>5.1373 ms</code>).</li>
+<li><code>canary_matrix.json</code>: Check <code>summary</code> (<code>unsandboxed_host=0/6</code>, <code>overprivileged_wasi=1/6</code>, <code>firecracker_with_env=4/6</code>, <code>wasi03_deny_by_default_broker=6/6</code>) and <code>wasmtime_raw_receipts</code> (<code>env_count_visible=0</code> vs. <code>92</code>, <code>dotenv_open_errno=8 EBADF</code> vs. <code>0 ESUCCESS</code>).</li>
+<li><code>pii_eval.json</code>: Check <code>modes.regex_only.f1</code> (<code>0.2362</code>), <code>modes.wasi_nn_onnx_cached.f1</code> (<code>0.9772</code>, <code>p50_ms=0.1047</code>), and <code>modes.wasi_nn_onnx_uncached_reload.reload_penalty_x</code> (<code>14.7x</code>).</li>
+<li><code>compatibility_matrix.json</code>: Check <code>summary.wasi03_traffic_share_pct</code> (<code>85.0%</code>) vs. <code>firecracker_fallback_share_pct</code> (<code>15.0%</code>) and <code>wheel_inspections</code> (<code>numpy</code>: <code>19</code> <code>.pyd</code> files; <code>onnxruntime</code>: <code>3</code> <code>.dll</code>/<code>.pyd</code> files).</li>
+<li><code>cost_report.json</code> &amp; <code>arch_cost_comparison.json</code>: Check <code>monthly_tco_usd.100k_turns_mo</code> (<code>hybrid=$28.59</code>, <code>fargate_2x_ha=$144.16</code>, <code>e2b_wall=$220.61</code>, <code>cf_destroy=$21.05</code>, <code>cf_sleep_tail=$37.47</code>) and the <code>crossover_sweep</code> <code>100 hr</code> E2B Pro cliff at <code>~24–30%</code> POSIX fallback.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; Real Bugs Hit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Deny-by-Default WIT Contract &amp; Wasmtime 51 Host</strong> (<a href="../wit/mcp-tool.wit" target="_blank" rel="noopener">../wit/mcp-tool.wit</a> &amp; <a href="../app/wasm_host.py" target="_blank" rel="noopener">../app/wasm_host.py</a>):</li>
+<li><em>What happens here</em>: Declares <code>host-broker</code> + <code>pii-guard</code> imports (omitting <code>wasi:filesystem</code>, <code>wasi:cli/environment</code>, and raw <code>wasi:sockets</code>). <code>WasmtimeSandboxHost._make_store()</code> enforces <code>set_fuel</code>, <code>set_epoch_deadline</code>, <code>set_limits(2 MiB)</code>, and empty <code>WasiConfig()</code>.</li>
+<li><em>Real the companion engineering notes bugs caught</em>: (1) <code>cfg.epoch_interruption = True</code> defaults <code>Store</code> deadline to <code>0</code>, trapping on instruction zero until <code>set_epoch_deadline(&gt;=1)</code> is called; (2) <code>Linker.define_func(..., access_caller=True)</code> is required in Wasmtime 51 Python to pass <code>Caller</code> to our host broker; (3) explicit <code>store.close()</code> in <code>finally</code> prevents Windows <code>[WinError 32]</code> handle locks on <code>preopen_dir</code>.</li>
+<li><strong>Stop 2 — Host-Cached ONNX Runtime PII Guard</strong> (<a href="../app/pii_guard.py" target="_blank" rel="noopener">../app/pii_guard.py</a>):</li>
+<li><em>What happens here</em>: <code>export_mlp_onnx()</code> serializes a trained 2-layer MLP (<code>18 -&gt; 24 -&gt; 1</code>) into <code>poc/data/pii_ner_mlp.onnx</code> (<code>2,272 B</code>) loaded once in <code>LocalOnnxPiiGuard.__init__()</code> (<code>14.337 ms</code> one-time load -&gt; <code>0.1047 ms</code> per-call inference vs. <code>1.5356 ms</code> uncached).</li>
+<li><em>Real bug caught</em>: Initial regex <code>tok_canary_[A-Za-z0-9]{10,}</code> missed underscored canary tokens (<code>tok_canary_exfil_99887766</code>), dropping strict canary score to <code>5/6</code> until <code>pytest</code> caught it.</li>
+<li><strong>Stop 3 — Uniform Canary Suite, Product-Shape Router &amp; Unit Economics</strong> (<a href="../app/canary_suite.py" target="_blank" rel="noopener">../app/canary_suite.py</a>, <a href="../app/capability_router.py" target="_blank" rel="noopener">../app/capability_router.py</a>, <a href="../app/cost_model.py" target="_blank" rel="noopener">../app/cost_model.py</a>):</li>
+<li><em>What happens here</em>: Runs 6 identical probes against a local loopback sink + Wasmtime 51 + ONNX guard, audits live local wheels for native <code>.pyd</code>/<code>.so</code> blockers, and feeds measured latencies into <code>shared/poc_tools/cost_tracker.py</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Offline Terraform Validation &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE=&#x27;1&#x27;; $env:TF_IN_AUTOMATION=&#x27;1&#x27;
+  .\shared\infra_templates\poc-infra.ps1 -Article wasi-03-wasm-agent-sandboxes-vs-firecracker -Provider aws -Action validate-offline
+  # If you ever opt into a live &lt;$0.30 AWS smoke check, destroy immediately:
+  .\shared\infra_templates\poc-infra.ps1 -Article wasi-03-wasm-agent-sandboxes-vs-firecracker -Provider aws -Action destroy</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/wasi_capability_sandbox.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/wasi_capability_sandbox.gif" alt="wasi_capability_sandbox.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>wasi_capability_sandbox.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/wasm_vs_firecracker_density.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/wasm_vs_firecracker_density.gif" alt="wasm_vs_firecracker_density.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>wasm_vs_firecracker_density.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/sandbox_density_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/sandbox_density_eq.png" alt="sandbox_density_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sandbox_density_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_harness_capability_boundary.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_harness_capability_boundary.png" alt="scenario_harness_capability_boundary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_harness_capability_boundary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_product_shape_router.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_product_shape_router.png" alt="scenario_product_shape_router.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_product_shape_router.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_startup_and_abi_lifecycle.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_startup_and_abi_lifecycle.png" alt="scenario_startup_and_abi_lifecycle.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_startup_and_abi_lifecycle.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cost_crossover_1k_turns.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cost_crossover_1k_turns.png" alt="cost_crossover_1k_turns.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_crossover_1k_turns.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/pii_guard_pareto.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/pii_guard_pareto.png" alt="pii_guard_pareto.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pii_guard_pareto.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/startup_and_abi_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/startup_and_abi_cliff.png" alt="startup_and_abi_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>startup_and_abi_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/ai_dev_friction_guardrails.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/ai_dev_friction_guardrails.png" alt="ai_dev_friction_guardrails.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ai_dev_friction_guardrails.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/canary_security_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/canary_security_matrix.png" alt="canary_security_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>canary_security_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_6_adversarial_canaries.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_6_adversarial_canaries.png" alt="poc_6_adversarial_canaries.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_6_adversarial_canaries.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_cwasm_startup_and_router.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_cwasm_startup_and_router.png" alt="poc_cwasm_startup_and_router.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_cwasm_startup_and_router.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_onnx_pii_scrub_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_onnx_pii_scrub_stdout.png" alt="poc_onnx_pii_scrub_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_onnx_pii_scrub_stdout.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Sub-Millisecond AI Agent Sandboxes with WASI 0.3 &amp; WASI-NN: Capability-Isolated Tools vs. Firecracker MicroVMs</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. WASI 0.3 WIT Capabilities] ──▶ [2. AoT, ABI Overhead &amp; Wheel Wall] ──▶ [3. Local wasi:nn PII Guard] ──▶ [4. Idle-Wait Tax &amp; Hybrid Router]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source Seam</th><th>Verified Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>WIT Deny-by-Default Capability Contract &amp; Wasmtime 51 Host</td><td><a href="../wit/mcp-tool.wit" target="_blank" rel="noopener">../wit/mcp-tool.wit</a> &amp; <a href="../app/wasm_host.py" target="_blank" rel="noopener">../app/wasm_host.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a></td></tr>
+<tr><td>Product-Shape Router &amp; Live Native C-Extension Wheel Wall</td><td><a href="../app/capability_router.py" target="_blank" rel="noopener">../app/capability_router.py</a> &amp; <a href="../wit/guest_templates/python_tool.py" target="_blank" rel="noopener">../wit/guest_templates/</a></td><td><a href="../outputs/compatibility_matrix.json" target="_blank" rel="noopener">../outputs/compatibility_matrix.json</a></td></tr>
+<tr><td>Host-Cached <code>wasi:nn</code> ONNX Runtime PII-Redaction Guard</td><td><a href="../app/pii_guard.py" target="_blank" rel="noopener">../app/pii_guard.py</a></td><td><a href="../outputs/pii_eval.json" target="_blank" rel="noopener">../outputs/pii_eval.json</a></td></tr>
+<tr><td>Uniform Adversarial Canary Matrix &amp; Host Credential Broker</td><td><a href="../app/canary_suite.py" target="_blank" rel="noopener">../app/canary_suite.py</a></td><td><a href="../outputs/canary_matrix.json" target="_blank" rel="noopener">../outputs/canary_matrix.json</a></td></tr>
+<tr><td>Hybrid WASI-to-Firecracker Unit-Economics Model (<code>$/1k</code> turns)</td><td><a href="../app/cost_model.py" target="_blank" rel="noopener">../app/cost_model.py</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="../outputs/arch_cost_comparison.json" target="_blank" rel="noopener">../outputs/arch_cost_comparison.json</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: WASI 0.3 Native Async &amp; Deny-by-Default Capability Isolation</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Zero Ambient Authority</strong>: Unlike a Linux container or Firecracker microVM—which starts with a full POSIX syscall surface (<code>/proc</code>, <code>/etc</code>, env vars, TCP sockets) that you must lock down afterward with seccomp, AppArmor, and iptables—a WebAssembly component starts completely blind. Its linear memory is bounds-checked in software/guard pages, and its <em>only</em> way to touch the outside world is through host functions explicitly imported in its <code>.wit</code> contract.</li>
+<li><strong>WASI 0.3 Composable Concurrency</strong>: Prior to June 2026, WASI 0.2 forced guests to manually poll <code>wasi:io/poll</code> handles (the &quot;sandwich problem&quot;), making polyglot streaming tool calls clumsy. WASI 0.3 embeds <code>async func</code>, <code>stream&lt;T&gt;</code>, and <code>future&lt;T&gt;</code> directly into the Component Model Canonical ABI. When a Wasmtime 51 host calls an <code>async func</code> on a Rust, Go, or Python MCP component, the guest suspends cleanly on host I/O backpressure—allowing one OS thread pool to multiplex thousands of waiting tool invocations without per-tool threads or microVMs.</li>
+<li><strong>Walls, Doors, and Keys (<code>@cdcore</code> / <code>@hubert.nakielski_3676</code>)</strong>: Capability isolation gives us tight <em>Walls</em> (linear memory + fuel/epoch CPU caps) and narrow <em>Doors</em> (only WIT-declared host calls). Adding an out-of-band host credential broker supplies the <em>Keys</em>: the component calls <code>broker.http-post(logical_service, payload)</code> and never sees the raw API token.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Wasm is just a smaller Docker container.&quot;</em> False—Wasm components have no Linux kernel, no PID namespace, and no shell. They are closer to hardware-enforced, polyglot in-process plugins with strict typed capabilities.</li>
+<li><em>&quot;Firecracker automatically stops secret exfiltration.&quot;</em> False—as Hubert Nakielski&#x27;s five-sandbox canary proved, if you pass <code>OPENAI_API_KEY</code> into a microVM&#x27;s environment and allow outbound HTTPS, a prompt-injected agent exfiltrates the key just as easily as on bare metal.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Wins</strong>: Stateless MCP tools, JSON/SQL transforms, schema validators, webhook callers, and multi-tenant edge plugins where <code>&lt;2 ms</code> startup, <code>~70 KB</code> idle RAM, and zero-ambient-authority security dominate.</li>
+<li><strong>Loses</strong>: Stateful coding agents needing <code>git</code>, <code>bash</code>, compilers, native shared libraries, or arbitrary <code>pip</code>/<code>npm</code> package installation—and note that Wasmtime still shares the host OS process address space/hardware, so Spectre-class side-channel threat models on untrusted arbitrary native code still favor hardware KVM boundaries (Firecracker).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>canary_matrix.json</code>)</strong>: Strict Wasmtime 51 (<code>SandboxPolicy()</code>) returned <strong><code>0</code> visible env vars</strong>, blocked <code>.env</code> with <strong><code>errno=8</code> (<code>EBADF</code>)</strong>, rejected IMDS egress with <strong><code>HTTP 403</code></strong> while completing allowlisted broker calls (<code>HTTP 200</code>) with zero guest-visible keys, rejected <code>memory.grow(64)</code> (<code>-1</code>) at <code>2 MiB</code>, halted the infinite loop in <strong><code>0.1067 ms</code></strong>, and scrubbed poisoned PII—blocking <strong><code>6/6</code> probes (<code>100%</code>)</strong>. Flipping just <code>inherit_env()</code> + <code>preopen_dir(&quot;.&quot;)</code> collapsed isolation to <strong><code>1/6</code> (<code>92</code> host env vars exposed, <code>.env</code> opened with <code>errno=0</code>)</strong>.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_harness_capability_boundary.png" target="_blank" rel="noopener">Walls, Doors, and Keys Full-Harness Diagram</a>, <a href="./assets/animations/wasi_capability_sandbox.gif" target="_blank" rel="noopener">WASI 0.3 Capability Sandbox Animation</a>, and <a href="./assets/tables/canary_security_matrix.png" target="_blank" rel="noopener">Uniform Adversarial Canary Matrix Table</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>WASI 0.3 flips sandboxing from &quot;lock down a whole Linux OS after booting it&quot; to &quot;boot nothing and hand the tool only the exact typed async functions declared in its WIT contract.&quot; Pairing that zero-ambient-authority boundary with a host credential broker stops a prompt-injected MCP tool from reading host files, env secrets, or IMDS endpoints even without a microVM.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: AoT vs. Interpreted Cliffs, Canonical ABI Overhead &amp; The <code>componentize-py</code> Wheel Wall</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Compilation Pipeline Matters</strong>: Wasmtime can execute <code>.wasm</code> via Cranelift JIT at load time or deserialize pre-compiled native <code>.cwasm</code> Ahead-of-Time (AoT) artifacts directly into a pre-allocated <strong>pooling allocator</strong>. Skipping AoT or heavy guest dependency initialization triggers the <code>188.0 ms</code> cold-start cliff documented in <code>arXiv:2509.09400</code> (worse than local Firecracker&#x27;s <code>30.1–94.1 ms</code>), while interpreted Wasm suffers <code>30–55x</code> warm slowdowns (<code>Lumos</code>, <code>arXiv:2510.05118</code>).</li>
+<li><strong>Canonical ABI Lifting &amp; Lowering</strong>: Because each Wasm component owns a private linear memory, passing a large JSON document or binary blob across the host/component boundary requires copying and UTF-8-validating bytes—explaining Lumos&#x27;s measured <code>~2x</code> AoT I/O serialization overhead on I/O-heavy workloads.</li>
+<li><strong>Why Python Hits a Hard Wall</strong>: Rust and TinyGo compile directly to compact <code>100–400 KB</code> Wasm binaries. Python has no static native Wasm compiler for arbitrary C extensions: <code>componentize-py</code> embeds CPython inside the <code>.wasm</code> binary (ballooning size to <code>&gt;20 MB</code>), snapshots imports at build time, and immediately rejects native PyPI <code>.so</code>/<code>.pyd</code> wheels (<code>numpy</code>, <code>pandas</code>, <code>cryptography</code>) unless cross-compiled specifically to WASI.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;All WebAssembly is sub-millisecond and tiny.&quot;</em> Only AoT-compiled, pooled Rust/Go/C components are <code>~100–400 KB</code> and <code>~1 ms</code>. A <code>componentize-py</code> artifact is tens of megabytes and initializes a CPython VM.</li>
+<li><em>&quot;Python agents can just swap Docker for WASI 0.3.&quot;</em> Pure-Python stateless MCP tools work cleanly; data-science or repo-coding agents installing <code>numpy</code>/<code>scipy</code>/<code>cryptography</code> will crash unless routed to a Firecracker/container fallback.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Deterministic Routing Boundary</strong>: Inspect tool manifest requirements upfront (stateless WIT contract vs. <code>requires_posix</code> / <code>c_extensions</code> / <code>shell</code>) so the host dispatches 80–90% of lightweight MCP calls to WASI 0.3 and escalates only POSIX/native-wheel tasks to Firecracker.</li>
+<li><strong>Fuel &amp; Epoch Preemption</strong>: Unlike containers relying on Linux cgroups, Wasmtime fuel/epoch budgets interrupt infinite loops cleanly inside microseconds—preventing runaway agent tool calls from starving the shared host thread pool.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>benchmark_results.json</code> &amp; <code>compatibility_matrix.json</code>)</strong>: Compiling a realistic 480-function <code>.wasm</code> (<code>184,044 B</code>) on Wasmtime 51 took <strong><code>17.983 ms</code> p50</strong> (Cold-JIT), whereas pre-compiled <code>.cwasm</code> (<code>370,520 B</code>) deserialized in <strong><code>0.413 ms</code> (<code>43.5x</code>)</strong> and <code>InstancePre</code> ran in <strong><code>0.1179 ms</code> (<code>152.5x</code>)</strong>. Payload copy scaling confirmed the linear-memory copy tax: <code>1 KB</code> = <code>0.1162 ms</code> -&gt; <strong><code>1024 KB</code> = <code>5.1373 ms</code></strong> (<code>4.26 ms</code> pure boundary overhead). Live wheel inspection detected <strong><code>19</code> native <code>.pyd</code> binaries</strong> in <code>numpy</code> and <strong><code>3</code> native <code>.dll</code>/<code>.pyd</code> binaries</strong> in <code>onnxruntime</code>, routing <code>4/12</code> tools (<code>15%</code> traffic) to Firecracker.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_startup_and_abi_lifecycle.png" target="_blank" rel="noopener">AoT Startup &amp; Linear-Memory ABI Copy Scaling</a>, <a href="./assets/charts/startup_and_abi_cliff.png" target="_blank" rel="noopener">Startup Latency Lollipop Chart</a>, <a href="./assets/diagrams/scenario_product_shape_router.png" target="_blank" rel="noopener">Product-Shape 2-Axis Router &amp; Wheel Audit</a>, and <a href="./assets/tables/ai_dev_friction_guardrails.png" target="_blank" rel="noopener">Build-Journal Traps &amp; Guardrails Table</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>WebAssembly only stays sub-millisecond when components are AoT-compiled (<code>.cwasm</code>) and pooled; cold JIT, heavy dependency init, or <code>componentize-py</code> CPython bundling quickly erase the latency and size advantage. Worse, native PyPI C-extension wheels like <code>numpy</code> cannot run inside standard WASI components, making an explicit Firecracker fallback mandatory for general coding agents.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Local <code>wasi:nn</code> ONNX PII Guardrails vs. The Firewall Fallacy</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>How <code>wasi:nn</code> Works</strong>: Instead of compiling a neural-network engine into slow Wasm linear memory, the guest PII-guard component invokes typed <code>wasi:nn</code> host imports (<code>load</code>, <code>init_execution_context</code>, <code>set_input</code>, <code>compute</code>, <code>get_output</code>). Wasmtime forwards tensors straight to native host <strong>ONNX Runtime</strong> (SIMD/AVX/Metal/CUDA), keeping the Wasm component tiny while executing INT8 NER/token classification in single-digit milliseconds.</li>
+<li><strong>Host Graph Caching</strong>: Loading and optimizing an ONNX graph takes <code>50–300+ ms</code>. The Wasmtime host MUST load the ONNX graph once at boot and share an immutable <code>Graph</code> handle across ephemeral per-request <code>GraphExecutionContext</code> instances.</li>
+<li><strong>Beating the Firewall Fallacy</strong>: <em>When the Manual Lies</em> (<code>arXiv:2605.24069</code>) showed that slapping a secondary LLM prompt-firewall onto MCP tool calls fails or backfires on semantic poisoning while doubling token bills. Scoping our edge guard strictly to deterministic regex + fast local <code>wasi:nn</code> ONNX PII/secret redaction keeps latency low, API cost at <code>$0.00</code>, and complements—rather than replaces—structural WIT capability isolation.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;An LLM guardrail can replace runtime sandboxing.&quot;</em> False—LLMs remain vulnerable to indirect prompt injection (<code>&gt;85%</code> in MCPSecBench). Use deterministic WIT isolation for <em>actions</em> and local <code>wasi:nn</code> for <em>data hygiene</em> (PII/secret redaction before outbound frontier LLM prompts).</li>
+<li><em>&quot;Pure-Rust <code>tract</code> and native ONNX Runtime perform identically under <code>wasi:nn</code>.&quot;</em> False—<code>tract</code> simplifies static linking but lags native ONNX Runtime in transformer operator coverage and INT8 throughput.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Precision vs. Recall vs. Latency</strong>: Regex catches structured secrets (<code>sk-...</code>, SSNs, AWS keys) at <code>&lt;0.1 ms</code> with near-100% precision but misses unstructured PII (names, medical notes, street addresses). Adding a compact INT8 ONNX NER model boosts recall substantially for a few milliseconds of local CPU—while costing <code>$0</code> in LLM API tokens.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>pii_eval.json</code>)</strong>: On 43 MCP tool messages (<code>112</code> PII tokens + <code>16</code> clean technical logs), <code>regex_only</code> scored <strong><code>0.1339</code> recall / <code>0.2362</code> F1</strong> (<code>0.0206 ms</code>), whereas host-cached ONNX Runtime (<code>pii_ner_mlp.onnx</code>, <code>2,272 B</code>) jumped to <strong><code>0.9554</code> recall / <code>0.9772</code> F1 (<code>+0.7410</code> F1)</strong> at <strong><code>0.1047 ms</code> p50</strong> (<code>0.0%</code> clean false positives, <code>$0.00/1k</code> calls). Reloading <code>InferenceSession</code> per call slowed inference <strong><code>14.7x</code></strong> (<code>1.5356 ms</code> p50) on top of the <code>14.337 ms</code> cold load.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/charts/pii_guard_pareto.png" target="_blank" rel="noopener">Host-Cached ONNX Runtime PII Guard Dumbbell Chart</a> and <a href="./assets/animations/wasi_capability_sandbox.gif" target="_blank" rel="noopener">WASI 0.3 Capability &amp; ONNX Guard Animation</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><code>wasi:nn</code> lets a tiny sandboxed guard component delegate PII detection to a host-cached native ONNX Runtime model in milliseconds with zero LLM API token spend. It scrubs sensitive data before frontier prompts without falling into the Firewall Fallacy of relying on a second LLM to stop prompt injections.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: The LLM-Wait Idle Tax &amp; Hybrid WASI-to-Firecracker Unit Economics</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>The Multi-Turn Duty Cycle</strong>: In a 10-turn AI agent session, actual tool compute often takes <code>50–300 ms</code> per turn, while upstream LLM reasoning and token streaming take <code>5–30 seconds</code> per turn—meaning <strong>70–95% of wall-clock time is pure idle wait</strong>.</li>
+<li><strong>Metering Asymmetry</strong>:</li>
+<li><strong>E2B Firecracker (Active Session)</strong>: Bills <code>~$0.000014/vCPU-s + $0.0000045/GiB-s</code> (<code>~$0.000046/s</code> for 2 vCPU / 4 GiB) across the <em>entire</em> wall-clock session (plus <code>$150/mo</code> Pro tier past 100 sandbox hours) unless aggressively paused/resumed (which adds snapshot latency and drops live TCP sockets).</li>
+<li><strong>AWS Fargate (Always-On)</strong>: Bills <code>~$0.0987/hr</code> per 2 vCPU / 4 GB task (<code>~$72/mo</code> per task, <code>~$144/mo</code> HA) 24/7 regardless of burstiness.</li>
+<li><strong>Hybrid WASI 0.3 + Firecracker Fallback</strong>: Stateless MCP turns execute in milliseconds inside a dense Wasmtime host (zero per-session idle microVM held during LLM waits), invoking Firecracker <em>only</em> for the <code>p</code> fraction of turns requiring POSIX/<code>pip</code>/<code>bash</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Comparing hourly vCPU prices tells you the cheapest sandbox.&quot;</em> False—active-CPU/sub-millisecond execution vs. wall-clock reservation changes unit cost by <code>5x–20x</code> once 15-second LLM pauses are modeled.</li>
+<li><em>&quot;Zero-idle Wasm means zero infrastructure cost.&quot;</em> False—at low traffic you still amortize host compute (or managed platform base fees), and if <code>&gt;80%</code> of your workload is heavy <code>pip</code>/compiler coding sessions, Firecracker dominates your bill anyway.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Exact Crossover Formula</strong>: As the POSIX-fallback ratio rises or LLM-wait duration drops toward zero (tight batch compute loops with no LLM pauses), the economic gap narrows—and at very high continuous utilization, right-sized reserved containers/hosts can undercut per-second managed microVMs.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>cost_report.json</code>)</strong>: At <code>100k turns/mo</code> with <code>15s</code> LLM wait (<code>97.7%</code> idle time) and <code>15%</code> POSIX fallback, Hybrid WASI 0.3 + Firecracker costs <strong><code>$28.59/mo</code> (<code>$0.2859/1k</code> turns)</strong> vs. <strong><code>$220.61/mo</code></strong> (<code>$2.2061/1k</code>) on E2B Wall-Clock (<strong><code>-87.0%</code></strong>) and <strong><code>$144.16/mo</code></strong> (<code>$1.4416/1k</code>) on AWS Fargate 2x HA (<strong><code>-80.2%</code></strong>). Notably, crossing <strong><code>~24%</code> POSIX fallback</strong> pushes the fallback slice past E2B&#x27;s <code>100 hr/mo</code> Pro tier threshold, jumping Hybrid cost to <strong><code>$189.18/mo</code></strong> (<code>30%</code> POSIX)—and Cloudflare Containers costs <code>$21.05/mo</code> with <code>destroy()</code> every turn (<code>648 ms</code> cold starts) or <strong><code>$37.47/mo</code></strong> with a typical <code>2.07x</code> <code>sleepAfter</code> tail.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/equations/sandbox_density_eq.png" target="_blank" rel="noopener">Hybrid Unit-Economics Formula Card</a>, <a href="./assets/charts/cost_crossover_1k_turns.png" target="_blank" rel="noopener"><code>$/1,000</code> Turns Crossover Curve</a>, and <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">Multi-Scale TCO Breakdown Table</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Multi-turn AI agents spend 70–95% of wall-clock time waiting on LLM tokens, so wall-clock microVMs like E2B or always-on Fargate tasks burn most of their bill doing nothing. Routing stateless MCP tools to sub-millisecond WASI 0.3 components and reserving Firecracker strictly for POSIX/C-extension turns eliminates that idle tax on the majority of traffic.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Sub-Millisecond AI Agent Sandboxes with WASI 0.3 &amp; WASI-NN: Capability-Isolated Tools vs. Firecracker MicroVMs</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Published Anchor &amp; Measured PoC Receipt</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>Warm AoT WASI Component Startup (<code>InstancePre</code>)</td><td><code>~1 ms</code> Cosmonic · <strong>PoC: <code>0.1179 ms</code> p50</strong> (<code>0.413 ms</code> AoT deser)</td><td>Sub-millisecond instantiation (<strong><code>152.5x</code></strong> faster than cold JIT) when pre-compiled (<code>.cwasm</code>) and pre-linked.</td></tr>
+<tr><td>Un-Warmed Cranelift Cold-JIT vs. Heavy Init</td><td><code>188.0 ms</code> (<code>arXiv:2509.09400</code>) · <strong>PoC: <code>17.983 ms</code> p50</strong> (480-fn WAT)</td><td>Cold-start cliff when skipping AoT <code>.cwasm</code> caching or re-compiling on each request.</td></tr>
+<tr><td>Linear-Memory ABI Payload Tax</td><td><code>~2x</code> AoT I/O (<code>Lumos</code>) · <strong>PoC: <code>0.1162 ms</code> (1 KB) -&gt; <code>5.1373 ms</code> (1 MB)</strong></td><td>Copying large buffers across isolated linear memory adds <code>4.26 ms</code> boundary overhead at <code>1 MB</code>.</td></tr>
+<tr><td>Local ONNX <code>wasi:nn</code> PII Guard (Cached vs. Reload)</td><td><strong>PoC: <code>0.9772</code> F1 @ <code>0.1047 ms</code> (<code>$0.00</code>)</strong> vs. <strong><code>1.5356 ms</code> (<code>14.7x</code>)</strong></td><td>Caching the ONNX graph on the host lifts recall <code>+82.2 pts</code> over regex without LLM-judge token bills.</td></tr>
+<tr><td>Uniform Adversarial Canary Block Rate</td><td><strong>PoC: <code>6/6</code> (Strict WASI) vs. <code>4/6</code> (Firecracker+Env) vs. <code>1/6</code> (Over-Priv WASI)</strong></td><td>Kernel walls alone leak injected env secrets; misconfiguring <code>inherit_env()</code> collapses WASI isolation.</td></tr>
+<tr><td>100k Turns/Mo Unit Cost (<code>15s</code> LLM Wait, <code>15%</code> POSIX)</td><td><strong>Hybrid <code>$28.59</code> (<code>$0.29/1k</code>)</strong> vs. <strong>Fargate <code>$144.16</code></strong> vs. <strong>E2B Wall <code>$220.61</code></strong></td><td>Cutting Firecracker idle-wait tax saves <strong>87.0%</strong> vs. E2B wall-clock—until POSIX fallback hits E2B&#x27;s <code>100-hr</code> Pro cliff (<code>~24%</code>).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Capability Isolation (<code>WASI 0.3</code>) vs. Hardware Kernel Isolation (<code>Firecracker</code>)</strong></td><td>WASI denies all syscalls/resources by default and grants only typed WIT interfaces inside linear memory; Firecracker boots a dedicated Linux guest kernel over KVM.</td><td>Using Firecracker for stateless JSON MCP tools pays 10–100x startup/idle tax; using WASI for arbitrary <code>pip</code>/<code>bash</code> coding agents fails on missing POSIX/C-extensions.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>WASI 0.2 (<code>wasi:io</code> Pollables) vs. WASI 0.3 (<code>async func</code> / <code>stream&lt;T&gt;</code>)</strong></td><td>WASI 0.2 forces guest components to manually poll I/O handles (the &quot;sandwich problem&quot;); WASI 0.3 builds suspension, <code>stream&lt;T&gt;</code>, and <code>future&lt;T&gt;</code> directly into the Canonical ABI.</td><td>Copying WASI 0.2 snippets into a 2026 Wasmtime 51 host reintroduces blocking boilerplate and breaks composable async tool streaming.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>AoT Pre-Compilation (<code>.cwasm</code>) vs. Cold JIT / Interpreted Wasm</strong></td><td>AoT compiles Wasm bytecode to native machine code ahead of time and loads it via Wasmtime&#x27;s pooling allocator; JIT/interpreters compile or interpret at request time.</td><td>Benchmarking cold JIT or interpreted Wasm produces <code>30–55x</code> slowdowns and <code>188 ms</code> spikes that misrepresent production Wasmtime latency.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Compute Isolation (&quot;Walls&quot;) vs. Credential Brokering (&quot;Keys&quot;)</strong></td><td>Walls (Wasm/Firecracker) confine CPU/memory/syscalls; Keys (out-of-band host proxy) keep raw API tokens out of sandbox memory and inject auth headers only on allowlisted egress.</td><td>Even a bulletproof Firecracker microVM leaks <code>OPENAI_API_KEY</code> or <code>GITHUB_TOKEN</code> in one turn if secrets are passed via <code>env</code> vars.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>Local <code>wasi:nn</code> ONNX Guard vs. Frontier LLM-Judge Firewall</strong></td><td><code>wasi:nn</code> runs a deterministic host-cached ONNX NER model inline in milliseconds for <code>$0</code> token spend; an LLM-judge sends every tool payload to another generative model.</td><td>LLM-judge firewalls double token bills, add <code>500–2,000 ms</code> latency, and suffer from the <em>Firewall Fallacy</em> against semantic tool poisoning.</td><td><code>reach: ai-specialist</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: AoT <code>.cwasm</code> vs. Cold-JIT Startup &amp; Linear-Memory Payload Sweep (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running <code>wasm_host.py</code>, how many times faster will pre-compiled AoT <code>.cwasm</code> and pre-linked <code>InstancePre</code> be compared to Cranelift cold-JIT on a 480-function Wasm module (<code>184 KB</code>), and how much latency will copying a <code>1 MB</code> payload across linear memory add?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/wasm_host.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/benchmark_results.json</code>: <code>cold_jit_compile_p50_ms</code> (<code>17.983 ms</code>), <code>aot_deserialize_p50_ms</code> (<code>0.413 ms</code>, <code>43.5x</code>), <code>warm_instantiate_pre_p50_ms</code> (<code>0.1179 ms</code>, <code>152.5x</code>), and <code>abi_payload_sweep</code> (<code>1 KB</code> = <code>0.1162 ms</code> -&gt; <code>1024 KB</code> = <code>5.1373 ms</code>).</li>
+</ul>
+<ol>
+<li><strong>Step 3b — Break It On Purpose (Perturbation Knob)</strong>:</li>
+</ol>
+<ul>
+<li>Temporarily comment out <code>store.set_epoch_deadline(policy.epoch_deadline)</code> in <code>../app/wasm_host.py</code> and re-run <code>wasm_host.py</code> to hit Wasmtime 51&#x27;s immediate <code>wasm trap: interrupt</code> on default deadline <code>0</code>—then restore the line and watch <code>fuel_dos_trap_verified: true</code> stop the infinite loop in <code>0.1067 ms</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Did the <code>152.5x</code> cold-JIT-to-<code>InstancePre</code> gap or the <code>4.26 ms</code> <code>1 MB</code> linear-memory copy tax surprise you more?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Uniform Hostile Canary Escape &amp; Capability Misconfiguration Perturbation (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When you run the exact same 6 synthetic exploit probes against Unsandboxed Host, Over-Privileged WASI, Firecracker-with-Env, and Strict WASI 0.3 + Broker + ONNX Guard, how many probes still get blocked if someone casually turns on <code>inherit_env()</code> and <code>preopen_dir(&quot;.&quot;)</code>?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/canary_suite.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/canary_matrix.json</code>: <code>unsandboxed_host=0/6</code>, <code>overprivileged_wasi=1/6</code> (<code>92</code> host env vars exposed, <code>.env</code> opened with <code>errno=0</code>), <code>firecracker_with_env=4/6</code> (leaks injected env secret + unredacted PII), and <code>wasi03_deny_by_default_broker=6/6</code> (<code>env_count=0</code>, <code>errno=8 EBADF</code>, <code>HTTP 403</code> IMDS, <code>rc=-1</code> memory bomb, <code>0.1067 ms</code> fuel trap, <code>0.1047 ms</code> ONNX PII scrub).</li>
+</ul>
+<ol>
+<li><strong>Step 3b — Break It On Purpose (Perturbation Knob)</strong>:</li>
+</ol>
+<ul>
+<li>In <code>../app/canary_suite.py</code>, flip <code>allow_inherit_env=True</code> inside <code>strict_policy</code> and run <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v tests</code> to watch <code>test_uniform_canary_matrix_strict_tier_blocks_six_of_six</code> fail immediately—then restore <code>False</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why does passing secrets via env vars defeat even hardware KVM isolation unless paired with an out-of-band credential broker?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Local ONNX Runtime <code>wasi:nn</code> Graph Caching &amp; Native Wheel Wall (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>How much F1 does a tiny <code>2.3 KB</code> host-cached ONNX Runtime MLP gain over regex-only PII scrubbing, how steep is the penalty if you reload <code>InferenceSession</code> per call, and how many native <code>.pyd</code>/<code>.so</code> binaries live inside your local <code>numpy</code> install?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/pii_guard.py
+   python app/capability_router.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Check <code>../outputs/pii_eval.json</code> (<code>regex_only</code> F1 <code>0.2362</code> -&gt; <code>wasi_nn_onnx_cached</code> F1 <code>0.9772</code> @ <code>0.1047 ms</code> vs. <code>wasi_nn_onnx_uncached_reload</code> <code>1.5356 ms</code> / <code>14.7x</code> slower) and <code>../outputs/compatibility_matrix.json</code> (<code>numpy</code> = <code>19</code> native <code>.pyd</code> files; <code>onnxruntime</code> = <code>3</code> native <code>.dll</code>/<code>.pyd</code> files).</li>
+</ul>
+<ol>
+<li><strong>Step 3b — Break It On Purpose (Perturbation Knob)</strong>:</li>
+</ol>
+<ul>
+<li>In <code>../app/cost_model.py</code> (or the interactive slider in <code>interactive_study.html</code>), bump <code>posix_fallback_pct</code> from <code>15%</code> to <code>30%</code> at <code>100k turns/mo</code> and <code>15s</code> LLM wait to trigger E2B&#x27;s <code>100 sandbox-hr/mo</code> Pro tier step-function cliff (<code>$28.59/mo -&gt; $189.18/mo</code>)—then restore <code>15%</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>What 1-sentence rule of thumb would you give a teammate deciding when to keep a tool in WASI 0.3 vs. escalating to Firecracker?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Sub-Millisecond AI Agent Sandboxes with WASI 0.3 &amp; WASI-NN: Capability-Isolated Tools vs. Firecracker MicroVMs</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>WASI 0.3.0 embeds native <code>stream&lt;T&gt;</code>, <code>future&lt;T&gt;</code>, and <code>async func</code> into the Component Model Canonical ABI (June 11, 2026)</td><td><a href="https://bytecodealliance.org/articles/WASI-0.3" target="_blank" rel="noopener">WASI 0.3 Launched</a></td><td>Composable concurrency &amp; removal of <code>wasi:io</code> pollable loops</td></tr>
+<tr><td>Wasmtime 46 enabled WASI 0.3 by default; Wasmtime 51 hardens Cranelift AoT + ONNX <code>wasi:nn</code></td><td><a href="https://github.com/bytecodealliance/wasmtime/releases" target="_blank" rel="noopener">Bytecode Alliance Wasmtime Releases (v46.0.0 &amp; v51.0.0)</a></td><td>v46.0.0 WASI 0.3 default &amp; v51.0.0 changelog</td></tr>
+<tr><td>Deny-by-default Wasm agent components achieve <code>~70 KB</code> idle RAM and <code>~1 ms</code> warm startup</td><td><a href="https://cosmonic.com/blog/cosmonic-agent-sdk/" target="_blank" rel="noopener">Sandbox AI agents by the million with the Cosmonic Agent SDK</a></td><td>Density &amp; startup telemetry (<code>100–243 KB</code>, <code>~70 KB</code> RAM, <code>~1 ms</code>)</td></tr>
+<tr><td>Un-warmed Wasmtime cold starts spike to <code>188.0 ms</code> on heavy dependency init vs. <code>5.6 ms</code> no-op and <code>30.1–94.1 ms</code> Firecracker</td><td><a href="https://arxiv.org/abs/2509.09400" target="_blank" rel="noopener">WebAssembly and Unikernels: A Comparative Study for Serverless at the Edge</a></td><td>Cold-start &amp; execution time comparison tables (Wasmtime Limes vs. Firecracker)</td></tr>
+<tr><td>AoT Wasm is <code>30x</code> smaller (<code>2.5–3.9 MB</code>), incurs up to <code>2x</code> I/O serialization overhead; interpreted Wasm suffers <code>30–55x</code> warm slowdown</td><td><a href="https://arxiv.org/abs/2510.05118" target="_blank" rel="noopener">Lumos: Performance Characterization of WebAssembly as a Serverless Runtime in the Edge-Cloud Continuum</a></td><td>AoT vs. interpreted warm latency &amp; I/O serialization overhead sections</td></tr>
+<tr><td><code>wasi:nn</code> delegates tensor inference to host ONNX Runtime without bundling ML runtimes in <code>.wasm</code></td><td><a href="https://github.com/WebAssembly/wasi-nn" target="_blank" rel="noopener">WASI-NN: Neural Network Proposal for WebAssembly</a></td><td>WIT graph/tensor/execution-context interfaces</td></tr>
+<tr><td>Kernel/Firecracker isolation alone still leaks injected credentials without strict env &amp; egress brokering</td><td><a href="https://pub.towardsai.net/i-ran-one-fake-hostile-agent-through-five-sandboxes-on-my-mac-f3060128d1ff" target="_blank" rel="noopener">I Ran One Fake Hostile Agent Through Five Sandboxes on My Mac</a></td><td>Five-sandbox uniform canary exfiltration results</td></tr>
+<tr><td><code>&gt;85%</code> of MCP attacks succeed and prompt-level firewalls exhibit the <em>Firewall Fallacy</em></td><td><a href="https://arxiv.org/abs/2508.13220" target="_blank" rel="noopener">MCPSecBench</a> &amp; <a href="https://arxiv.org/abs/2605.24069" target="_blank" rel="noopener">When the Manual Lies</a></td><td>Attack success rates &amp; counterproductive prompt-guardrail ablation</td></tr>
+<tr><td>E2B Firecracker bills <code>~$0.000014/vCPU-s</code> + <code>$0.0000045/GiB-s</code> (<code>~$0.000046/s</code> for 2 vCPU / 4 GiB) + <code>$150/mo</code> Pro tier; AWS Fargate bills <code>~$0.0987/hr</code> continuously</td><td><a href="https://e2b.dev/docs/pricing" target="_blank" rel="noopener">E2B Sandbox Pricing Documentation</a> &amp; <a href="https://aws.amazon.com/fargate/pricing/" target="_blank" rel="noopener">AWS Fargate Pricing</a></td><td>Per-second compute/memory rate cards &amp; monthly tier thresholds</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://bytecodealliance.org/articles/WASI-0.3" target="_blank" rel="noopener">WASI 0.3 Launched</a></strong> — <em>Bytecode Alliance (Eric Gregory)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Anchors why June 2026&#x27;s WASI 0.3.0 release changes the game for streaming AI tool calls compared to synchronous WASI 0.2.</li>
+<li><strong>Exact Section to Focus On</strong>: Native <code>async func</code>, <code>stream&lt;T&gt;</code>, and <code>future&lt;T&gt;</code> in the Canonical ABI.</li>
+<li><strong>Active Reading Question</strong>: <em>Why did WASI 0.2&#x27;s <code>wasi:io</code> pollable model break clean cross-component streaming pipelines?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://cosmonic.com/blog/cosmonic-agent-sdk/" target="_blank" rel="noopener">Sandbox AI agents by the million with the Cosmonic Agent SDK</a></strong> — <em>Bailey Hayes (Cosmonic)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Gives the strongest vendor benchmark for deny-by-default Wasm agent density (<code>~70 KB</code> RAM, <code>~1 ms</code> start) so you know what we are stress-testing.</li>
+<li><strong>Exact Section to Focus On</strong>: Per-agent memory/startup tables and capability-grant model.</li>
+<li><strong>Active Reading Question</strong>: <em>Which real-world agent workloads (e.g., <code>pip install numpy</code>, <code>bash</code>) are completely outside this benchmark&#x27;s scope?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2510.05118" target="_blank" rel="noopener">Lumos: Performance Characterization of WebAssembly as a Serverless Runtime in the Edge-Cloud Continuum</a></strong> — <em>Cynthia Marcelino et al.</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Provides the peer-reviewed antidote to Wasm hype: <code>30–55x</code> interpreted slowdowns and <code>2x</code> AoT I/O serialization overhead.</li>
+<li><strong>Exact Section to Focus On</strong>: AoT vs. interpreted warm execution and I/O marshaling overhead sections.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does copying payloads across the Wasm linear-memory boundary hurt large JSON/binary tool outputs even under AoT?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://pub.towardsai.net/i-ran-one-fake-hostile-agent-through-five-sandboxes-on-my-mac-f3060128d1ff" target="_blank" rel="noopener">I Ran One Fake Hostile Agent Through Five Sandboxes on My Mac</a></strong> — <em>Hubert Nakielski (<a href="https://medium.com/@hubert.nakielski_3676" target="_blank" rel="noopener">@hubert.nakielski_3676</a>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Directly inspires our uniform hostile canary methodology—proving kernel isolation != credential safety.</li>
+<li><strong>Exact Section to Focus On</strong>: Canary payload design and credential exfiltration results across Seatbelt, Docker, and microVMs.</li>
+<li><strong>Active Reading Question</strong>: <em>How does WASI&#x27;s zero-ambient-authority model change the credential exfiltration surface compared to a microVM with injected env vars?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=qRDGnmga3Qk" target="_blank" rel="noopener">WASI Preview 3: Native async for WebAssembly components | Ep32 | WebAssembly Unleashed</a></strong> — <em>F5 DevCentral Community</em> (<code>~10 min skim / watch</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Crisp walkthrough of WASI 0.3 async suspension, backpressure, and host-level concurrency.</li>
+<li><strong>Exact Section to Focus On</strong>: Canonical ABI async lifting/lowering and backpressure mechanics.</li>
+<li><strong>Active Reading Question</strong>: <em>How does host-driven suspension let a single Rust Wasmtime host multiplex thousands of waiting MCP tool calls without OS threads?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://bytecodealliance.org/articles/WASI-0.3" target="_blank" rel="noopener">WASI 0.3 Launched</a></strong> — <em>Bytecode Alliance</em> (<code>10 min</code>): Official WASI 0.3.0 specification milestone introducing native async primitives.</li>
+<li><strong><a href="https://github.com/bytecodealliance/wasmtime/releases" target="_blank" rel="noopener">Bytecode Alliance Wasmtime Releases (v46.0.0 &amp; v51.0.0)</a></strong> — <em>Bytecode Alliance</em> (<code>5 min</code>): Exact runtime release versions enabling WASI 0.3 by default and ONNX <code>wasi:nn</code>.</li>
+<li><strong><a href="https://wasmtime.dev/" target="_blank" rel="noopener">Wasmtime Official Documentation</a></strong> — <em>Bytecode Alliance</em> (<code>15 min</code>): Cranelift AoT <code>.cwasm</code>, pooling allocator, fuel/epoch interruption, and Rust host embedding guides.</li>
+<li><strong><a href="https://github.com/WebAssembly/wasi-nn" target="_blank" rel="noopener">WASI-NN: Neural Network Proposal for WebAssembly</a></strong> — <em>WebAssembly WASI Subgroup</em> (<code>10 min</code>): WIT specification for delegating neural inference to host ONNX Runtime / OpenVINO backends.</li>
+<li><strong><a href="https://github.com/bytecodealliance/componentize-py" target="_blank" rel="noopener">componentize-py: Python to WebAssembly Component Compiler</a></strong> — <em>Bytecode Alliance</em> (<code>10 min</code>): How CPython is bundled into Wasm components and why native C-extension wheels fail without WASI cross-compilation.</li>
+<li><strong><a href="https://modelcontextprotocol.io/specification/draft/basic/authorization" target="_blank" rel="noopener">Model Context Protocol Authorization Specification &amp; Security Best Practices</a></strong> — <em>MCP Maintainers</em> (<code>15 min</code>): OAuth 2.1, PKCE, RFC 8707 resource indicators, and anti-confused-deputy boundaries for remote MCP tools.</li>
+<li><strong><a href="https://github.com/firecracker-microvm/firecracker" target="_blank" rel="noopener">Firecracker: Secure and Fast MicroVMs for Serverless Computing</a></strong> — <em>AWS / Firecracker Maintainers</em> (<code>10 min</code>): KVM hardware-virtualization architecture and guest-kernel boundary baseline.</li>
+<li><strong><a href="https://wasmcloud.com/blog/wasmcloud-v2-is-here/" target="_blank" rel="noopener">wasmCloud v2.0 is here</a></strong> — <em>Eric Gregory</em> (<code>8 min</code>): Externalized wRPC capability providers and NATS JetStream control plane for distributed Wasm actors.</li>
+<li><strong><a href="https://www.cncf.io/blog/2026/02/26/exposing-spin-apps-on-spinkube-with-gatewayapi/" target="_blank" rel="noopener">Exposing Spin apps on SpinKube with GatewayAPI</a></strong> — <em>Thorsten Hans (CNCF)</em> (<code>8 min</code>) &amp; <strong><a href="https://github.com/spinframework/spin/releases" target="_blank" rel="noopener">Announcing Spin v3.5</a></strong> (<code>5 min</code>): Kubernetes <code>runwasi</code> scheduling and experimental WASIp3 support.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2509.09400" target="_blank" rel="noopener">WebAssembly and Unikernels: A Comparative Study for Serverless at the Edge</a></strong> — <em>Besozzi et al.</em> (<code>15 min</code>): Direct Wasmtime vs. Firecracker cold start (<code>5.6 ms</code> no-op vs. <code>188.0 ms</code> heavy init vs. <code>30.1–94.1 ms</code> Firecracker) and execution latency (<code>149.09 ms</code> vs. <code>101.20 ms</code>).</li>
+<li><strong><a href="https://arxiv.org/abs/2510.05118" target="_blank" rel="noopener">Lumos: Performance Characterization of WebAssembly as a Serverless Runtime in the Edge-Cloud Continuum</a></strong> — <em>Marcelino et al.</em> (<code>15 min</code>): <code>30x</code> smaller AoT artifacts, <code>30–55x</code> interpreted penalty, and <code>2x</code> AoT I/O serialization overhead.</li>
+<li><strong><a href="https://arxiv.org/abs/2512.04089" target="_blank" rel="noopener">Serverless Everywhere: A Comparative Analysis of WebAssembly Workflows Across Browser, Edge, and Cloud</a></strong> — <em>Colosi et al.</em> (<code>10 min</code>): Cross-continuum <code>wasm32-wasi</code> cold/warm latency and resource usage.</li>
+<li><strong><a href="https://arxiv.org/abs/2607.25493" target="_blank" rel="noopener">WASP: A Configurable Framework for Portable Stateful Serverless Applications in the Edge-Cloud Continuum</a></strong> — <em>Cenzato et al.</em> (<code>10 min</code>): Patterns for bridging Wasm&#x27;s stateless execution model with pluggable state backends.</li>
+<li><strong><a href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener">Defeating Prompt Injections by Design (CaMeL)</a></strong> — <em>Debenedetti, Shumailov, Carlini, Tramèr et al.</em> (<code>20 min</code>): Capability-based separation of privileged control flow from untrusted tool data.</li>
+<li><strong><a href="https://arxiv.org/abs/2508.13220" target="_blank" rel="noopener">MCPSecBench: A Systematic Security Benchmark and Playground for Testing Model Context Protocols</a></strong> — <em>Yang et al.</em> (<code>15 min</code>): 17 MCP attack surfaces showing &gt;85% compromise rates without infrastructure isolation.</li>
+<li><strong><a href="https://arxiv.org/abs/2605.24069" target="_blank" rel="noopener">When the Manual Lies: A Realistic Benchmark to Evaluate MCP Poisoning Attacks for LLM Agents</a></strong> — <em>Liu et al.</em> (<code>15 min</code>): Quantifies the <em>Firewall Fallacy</em> where secondary LLM prompt guardrails degrade security/utility.</li>
+</ul>
+<h3>Tier 3 — SDKs, Pricing Mechanics &amp; Technical Video Walkthroughs</h3>
+<ul>
+<li><strong><a href="https://e2b.dev/docs/pricing" target="_blank" rel="noopener">E2B Sandbox Pricing Documentation</a></strong> &amp; <strong><a href="https://e2b.dev/resources/introducing-e2b-secrets" target="_blank" rel="noopener">Introducing E2B Secrets &amp; Sandbox Documentation</a></strong> — <em>E2B</em> (<code>8 min</code>): Per-second Firecracker billing rates, <code>$150/mo</code> Pro tier threshold, and out-of-band credential header injection.</li>
+<li><strong><a href="https://aws.amazon.com/fargate/pricing/" target="_blank" rel="noopener">AWS Fargate Pricing</a></strong> — <em>AWS</em> (<code>5 min</code>): Continuous vCPU + GB-hour container billing baseline (<code>~$0.0987/hr</code> for 2 vCPU / 4 GB).</li>
+<li><strong><a href="https://developers.cloudflare.com/sandbox/sdk/platform/pricing/" target="_blank" rel="noopener">Cloudflare Sandbox SDK Platform Pricing</a></strong> — <em>Cloudflare</em> (<code>5 min</code>): Active-CPU-only vCPU billing paired with awake container memory/disk metering.</li>
+<li><strong><a href="https://github.com/pydantic/monty" target="_blank" rel="noopener">pydantic/monty</a></strong> — <em>Pydantic</em> (<code>5 min</code>): Minimal Rust/Wasm capability-isolated Python interpreter benchmarked for restricted &#x27;Code Mode&#x27; tools.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=lz2I_4vvCuc" target="_blank" rel="noopener">Machine Learning with Wasm (wasi-nn) - Andrew Brown &amp; Mingqiu Sun, Intel</a></strong> — <em>CNCF</em> (<code>video_tutorial</code>): Architecture walkthrough of <code>wasi:nn</code> tensor graph delegation to host ML backends.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=gYkMAodunYA" target="_blank" rel="noopener">AI + Wasm: Sandboxing codegen, fixing Wasmtime fast, &amp; new research | Ep29 | WebAssembly Unleashed</a></strong> — <em>F5 DevCentral Community</em> (<code>video_tutorial</code>): Ben Titzer &amp; Bytecode Alliance insights on sandboxing AI-generated code with Wasmtime.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=uS14cfOzd4Q" target="_blank" rel="noopener">WebAssembly Sandboxes a Million AI Agents on One Kubernetes Pod</a></strong> — <em>Techstrong TV</em> (<code>video_tutorial</code>): High-density Wasm agent packing and capability boundaries on Kubernetes.</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Peer Medium Voices</h3>
+<ul>
+<li><strong><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/" target="_blank" rel="noopener">The Lethal Trifecta for AI Agents</a></strong> — <em>Simon Willison</em> (<code>6 min</code>): The canonical 3-leg threat model (private data + untrusted input + exfiltration channel).</li>
+<li><strong><a href="https://addozhang.medium.com/ai-agent-code-execution-sandboxes-isolation-from-containers-to-microvms-e80848effea5" target="_blank" rel="noopener">AI Agent Code Execution Sandboxes: Isolation from Containers to MicroVMs</a></strong> — <em>Addo Zhang (<a href="https://medium.com/@addozhang" target="_blank" rel="noopener">@addozhang</a>)</em> (<code>8 min</code>): First-principles container -&gt; gVisor -&gt; Firecracker trust-boundary ladder.</li>
+<li><strong><a href="https://medium.com/@cdcore/walls-doors-and-keys-how-ai-agent-sandboxes-actually-work-af1b4ff057a5" target="_blank" rel="noopener">Walls, Doors, and Keys: How AI Agent Sandboxes Actually Work</a></strong> — <em>Cordero Core (<a href="https://medium.com/@cdcore" target="_blank" rel="noopener">@cdcore</a>)</em> (<code>7 min</code>): Structural mental model separating compute walls, egress doors, and credential keys.</li>
+<li><strong><a href="https://medium.com/@roanmonteiro/sandboxing-a-coding-agent-step-by-step-enforcing-nvidias-three-non-negotiable-controls-b6e05446e21c" target="_blank" rel="noopener">Sandboxing a Coding Agent, Step by Step: Enforcing NVIDIA&#x27;s Three Non-Negotiable Controls</a></strong> — <em>Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>)</em> (<code>10 min</code>): Local Linux bubblewrap + default-deny egress + immutable config controls.</li>
+<li><strong><a href="https://medium.com/webassembly/hypercharge-through-components-why-wasi-0-3-and-composable-concurrency-are-a-game-changer-enrico-piovesan" target="_blank" rel="noopener">Hypercharge Through Components: Why WASI 0.3 and Composable Concurrency Are a Game Changer</a></strong> — <em>Enrico Piovesan (<a href="https://medium.com/@enricopiovesan" target="_blank" rel="noopener">@enricopiovesan</a>)</em> (<code>7 min</code>): Spec-level guide to WASI 0.3 WIT concurrency primitives.</li>
+<li><strong><a href="https://horovits.medium.com/wasmcloud-the-kubernetes-for-webassembly-87db3bb759d6" target="_blank" rel="noopener">wasmCloud: The Kubernetes for WebAssembly</a></strong> — <em>Dotan Horovits (<a href="https://medium.com/@horovits" target="_blank" rel="noopener">@horovits</a>)</em> (<code>7 min</code>): Capability-driven actor/provider decoupling on Wasmtime + NATS.</li>
+<li><strong><a href="https://bertomill.medium.com/e2b-vs-fly-machines-which-sandbox-runtime-is-right-for-your-ai-agents-56684a8931bb" target="_blank" rel="noopener">E2B vs Fly Machines: Which Sandbox Runtime Is Right for Your AI Agents?</a></strong> — <em>Robert Mill (<a href="https://medium.com/@bertomill" target="_blank" rel="noopener">@bertomill</a>)</em> (<code>8 min</code>): Real-world E2B vs. Fly Machines cold-start latency and raw hourly pricing comparisons.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "wasi-03-wasm-agent-sandboxes-vs-firecracker", "title": "WASI 0.3 Cuts Agent Sandbox Costs 87%—Until Python Wheels Break It", "public_reader": true, "flashcards": [{"term": "WASI 0.3 (Preview 3 / Component Model Async)", "category": "Core Domain & Protocol Terms", "intuition": "Native `async`/`await` and typed streaming pipes built directly into the WebAssembly runtime contract so polyglot components can stream data without blocking or polling.", "definition": "The June 2026 WebAssembly System Interface release adding first-class `async func`, `stream<T>`, and `future<T>` primitives to the Component Model Canonical ABI, replacing WASI 0.2's manual `wasi:io` pollable loops.", "relevance": "Enables our Wasmtime 51 host to multiplex concurrent Rust, Go, and pure-Python MCP tool invocations and streaming outputs without OS threads per tool.", "contrast": "WASI Preview 1 (`wasm32-wasi`, POSIX-like module ABI without components) or WASI 0.2 (synchronous/pollable component model).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "WIT (WebAssembly Interface Types) & Capability-Based Security", "category": "Core Domain & Protocol Terms", "intuition": "A strict, typed permission slip—if an interface isn't written in the `.wit` file and wired by the host, the guest component literally cannot call it.", "definition": "Interface Definition Language (IDL) for the WebAssembly Component Model defining imports, exports, records, resources, and async streams under an object-capability model with zero ambient authority.", "relevance": "Our `wit/mcp-sandbox.wit` contract structurally enforces deny-by-default isolation—guest MCP tools have no filesystem, env-var, or raw socket handles to exploit.", "contrast": "Linux seccomp/AppArmor filters (which blacklist syscalls after exposing a full OS kernel surface).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Canonical ABI Serialization Overhead", "category": "Core Domain & Protocol Terms", "intuition": "The \"customs inspection tax\" paid whenever structured strings or arrays cross the memory wall between the Rust host and a sandboxed Wasm component.", "definition": "Memory-copying, UTF-8 validation, and lifting/lowering transformations performed when passing values across isolated Wasm linear memories via the Component Model Canonical ABI.", "relevance": "Explains Lumos's measured `~2x` I/O overhead on AoT Wasm and sets a practical payload-size boundary in our PoC benchmarks.", "contrast": "In-process zero-copy FFI or shared-memory multi-threading.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "WASI-NN (`wasi:nn`)", "category": "Core Domain & Protocol Terms", "intuition": "A standardized neural-network \"window\" letting a tiny sandboxed Wasm component ask the host's native ONNX Runtime to run ML inference at near-native speed.", "definition": "WASI subgroup interface specification decoupling ML graph loading, tensor input binding, and inference execution from the Wasm guest so hosts delegate compute to ONNX Runtime, OpenVINO, or `tract`.", "relevance": "Powers our inline PII-redaction guard component without bundling gigabytes of Python ML libraries into Wasm binaries—while requiring host-side graph caching to stay sub-10 ms.", "contrast": "Compiling PyTorch/ONNX C++ engines directly into `.wasm` linear memory.", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "`componentize-py` & The C-Extension Wheel Wall", "category": "Core Domain & Protocol Terms", "intuition": "A packager that stuffs a full Python interpreter inside a Wasm component—great for pure Python, but immediately hits a brick wall on C/Rust wheels like `numpy` or `cryptography`.", "definition": "Bytecode Alliance build tool compiling Python source + WIT bindings into a Wasm component by embedding CPython compiled for WASI, freezing imports at build time and rejecting native host `.so`/`.pyd` PyPI wheels.", "relevance": "Provides our sharpest reproducible proof of *where Wasm stops and Firecracker begins* (multi-MB binary bloat + deterministic C-extension import failure).", "contrast": "Pyodide (browser-focused Emscripten Python runtime) or Pydantic Monty (restricted Rust Python subset).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Wasmtime AoT (`.cwasm`), Pooling Allocator & Fuel/Epoch Interruption", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Pre-compiling tools into native code, keeping recycled memory slots warm, and handing each tool a strict CPU \"gas tank\" so an infinite loop halts cleanly.", "definition": "Wasmtime host optimizations combining Cranelift ahead-of-time compilation (`.cwasm`), pre-allocated virtual-memory instance pools, and deterministic instruction fuel or timer-driven epoch preemption.", "relevance": "Separates real sub-millisecond production Wasmtime from naive `188 ms` cold-JIT demos and defeats our adversarial CPU DoS canary.", "contrast": "OS process `SIGKILL` or Linux cgroup CPU throttling.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Firecracker MicroVM", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A stripped-down, KVM-powered virtual machine that boots a full private Linux kernel in tens to hundreds of milliseconds so untrusted `bash`/`pip` code can't touch the host kernel.", "definition": "Open-source Rust Virtual Machine Monitor (VMM) built on Linux KVM with minimal virtio devices, powering AWS Lambda, AWS Fargate, and managed agent sandboxes like E2B.", "relevance": "Serves as both our primary cost/latency baseline and our explicit POSIX/C-extension escape hatch inside the hybrid router.", "contrast": "Standard Docker/OCI containers (`runc`), which share the host Linux kernel.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "LLM-Wait Idle Tax", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Paying a taxi meter for a 2-vCPU Linux microVM to sit completely idle while an upstream LLM spends 15 seconds thinking and streaming tokens.", "definition": "Effective unit-cost inflation occurring when wall-clock-metered sandboxes (e.g., active E2B microVMs or reserved AWS Fargate tasks) hold allocated vCPU and RAM across non-compute LLM API wait intervals (typically 70–90% of agent turn duration).", "relevance": "Drives the dominant cost divergence in our `$/1,000` agent-turn crossover model between E2B/Fargate and scale-to-zero WASI 0.3 components.", "contrast": "Active-CPU-only metering (such as Cloudflare Workers or stateless Wasm invocation).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Out-of-Band Host Credential Broker", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A valet holding the real API keys outside the sandbox—tools pass a logical endpoint request through the WIT host, which attaches real auth headers only for allowlisted domains.", "definition": "Architectural separation pattern keeping bearer tokens and secrets strictly in the privileged host or external proxy layer, injecting credentials at egress time so compromised guest code can never read or exfiltrate raw keys.", "relevance": "Closes the exact credential-leak gap exposed by Hubert Nakielski's five-sandbox canary test and aligns with E2B Secrets and OAuth 2.1 MCP authorization.", "contrast": "Injecting `.env` secrets into container or microVM environment variables.", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "The Lethal Trifecta", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Giving an AI agent private data, untrusted external text, and an outbound network pipe at the same time—one indirect prompt injection turns it into a data thief.", "definition": "Threat model coined by Simon Willison identifying the combination of (1) private data access, (2) exposure to untrusted content, and (3) an external communication channel as structurally exploitable in LLMs.", "relevance": "Explains *why* our WASI 0.3 host breaks leg (3) via deny-by-default network grants and scrubs leg (1) via the local `wasi:nn` PII guard before outbound LLM calls.", "contrast": "Simple direct jailbreaks (which do not require untrusted external data or tool exfiltration).", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "The Firewall Fallacy (MCP Tool Description Poisoning)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Adding a second LLM \"security guard\" to read prompts often costs more, slows everything down, and still gets fooled—or even helps attackers—on semantic tool poisoning.", "definition": "Empirical finding from *When the Manual Lies* (`arXiv:2605.24069`) demonstrating that prompt-level LLM guardrails fail or become counterproductive against semantic MCP Tool Description Poisoning (`~100%` ASR on baseline GPT-4o).", "relevance": "Justifies replacing probabilistic LLM firewalls with deterministic WIT capability grants plus a focused local `wasi:nn` ONNX PII detector.", "contrast": "Deterministic infrastructure controls (capability sandboxes, schema pinning, network egress allowlists).", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "Uniform Adversarial Canary Suite", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Throwing the exact same fake \"rogue agent\" payloads (read `.env`, grab `OPENAI_API_KEY`, ping cloud metadata `169.254.169.254`, burn infinite CPU) at every sandbox tier to see what actually stops it.", "definition": "Controlled security verification harness executing identical synthetic exfiltration, filesystem, network, and DoS probes against a local sink across multiple runtime isolation tiers to measure empirical block rates.", "relevance": "Replaces vendor security checklists with falsifiable, reproducible JSON receipts (`poc/outputs/canary_security_matrix.json`).", "contrast": "Static CVE scanning or theoretical threat modeling without runtime probes.", "reach": "broad-swe", "series_cluster": "agent-security"}], "defense_qa": [{"question": "Isn't WebAssembly software-fault isolation weaker than hardware KVM isolation (Firecracker) against Spectre/CPU side-channel attacks?", "answer_html": "Yes—and we state that boundary explicitly! Wasmtime runs in-process with software/guard-page memory isolation and Cranelift Spectre mitigations, whereas Firecracker adds a hardware KVM hypervisor boundary. For first-party or vetted MCP tools vulnerable to <em>prompt injection</em> (the dominant agent threat per <code>MCPSecBench</code>), WASI 0.3&#x27;s zero-ambient-authority WIT boundary + host credential broker eliminates filesystem, env, and exfiltration paths without paying microVM idle costs; for untrusted arbitrary native code execution (<code>pip</code>/<code>gcc</code>/<code>bash</code>), our router explicitly escalates to Firecracker."}, {"question": "Why didn't you just use `e2b.pause()` between every LLM turn instead of adding WASI 0.3?", "answer_html": "Pausing/resuming a Firecracker microVM between turns cuts idle billing, but still incurs snapshot/restore latency (<code>~100–400+ ms</code> per turn), drops open TCP connections, and still triggers E2B&#x27;s <code>$150/mo</code> Pro tier past 100 cumulative hours. For stateless JSON/API/text MCP tools that never needed a Linux kernel in the first place, WASI 0.3 executes in <code>&lt;2 ms</code> with zero VM lifecycle overhead—and we model both active and paused E2B curves side by side in our unit-economics calculator."}, {"question": "Your Python MCP tool uses `componentize-py`, which bloats binaries to 20+ MB and breaks `numpy`—doesn't that prove WASI isn't ready for Python AI teams?", "answer_html": "It proves WASI is <strong>not</strong> a drop-in replacement for data-science Python (<code>numpy</code>/<code>pandas</code>/<code>cryptography</code>), which is why we ship the exact <code>componentize-py</code> C-extension wheel failure receipt rather than hiding it! For pure-Python stateless glue tools, <code>componentize-py</code> (or <code>pydantic/monty</code>) works cleanly once AoT-cached, while Rust/TinyGo components stay <code>~100–400 KB</code>; for anything requiring native PyPI wheels, our hybrid router cleanly hands off to Firecracker."}, {"question": "If `wasi:nn` runs ONNX Runtime on the host anyway, why put a Wasm component around the PII guard at all?", "answer_html": "The Wasm component isolates the untrusted tokenization, pre/post-processing, regex/policy logic, and untrusted MCP payload parsing inside a fuel-capped, zero-authority sandbox, while <code>wasi:nn</code> exposes only a narrow typed tensor-execution syscall to the host-cached ONNX graph—giving us polyglot portability and crash/memory-safety containment without sacrificing native SIMD inference speed."}, {"question": "Wait—your crossover chart shows Hybrid WASI jumping from `$32.12/mo` at `20%` POSIX to `$189.18/mo` at `30%` POSIX. Isn't that just an artifact of E2B's `$150/mo` Pro tier rather than WASI itself?", "answer_html": "Exactly—and calling out that non-linear billing cliff (<code>~24%</code> POSIX fallback at <code>100k</code> turns/mo and <code>15 s</code> LLM wait, crossing E2B&#x27;s <code>100</code>-hour monthly threshold) is why engineers must model vendor tier boundaries, not just per-second SKU rates. Teams whose POSIX slice exceeds <code>100</code> sandbox hours/month should either self-host Firecracker on bare metal, enable aggressive pause/resume (<code>$2.99/mo</code> under <code>100</code> active hours, trading off restore lag and dropped TCP), or route to fixed AWS Fargate 2x HA (<code>$144.16/mo</code>) at <code>&gt;=1M</code> heavy turns/month."}, {"question": "Why did your `1 MB` payload take `5.14 ms` (`4.26 ms` pure boundary overhead) in Wasmtime 51—doesn't that break sub-millisecond claims for RAG document chunks?", "answer_html": "Typical RAG chunks (<code>1–64 KB</code>) stayed firmly sub-millisecond (<code>0.1162 ms</code> at <code>1 KB</code>, <code>0.4250 ms</code> at <code>64 KB</code>, <code>0.8399 ms</code> at <code>256 KB</code>). Only monolithic <code>1 MB</code> buffers hit the <code>4.26 ms</code> linear-memory copy tax—validating <code>Lumos</code> (<code>arXiv:2510.05118</code>) and demonstrating why WASI 0.3 <code>stream&lt;u8&gt;</code> chunking or object-storage pointers should be used for megabyte-scale blobs."}], "readings": [{"title": "WASI 0.3 Launched", "url": "https://bytecodealliance.org/articles/WASI-0.3", "meta": "Bytecode Alliance (Eric Gregory)* (`~10 min`)"}, {"title": "Sandbox AI agents by the million with the Cosmonic Agent SDK", "url": "https://cosmonic.com/blog/cosmonic-agent-sdk/", "meta": "Bailey Hayes (Cosmonic)* (`~8 min`)"}, {"title": "Lumos: Performance Characterization of WebAssembly as a Serverless Runtime in the Edge-Cloud Continuum", "url": "https://arxiv.org/abs/2510.05118", "meta": "Cynthia Marcelino et al.* (`~12 min`)"}, {"title": "I Ran One Fake Hostile Agent Through Five Sandboxes on My Mac", "url": "https://pub.towardsai.net/i-ran-one-fake-hostile-agent-through-five-sandboxes-on-my-mac-f3060128d1ff", "meta": "Hubert Nakielski ([@hubert.nakielski_3676](https://medium.com/@hubert.nakielski_3676))* (`~8 min`)"}, {"title": "WASI Preview 3: Native async for WebAssembly components | Ep32 | WebAssembly Unleashed", "url": "https://www.youtube.com/watch?v=qRDGnmga3Qk", "meta": "F5 DevCentral Community* (`~10 min skim / watch`)"}, {"title": "WASI 0.3 Launched", "url": "https://bytecodealliance.org/articles/WASI-0.3", "meta": "Bytecode Alliance* (`10 min`): Official WASI 0.3.0 specification milestone introducing native async primitives."}, {"title": "Bytecode Alliance Wasmtime Releases (v46.0.0 & v51.0.0)", "url": "https://github.com/bytecodealliance/wasmtime/releases", "meta": "Bytecode Alliance* (`5 min`): Exact runtime release versions enabling WASI 0.3 by default and ONNX `wasi:nn`."}, {"title": "Wasmtime Official Documentation", "url": "https://wasmtime.dev/", "meta": "Bytecode Alliance* (`15 min`): Cranelift AoT `.cwasm`, pooling allocator, fuel/epoch interruption, and Rust host embedding guides."}, {"title": "WASI-NN: Neural Network Proposal for WebAssembly", "url": "https://github.com/WebAssembly/wasi-nn", "meta": "WebAssembly WASI Subgroup* (`10 min`): WIT specification for delegating neural inference to host ONNX Runtime / OpenVINO backends."}, {"title": "componentize-py: Python to WebAssembly Component Compiler", "url": "https://github.com/bytecodealliance/componentize-py", "meta": "Bytecode Alliance* (`10 min`): How CPython is bundled into Wasm components and why native C-extension wheels fail without WASI cross-compilation."}, {"title": "Model Context Protocol Authorization Specification & Security Best Practices", "url": "https://modelcontextprotocol.io/specification/draft/basic/authorization", "meta": "MCP Maintainers* (`15 min`): OAuth 2.1, PKCE, RFC 8707 resource indicators, and anti-confused-deputy boundaries for remote MCP tools."}, {"title": "Firecracker: Secure and Fast MicroVMs for Serverless Computing", "url": "https://github.com/firecracker-microvm/firecracker", "meta": "AWS / Firecracker Maintainers* (`10 min`): KVM hardware-virtualization architecture and guest-kernel boundary baseline."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Agent Sandbox Unit-Economics & LLM-Wait Idle Tax Explorer (Monthly USD)", "description": "Calibrated to poc/outputs/cost_report.json: E2B ($0.000046/s for 2 vCPU/4 GiB; $150/mo Pro past 100 sandbox hrs), AWS Fargate 2x HA ($144.16/mo), Cloudflare Containers (destroy-per-turn vs. 2.07x sleepAfter tail), and Hybrid WASI 0.3 + WASI-NN + Firecracker fallback ($18/mo host + POSIX slice).", "sliders": [{"id": "turns_k", "label": "Monthly Agent Turns (thousands)", "min": 5, "max": 500, "step": 5, "default": 100, "unit": "k turns/mo"}, {"id": "wait_sec", "label": "Avg LLM-Think Wait per Turn", "min": 2, "max": 30, "step": 1, "default": 15, "unit": " s"}, {"id": "posix_pct", "label": "Turns Requiring POSIX / C-Ext Firecracker Fallback", "min": 0, "max": 100, "step": 5, "default": 15, "unit": "%"}], "series": [{"label": "Hybrid WASI 0.3 + WASI-NN + Firecracker Fallback", "color": "#10b981", "format": "usd", "expr": "18.0 + ((turns_k * 1000 * (posix_pct / 100) * (wait_sec + 0.35)) * 0.000046) + ((turns_k * 1000 * (posix_pct / 100) * (wait_sec + 0.35) / 3600) > 100 ? 150.0 : 0.0)"}, {"label": "Cloudflare Sandbox SDK (Active CPU + Awake RAM)", "color": "#38bdf8", "format": "usd", "expr": "5.0 + (turns_k * 1000 * 0.35 * 0.000020) + (turns_k * 1000 * (wait_sec + 0.35) * 4.0 * 0.0000025)"}, {"label": "Always-On AWS Fargate (2x HA Tasks, 2 vCPU / 4 GB)", "color": "#a78bfa", "format": "usd", "expr": "2.0 * 730.0 * 0.09874"}, {"label": "E2B Firecracker (Aggressive Pause/Resume, Active Only)", "color": "#f59e0b", "format": "usd", "expr": "((turns_k * 1000 * 0.65) * 0.000046) + ((turns_k * 1000 * 0.65 / 3600) > 100 ? 150.0 : 0.0)"}, {"label": "E2B Firecracker (Wall-Clock Session Through LLM Wait)", "color": "#ef4444", "format": "usd", "expr": "((turns_k * 1000 * (wait_sec + 0.35)) * 0.000046) + ((turns_k * 1000 * (wait_sec + 0.35) / 3600) > 100 ? 150.0 : 0.0)"}], "insight_expr": "'At ' + turns_k + 'k turns/mo with ' + wait_sec + 's LLM wait and ' + posix_pct + '% POSIX fallback, wall-clock E2B consumes <strong>' + ((turns_k * 1000 * (wait_sec + 0.35)) / 3600).toFixed(0) + ' sandbox-hrs/mo</strong> (vs. <strong>' + ((turns_k * 1000 * (posix_pct / 100) * (wait_sec + 0.35)) / 3600).toFixed(0) + ' hrs</strong> in Hybrid mode)—cutting Firecracker idle-wait spend by <strong>' + (100 - posix_pct).toFixed(0) + '%</strong>!'"}, {"title": "PII Guardrail Cost & Token-Tax Explorer (Per Monthly Tool Calls)", "description": "Compare a host-cached local wasi:nn ONNX PII-redaction guard ($0 API token cost, ~4 ms local CPU) against calling a secondary LLM-judge firewall on every tool payload.", "sliders": [{"id": "calls_k", "label": "Monthly MCP Tool Calls (thousands)", "min": 5, "max": 500, "step": 5, "default": 50, "unit": "k calls/mo"}, {"id": "payload_tok", "label": "Avg Tool Output Payload (tokens)", "min": 200, "max": 4000, "step": 200, "default": 1200, "unit": " tok"}, {"id": "judge_usd", "label": "LLM-Judge Blended Price ($/1M tok)", "min": 0.25, "max": 5.0, "step": 0.25, "default": 1.0, "unit": " $/1M"}], "series": [{"label": "Local wasi:nn ONNX Runtime PII Guard (Host-Cached)", "color": "#10b981", "format": "usd", "expr": "0.0"}, {"label": "Small LLM-Judge Firewall (Guard Prompt + Payload)", "color": "#f59e0b", "format": "usd", "expr": "((calls_k * 1000 * (payload_tok + 250)) / 1000000) * judge_usd"}, {"label": "Frontier LLM-Judge Firewall (3x Rate Baseline)", "color": "#ef4444", "format": "usd", "expr": "((calls_k * 1000 * (payload_tok + 250)) / 1000000) * (judge_usd * 3.0)"}], "insight_expr": "'Inspecting ' + calls_k + 'k tool calls at ' + payload_tok + ' tokens each burns <strong>' + ((calls_k * 1000 * (payload_tok + 250)) / 1000000).toFixed(1) + 'M guardrail tokens/mo</strong>—local wasi:nn ONNX keeps API token spend at <strong>$0.00</strong> while avoiding the Firewall Fallacy.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

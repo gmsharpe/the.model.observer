@@ -1,0 +1,14 @@
+# Core dependencies for $0.00 local replay & unit tests
+tiktoken>=0.8.0
+pydantic>=2.9.0
+pytest>=8.3.0
+numpy>=1.26.0
+
+# Optional live API smoke & external stack adapters (only needed for --mode live-smoke / --mode live)
+anthropic>=0.45.0
+openai>=1.55.0
+
+# Optional live RLM & external memory backends (uncomment when running live integrations)
+# rlms==0.1.4
+# mem0ai>=0.1.80
+# graphiti-core==1.0.0rc1

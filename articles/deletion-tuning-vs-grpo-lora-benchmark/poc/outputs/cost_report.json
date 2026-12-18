@@ -1,0 +1,466 @@
+{
+  "run_name": "deletion-tuning-vs-grpo-lora-benchmark (replay)",
+  "captured_utc": "2026-12-17T19:23:23Z",
+  "unit_label": "eval_rollout",
+  "units_processed": 320,
+  "total_events": 7,
+  "total_input_tokens": 1166400,
+  "total_output_tokens": 135200,
+  "total_api_cost_usd": 7.758998,
+  "cost_per_unit_usd": 0.024247,
+  "projected_cost_usd": {
+    "per_1k_eval_rollouts": 24.2469,
+    "per_100k_eval_rollouts": 2424.69,
+    "per_1m_eval_rollouts": 24246.87
+  },
+  "cost_by_stage_usd": {
+    "arm1a_claude_cached_eval_320": 1.213296,
+    "arm1b_o4_mini_cached_eval_320": 0.457194,
+    "arm2_teacher_curation_80_trajectories": 0.341208,
+    "arm2_sft_lwr_gpu_modal_l4": 0.7893,
+    "arm3a_grpo_r1_gpu_modal_l4": 1.5787,
+    "arm3b_grpo_r32_gpu_modal_l4": 1.7513,
+    "arm4_deletion_mask_gpu_modal_l4": 1.628
+  },
+  "events": [
+    {
+      "label": "arm1a_claude_cached_eval_320",
+      "model_or_service": "claude-sonnet-4-5",
+      "input_tokens": 518400,
+      "cached_input_tokens": 455520,
+      "output_tokens": 59200,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1120.0,
+      "cost_usd": 1.2132960000000002
+    },
+    {
+      "label": "arm1b_o4_mini_cached_eval_320",
+      "model_or_service": "openai-o4-mini",
+      "input_tokens": 518400,
+      "cached_input_tokens": 455520,
+      "output_tokens": 59200,
+      "unit_cost_override_usd": null,
+      "latency_ms": 940.0,
+      "cost_usd": 0.4571936000000001
+    },
+    {
+      "label": "arm2_teacher_curation_80_trajectories",
+      "model_or_service": "claude-sonnet-4-5",
+      "input_tokens": 129600,
+      "cached_input_tokens": 110960,
+      "output_tokens": 16800,
+      "unit_cost_override_usd": null,
+      "latency_ms": 1280.0,
+      "cost_usd": 0.341208
+    },
+    {
+      "label": "arm2_sft_lwr_gpu_modal_l4",
+      "model_or_service": "modal-l4-24gb",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.7893,
+      "latency_ms": 3840000.0,
+      "cost_usd": 0.7893
+    },
+    {
+      "label": "arm3a_grpo_r1_gpu_modal_l4",
+      "model_or_service": "modal-l4-24gb",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 1.5787,
+      "latency_ms": 7680000.0,
+      "cost_usd": 1.5787
+    },
+    {
+      "label": "arm3b_grpo_r32_gpu_modal_l4",
+      "model_or_service": "modal-l4-24gb",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 1.7513,
+      "latency_ms": 8520000.0,
+      "cost_usd": 1.7513
+    },
+    {
+      "label": "arm4_deletion_mask_gpu_modal_l4",
+      "model_or_service": "modal-l4-24gb",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 1.628,
+      "latency_ms": 7920000.0,
+      "cost_usd": 1.628
+    }
+  ],
+  "poc_budget_comparison": {
+    "local_replay_actual_spend_usd": 0.0,
+    "modal_l4_full_4arm_track_usd": 7.76,
+    "aws_g6_xlarge_full_4arm_track_usd": 8.26,
+    "openai_managed_rft_equivalent_gpu_hrs_usd": 776.67,
+    "total_training_gpu_hours": 7.77,
+    "hard_budget_cap_usd": 12.0,
+    "under_12_usd_cap": true,
+    "hidden_cost_traps": [
+      "Idle AWS Managed NAT Gateway: ~$32.85/mo (2.7x our entire 4-arm GPU benchmark; avoided via public subnet + strict SG).",
+      "Dedicated H100 24/7 idle burn: $2,182.70\u2013$4,007.70/mo regardless of QPS.",
+      "Prompt-cache prefix invalidation (dynamic timestamp before schema): raises Claude input reads 10x ($0.30 -> $3.00/M) + 1.25x wasted cache writes.",
+      "LLM-as-a-Judge evaluation tax: replaced with $0.00 deterministic Python AST/SQLite verifier."
+    ]
+  },
+  "blended_rates_default_90pct_cache_025_out_in": {
+    "claude_sonnet_usd_per_1m_total": 3.799,
+    "openai_o4_mini_usd_per_1m_total": 1.258,
+    "modal_l4_variable_usd_per_1m_total": 0.197,
+    "aws_g6_autoscaled_variable_usd_per_1m_total": 0.233
+  },
+  "monthly_tco_curves": {
+    "claude_sonnet_cached_010x": [
+      {
+        "monthly_tokens": 100000,
+        "monthly_usd": 0.38
+      },
+      {
+        "monthly_tokens": 1000000,
+        "monthly_usd": 3.8
+      },
+      {
+        "monthly_tokens": 10000000,
+        "monthly_usd": 37.99
+      },
+      {
+        "monthly_tokens": 25000000,
+        "monthly_usd": 94.97
+      },
+      {
+        "monthly_tokens": 50000000,
+        "monthly_usd": 189.93
+      },
+      {
+        "monthly_tokens": 100000000,
+        "monthly_usd": 379.86
+      },
+      {
+        "monthly_tokens": 500000000,
+        "monthly_usd": 1899.3
+      },
+      {
+        "monthly_tokens": 1000000000,
+        "monthly_usd": 3798.6
+      }
+    ],
+    "openai_o4_mini_cached_025x": [
+      {
+        "monthly_tokens": 100000,
+        "monthly_usd": 0.13
+      },
+      {
+        "monthly_tokens": 1000000,
+        "monthly_usd": 1.26
+      },
+      {
+        "monthly_tokens": 10000000,
+        "monthly_usd": 12.58
+      },
+      {
+        "monthly_tokens": 25000000,
+        "monthly_usd": 31.45
+      },
+      {
+        "monthly_tokens": 50000000,
+        "monthly_usd": 62.91
+      },
+      {
+        "monthly_tokens": 100000000,
+        "monthly_usd": 125.82
+      },
+      {
+        "monthly_tokens": 500000000,
+        "monthly_usd": 629.08
+      },
+      {
+        "monthly_tokens": 1000000000,
+        "monthly_usd": 1258.16
+      }
+    ],
+    "modal_l4_serverless": [
+      {
+        "monthly_tokens": 100000,
+        "monthly_usd": 45.02
+      },
+      {
+        "monthly_tokens": 1000000,
+        "monthly_usd": 45.2
+      },
+      {
+        "monthly_tokens": 10000000,
+        "monthly_usd": 46.97
+      },
+      {
+        "monthly_tokens": 25000000,
+        "monthly_usd": 49.92
+      },
+      {
+        "monthly_tokens": 50000000,
+        "monthly_usd": 54.85
+      },
+      {
+        "monthly_tokens": 100000000,
+        "monthly_usd": 64.7
+      },
+      {
+        "monthly_tokens": 500000000,
+        "monthly_usd": 143.5
+      },
+      {
+        "monthly_tokens": 1000000000,
+        "monthly_usd": 241.99
+      }
+    ],
+    "aws_g6_xlarge_autoscaled": [
+      {
+        "monthly_tokens": 100000,
+        "monthly_usd": 45.02
+      },
+      {
+        "monthly_tokens": 1000000,
+        "monthly_usd": 45.23
+      },
+      {
+        "monthly_tokens": 10000000,
+        "monthly_usd": 47.33
+      },
+      {
+        "monthly_tokens": 25000000,
+        "monthly_usd": 50.82
+      },
+      {
+        "monthly_tokens": 50000000,
+        "monthly_usd": 56.65
+      },
+      {
+        "monthly_tokens": 100000000,
+        "monthly_usd": 68.29
+      },
+      {
+        "monthly_tokens": 500000000,
+        "monthly_usd": 161.46
+      },
+      {
+        "monthly_tokens": 1000000000,
+        "monthly_usd": 277.93
+      }
+    ],
+    "aws_g6_xlarge_24x7": [
+      {
+        "monthly_tokens": 100000,
+        "monthly_usd": 632.65
+      },
+      {
+        "monthly_tokens": 1000000,
+        "monthly_usd": 632.65
+      },
+      {
+        "monthly_tokens": 10000000,
+        "monthly_usd": 632.65
+      },
+      {
+        "monthly_tokens": 25000000,
+        "monthly_usd": 632.65
+      },
+      {
+        "monthly_tokens": 50000000,
+        "monthly_usd": 632.65
+      },
+      {
+        "monthly_tokens": 100000000,
+        "monthly_usd": 632.65
+      },
+      {
+        "monthly_tokens": 500000000,
+        "monthly_usd": 632.65
+      },
+      {
+        "monthly_tokens": 1000000000,
+        "monthly_usd": 632.65
+      }
+    ],
+    "together_h100_dedicated_low": [
+      {
+        "monthly_tokens": 100000,
+        "monthly_usd": 2227.7
+      },
+      {
+        "monthly_tokens": 1000000,
+        "monthly_usd": 2227.7
+      },
+      {
+        "monthly_tokens": 10000000,
+        "monthly_usd": 2227.7
+      },
+      {
+        "monthly_tokens": 25000000,
+        "monthly_usd": 2227.7
+      },
+      {
+        "monthly_tokens": 50000000,
+        "monthly_usd": 2227.7
+      },
+      {
+        "monthly_tokens": 100000000,
+        "monthly_usd": 2227.7
+      },
+      {
+        "monthly_tokens": 500000000,
+        "monthly_usd": 2227.7
+      },
+      {
+        "monthly_tokens": 1000000000,
+        "monthly_usd": 2227.7
+      }
+    ],
+    "together_h100_dedicated_high": [
+      {
+        "monthly_tokens": 100000,
+        "monthly_usd": 4052.7
+      },
+      {
+        "monthly_tokens": 1000000,
+        "monthly_usd": 4052.7
+      },
+      {
+        "monthly_tokens": 10000000,
+        "monthly_usd": 4052.7
+      },
+      {
+        "monthly_tokens": 25000000,
+        "monthly_usd": 4052.7
+      },
+      {
+        "monthly_tokens": 50000000,
+        "monthly_usd": 4052.7
+      },
+      {
+        "monthly_tokens": 100000000,
+        "monthly_usd": 4052.7
+      },
+      {
+        "monthly_tokens": 500000000,
+        "monthly_usd": 4052.7
+      },
+      {
+        "monthly_tokens": 1000000000,
+        "monthly_usd": 4052.7
+      }
+    ]
+  },
+  "headline_breakeven_tokens_per_month": {
+    "claude_sonnet_cached_010x": {
+      "modal_l4_serverless": 12494415.0,
+      "aws_g6_xlarge_autoscaled": 12620343.0,
+      "aws_g6_xlarge_24x7": 166548202.0,
+      "together_h100_dedicated_low": 586452904.0,
+      "together_h100_dedicated_high": 1066893066.0
+    },
+    "openai_o4_mini_cached_025x": {
+      "modal_l4_serverless": 42406053.0,
+      "aws_g6_xlarge_autoscaled": 43892515.0,
+      "aws_g6_xlarge_24x7": 502837477.0,
+      "together_h100_dedicated_low": 1770601513.0,
+      "together_h100_dedicated_high": 3221132447.0
+    }
+  },
+  "sensitivity_sweep": [
+    {
+      "cache_hit_rate": 0.2,
+      "output_to_input_ratio": 0.25,
+      "claude_blended_usd_per_1m": 5.441,
+      "o4_mini_blended_usd_per_1m": 1.648,
+      "modal_l4_vs_claude_breakeven_m_tokens": 8.58,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 31.0,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 116.28,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 383.78
+    },
+    {
+      "cache_hit_rate": 0.2,
+      "output_to_input_ratio": 1.0,
+      "claude_blended_usd_per_1m": 9.026,
+      "o4_mini_blended_usd_per_1m": 2.68,
+      "modal_l4_vs_claude_breakeven_m_tokens": 5.1,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 18.12,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 70.1,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 236.04
+    },
+    {
+      "cache_hit_rate": 0.2,
+      "output_to_input_ratio": 3.0,
+      "claude_blended_usd_per_1m": 12.013,
+      "o4_mini_blended_usd_per_1m": 3.54,
+      "modal_l4_vs_claude_breakeven_m_tokens": 3.81,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 13.46,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 52.66,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 178.71
+    },
+    {
+      "cache_hit_rate": 0.6,
+      "output_to_input_ratio": 0.25,
+      "claude_blended_usd_per_1m": 4.502,
+      "o4_mini_blended_usd_per_1m": 1.425,
+      "modal_l4_vs_claude_breakeven_m_tokens": 10.45,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 36.63,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 140.51,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 443.83
+    },
+    {
+      "cache_hit_rate": 0.6,
+      "output_to_input_ratio": 1.0,
+      "claude_blended_usd_per_1m": 8.439,
+      "o4_mini_blended_usd_per_1m": 2.541,
+      "modal_l4_vs_claude_breakeven_m_tokens": 5.46,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 19.2,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 74.97,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 248.99
+    },
+    {
+      "cache_hit_rate": 0.6,
+      "output_to_input_ratio": 3.0,
+      "claude_blended_usd_per_1m": 11.72,
+      "o4_mini_blended_usd_per_1m": 3.47,
+      "modal_l4_vs_claude_breakeven_m_tokens": 3.91,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 13.75,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 53.98,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 182.3
+    },
+    {
+      "cache_hit_rate": 0.9,
+      "output_to_input_ratio": 0.25,
+      "claude_blended_usd_per_1m": 3.799,
+      "o4_mini_blended_usd_per_1m": 1.258,
+      "modal_l4_vs_claude_breakeven_m_tokens": 12.49,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 42.41,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 166.55,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 502.84
+    },
+    {
+      "cache_hit_rate": 0.9,
+      "output_to_input_ratio": 1.0,
+      "claude_blended_usd_per_1m": 7.999,
+      "o4_mini_blended_usd_per_1m": 2.436,
+      "modal_l4_vs_claude_breakeven_m_tokens": 5.77,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 20.1,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 79.09,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 259.67
+    },
+    {
+      "cache_hit_rate": 0.9,
+      "output_to_input_ratio": 3.0,
+      "claude_blended_usd_per_1m": 11.5,
+      "o4_mini_blended_usd_per_1m": 3.418,
+      "modal_l4_vs_claude_breakeven_m_tokens": 3.98,
+      "modal_l4_vs_o4_mini_breakeven_m_tokens": 13.97,
+      "aws_g6_24x7_vs_claude_breakeven_m_tokens": 55.02,
+      "aws_g6_24x7_vs_o4_mini_breakeven_m_tokens": 185.08
+    }
+  ]
+}

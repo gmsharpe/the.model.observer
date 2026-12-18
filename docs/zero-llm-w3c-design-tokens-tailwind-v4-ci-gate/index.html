@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>frontend-ci-craft</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 6</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 3</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (6)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (3)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens</h1>
+<blockquote><strong>Author&#x27;s Step-by-Step Lab Tour (<code>zero-llm-w3c-design-tokens-tailwind-v4-ci-gate</code>)</strong>: A chronological walkthrough of the zero-LLM W3C DTCG <code>2025.10</code> -&gt; Tailwind CSS v4 <code>@theme</code> compiler, the 8-rule deterministic anti-slop and WCAG luminance gate, and the Break-It-On-Purpose lab perturbations.</blockquote>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; What This Lab Proves</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Core Mechanism</strong>: You do not need an <code>$0.81/PR</code> multimodal LLM screenshot judge—which <em>AUV-Bench</em> (<code>arXiv:2609.34854</code>) caps at <code>24.7%</code> diagnosis accuracy and which hallucinated CSS contrast defects in our own live smoke test—to stop AI coding agents from shipping indigo aurora gradients, fake pulsing dots, triple-nested cards, missing ARIA labels, and broken WCAG contrast.</li>
+<li><strong>Zero-LLM Deterministic Pipeline</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [tokens/design-tokens.json (27 W3C DTCG 2025.10 tokens)]
+        │
+        ▼ (style_dictionary_compiler.py: strict $value alias check -&gt; TokenCompilationError on broken/circular refs)
+  [tokens/generated_theme.css (Tailwind CSS v4 @theme --color-* / --spacing-* vars)]
+        │
+        ▼ (tier1_anti_slop.py: comment strip + HTMLParser + motivated-move exemptions + WCAG 2.1 sRGB math)
+  [12 Live JSX/HTML/CSS Fixtures] -&gt; 37/37 TP, 0 FP, 0 FN, F1=1.000 (165.44 ms cold / ~13–26 ms warm, $0.00)</code></pre></div>
+<ul>
+<li><strong>Why Tailwind CSS v4 Changed Token Linting</strong>: <a href="https://tailwindcss.com/docs/upgrade-guide" target="_blank" rel="noopener">Tailwind CSS v4</a> deleted JavaScript <code>resolveConfig</code> and shifted to CSS-first <code>@theme</code> blocks emitting native CSS custom properties. Compiling W3C DTCG <code>2025.10</code> JSON directly into <code>@theme</code> gives both CSS tooling (<code>@eslint/css</code> v2, Stylelint v18) and our Python CI gate a single allow-list of <code>27</code> CSS variables.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Zero-Secret Setup &amp; 30-Second Sanity Check</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Runtime</strong>: Pure <strong>Python 3.10+</strong> standard library (<code>json</code>, <code>re</code>, <code>html.parser</code>, <code>dataclasses</code>, <code>pathlib</code>, <code>time</code>) — zero npm install, zero Docker, zero API keys.</li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python articles/one-dollar-fullstack-pr-quality-gate/poc/app/tokens/style_dictionary_compiler.py
+  python articles/one-dollar-fullstack-pr-quality-gate/poc/app/tier1_anti_slop.py</code></pre></div>
+<ul>
+<li><strong>Expected Output</strong>:</li>
+<li><code>Compiled 27 W3C DTCG 2025.10 tokens -&gt; generated_theme.css</code></li>
+<li><code>Tier-1 Zero-LLM Gate: 12 components | TP=37 FP=0 FN=0 | P=1.000 R=1.000 F1=1.000 | wall=25.53ms | cost=$0.00</code> (cold first scan measured <code>165.44 ms</code>; warm local disk <code>13.45–25.53 ms</code>).</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Tracing the Three Core Code Seams</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Seam 1 — Strict Direct-<code>$value</code> Alias Resolver (<code>tokens/style_dictionary_compiler.py</code>, L62–L84)</strong>:</li>
+<li>Tracks a <code>visiting: set[str]</code> recursion stack so circular aliases (<code>{color.a} -&gt; {color.b} -&gt; {color.a}</code>) and unresolved paths (<code>{color.doesNotExist}</code>) fail immediately with <code>TokenCompilationError</code> before any CSS or linter executes.</li>
+<li><strong>Seam 2 — Comment Stripping + &quot;Motivated Move&quot; Exemptions (<code>tier1_anti_slop.py</code>, L78–L83, L262–L275)</strong>:</li>
+<li>Strips <code>&lt;!-- ... --&gt;</code>, <code>/* ... */</code>, and line-leading <code>// ...</code> comments so <code>// 01 // compute subtotal</code> in <code>09_clean_invoice_summary.jsx</code> never triggers <code>smell-monospace-eyebrow</code>.</li>
+<li>Allows <code>animate-pulse</code> / <code>animate-ping</code> <em>only</em> when backed by <code>aria-busy=&quot;true&quot;</code> (<code>10_clean_loading_skeleton.jsx</code>) or <code>data-live-source=</code> (<code>12_clean_status_feed.jsx</code>), keeping false positives at <code>0/4</code> across adversarial clean controls.</li>
+<li><strong>Seam 3 — Exact WCAG 2.1 sRGB Relative Luminance Math (<code>tier1_anti_slop.py</code>, L98–L113)</strong>:</li>
+<li>Linearizes 8-bit sRGB channels (<code>srgb / 12.92</code> if <code>&lt;= 0.03928</code> else <code>((srgb + 0.055) / 1.055) ** 2.4</code>), computes <code>L = 0.2126*R + 0.7152*G + 0.0722*B</code>, and checks <code>(L1 + 0.05) / (L2 + 0.05) &lt; 4.5</code>.</li>
+<li>Caught <code>#9ca3af</code> on <code>#f3f4f6</code> at <code>2.31:1</code> (correcting our hand-estimated <code>2.28:1</code>) and surfaced an unplanned <code>3.61:1</code> contrast defect (<code>#e5e7eb</code> on <code>#6366f1</code>) in <code>07_settings_rtl_drawer.css</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Break-It-On-Purpose Verification &amp; <code>pytest</code></span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Run Tier-1 Unit Tests</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  python -m pytest articles/one-dollar-fullstack-pr-quality-gate/poc/app/tests/test_poc.py -k &quot;dtcg or tier1 or wcag&quot; -v</code></pre></div>
+<ul>
+<li><strong>Break-and-Fix Check</strong>: Replace lines 5–6 of <code>11_clean_settings_form.html</code> (<code>var(--color-semantic-surface)</code> / <code>var(--color-semantic-text-primary)</code>) with <code>background-color: #f3f4f6;</code> and <code>color: #9ca3af;</code> -&gt; re-run <code>tier1_anti_slop.py</code> -&gt; watch <code>11_clean_settings_form.html</code> flip <code>PASS -&gt; FAIL (2 rules | WCAG 2.31:1 (&lt;4.5:1), dtcg-raw-hex)</code> (<code>4/4 -&gt; 3/4</code> clean controls), then restore the semantic <code>@theme</code> variables to confirm <code>4/4 PASS</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>) &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerate All 8 Net-New Visuals</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Visual Map</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Source Receipt / Live Command</th><th>Rendered Asset in <code>./assets/</code></th><th>Role in the companion article</th></tr></thead>
+<tbody>
+<tr><td>Parent <code>tier1_audit.json</code> + the companion engineering notes</td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">./assets/diagrams/hero_cover.png</a></td><td>Programmatic 16:9 dark-slate Hero Cover (<code>37/37</code>, <code>165.4 ms</code> / <code>$0.00</code>, <code>F1 = 1.0</code>)</td></tr>
+<tr><td><code>design-tokens.json</code> + <code>style_dictionary_compiler.py</code> + <code>tier1_anti_slop.py</code></td><td><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">./assets/diagrams/poc_setup_overview.png</a></td><td>Opening W3C DTCG -&gt; <code>@theme</code> -&gt; AST/WCAG CI gate blueprint</td></tr>
+<tr><td>Live <code>python app/tier1_anti_slop.py</code></td><td><a href="./assets/screenshots/poc_tier1_live_gate.png" target="_blank" rel="noopener">./assets/screenshots/poc_tier1_live_gate.png</a></td><td>Figure 2 — Live 2x Retina terminal stdout (<code>TP=37 FP=0 FN=0 F1=1.000</code>)</td></tr>
+<tr><td><code>tier1_audit.json</code> (8 rules across 12 fixtures)</td><td><a href="./assets/tables/tier1_smell_detection_matrix.png" target="_blank" rel="noopener">./assets/tables/tier1_smell_detection_matrix.png</a></td><td>Figure 3 — White-background 8-rule detection &amp; exemption receipt matrix</td></tr>
+<tr><td><code>wcag_contrast_ratio()</code> + <code>04</code> &amp; <code>07</code> fixtures</td><td><a href="./assets/diagrams/dtcg_to_tailwind_gate_flow.png" target="_blank" rel="noopener">./assets/diagrams/dtcg_to_tailwind_gate_flow.png</a></td><td>Figure 4 — Light-mode token drift &amp; exact WCAG contrast math diagram</td></tr>
+<tr><td>4-step pipeline animation spec</td><td><a href="./assets/animations/dtcg_ci_gate_walk.gif" target="_blank" rel="noopener">./assets/animations/dtcg_ci_gate_walk.gif</a></td><td>Figure 5 — 4-step animated terminal/gate walkthrough (<code>12 fps</code>, <code>&lt; 5 MB</code>)</td></tr>
+<tr><td>Live perturbed <code>11_clean_settings_form.html</code> + broken alias</td><td><a href="./assets/screenshots/poc_break_and_fix_contrast.png" target="_blank" rel="noopener">./assets/screenshots/poc_break_and_fix_contrast.png</a></td><td>Figure 6 — Live Break-It-On-Purpose failure &amp; recovery screenshot</td></tr>
+<tr><td>Live <code>pytest -k &quot;dtcg or tier1 or wcag&quot; -v</code></td><td><a href="./assets/screenshots/poc_tier1_pytest_pass.png" target="_blank" rel="noopener">./assets/screenshots/poc_tier1_pytest_pass.png</a></td><td>Figure 7 — Live <code>4 passed in 0.08s</code> deterministic unit-test receipt</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Teardown</strong>: Pure local Python execution leaves zero cloud resources, zero containers, and <code>$0.00</code> idle cost.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/dtcg_ci_gate_walk.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/dtcg_ci_gate_walk.gif" alt="dtcg_ci_gate_walk.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>dtcg_ci_gate_walk.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/dtcg_to_tailwind_gate_flow.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/dtcg_to_tailwind_gate_flow.png" alt="dtcg_to_tailwind_gate_flow.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>dtcg_to_tailwind_gate_flow.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/tier1_smell_detection_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/tier1_smell_detection_matrix.png" alt="tier1_smell_detection_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>tier1_smell_detection_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_break_and_fix_contrast.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_break_and_fix_contrast.png" alt="poc_break_and_fix_contrast.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_break_and_fix_contrast.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_tier1_live_gate.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_tier1_live_gate.png" alt="poc_tier1_live_gate.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_tier1_live_gate.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_tier1_pytest_pass.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_tier1_pytest_pass.png" alt="poc_tier1_pytest_pass.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_tier1_pytest_pass.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. W3C DTCG 2025.10 -&gt; Tailwind v4 @theme] ──▶ [2. Context-Aware Anti-Slop AST/DOM Linting] ──▶ [3. Exact WCAG 2.1 sRGB Contrast &amp; RTL Logical CSS] ──▶ [4. Break-It-On-Purpose CI Gate Verification]</code></pre></div>
+<h2>Where Concepts Live in the Shared PoC</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Shared PoC Source File (<code>articles/one-dollar-fullstack-pr-quality-gate/poc/</code>)</th><th>Captured Receipt</th></tr></thead>
+<tbody>
+<tr><td>W3C DTCG <code>2025.10</code> token schema (<code>27</code> tokens)</td><td><code>app/tokens/design-tokens.json</code></td><td><code>compiled_token_count: 27</code></td></tr>
+<tr><td>Strict <code>$value</code> alias -&gt; Tailwind v4 <code>@theme</code> compiler</td><td><code>app/tokens/style_dictionary_compiler.py</code></td><td><code>app/tokens/generated_theme.css</code> (<code>10.53 ms</code> cold / <code>0.91–1.25 ms</code> warm)</td></tr>
+<tr><td>8-rule anti-slop, card-inception, ARIA &amp; WCAG/RTL gate</td><td><code>app/tier1_anti_slop.py</code></td><td><code>outputs/tier1_audit.json</code> (<code>37/37</code> TP, <code>0</code> FP, <code>F1 = 1.000</code>, <code>165.44 ms</code> cold / <code>13.45–25.53 ms</code> warm, <code>$0.00</code>)</td></tr>
+<tr><td>Unit tests (<code>@theme</code>, circular/unresolved alias, WCAG math)</td><td><code>app/tests/test_poc.py</code></td><td><code>4 passed in 0.08s</code> (<code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Compiling W3C DTCG <code>2025.10</code> Tokens Into Tailwind CSS v4 <code>@theme</code></h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: frontend-ci-craft</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>In Tailwind v3, design-system CI scripts imported <code>tailwind.config.js</code> via <code>resolveConfig</code>. Tailwind CSS v4 deleted JS <code>resolveConfig</code> and shifted to CSS-first <code>@theme</code> blocks that generate native CSS custom properties (<code>--color-semantic-action</code>, <code>--spacing-md</code>).</li>
+<li>By defining brand colors, spacing, typography, radii, and shadows in the stable <strong>W3C DTCG <code>2025.10</code></strong> JSON format (<code>$value</code>/<code>$type</code> + <code>{alias}</code> syntax) and compiling them deterministically into <code>@theme</code>, both humans, AI coding agents, and downstream linters (<code>@eslint/css</code> v2, Stylelint v18, and our Python gate) share one strict source of truth.</li>
+<li>Strict direct-<code>$value</code> alias resolution (Style Dictionary v5 semantics) tracks a <code>visiting</code> recursion stack so dangling (<code>{color.doesNotExist}</code>) or circular (<code>{color.a} &lt;-&gt; {color.b}</code>) references crash compilation immediately with <code>TokenCompilationError</code> instead of silently emitting broken CSS fallbacks.</li>
+</ul>
+<h3>2. Theory vs. Measured Lab Reality</h3>
+<ul>
+<li><code>style_dictionary_compiler.py</code> compiles all <code>27</code> tokens from <code>design-tokens.json</code> into <code>generated_theme.css</code> in <code>10.53 ms</code> cold (<code>0.91–1.25 ms</code> warm) at <code>$0.00</code>, deliberately defining a slate + editorial teal (<code>#0f766e</code>) + warm amber (<code>#b45309</code>) palette with zero purple-aurora hexes.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Tailwind CSS v4 moved theme definitions from JavaScript into native CSS <code>@theme</code> custom properties, so CI linters can no longer rely on JS <code>resolveConfig</code>. Compiling W3C DTCG <code>2025.10</code> JSON into <code>@theme</code> with strict alias resolution produces a machine-verified CSS variable allow-list and fails fast on broken or circular token references at <code>$0.00</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Why Tokens Alone Yield &quot;Better-Dressed Slop&quot; (and How 0-FP Exemptions Work)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: frontend-ci-craft</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>As Matt Bentley warns, locking down color tokens alone still lets AI coding agents ship &quot;better-dressed slop&quot;: triple-nested bento cards (<code>max_card_depth=3</code>), unmotivated pulsing green dots on static headers, <code>01 // OVERVIEW</code> monospace eyebrows, missing <code>aria-label</code> attributes on icon-only buttons, and copy clichés (<em>&quot;Supercharge your workflow&quot;</em> or server-contradicting <em>&quot;All files processed locally in your browser&quot;</em>).</li>
+<li>The hardest engineering detail in static anti-slop linting is <strong>zero false positives</strong>. Naive regexes fail on legitimate production code—flagging JS <code>// 01 //</code> comments or genuine loading skeletons—until engineers turn the CI gate off.</li>
+<li><code>tier1_anti_slop.py</code> eliminates false positives by (1) stripping HTML/CSS/line-leading JS comments first (<code>_strip_comments()</code>), (2) tracking real tag-stack depth via Python&#x27;s <code>HTMLParser</code> (<code>_MarkupStructureParser</code>), and (3) encoding Taylor Finley&#x27;s &quot;motivated move&quot; rule explicitly: <code>animate-pulse</code>/<code>animate-ping</code> passes when backed by <code>aria-busy=&quot;true&quot;</code> or <code>data-live-source=</code>.</li>
+</ul>
+<h3>2. Theory vs. Measured Lab Reality</h3>
+<ul>
+<li>Across <code>12</code> real fixtures (<code>8</code> defect-seeded <code>01</code>–<code>08</code> + <code>4</code> adversarial clean controls <code>09</code>–<code>12</code>), <code>tier1_anti_slop.py</code> achieves <strong><code>37/37</code> TP, <code>0</code> FP, <code>0</code> FN (<code>F1 = 1.000</code>)</strong> in <code>165.44 ms</code> cold (<code>13.45–25.53 ms</code> warm) at <code>$0.00</code>—passing clean controls with JS <code>// 01 //</code> comments, <code>aria-busy=&quot;true&quot;</code> skeletons, and <code>data-live-source=&quot;websocket&quot;</code> status feeds without a single false alarm.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Color tokens alone do not stop structural AI UI smells like nested cards, unlabeled icon buttons, or fake pulsing telemetry badges. Pairing structural HTML stack parsing with comment stripping and explicit semantic exemptions (<code>aria-busy=&quot;true&quot;</code>, <code>data-live-source=</code>) catches <code>37/37</code> defects at <code>$0.00</code> with <code>0</code> false positives.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Exact WCAG 2.1 sRGB Contrast Math &amp; RTL Logical Properties vs. MLLM Judges</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: frontend-ci-craft</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Asking a multimodal LLM screenshot judge to eyeball UI contrast fails both accuracy and cost: <em>AUV-Bench</em> (<code>arXiv:2609.34854</code>) measured frontier MLLMs peaking at <code>24.7%</code> diagnosis-chain success, our parent modeled MLLM judge cost <code>$0.81/PR</code> at <code>24.3%</code> static smell recall, and a live <code>claude-haiku-4-5-20251001</code> smoke test (<code>$0.000669</code>) hallucinated <code>WCAG 1.4.3 Contrast (Minimum)</code> on a text-only Aria Snapshot containing zero CSS colors.</li>
+<li>Computing exact WCAG 2.1 relative luminance in 16 lines of Python linearizes sRGB channels (<code>srgb / 12.92</code> if <code>&lt;= 0.03928</code> else <code>((srgb + 0.055) / 1.055) ** 2.4</code>), weights <code>0.2126 R + 0.7152 G + 0.0722 B</code>, and checks <code>(L1 + 0.05) / (L2 + 0.05) &lt; 4.5</code>.</li>
+<li>Alongside contrast, <code>a11y-contrast-and-rtl</code> flags fixed-pixel height clipping (<code>height: 28px; overflow: hidden; white-space: nowrap</code>) that breaks 200% browser zoom and physical CSS offsets (<code>left</code>, <code>margin-left</code>, <code>padding-right</code>) that break right-to-left (<code>dir=&quot;rtl&quot;</code>) layouts.</li>
+</ul>
+<h3>2. Theory vs. Measured Lab Reality</h3>
+<ul>
+<li>Exact sRGB math caught <code>#9ca3af</code> on <code>#f3f4f6</code> at <strong><code>2.31:1</code></strong> (correcting our hand-estimated <code>2.28:1</code>) and caught an <em>unplanned</em> <strong><code>3.61:1</code></strong> contrast failure (<code>#e5e7eb</code> on <code>#6366f1</code>) in <code>07_settings_rtl_drawer.css</code> while confirming clean ink <code>#0f172a</code> on <code>#f8fafc</code> at <strong><code>17.85:1</code></strong>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Explain in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Vision models cannot reliably measure exact color contrast or invisible CSS properties like physical RTL margins, and they hallucinate contrast rules even when no color data exists. Sixteen lines of deterministic WCAG 2.1 sRGB linearization math compute exact ratios in microseconds at <code>$0.00</code> and catch real regressions humans miss by eye.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our Lab</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Compiled W3C DTCG <code>2025.10</code> Tokens</strong></td><td><strong><code>27</code> CSS variables</strong> (<code>@theme</code>)</td><td>Exact allow-list (<code>--color-*</code>, <code>--spacing-*</code>, <code>--font-*</code>, <code>--radius-*</code>, <code>--shadow-*</code>) generated from <code>design-tokens.json</code>.</td></tr>
+<tr><td><strong>Deterministic Gate Accuracy</strong></td><td><strong><code>37/37</code> TP · <code>0</code> FP · <code>F1 = 1.000</code></strong></td><td>Catches every seeded smell and WCAG/ARIA/RTL bug across 8 broken fixtures while passing <code>4/4</code> adversarial clean controls.</td></tr>
+<tr><td><strong>Gate Latency (Cold vs. Warm)</strong></td><td><strong><code>165.44 ms</code> cold · <code>13.45–25.53 ms</code> warm</strong></td><td>Runs completely offline in Python stdlib before a browser or LLM container ever boots.</td></tr>
+<tr><td><strong>Marginal CI Gate Cost</strong></td><td><strong><code>$0.00</code> local</strong> (<code>$0.006</code> private GH Actions)</td><td>Zero API keys, zero LLM tokens—versus <code>$0.81/PR</code> for a modeled MLLM screenshot judge (<code>24.3%</code> smell catch).</td></tr>
+<tr><td><strong>WCAG 2.1 AA Normal Text Floor</strong></td><td><strong><code>&gt;= 4.5:1</code> contrast ratio</strong></td><td>Caught <code>2.31:1</code> (<code>#9ca3af</code> on <code>#f3f4f6</code>) and an unplanned <code>3.61:1</code> (<code>#e5e7eb</code> on <code>#6366f1</code>); clean ink hits <code>17.85:1</code>.</td></tr>
+<tr><td><strong>Card Nesting Ceiling</strong></td><td><strong><code>max_card_depth &lt;= 2</code></strong></td><td>Tracked via <code>HTMLParser</code> stack depth to stop triple-nested &quot;card inception&quot; (<code>depth = 3</code>).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>W3C DTCG <code>2025.10</code> vs. Tailwind v4 <code>@theme</code></strong></td><td>DTCG <code>2025.10</code> is the vendor-neutral JSON source contract (<code>$value</code>/<code>$type</code> + <code>{alias}</code> syntax); Tailwind v4 <code>@theme</code> is the compiled CSS-first output emitting native <code>--*</code> variables.</td><td>Tailwind v4 removed JS <code>resolveConfig</code>, so token linters that still parse <code>tailwind.config.js</code> miss CSS-first variables completely.</td></tr>
+<tr><td><strong>Feed-Forward Guides vs. Feedback Sensors</strong></td><td>Guides (<code>DESIGN.md</code>, <code>CLAUDE.md</code>, <code>SKILL.md</code>) steer what an agent <em>tries</em> to write; deterministic Sensors (compilers, AST/WCAG linters) mechanically reject violations after edits.</td><td>Relying on prose guides alone creates an &quot;illusion of control&quot;—agents drift back to <code>#6366f1</code> aurora gradients and low-contrast hexes as context fills.</td></tr>
+<tr><td><strong>Physical vs. Logical CSS Properties</strong></td><td>Physical (<code>left</code>, <code>margin-left</code>, <code>padding-right</code>) hardcode left-to-right screen edges; logical (<code>inset-inline-start</code>, <code>margin-inline-start</code>, <code>padding-inline-end</code>) adapt automatically to <code>dir=&quot;rtl&quot;</code>.</td><td>Physical offsets mirror incorrectly for Arabic/Hebrew locales and overlap navigation drawers when paired with fixed-height clipping.</td></tr>
+<tr><td><strong>Naive Regex Linter vs. Context-Aware Static Gate</strong></td><td>Naive regexes match raw strings inside comments and valid loaders; context-aware static gates strip comments, parse HTML/JSX nesting stacks, and exempt <code>aria-busy=&quot;true&quot;</code> / <code>data-live-source=</code>.</td><td>Naive linters flood PRs with false positives until developers disable the CI check under deadline pressure.</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Compile 27 W3C DTCG <code>2025.10</code> Tokens -&gt; Tailwind v4 <code>@theme</code> &amp; Run the Live Gate (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running the gate, how many of the 4 clean control fixtures (<code>09</code> with a JS <code>// 01 //</code> comment, <code>10</code> with <code>animate-pulse</code> on an <code>aria-busy=&quot;true&quot;</code> skeleton, <code>11</code> clean HTML form, <code>12</code> with <code>animate-pulse</code> on a <code>data-live-source=&quot;websocket&quot;</code> stream) will trigger false positives—and how many milliseconds will the full 12-file scan take?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python articles/one-dollar-fullstack-pr-quality-gate/poc/app/tokens/style_dictionary_compiler.py
+   python articles/one-dollar-fullstack-pr-quality-gate/poc/app/tier1_anti_slop.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>articles/one-dollar-fullstack-pr-quality-gate/poc/app/tokens/generated_theme.css</code> (<code>27</code> CSS custom properties inside <code>@theme { ... }</code> with <code>/* alias -&gt; ... */</code> annotations).</li>
+<li>Inspect live stdout: <code>8/8</code> defect fixtures (<code>01</code>–<code>08</code>) fail (<code>37</code> total rules including <code>WCAG 2.31:1</code> and <code>WCAG 3.61:1</code>), <code>4/4</code> clean controls (<code>09</code>–<code>12</code>) pass with <code>0 FP</code>, and total wall-clock is <code>&lt; 200 ms</code> (<code>165.44 ms</code> cold / <code>~13–26 ms</code> warm) at <code>$0.00</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection</strong>: <em>Why does stripping line-leading <code>//</code> comments and checking <code>aria-busy=&quot;true&quot;</code> / <code>data-live-source=</code> matter more for developer adoption than adding 20 extra rules?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Break It On Purpose — Inject Contrast &amp; Token Drift Into a Clean Control (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If you replace <code>background-color: var(--color-semantic-surface);</code> and <code>color: var(--color-semantic-text-primary);</code> on lines 5–6 of <code>11_clean_settings_form.html</code> with <code>background-color: #f3f4f6;</code> and <code>color: #9ca3af;</code>, which exact rule IDs will fire and what exact contrast ratio will <code>wcag_contrast_ratio()</code> report?</em></li>
+<li><strong>Run (Non-Destructive Temporary Copy or Quick Edit + Revert)</strong>:</li>
+</ol>
+<ul>
+<li>Temporarily swap lines 5–6 of <code>11_clean_settings_form.html</code> to <code>background-color: #f3f4f6;</code> and <code>color: #9ca3af;</code> and re-run:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python articles/one-dollar-fullstack-pr-quality-gate/poc/app/tier1_anti_slop.py</code></pre></div>
+<ul>
+<li>Watch <code>11_clean_settings_form.html</code> flip from <code>PASS 0 rules</code> to <code>FAIL 2 rules | WCAG 2.31:1 (&lt;4.5:1), dtcg-raw-hex</code> (<code>FP</code> jumps <code>0 -&gt; 2</code>, <code>clean_components_passed</code> drops <code>4/4 -&gt; 3/4</code>).</li>
+<li>Fix it by replacing raw hexes with <code>color: var(--color-semantic-text-primary); background-color: var(--color-semantic-surface);</code> (or revert the file) and re-run to confirm <code>4/4 PASS</code> and <code>F1=1.000</code> return.</li>
+</ul>
+<ol>
+<li><strong>Reflection</strong>: <em>How fast did the feedback loop run compared to waiting 5+ minutes for a screenshot-based LLM CI judge?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Break W3C DTCG Strict Alias Resolution &amp; Run <code>pytest</code> (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>What happens if a designer renames <code>color.brand.primary</code> to <code>color.brand.teal</code> without updating <code>color.semantic.action</code> (<code>{color.brand.primary}</code>), or creates a cycle <code>{color.a} &lt;-&gt; {color.b}</code>?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   python -m pytest articles/one-dollar-fullstack-pr-quality-gate/poc/app/tests/test_poc.py -k &quot;dtcg or tier1 or wcag&quot; -v</code></pre></div>
+<ol>
+<li><strong>What to Inspect</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>test_dtcg_compiler_rejects_unresolved_and_circular_aliases</code> and <code>test_wcag_contrast_math_catches_seeded_low_contrast</code> in <code>app/tests/test_poc.py</code> (<code>4 passed in 0.08s</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection</strong>: <em>Why is failing at compile time with <code>TokenCompilationError</code> safer than letting browsers silently fall back on an undefined CSS <code>var()</code>?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism</th><th>Primary Verified Source</th><th>Category</th></tr></thead>
+<tbody>
+<tr><td>W3C DTCG <code>2025.10</code> <code>$value</code>/<code>$type</code> JSON token contract &amp; curly-brace aliases</td><td><a href="https://www.designtokens.org/TR/2025.10/format/" target="_blank" rel="noopener">Design Tokens Format Module 2025.10</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Tailwind CSS v4 CSS-first <code>@theme</code> custom properties &amp; removal of JS <code>resolveConfig</code></td><td><a href="https://tailwindcss.com/docs/upgrade-guide" target="_blank" rel="noopener">Upgrade Guide - Tailwind CSS</a></td><td><code>official_docs</code></td></tr>
+<tr><td>&quot;LLM UI Smells&quot; taxonomy (purple aurora, pulsing dots, eyebrows, card inception)</td><td><a href="https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb" target="_blank" rel="noopener">LLM UI Smells &amp; How to Avoid Them</a></td><td><code>practitioner_article</code></td></tr>
+<tr><td>MLLM aesthetic diagnosis-chain ceiling (<code>24.7%</code> across 1,395 web UIs)</td><td><a href="https://arxiv.org/abs/2609.34854" target="_blank" rel="noopener">AUV-Bench: Aesthetic Understanding and Generation Evaluation for User Interfaces</a></td><td><code>academic_paper</code></td></tr>
+<tr><td>LLM UI homogenization (<code>0.592</code> originality vs. <code>0.902</code> human range)</td><td><a href="https://arxiv.org/abs/2610.11539" target="_blank" rel="noopener">Design Creativity Bench: Measuring creativity in LLM-Generated UI</a></td><td><code>academic_paper</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 30-Minute Core Reading Path</h2>
+<ol>
+<li><strong><a href="https://www.designtokens.org/TR/2025.10/format/" target="_blank" rel="noopener">Design Tokens Format Module 2025.10</a></strong> — <em>W3C Design Tokens Community Group</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: First stable W3C specification standardizing <code>$value</code>/<code>$type</code> JSON schemas, curly-brace token aliases, and CSS Color 4 spaces as a machine-readable contract for agents and linters.</li>
+</ul>
+<ol>
+<li><strong><a href="https://tailwindcss.com/docs/upgrade-guide" target="_blank" rel="noopener">Upgrade Guide - Tailwind CSS</a></strong> — <em>Tailwind Labs</em> (<code>~6 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Explains Tailwind v4&#x27;s move to CSS-first <code>@theme</code> custom properties and the removal of legacy JavaScript <code>resolveConfig</code>.</li>
+</ul>
+<ol>
+<li><strong><a href="https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb" target="_blank" rel="noopener">LLM UI Smells &amp; How to Avoid Them</a></strong> — <em>Taylor Finley (<code>@birep</code>)</em> (<code>~6 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Frames AI UI anti-patterns around film theory&#x27;s &quot;motivated move&quot; rule and catalogs the visual smells our Tier-1 rules encode deterministically.</li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/javascript-in-plain-english/impeccable-62-rules-that-catch-ai-slop-without-an-llm-da209f874937" target="_blank" rel="noopener">Impeccable: 62 Rules That Catch AI Slop Without an LLM</a></strong> — <em>Ray Hu (<a href="https://medium.com/@rayhu3" target="_blank" rel="noopener">@rayhu3</a>)</em> (<code>~5 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Demonstrates replacing slow, expensive LLM-as-a-judge UI reviews with deterministic local rules and hooks before code lands.</li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2609.34854" target="_blank" rel="noopener">AUV-Bench: Aesthetic Understanding and Generation Evaluation for User Interfaces</a></strong> — <em>Zhijie Deng et al.</em> (<code>~5 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Exposes the Judgment-Action Gap where multimodal LLM UI diagnosis peaks at <code>24.7%</code> across 1,395 executable web interfaces.</li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>1. Practitioner Articles (Medium Priority &amp; Engineering Blogs)</h3>
+<ul>
+<li><a href="https://uxdesign.cc/design-md-the-one-standard-file-carries-your-visual-identity-for-humans-and-agents-7d0e41a1cf1a" target="_blank" rel="noopener">Design.md: the one standard file carries your visual identity, for humans and agents</a> — <em>Patrick Neeman (<a href="https://medium.com/@patrickneeman" target="_blank" rel="noopener">@patrickneeman</a>)</em>: Advocates <code>DESIGN.md</code> as a shared visual identity contract bridging human designers and AI coding agents.</li>
+<li><a href="https://levelup.gitconnected.com/dont-do-design-by-coincidence-your-ai-design-tools-are-still-producing-slop-its-just-better-da9ae077a922" target="_blank" rel="noopener">Don&#x27;t Do Design by Coincidence. Your AI design tools are still producing slop, it&#x27;s just better dressed. Here&#x27;s the workflow and stack I use to escape it.</a> — <em>Matt Bentley (<a href="https://medium.com/@mattbentley" target="_blank" rel="noopener">@mattbentley</a>)</em>: Explains why tokens alone only yield &quot;better-dressed slop&quot; unless paired with structural review rules.</li>
+<li><a href="https://medium.com/javascript-in-plain-english/impeccable-62-rules-that-catch-ai-slop-without-an-llm-da209f874937" target="_blank" rel="noopener">Impeccable: 62 Rules That Catch AI Slop Without an LLM</a> — <em>Ray Hu (<a href="https://medium.com/@rayhu3" target="_blank" rel="noopener">@rayhu3</a>)</em>: Replaces slow LLM-as-a-judge UI reviews with 62 deterministic local rules catching raw hexes and nested cards.</li>
+<li><a href="https://medium.com/@ali.afsah/your-ai-coding-agent-is-only-as-good-as-your-design-system-e31d044f77c3" target="_blank" rel="noopener">Your AI Coding Agent Is Only as Good as Your Design System</a> — <em>Ali Afsah-Noudeh (<a href="https://medium.com/@ali.afsah" target="_blank" rel="noopener">@ali.afsah</a>)</em>: Shows how structured JSON token contracts and strict component constraints govern LLM frontend quality.</li>
+<li><a href="https://medium.com/@cem.karaca/my-claude-md-was-eating-42-000-tokens-per-conversation-heres-how-i-fixed-it-85ffba809bd4" target="_blank" rel="noopener">My CLAUDE.md Was Eating 42,000 Tokens Per Conversation — Here&#x27;s How I Fixed It</a> — <em>Cem Karaca (<a href="https://medium.com/@cem.karaca" target="_blank" rel="noopener">@cem.karaca</a>)</em>: Quantifies the fixed per-turn cost of monolithic instruction files and why static rules belong outside prompts.</li>
+<li><a href="https://simonwillison.net/2026/Dec/7/llm-ui-smells/" target="_blank" rel="noopener">LLM UI Smells</a> — <em>Simon Willison</em>: Connects visual AI UI smells to linguistic RLHF tells and distributional convergence.</li>
+</ul>
+<h3>2. Secondary Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=hARwr6fVhLc" target="_blank" rel="noopener">Tailwind CSS v4.0 Engine Explained in 100s (Blog to Motion Video)</a> — <em>ProseReel</em>: Fast visual breakdown of Tailwind v4&#x27;s CSS-first <code>@theme</code> engine and native custom properties.</li>
+<li><a href="https://www.youtube.com/watch?v=P4R6hnsE0UY" target="_blank" rel="noopener">Getting started with ARIA Snapshots</a> — <em>Playwright (Microsoft)</em>: Official walkthrough of Accessibility Tree YAML snapshots for downstream semantic UI verification.</li>
+<li><a href="https://www.youtube.com/watch?v=nhOEs7WQqNA" target="_blank" rel="noopener">Playwright MCP Overview: Accessibility-Tree Automation for AI Web Testing</a> — <em>Alex Hitt</em>: Shows how structured browser accessibility trees complement static pre-merge UI gates.</li>
+</ul>
+<h3>3. Official Documentation, Tooling &amp; Academic Benchmarks</h3>
+<ul>
+<li><a href="https://www.designtokens.org/TR/2025.10/format/" target="_blank" rel="noopener">Design Tokens Format Module 2025.10</a> — <em>W3C DTCG</em>: Stable specification for <code>$value</code>/<code>$type</code> JSON design tokens and curly-brace aliases.</li>
+<li><a href="https://tailwindcss.com/docs/upgrade-guide" target="_blank" rel="noopener">Upgrade Guide - Tailwind CSS</a> — <em>Tailwind Labs</em>: Official reference for CSS-first <code>@theme</code> tokens and Tailwind v4 breaking changes.</li>
+<li><a href="https://eslint.org/blog/2025/02/eslint-css-support" target="_blank" rel="noopener">Introducing official CSS support in ESLint</a> — <em>ESLint</em>: Official CSSTree-based <code>@eslint/css</code> language plugin for native CSS linting in ESLint flat configs.</li>
+<li><a href="https://github.com/stylelint/stylelint/releases" target="_blank" rel="noopener">stylelint/stylelint Releases (v17.0.0 - v18.0.0)</a> — <em>Stylelint</em>: ESM-only Node 20+ CSS linter governing token-strictness plugins like <code>stylelint-declaration-strict-value</code>.</li>
+<li><a href="https://github.com/dequelabs/axe-core/releases/tag/v4.11.0" target="_blank" rel="noopener">dequelabs/axe-core v4.11.0 Release</a> — <em>Deque Systems</em>: Deterministic accessibility rule engine adding Element Internals and updated accessible-name checks.</li>
+<li><a href="https://claude.com/blog/improving-frontend-design-through-skills" target="_blank" rel="noopener">Improving frontend design through Skills</a> — <em>Anthropic</em>: Engineering post explaining distributional convergence behind AI UI slop and <code>SKILL.md</code> direction.</li>
+<li><a href="https://github.com/pbakaus/impeccable" target="_blank" rel="noopener">Impeccable</a> — <em>Paul Bakaus</em>: Open-source anti-slop toolkit with 62 deterministic local rules and design steering commands.</li>
+<li><a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">Unslop</a> — <em>Damir Sokolovsky</em>: Ordered 9-pass anti-slop remediation plugin for vibecoded frontends.</li>
+<li><a href="https://github.com/pxlhut/brandrail" target="_blank" rel="noopener">Brandrail</a> — <em>Thiago Baptistella</em>: Deterministic PR check tooling enforcing brand design tokens in CI.</li>
+<li><a href="https://arxiv.org/abs/2601.22759" target="_blank" rel="noopener">Qualitative Evaluation of LLM-Designed GUI</a> — <em>Bartosz Sawicki et al.</em>: Documents persistent WCAG accessibility gaps in LLM-generated interfaces without deterministic checks.</li>
+<li><a href="https://arxiv.org/abs/2508.20410" target="_blank" rel="noopener">UI-Bench: A Benchmark for Evaluating Design Capabilities of AI Text-to-App Tools</a> — <em>Sam Jung et al.</em>: Proves visual quality stems from scaffolding and template constraints rather than base LLMs alone.</li>
+<li><a href="https://arxiv.org/abs/2403.03163" target="_blank" rel="noopener">Design2Code: Benchmarking Multimodal Code Generation for Automated Front-End Engineering</a> — <em>Chenglei Si et al.</em>: Shows MLLM visual self-revision yields limited gains over structural verification.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "zero-llm-w3c-design-tokens-tailwind-v4-ci-gate", "title": "Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens", "public_reader": true, "flashcards": [{"term": "W3C DTCG `2025.10` (Design Tokens Format Module)", "category": "Design Token & CSS Architecture Terms", "intuition": "A standard JSON blueprint listing every approved color, spacing step, font, radius, and shadow so neither humans nor AI coding agents invent one-off hex codes.", "definition": "The October 28, 2025 first stable W3C Design Tokens Community Group specification defining `$value`, `$type`, `$description`, curly-brace token aliases (`{color.brand.primary}`), and CSS Color 4 formats.", "relevance": "`tokens/style_dictionary_compiler.py` compiles 27 DTCG tokens with strict unresolved/circular alias checks into Tailwind v4 `@theme` variables.", "contrast": "Hardcoded Tailwind utility hexes or legacy `tailwind.config.js` JavaScript objects.", "reach": "", "series_cluster": ""}, {"term": "Tailwind CSS v4 `@theme` Block", "category": "Design Token & CSS Architecture Terms", "intuition": "A CSS-native block that turns design tokens directly into browser CSS variables (`--color-semantic-action`) and Tailwind utility classes without a JavaScript config file.", "definition": "Tailwind CSS v4's CSS-first theme directive replacing `tailwind.config.js` and JS `resolveConfig`, emitting custom properties readable by both browsers and CSS linters (`@eslint/css` v2, Stylelint v18).", "relevance": "Generated automatically into `tokens/generated_theme.css` (`27` variables) to feed the Tier-1 allow-list.", "contrast": "Unstructured `:root` ad-hoc CSS variables disconnected from a versioned token schema.", "reach": "", "series_cluster": ""}, {"term": "Strict Direct-`$value` Alias Resolution (Style Dictionary v5 Semantics)", "category": "Design Token & CSS Architecture Terms", "intuition": "Walking curly-brace token pointers (`semantic.action -> brand.primary -> #0f766e`) while immediately crashing CI if a token points to a missing name or loops back to itself.", "definition": "Cycle-detecting recursive graph resolution over leaf `$value` nodes that throws `TokenCompilationError` on dangling or cyclic references instead of emitting broken CSS fallbacks.", "relevance": "Verified directly by `test_dtcg_compiler_rejects_unresolved_and_circular_aliases` and our Step 3 break-and-fix exercise.", "contrast": "Permissive CSS `var(--missing, fallback)` runtime defaults that silently hide typos.", "reach": "", "series_cluster": ""}, {"term": "LLM UI Smells (\"Motivated Move\" Rule)", "category": "Anti-Slop & Accessibility (WCAG / ARIA / RTL) Terms", "intuition": "Recognizable visual clichés AI coding agents emit by default—indigo/purple aurora gradients (`#6366f1`/`#8b5cf6`), `01 // OVERVIEW` monospace eyebrows, pulsing green dots on static badges, triple-nested cards, and generic hype copy.", "definition": "Taylor Finley's December 2026 taxonomy adapting film theory's \"motivated move\" rule: every animation, ornament, or container must reflect real application state or hierarchy.", "relevance": "Drives 5 of our 8 deterministic rules—with explicit exemptions (`aria-busy=\"true\"` and `data-live-source=`) so genuinely motivated skeletons and WebSocket feeds pass with `0` FP.", "contrast": "Subjective brand taste preferences that require human designer critique.", "reach": "", "series_cluster": ""}, {"term": "WCAG 2.1 Relative Luminance & AA Contrast Ratio (`>= 4.5:1`)", "category": "Anti-Slop & Accessibility (WCAG / ARIA / RTL) Terms", "intuition": "An exact physics-based brightness ratio comparing foreground ink against background surface so low-vision readers can read body text without squinting.", "definition": "Linearizing 8-bit sRGB channels via threshold `0.03928` (`c/12.92` vs. `((c+0.055)/1.055)^2.4`), computing `L = 0.2126R + 0.7152G + 0.0722B`, and requiring `(L_light + 0.05) / (L_dark + 0.05) >= 4.5` for normal text.", "relevance": "Caught `2.31:1` (`#9ca3af` on `#f3f4f6`) and an unplanned `3.61:1` (`#e5e7eb` on `#6366f1`) in milliseconds—fixing a `0.03` human estimation error along the way.", "contrast": "Visual eyeball checks or MLLM screenshot guessing (which hallucinated contrast defects on zero-color text snapshots).", "reach": "", "series_cluster": ""}, {"term": "Card Inception (`max_card_depth > 2`)", "category": "Anti-Slop & Accessibility (WCAG / ARIA / RTL) Terms", "intuition": "Wrapping a bordered card inside a second card inside a third card until padding eats half the viewport.", "definition": "Structural DOM/JSX nesting depth of elements carrying card classes (`card`, `bento-card`, `kpi-card`) exceeding 2 levels, measured via an `HTMLParser` tag stack.", "relevance": "Caught `max_card_depth=3` across 3 defect fixtures (`02`, `05`, `08`) deterministically at `$0.00`.", "contrast": "Legitimate 2-level section/card grouping (`clean` controls `09`–`12` keep depth `<= 1`).", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Why write a custom Python linter instead of just installing Stylelint and `eslint-plugin-jsx-a11y`?", "answer_html": "In a production Node/React repo, you <em>should</em> pair the compiled Tailwind v4 <code>@theme</code> stylesheet with <code>@eslint/css</code> v2, Stylelint v18 (<code>stylelint-declaration-strict-value</code>), and Deque <code>axe-core</code> v4.11.0. Our zero-dependency Python stdlib lab isolates the exact compilation, AST/HTML stack, semantic exemption, and WCAG 2.1 luminance mechanics so any engineer can run, break, and verify all 8 rules locally in seconds without Node version friction (Stylelint v17+/v18 requires ESM + Node 20.19+)—and catches cross-cutting AI smells (purple aurora hex bans, context-leakage microcopy, unmotivated <code>animate-pulse</code>, and card inception) that stock linters do not ship out of the box."}, {"question": "Wait—your headline says `165 ms`, but my local run printed `~13–26 ms`. Why the difference?", "answer_html": "Good eye—we report both transparently. Our initial cold-disk run logged in the parent benchmark took <strong><code>165.44 ms</code></strong> (<code>10.53 ms</code> DTCG compile + <code>145.04 ms</code> lint scan across 12 fixtures). On warm local NVMe disk cache, the exact same Python script finishes in <strong><code>13.45 ms</code></strong> (<code>tier1_audit.json</code>) to <strong><code>25.53 ms</code></strong> (live stdout). Either way, it finishes well under <code>200 ms</code> at <code>$0.00</code> before any container or LLM API call starts."}, {"question": "Can a regex-based CSS contrast check handle computed colors inherited across complex CSS cascades or hover states?", "answer_html": "No—and that is an explicit boundary we call out in <em>When Simpler Wins</em>. Static source-level contrast checking catches raw hardcoded pairs immediately at <code>$0.00</code>, while computed cascade contrast, responsive overlap, and stateful checkout bugs require real browser rendering (Playwright + <code>axe-core</code> v4.11.0 or Aria Snapshot QA). Tier 1&#x27;s job is failing fast on static invariants before paying browser compute."}], "readings": [{"title": "Design Tokens Format Module 2025.10", "url": "https://www.designtokens.org/TR/2025.10/format/", "meta": "W3C Design Tokens Community Group* (`~8 min`)"}, {"title": "Upgrade Guide - Tailwind CSS", "url": "https://tailwindcss.com/docs/upgrade-guide", "meta": "Tailwind Labs* (`~6 min`)"}, {"title": "LLM UI Smells & How to Avoid Them", "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb", "meta": "Taylor Finley (`@birep`)* (`~6 min`)"}, {"title": "Impeccable: 62 Rules That Catch AI Slop Without an LLM", "url": "https://medium.com/javascript-in-plain-english/impeccable-62-rules-that-catch-ai-slop-without-an-llm-da209f874937", "meta": "Ray Hu ([@rayhu3](https://medium.com/@rayhu3))* (`~5 min`)"}, {"title": "AUV-Bench: Aesthetic Understanding and Generation Evaluation for User Interfaces", "url": "https://arxiv.org/abs/2609.34854", "meta": "Zhijie Deng et al.* (`~5 min`)"}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Zero-LLM Static UI Gate vs. MLLM Screenshot Judge Monthly CI Spend", "description": "Compare our deterministic W3C DTCG + WCAG Tier-1 CI gate ($0.00 local / $0.006 per private GitHub Actions Ubuntu minute, 100% static catch) against a modeled MLLM Screenshot Judge ($0.8104/PR, 24.3% static catch) from poc/outputs/benchmark_results.json.", "sliders": [{"id": "prs", "label": "Monthly Frontend Pull Requests", "min": 50, "max": 10000, "step": 50, "default": 1000, "unit": " PRs/mo"}, {"id": "private_ci", "label": "Private GH Actions Linux Min ($0.006/min; 0 = Local/Public)", "min": 0, "max": 1, "step": 1, "default": 1, "unit": " min/PR"}], "series": [{"label": "MLLM Screenshot Judge ($0.8104/PR, 24.3% catch)", "color": "#ef4444", "format": "usd", "expr": "prs * 0.8104"}, {"label": "Zero-LLM W3C DTCG + WCAG Gate (100% catch, F1=1.0)", "color": "#10b981", "format": "usd", "expr": "prs * private_ci * 0.006"}], "insight_expr": "'At ' + prs.toLocaleString() + ' PRs/mo, the zero-LLM DTCG + WCAG gate costs $' + (prs * private_ci * 0.006).toFixed(2) + '/mo while catching 37/37 static smells (F1=1.000), versus $' + (prs * 0.8104).toFixed(2) + '/mo for an MLLM screenshot judge stuck at 24.3% catch — saving $' + (prs * (0.8104 - private_ci * 0.006)).toFixed(2) + '/mo.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

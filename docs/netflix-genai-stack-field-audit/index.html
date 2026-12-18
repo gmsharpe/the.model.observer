@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Copying Netflix&#x27;s GenAI Stack Costs Startups 5.1x More—Except on GPUs</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Copying Netflix&#x27;s GenAI Stack Costs Startups 5.1x More—Except on GPUs</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>agent-security, ai-finops, ai-observability, inference-serving</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/netflix-genai-stack-field-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 7</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (11)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (7)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (1)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Copying Netflix&#x27;s GenAI Stack Costs Startups 5.1x More—Except on GPUs</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Planned Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Quantifies the exact small- and mid-scale FinOps and reliability cliffs across all three December 11–15, 2026 Netflix TechBlog GenAI stack posts on one deterministic <code>$0.00</code> harness.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Seed 20261215 Streams] ──▶ [3-Layer Python Simulator] ──▶ [CostTracker + pytest] ──▶ [poc/outputs/audit_results.json] ──▶ [6 PNGs + 2 GIFs]</code></pre></div>
+<ul>
+<li><strong>Protocol &amp; Cloud Landmines to Watch For</strong>:</li>
+<li><code>pytest</code> on Windows slows down if third-party plugins autoload (<code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>).</li>
+<li><code>poc/infra/aws/main.tf</code> is an ephemeral tagging/naming Terraform baseline (<code>random_id</code> + <code>default_tags</code>) validated offline at <code>$0.00</code>—no live EKS/EC2 clusters are provisioned.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li>Core simulation uses Python <code>3.12+</code> standard library (<code>asyncio</code>, <code>random</code>, <code>json</code>, <code>math</code>) plus a built-in standalone <code>CostTracker</code> fallback so <code>app/netflix_stack_audit.py</code> runs identically inside or outside the monorepo with zero API keys.</li>
+<li><code>pytest</code> validates empirical invariants; <code>matplotlib</code>, <code>numpy</code>, and <code>Pillow</code> regenerate all PNG/GIF assets.</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  # 1. Verify Python 3.12+
+  python --version
+  # 2. Optional: install test &amp; visual deps if not already in your venv
+  pip install -r requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&#x27;1&#x27;; pytest -q app/test_netflix_stack_audit.py</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/netflix_stack_audit.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
+<li><code>../outputs/audit_results.json</code>:</li>
+<li><code>layer1_agent_sandbox</code>: <code>breakeven_developer_seats</code> (<code>452</code>), <code>per_owner_learn_deny_by_default</code> (<code>2.66</code> interrupts/sess, <code>61.1%</code> block) vs. <code>netflix_platform_mitm_blocklist</code> (<code>0.08</code> interrupts/sess, <code>96.3%</code> block).</li>
+<li><code>layer2_genai_capture</code>: <code>on_host_per_stream</code> (<code>47</code> OOMs, <code>118.7 MB</code> peak) vs. <code>off_host_shared_budget</code> (<code>0</code> OOMs, <code>53.7 MB</code> peak, <code>16</code> URI offloads); <code>monthly_finops_tiers</code> (<code>$366.43</code> vs. <code>$13.28</code> at 100K; <code>$1,002.50</code> vs. <code>$5,000</code> SaaS at 10M).</li>
+<li><code>layer3_model_serving</code>: <code>cpu_dnn_crossover</code> (<code>+18.9%</code> remote CPU cost at 130 RPS, narrowing to <code>+2.0%</code> at 2,000 RPS) and <code>gpu_llm_crossover</code> (<code>-67.9%</code> GPU savings at 24 pods: <code>$4,524.16</code> vs. <code>$14,112.00</code>).</li>
+<li><code>org_profile_summary</code>: Reconciled 4-tier monthly floor (<code>$694</code> right-sized vs. <code>$3,524</code> copy-Netflix <code>5.1x</code>, <code>$7,247</code> scale-up hybrid, <code>$23,723</code> enterprise Netflix).</li>
+<li><code>../outputs/cost_report.json</code>: Verifies <code>$0.00</code> local API/cloud spend.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — <code>_replay_sandbox_strategies()</code></strong> (<code>../app/netflix_stack_audit.py</code>):</li>
+<li><em>What happens here</em>: Replays 2,400 actions (100 sessions) across 4 sandbox strategies with an approval-fatigue discount (<code>1.0 - 0.35 * fatigue_p</code>) on interactive deny-by-default.</li>
+<li><em>Why we built it this way</em>: Captures why strict local allowlists underperform central blocklists in practice (<code>61.1%</code> vs. <code>96.3%</code>) while computing the exact <code>452</code>-seat MITM floor break-even.</li>
+<li><strong>Stop 2 — <code>_run_capture_burst()</code></strong> (<code>../app/netflix_stack_audit.py</code>):</li>
+<li><em>What happens here &amp; the companion engineering notes debugging discovery</em>: Runs 200 mixed payloads (5 KB text to 65 MB video) in 40-way <code>asyncio.gather</code> waves against a 64 MB sidecar RAM ceiling. Even with a 32 MB per-stream cap, concurrent waves hit <code>118.7 MB</code> peak and <code>47</code> OOMs, whereas capping node-wide RAM at <code>85%</code> (<code>54.4 MB</code>) + S3 URI offload past <code>10 MB</code> hit <code>0</code> OOMs.</li>
+<li><strong>Stop 3 — <code>simulate_inference_topology_crossover()</code> &amp; <code>compute_org_profile_summary()</code></strong> (<code>../app/netflix_stack_audit.py</code>):</li>
+<li><em>How correctness and cent-level unit economics are metered</em>: Anchors AWS <code>c7g.4xlarge</code> (<code>$26.46/vCPU-mo</code>) and <code>g6.xlarge</code> (<code>$588/mo</code>) rates directly to Netflix&#x27;s published <code>256</code>-vs-<code>296</code> CPU benchmark and derives all 4 organization rows programmatically with zero hardcoded literals.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Optional Offline Terraform Validation &amp; <code>$0.00</code> Teardown</strong>:</li>
+<li>All runs default to <code>$0.00</code> local execution; <code>poc/infra/aws/main.tf</code> contains only a <code>random_id</code> naming/tagging baseline with zero billable AWS resources (<code>terraform init -backend=false &amp;&amp; terraform validate</code> costs <code>$0.00</code>).</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/byte_budget_oom_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/byte_budget_oom_race.gif" alt="byte_budget_oom_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>byte_budget_oom_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/cpu_hotpod_queueing.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/cpu_hotpod_queueing.gif" alt="cpu_hotpod_queueing.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cpu_hotpod_queueing.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_sandbox_fatigue_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_sandbox_fatigue_cliff.png" alt="scenario_sandbox_fatigue_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_sandbox_fatigue_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/finops_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/finops_crossover.png" alt="finops_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>finops_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/claim_vs_reality.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/claim_vs_reality.png" alt="claim_vs_reality.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>claim_vs_reality.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_byte_budget_oom_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_byte_budget_oom_receipt.png" alt="poc_byte_budget_oom_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_byte_budget_oom_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_netflix_audit_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_netflix_audit_summary.png" alt="poc_netflix_audit_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_netflix_audit_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_and_tf_validate.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_and_tf_validate.png" alt="poc_pytest_and_tf_validate.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_and_tf_validate.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Copying Netflix&#x27;s GenAI Stack Costs Startups 5.1x More—Except on GPUs</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. OS Sandbox vs. MITM Floor] ──▶ [2. Concurrent Byte-Budget OOMs] ──▶ [3. CPU Skew vs. GPU Bin-Packing] ──▶ [4. Selective FinOps Crossover]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Layer 1 Approval Fatigue &amp; 452-Seat Break-Even</td><td><code>../app/netflix_stack_audit.py</code> (<code>_replay_sandbox_strategies</code>, <code>simulate_sandbox_policy_friction</code>)</td><td><code>../outputs/audit_results.json</code> (<code>layer1_agent_sandbox</code>)</td></tr>
+<tr><td>Layer 2 40-Way Concurrent Byte Budget &amp; URI Offload</td><td><code>../app/netflix_stack_audit.py</code> (<code>_run_capture_burst</code>, <code>simulate_genai_capture_pipeline</code>)</td><td><code>../outputs/audit_results.json</code> (<code>layer2_genai_capture</code>)</td></tr>
+<tr><td>Layer 3 256-vs-296 CPU Anchor &amp; GPU vLLM Crossover</td><td><code>../app/netflix_stack_audit.py</code> (<code>simulate_inference_topology_crossover</code>)</td><td><code>../outputs/audit_results.json</code> (<code>layer3_model_serving</code>)</td></tr>
+<tr><td>Reconciled 4-Tier Organization Monthly Floor</td><td><code>../app/netflix_stack_audit.py</code> (<code>compute_org_profile_summary</code>)</td><td><code>../outputs/audit_results.json</code> (<code>org_profile_summary</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Approval Fatigue vs. Custom MITM Control-Plane Floors</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>OS-native sandboxes (<code>bubblewrap</code> on Linux, <code>seatbelt</code> on macOS) isolate process filesystem/network namespaces locally so native builds still work. Moving secrets outside the sandbox into an mTLS MITM proxy strips raw tokens from the agent process, while shifting policy enforcement from per-owner prompt popups to platform-maintained blocklists.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Most security teams assume &quot;deny-by-default per developer&quot; is strictly safer than central blocklists. Under fast-moving local toolchains, frequent exception prompts push developers to rubber-stamp approvals or opt out entirely.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Platform MITM slashes interruptions (<code>2.66</code> -&gt; <code>0.08/session</code>) and boosts effective high-risk blocking (<code>61.1%</code> -&gt; <code>96.3%</code>), but requires an always-on PKI, MITM proxy, policy server, and central collector (<code>$2,400/mo</code> baseline).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <code>../outputs/audit_results.json</code>, harness-native sandboxes + managed gateway rules (<code>$95 + $6.50/seat</code>) cost <code>$257.50/mo</code> at 25 seats versus <code>$2,435.00/mo</code> for custom MITM (<code>$97.40/seat</code> vs. <code>$10.30/seat</code>), crossing over only at <strong><code>452</code> developer seats</strong>.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/diagrams/scenario_sandbox_fatigue_cliff.png</code> and <code>./assets/tables/claim_vs_reality.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Per-owner deny-by-default sandboxes fail when constant exception prompts train developers to rubber-stamp risky actions (<code>61.1%</code> effective catch). Netflix&#x27;s central MITM blocklist fixes friction (<code>0.08</code> prompts/session, <code>96.3%</code> catch), but its <code>$2,400/mo</code> control-plane floor only beats harness-native sandboxes past <code>452</code> developer seats.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Per-Stream Caps vs. Process-Wide Byte Budgets in GenAI Capture</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-observability</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Envoy <code>ext_proc</code> streams HTTP/SSE frames out-of-band in fail-open mode. Instead of trusting a per-request limit (which ignores concurrent aggregate RAM), Netflix&#x27;s off-host logging cluster enforces a single process-wide byte budget (<code>85%</code> RAM admission threshold) and replaces <code>&gt;10 MB</code> multimodal bodies with S3-backed OpenTelemetry <code>URI</code> content parts.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Developers testing one 20 MB request at a time assume a <code>32 MB</code> per-stream cap keeps a <code>64 MB</code> sidecar safe. Under 40-way concurrent waves, aggregate in-flight buffers blow straight past the host RAM wall.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>An HA off-host logging cluster (<code>3x c7g.xlarge</code>, cross-AZ mesh transfer, S3 WAL) guarantees <code>0</code> OOMs and uniform OTel URI schemas, but adds a <code>$366.43/mo</code> floor at 100K req/mo (<code>27.6x</code> higher than <code>$13.28/mo</code> SDK-&gt;S3 batching) and introduces silent fail-open capture drops under extreme burst saturation.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Replaying 200 mixed streams in 40-way <code>asyncio</code> waves (<code>../app/netflix_stack_audit.py</code>) produced <strong><code>47</code> OOMs (<code>118.7 MB</code> peak)</strong> under a <code>32 MB</code> per-stream cap vs. <strong><code>0</code> OOMs (<code>53.7 MB</code> peak, <code>16</code> URI offloads, <code>95.5%</code> completeness)</strong> under Netflix&#x27;s shared byte budget.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/animations/byte_budget_oom_race.gif</code> and <code>./assets/charts/finops_crossover.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Per-stream memory caps fail under concurrency because dozens of individually &quot;safe&quot; prompts stack past sidecar RAM (<code>47</code> OOMs at <code>118.7 MB</code> peak). Enforcing a process-wide byte budget with <code>&gt;10 MB</code> S3 URI offloading hits <code>0</code> OOMs, though its <code>$366/mo</code> HA floor only beats managed observability SaaS past <code>~1M</code> monthly requests (or whenever multimodal payloads exceed <code>10 MB</code>).</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: The <code>~2 ms</code> Network Myth — CPU Hot-Pod Skew vs. Shared GPU vLLM Pools</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: inference-serving</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Disaggregating inference behind NVIDIA Triton + KServe V2 splits workflow pods from model-serving pods. On CPU models, uneven request fan-out pins hot pods at <code>100%</code> CPU while cluster average sits at <code>24%</code>, adding queueing delay far larger than the <code>~2 ms</code> network hop. On GPU LLMs, decoupling prevents stranding <code>$588/mo</code> GPUs on every CPU workflow pod.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Engineers assume remote inference is slower strictly because of network serialization, or assume that because remote GPU pools save money, remote CPU clusters will too.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Remote CPU Triton adds <code>+18.9%</code> AWS cost at 130 RPS (<code>+103.1%</code> at 5 RPS, narrowing to <code>+2.0%</code> at <code>2,000</code> RPS and <code>+1.8%</code> at <code>10,000</code> RPS) while trailing co-located containers by <code>16–18%</code> on latency (<code>609 ms</code> p50 / <code>2,345 ms</code> p99 vs. <code>525 ms</code> / <code>1,987 ms</code>). Conversely, remote GPU vLLM pooling cuts monthly GPU spend <code>67.9%</code> at 24 pods (<code>$4,524/mo</code> vs. <code>$14,112/mo</code>).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Calibrated directly to Netflix&#x27;s Dec 11 <code>256</code>-vs-<code>296</code> CPU benchmark in <code>../outputs/audit_results.json</code>; combined across all three layers, copying Netflix&#x27;s full split at 25 seats / 100K req/mo costs <code>$3,524/mo</code> vs. <code>$694/mo</code> right-sized (<code>5.1x</code>).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/animations/cpu_hotpod_queueing.gif</code>, <code>./assets/charts/finops_crossover.png</code>, and <code>./assets/tables/cost_breakdown.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Remote CPU serving rarely loses because of the <code>~2 ms</code> network hop—it loses because hot-pod queueing skew demands <code>+16%</code> more CPUs (<code>+18.9%</code> bill at 130 RPS) and hurts tail latency by <code>16–18%</code>. Flip to GPU LLMs, however, and pooling 24 workflow pods onto 3 shared remote vLLM GPUs slashes monthly GPU spend by <code>67.9%</code>.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Copying Netflix&#x27;s GenAI Stack Costs Startups 5.1x More—Except on GPUs</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Startup 3-Layer Disaggregation Overpay</strong></td><td><strong><code>$3,524/mo</code> vs. <code>$694/mo</code> (<code>5.1x</code>)</strong></td><td>Copy-pasting all three Netflix layers at 25 seats / 100K req/mo inflates the monthly AWS floor 5.1x.</td></tr>
+<tr><td><strong>Layer 1 MITM Control-Plane Break-Even</strong></td><td><strong><code>452</code> developer seats</strong></td><td>Below 452 seats, a <code>$2,400/mo</code> custom mTLS MITM plane costs more than harness-native sandboxes (<code>$95 + $6.50/seat</code>).</td></tr>
+<tr><td><strong>Layer 1 Approval-Fatigue Block Erosion</strong></td><td><strong><code>61.1%</code> vs. <code>96.3%</code> blocked</strong></td><td>Learn-mode deny-by-default triggers <code>2.66</code> prompts/session, eroding effective high-risk blocking vs. <code>0.08</code> prompts/session on platform MITM.</td></tr>
+<tr><td><strong>Layer 2 Concurrent OOM Cliff (40-Way Burst)</strong></td><td><strong><code>47</code> OOMs (<code>118.7 MB</code>) vs. <code>0</code> OOMs (<code>53.7 MB</code>)</strong></td><td>A <code>32 MB</code> per-stream cap still OOMs a <code>64 MB</code> sidecar under concurrent bursts; a shared 85% byte budget eliminates OOMs.</td></tr>
+<tr><td><strong>Layer 2 Off-Host Capture Floor</strong></td><td><strong><code>$366.43/mo</code> vs. <code>$13.28/mo</code> (<code>27.6x</code>)</strong></td><td>At 100K req/mo, an HA off-host logging cluster overpays vs. SDK-&gt;S3, then beats <code>$5,000/mo</code> managed SaaS by <code>80%</code> at 10M req/mo (<code>$1,002.50/mo</code>).</td></tr>
+<tr><td><strong>Layer 3 CPU Remote Serving Tax</strong></td><td><strong><code>+18.9%</code> cost at 130 RPS (<code>~2 ms</code> RTT)</strong></td><td>Queueing contention and hot-pod skew (<code>100%</code> vs. <code>24%</code> cluster avg) make remote CPU Triton costlier and <code>16–18%</code> slower than co-located containers.</td></tr>
+<tr><td><strong>Layer 3 GPU LLM Pooling Savings</strong></td><td><strong><code>-67.9%</code> at 24 workflow pods</strong></td><td>Moving LLMs to a shared remote vLLM/Triton pool cuts monthly GPU spend from <code>$14,112/mo</code> to <code>$4,524/mo</code> (<code>&gt;=4</code> pods crossover).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Per-Stream Memory Cap vs. Process-Wide Byte Budget</strong></td><td>A per-stream cap bounds one request (<code>&lt;=32 MB</code>); a process-wide byte budget bounds the sum of all in-flight streams against node RAM (<code>&lt;=85%</code>).</td><td>40 streams well under a 32 MB per-stream cap simultaneously sum past 64 MB RAM and trigger repeated sidecar OOM kills (<code>47</code> OOMs in our replay).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Network RTT vs. Remote Serving Queueing Tail</strong></td><td>Network RTT measures wire serialization (<code>~2 ms</code> in Netflix&#x27;s benchmark); remote queueing tail includes thread contention and hot-pod CPU skew.</td><td>Blaming serialization for remote latency leads teams to tune codecs while ignoring hot-pod skew (<code>100%</code> hot pod vs. <code>24%</code> cluster avg) that actually drives <code>+16–18%</code> latency.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>CPU Disaggregation vs. GPU Disaggregation</strong></td><td>CPU containers scale cheaply alongside workflow code; co-located GPUs attach expensive accelerators (<code>$588/mo</code> each) to mostly idle CPU workflow pods.</td><td>Applying a single &quot;remote everywhere&quot; or &quot;co-located everywhere&quot; dogma either overpays <code>+18.9%</code> on CPU models or strands <code>$9,588/mo</code> in idle GPUs across 24 pods.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Fail-Open Capture vs. Guaranteed Telemetry</strong></td><td>Fail-open <code>ext_proc</code> lets inference proceed when capture sheds or times out; guaranteed telemetry blocks serving until logs commit.</td><td>Finance and eval pipelines assume complete token logs, silently undercounting spend during multimodal spikes unless capture-shed metrics are alerted separately.</td><td><code>reach: ai-specialist</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/netflix-genai-stack-field-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Replay All 3 Netflix Layers &amp; Inspect <code>audit_results.json</code> (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: At 25 developer seats and 100K requests/month, how much more expensive is copy-pasting Netflix&#x27;s 3-layer stack than a right-sized stack?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/netflix_stack_audit.py</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Check <code>poc/outputs/audit_results.json</code> -&gt; <code>layer1_agent_sandbox.breakeven_developer_seats</code> (<code>452</code>), <code>layer2_genai_capture.burst_stress_test</code> (<code>47</code> on-host OOMs vs. <code>0</code> off-host), and <code>layer3_model_serving.gpu_llm_crossover</code> (<code>-67.9%</code> GPU spend at 24 pods).</li>
+</ol>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>: Change <code>node_ram_limit_mb</code> in <code>_run_capture_burst()</code> from <code>64.0</code> to <code>256.0</code> and re-run to observe why per-stream caps look &quot;safe&quot; during light dev testing and only explode under real concurrent multimodal waves—then restore <code>64.0</code>.</p>
+<ol>
+<li><strong>Lived-Note Reflection</strong>: Which of Netflix&#x27;s 3 layers would you adopt <em>today</em> on a 20-person team, and which two would you defer?</li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Copying Netflix&#x27;s GenAI Stack Costs Startups 5.1x More—Except on GPUs</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Learn-mode deny-by-default and <code>sandbox escalate</code> suffer approval fatigue vs. platform MITM blocklist</td><td><a href="https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7" target="_blank" rel="noopener">Isolating, observing and controlling AI agents</a></td><td>OS-native <code>bubblewrap</code>/<code>seatbelt</code> tier &amp; policy-iteration postmortem (<code>452</code>-seat breakeven in our PoC)</td></tr>
+<tr><td>Process-wide byte budget + OTel URI offload prevents concurrent OOMs past DataMesh&#x27;s 10 MB cap</td><td><a href="https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a" target="_blank" rel="noopener">How Netflix Sees Inside GenAI Requests</a></td><td>Envoy <code>ext_proc</code> fail-open design, off-host data logging cluster, and 10 MB URI offload (<code>47</code> vs. <code>0</code> OOMs)</td></tr>
+<tr><td>Remote CPU Triton adds +16% CPUs (296 vs. 256) &amp; trails 16–18% on latency despite ~2 ms RTT</td><td><a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#x27;s Model Serving: From Classical ML to LLMs</a></td><td>16 MB / 55,000-candidate benchmark (<code>609 ms</code> p50, <code>2,345 ms</code> p99, <code>100%</code> hot-pod vs. <code>24%</code> avg)</td></tr>
+<tr><td>Shared GPU vLLM/Triton pool cuts GPU spend 67.9% at 24 workflow pods</td><td><a href="https://github.com/triton-inference-server/server" target="_blank" rel="noopener">NVIDIA Triton Inference Server</a> &amp; <a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM Official Documentation</a></td><td>Python/vLLM backend serving architecture &amp; continuous batching (<code>$4,524/mo</code> vs. <code>$14,112/mo</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7" target="_blank" rel="noopener">Isolating, observing and controlling AI agents</a></strong> — <em>Netflix Technology Blog (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Documents why Netflix rejected cloud-only VMs and why per-owner deny-by-default learn mode failed under developer approval fatigue.</li>
+<li><strong>Exact Section to Focus On</strong>: Out-of-sandbox mTLS MITM proxy credential brokering and the shift from per-owner allowlists to central observability + blocklists.</li>
+<li><strong>Active Reading Question</strong>: <em>At what active developer seat count does operating a dedicated mTLS MITM control plane beat harness-native sandboxes on monthly unit cost?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a" target="_blank" rel="noopener">How Netflix Sees Inside GenAI Requests</a></strong> — <em>Netflix Technology Blog (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains why per-stream memory caps fail under concurrent multimodal bursts and how fail-open Envoy <code>ext_proc</code> streams to an off-host WAL cluster.</li>
+<li><strong>Exact Section to Focus On</strong>: Process-wide byte budget admission control and OpenTelemetry GenAI <code>URI</code> content part substitution above 10 MB.</li>
+<li><strong>Active Reading Question</strong>: <em>How should downstream FinOps pipelines detect silent capture drops when fail-open admission shedding activates during a multimodal spike?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1" target="_blank" rel="noopener">Inference in Netflix&#x27;s Model Serving: From Classical ML to LLMs</a></strong> — <em>Netflix Technology Blog (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: One of the most candid CPU topology benchmarks published, exposing why a <code>~2 ms</code> network hop still yields <code>+16%</code> CPU and <code>16–18%</code> latency overhead via hot-pod skew.</li>
+<li><strong>Exact Section to Focus On</strong>: 256-CPU co-located container vs. 296-CPU remote Triton benchmark and the unified KServe V2 + vLLM serving transition.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does remote serving lose on CPU models below 2,000 RPS yet save 67.9% on GPU LLM serving at 24 workflow pods?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter" target="_blank" rel="noopener">Envoy External Processing (<code>ext_proc</code>) HTTP Filter Documentation</a></strong> — <em>Envoy Proxy</em> (<code>~10 min</code>): Request/response body streaming, fail-open mode, and buffer sizing semantics.</li>
+<li><strong><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions for Generative AI Systems</a></strong> — <em>OpenTelemetry</em> (<code>~10 min</code>): Canonical GenAI trace/event schema including external <code>URI</code> content parts for multimodal payloads.</li>
+<li><strong><a href="https://github.com/kserve/open-inference-protocol" target="_blank" rel="noopener">Open Inference Protocol (KServe V2)</a></strong> — <em>KServe / CNCF</em> (<code>~8 min</code>): Standard gRPC/HTTP tensor inference contract replacing bespoke serving protobufs.</li>
+<li><strong><a href="https://github.com/triton-inference-server/server" target="_blank" rel="noopener">NVIDIA Triton Inference Server</a></strong> — <em>NVIDIA</em> (<code>~10 min</code>): Multi-framework DNN and Python/vLLM serving engine architecture.</li>
+<li><strong><a href="https://docs.vllm.ai/en/latest/" target="_blank" rel="noopener">vLLM Official Documentation</a></strong> — <em>vLLM Project</em> (<code>~10 min</code>): High-throughput PagedAttention LLM serving, continuous batching, and OpenAI-compatible API server.</li>
+</ul>
+<h3>Tier 2 — Secondary Video Walkthroughs &amp; Conference Talks (YouTube)</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=ibEUzv-vn04" target="_blank" rel="noopener">Lightning Talk: Adding MxN Streaming Support for Envoy External Processing Filter</a></strong> — <em>Yanjun Xiang / CNCF</em> (<code>~6 min</code>): State-machine mechanics for streaming request/response bodies inside Envoy <code>ext_proc</code>.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=289rsaYNLOA" target="_blank" rel="noopener">OpenTelemetry GenAI in Practice: What the Spec Says Vs. What You Actually See</a></strong> — <em>Zach Groves (Datadog) / CNCF</em> (<code>~30 min</code>): Real-world gaps and payload-sizing trade-offs when applying OTel GenAI semantic conventions in production.</li>
+<li><strong>[[vLLM Office Hours #43] vLLM Triton Backend Deep Dive](https://www.youtube.com/watch?v=8QiM-i9ifFo)</strong> — <em>Red Hat / vLLM Office Hours</em> (<code>~45 min</code>): Technical walkthrough of running vLLM behind NVIDIA Triton backends for unified GPU model serving.</li>
+</ul>
+<h3>Tier 3 — Sandboxing Primitives &amp; Reference Runtimes</h3>
+<ul>
+<li><strong><a href="https://github.com/anthropics/sandbox-runtime" target="_blank" rel="noopener">Anthropic Sandbox Runtime</a></strong> — <em>Anthropic</em> (<code>~8 min</code>): Open-source OS-native <code>bubblewrap</code> and macOS <code>seatbelt</code> sandboxing runtime cited by Netflix.</li>
+<li><strong><a href="https://github.com/containers/bubblewrap" target="_blank" rel="noopener">containers/bubblewrap</a></strong> — <em>Project Atomic / Containers</em> (<code>~8 min</code>): Unprivileged Linux user/mount/network namespace isolation primitive.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "netflix-genai-stack-field-audit", "title": "Copying Netflix's GenAI Stack Costs Startups 5.1x More—Except on GPUs", "public_reader": true, "flashcards": [{"term": "OS-Native Sandboxing (`bubblewrap` / macOS `seatbelt`)", "category": "Core Domain & Protocol Terms", "intuition": "Lightweight kernel boundaries that trap a local coding agent inside restricted filesystem and network namespaces without spinning up a full VM.", "definition": "Unprivileged Linux namespace isolation (`containers/bubblewrap`) and macOS sandbox profiles (`seatbelt` / `sandbox-exec`) restricting syscalls, mount views, and sockets.", "relevance": "Lets developers keep local native builds while moving credential brokering outside the sandbox boundary.", "contrast": "Full hardware-virtualized microVMs (Firecracker/Kata), which add remote workspace sync friction for native desktop workflows.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Out-of-Sandbox mTLS MITM Proxy", "category": "Core Domain & Protocol Terms", "intuition": "A local or edge proxy running outside the agent's sandbox that holds real secrets and injects authenticated mTLS sessions on approved outbound calls.", "definition": "A man-in-the-middle TLS-terminating proxy enforcing central protobuf policies and brokering short-lived mTLS certificates while the sandboxed agent holds zero host credentials.", "relevance": "Cuts interruptions to `0.08/session` (`96.3%` high-risk block), but imposes a `$2,400/mo` control-plane floor that breaks even at `452` seats.", "contrast": "Harness-native allowlist hooks inside a single coding CLI, which cost less below 452 seats (`$95 + $6.50/seat`) but are harness-specific.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Envoy `ext_proc` HTTP Filter", "category": "Core Domain & Protocol Terms", "intuition": "A streaming sidecar hook inside Envoy that copies HTTP/SSE request and response bodies to an external processor without embedding custom business logic in the proxy.", "definition": "Envoy's External Processing gRPC filter allowing out-of-band inspection/mutation of headers and streamed body chunks with configurable fail-open behavior.", "relevance": "Enables harness-agnostic GenAI prompt/completion capture across Netflix's `proxyd` mesh without risking inference outages.", "contrast": "Standard L7 access logs, which capture status codes and latency histograms but cannot reassemble streamed SSE tokens or tool payloads.", "reach": "broad-swe", "series_cluster": "ai-observability"}, {"term": "OpenTelemetry GenAI Semantic Conventions & `URI` Content Parts", "category": "Core Domain & Protocol Terms", "intuition": "A standardized JSON/trace format for LLM calls that swaps massive images or videos out for object-storage links so downstream event buses don't choke.", "definition": "OTel GenAI schema conventions representing multimodal message parts either inline or via external `URI` pointers once payloads exceed transport ceilings (e.g., DataMesh's `10 MB` cap).", "relevance": "Keeps downstream analytics tables uniform while offloading `16` oversized multimodal payloads (`>10 MB`) in our 200-stream burst replay.", "contrast": "Blind payload truncation, which protects event buses from crashes but permanently destroys multimodal evaluation fidelity.", "reach": "ai-specialist", "series_cluster": "ai-observability"}, {"term": "Disaggregation & Control-Plane Tax", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "The fixed monthly infrastructure, cross-AZ network, and queueing overhead you pay when splitting one monolith into separate execution, logging, and serving clusters.", "definition": "Sum of always-on HA control-plane floors (`$2,400/mo` MITM, `$360/mo` 3-node `c7g.xlarge` logging cluster, `$220/mo` serving router) plus remote CPU over-provisioning (`+16%`).", "relevance": "Explains why copying Netflix's hyperscale topology costs a 25-seat startup `5.1x` more (`$3,524/mo` vs. `$694/mo`) even while saving Enterprise fleets `-74.8%` vs. unbundled SaaS/co-located GPU.", "contrast": "Variable LLM token spend, which scales linearly with prompt/completion volume regardless of infrastructure topology.", "reach": "broad-swe", "series_cluster": "ai-finops"}, {"term": "Open Inference Protocol (KServe V2) + NVIDIA Triton + `vLLM`", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A universal HTTP/gRPC plug socket (`KServe V2`) letting one serving platform route classical ML models through Triton and GPU LLMs through `vLLM`.", "definition": "Vendor-neutral inference protocol pairing NVIDIA Triton Inference Server's multi-framework runtime with `vLLM`'s PagedAttention GPU scheduler.", "relevance": "Unifies serving control planes and unlocks `-67.9%` GPU savings across 24 workflow pods, while remaining costlier than co-located containers on CPU models under 2,000 RPS.", "contrast": "In-process JVM/JNI inference, which collapsed at `89/120` RPS (`7.9s` p99, `1.7%` errors) in Netflix's benchmark due to GC/native contention.", "reach": "ai-specialist", "series_cluster": "inference-serving"}, {"term": "Approval Fatigue Discount (`0.35 * fatigue_p`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "When a sandbox interrupts engineers multiple times per session, they reflexively click \"Approve\" until even dangerous actions slip past.", "definition": "Behavioral degradation multiplier in `_replay_sandbox_strategies()` reducing effective high-risk blocking (`61.1%` measured vs. `72%` nominal) under interactive per-owner deny-by-default (`2.66` interrupts/session).", "relevance": "Quantifies Netflix's lived postmortem showing why strict local allowlists can deliver worse security than low-friction central blocklists (`96.3%`).", "contrast": "Static policy coverage on paper, which ignores human rubber-stamping and developer opt-outs (`34.0%`).", "reach": "broad-swe", "series_cluster": "agent-security"}], "defense_qa": [{"question": "Why does Layer 3 say co-located wins under 2,000 CPU RPS when your JSON still marks `colocated` cheaper by `+2.0%` at 2,000 RPS?", "answer_html": "On raw EC2 list rates alone, co-located containers stay cheaper across all modeled CPU RPS tiers (<code>+103.1%</code> penalty at 5 RPS, <code>+18.9%</code> at 130 RPS, narrowing to <code>+2.0%</code> at <code>2,000</code> RPS and <code>+1.8%</code> at <code>10,000</code> RPS in <code>../outputs/audit_results.json</code>). <code>2,000</code> RPS is the operational crossover where the raw bill penalty shrinks to <code>~2%</code> so multi-model heterogeneity and independent deploy velocity can outweigh the small remaining compute tax."}, {"question": "If `lightweight_sdk_s3` stays cheaper than off-host capture even at 10M–100M requests/month, why would anyone ever build Netflix's off-host cluster?", "answer_html": "Lightweight SDK batching wins strictly for text-only logs (<code>&lt;=10 MB</code>) where you control every client SDK. Once you have <code>&gt;10 MB</code> multimodal image/video bodies (<code>22</code> truncated payloads in our burst replay) or need harness-agnostic mesh capture across polyglot teams, Netflix&#x27;s off-host cluster (<code>$1,002.50/mo</code> at 10M req/mo) undercuts <code>$5,000/mo</code> managed LLM observability SaaS by <code>80%</code> while preserving <code>0</code> OOMs and <code>16</code> URI content-part offloads."}], "readings": [{"title": "Isolating, observing and controlling AI agents", "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7", "meta": "Netflix Technology Blog ([@netflixtechblog](https://medium.com/@netflixtechblog))* (`~15 min`)"}, {"title": "How Netflix Sees Inside GenAI Requests", "url": "https://netflixtechblog.com/how-netflix-sees-inside-genai-requests-09a835d6335a", "meta": "Netflix Technology Blog ([@netflixtechblog](https://medium.com/@netflixtechblog))* (`~15 min`)"}, {"title": "Inference in Netflix's Model Serving: From Classical ML to LLMs", "url": "https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1", "meta": "Netflix Technology Blog ([@netflixtechblog](https://medium.com/@netflixtechblog))* (`~15 min`)"}, {"title": "Envoy External Processing (`ext_proc`) HTTP Filter Documentation", "url": "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter", "meta": "Envoy Proxy* (`~10 min`): Request/response body streaming, fail-open mode, and buffer sizing semantics."}, {"title": "OpenTelemetry Semantic Conventions for Generative AI Systems", "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "meta": "OpenTelemetry* (`~10 min`): Canonical GenAI trace/event schema including external `URI` content parts for multimodal payloads."}, {"title": "Open Inference Protocol (KServe V2)", "url": "https://github.com/kserve/open-inference-protocol", "meta": "KServe / CNCF* (`~8 min`): Standard gRPC/HTTP tensor inference contract replacing bespoke serving protobufs."}, {"title": "NVIDIA Triton Inference Server", "url": "https://github.com/triton-inference-server/server", "meta": "NVIDIA* (`~10 min`): Multi-framework DNN and Python/vLLM serving engine architecture."}, {"title": "vLLM Official Documentation", "url": "https://docs.vllm.ai/en/latest/", "meta": "vLLM Project* (`~10 min`): High-throughput PagedAttention LLM serving, continuous batching, and OpenAI-compatible API server."}, {"title": "Lightning Talk: Adding MxN Streaming Support for Envoy External Processing Filter", "url": "https://www.youtube.com/watch?v=ibEUzv-vn04", "meta": "Yanjun Xiang / CNCF* (`~6 min`): State-machine mechanics for streaming request/response bodies inside Envoy `ext_proc`."}, {"title": "OpenTelemetry GenAI in Practice: What the Spec Says Vs. What You Actually See", "url": "https://www.youtube.com/watch?v=289rsaYNLOA", "meta": "Zach Groves (Datadog) / CNCF* (`~30 min`): Real-world gaps and payload-sizing trade-offs when applying OTel GenAI semantic conventions in production."}, {"title": "Anthropic Sandbox Runtime", "url": "https://github.com/anthropics/sandbox-runtime", "meta": "Anthropic* (`~8 min`): Open-source OS-native `bubblewrap` and macOS `seatbelt` sandboxing runtime cited by Netflix."}, {"title": "containers/bubblewrap", "url": "https://github.com/containers/bubblewrap", "meta": "Project Atomic / Containers* (`~8 min`): Unprivileged Linux user/mount/network namespace isolation primitive."}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "Unit-Economics & Crossover Explorer (netflix-genai-stack-field-audit)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

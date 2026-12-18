@@ -1,0 +1,30 @@
+# Optional local $0.00 Docker Compose stack for multi-container DBOS Postgres, Restate, Temporal, and OTel Collector.
+# Note: The default `python run_benchmark.py --mode replay` harness runs natively with zero Docker dependency.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dbos_poc
+      POSTGRES_PASSWORD: poc_local_only_password
+      POSTGRES_DB: dbos_durable_agents
+    ports:
+      - "5432:5432"
+
+  restate:
+    image: docker.io/restatedev/restate:latest
+    ports:
+      - "8080:8080"
+      - "9070:9070"
+
+  temporal:
+    image: temporalio/temporal:latest
+    command: ["server", "start-dev", "--ip", "0.0.0.0"]
+    ports:
+      - "7233:7233"
+      - "8233:8233"
+
+  otel-collector:
+    image: otel/opentelemetry-collector:latest
+    ports:
+      - "4317:4317"
+      - "4318:4318"

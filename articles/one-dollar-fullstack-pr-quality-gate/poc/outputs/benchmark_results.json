@@ -1,0 +1,135 @@
+{
+  "benchmark_name": "one-dollar-fullstack-pr-quality-gate",
+  "mode": "replay",
+  "captured_utc": "2026-12-17T19:27:46Z",
+  "active_models": {
+    "primary_model": "claude-sonnet-4-6",
+    "fast_model": "claude-haiku-4-5-20251001"
+  },
+  "corpus_totals": {
+    "components_audited_live": 12,
+    "seeded_static_defects": 37,
+    "seeded_dynamic_regressions": 15,
+    "combined_pr_issues": 52
+  },
+  "tier1_summary": {
+    "true_positives": 37,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "token_compile_ms": 0.914,
+    "lint_scan_ms": 12.369,
+    "total_wall_ms": 13.452
+  },
+  "tier2_summary": {
+    "avg_aria_turn_tokens": 420.1,
+    "avg_pixel_turn_tokens": 6320.0,
+    "per_turn_token_reduction_pct": 93.35,
+    "committee_f1": 0.9655,
+    "single_agent_f1": 0.7857
+  },
+  "tier3_summary": {
+    "framing_triggers_removed": 4,
+    "turn_inflation_avoided_pct": 62.0,
+    "termination_lag_eliminated_pct": 62.5,
+    "turns_before_vs_after": "24 -> 9"
+  },
+  "architectures": [
+    {
+      "key": "mllm_screenshot_judge",
+      "name": "MLLM Screenshot Judge (computer_toolset_20260801)",
+      "total_usd_per_pr": 0.8104,
+      "llm_token_usd_per_pr": 0.7804,
+      "ci_runner_usd_per_pr": 0.03,
+      "usd_per_confirmed_bug": 0.0623,
+      "p95_ci_wall_clock_min": 5.8,
+      "static_smell_catch_rate_pct": 24.3,
+      "combined_tp": 13,
+      "combined_fp": 8,
+      "combined_fn": 39,
+      "combined_precision": 0.619,
+      "combined_recall": 0.25,
+      "combined_f1": 0.3562,
+      "monthly_usd": {
+        "100_prs": 81.04,
+        "1000_prs": 810.4,
+        "10000_prs": 8104.0
+      },
+      "notes": "Hits AUV-Bench 24.7% ceiling; misses ARIA & console bugs; fails unresized >1568px screenshots."
+    },
+    {
+      "key": "macos_pixel_qa_fleet",
+      "name": "Unhardened Pixel QA Fleet (macOS Runners, Unframed)",
+      "total_usd_per_pr": 8.2488,
+      "llm_token_usd_per_pr": 4.4048,
+      "ci_runner_usd_per_pr": 3.844,
+      "usd_per_confirmed_bug": 0.3437,
+      "p95_ci_wall_clock_min": 15.2,
+      "static_smell_catch_rate_pct": 35.1,
+      "combined_tp": 24,
+      "combined_fp": 6,
+      "combined_fn": 28,
+      "combined_precision": 0.8,
+      "combined_recall": 0.4615,
+      "combined_f1": 0.5854,
+      "monthly_usd": {
+        "100_prs": 824.88,
+        "1000_prs": 8248.8,
+        "10000_prs": 82488.0
+      },
+      "notes": "$0.062/min macOS runners (10.3x Linux) + 4,500-tok/turn toolset + framing drift & termination lag."
+    },
+    {
+      "key": "linux_aria_mcp_unhardened",
+      "name": "Linux @playwright/mcp QA (No Tier-1 / No Tier-3 Hooks)",
+      "total_usd_per_pr": 1.4557,
+      "llm_token_usd_per_pr": 1.2337,
+      "ci_runner_usd_per_pr": 0.222,
+      "usd_per_confirmed_bug": 0.0428,
+      "p95_ci_wall_clock_min": 7.4,
+      "static_smell_catch_rate_pct": 54.1,
+      "combined_tp": 34,
+      "combined_fp": 3,
+      "combined_fn": 18,
+      "combined_precision": 0.9189,
+      "combined_recall": 0.6538,
+      "combined_f1": 0.764,
+      "monthly_usd": {
+        "100_prs": 145.57,
+        "1000_prs": 1455.7,
+        "10000_prs": 14557.0
+      },
+      "notes": "Linux runners & Aria Snapshots slash bills, but LLM still wastes turns on CSS smells & lag."
+    },
+    {
+      "key": "three_tier_one_dollar_pr_gate",
+      "name": "3-Tier $1 PR Gate (Tier-1 Anti-Slop + Linux Aria + Tier-3)",
+      "total_usd_per_pr": 0.257,
+      "llm_token_usd_per_pr": 0.155,
+      "ci_runner_usd_per_pr": 0.102,
+      "usd_per_confirmed_bug": 0.005,
+      "p95_ci_wall_clock_min": 3.2,
+      "static_smell_catch_rate_pct": 100.0,
+      "combined_tp": 51,
+      "combined_fp": 0,
+      "combined_fn": 1,
+      "combined_precision": 1.0,
+      "combined_recall": 0.9808,
+      "combined_f1": 0.9903,
+      "monthly_usd": {
+        "100_prs": 25.7,
+        "1000_prs": 257.0,
+        "10000_prs": 2570.0
+      },
+      "notes": "Tier-1 catches 100% static smells at $0.00; Haiku Aria shards + Sonnet dedup + early-stop stay <$1/PR."
+    }
+  ],
+  "pricing_sensitivity_5_5_tier": {
+    "three_tier_gate_usd_per_pr": 0.1332,
+    "ci_runner_usd_per_pr": 0.102,
+    "llm_token_usd_per_pr": 0.0312,
+    "note": "Under Haiku 5.5 ($0.10/$0.50 <=100K) + Sonnet 5.5 ($2/$10), CI runner compute ($0.102) exceeds LLM token spend."
+  }
+}

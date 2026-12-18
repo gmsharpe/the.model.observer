@@ -1,0 +1,36 @@
+{
+  "profiles": {
+    "clean": {
+      "description": "Healthy 12-turn coding & MCP workflow with zero injected crashes or timeouts.",
+      "sigkill_turn": null,
+      "sigkill_phase": null,
+      "timeout_turn": null,
+      "timeout_simulated_s": 0.0,
+      "remote_commit_before_fault": false
+    },
+    "sigkill_turn6_pre_commit": {
+      "description": "Hard worker SIGKILL at Turn 6 after intent is recorded locally, before remote MCP mutation commits.",
+      "sigkill_turn": 6,
+      "sigkill_phase": "pre_commit",
+      "timeout_turn": null,
+      "timeout_simulated_s": 0.0,
+      "remote_commit_before_fault": false
+    },
+    "sigkill_turn6_post_commit": {
+      "description": "Hard worker SIGKILL at Turn 6 after remote MCP server commits mutation, before local outcome is journaled.",
+      "sigkill_turn": 6,
+      "sigkill_phase": "post_commit",
+      "timeout_turn": null,
+      "timeout_simulated_s": 0.0,
+      "remote_commit_before_fault": true
+    },
+    "timeout_30s_ambiguous_commit": {
+      "description": "Operational ambiguity (arXiv:2612.02524): remote MCP server commits at Turn 6 then hangs 30s and drops socket.",
+      "sigkill_turn": null,
+      "sigkill_phase": null,
+      "timeout_turn": 6,
+      "timeout_simulated_s": 30.0,
+      "remote_commit_before_fault": true
+    }
+  }
+}

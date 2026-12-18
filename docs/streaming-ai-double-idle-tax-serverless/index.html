@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Your Streaming AI Agent Sits 99.6% Idle—Yet Pays Twice to Wait</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Your Streaming AI Agent Sits 99.6% Idle—Yet Pays Twice to Wait</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>serverless-ai-economics</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 12</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 5</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (17)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (12)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (5)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Eliminating the Double Idle Tax — TanStack Start 1.0 + Effect 4 Streaming Agents on Cloudflare Workers &amp; Vercel Fluid Compute Over Neon, Aurora Branching/DSQL &amp; D1</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Streaming AI agents pay a <strong>Double Idle Tax</strong> whenever a <code>5–30 s</code> upstream LLM Server-Sent Events (SSE) wait collides with serverless database wake/contention cliffs. Our <code>$0.00</code> local benchmark harness executes real loopback <code>asyncio</code> HTTP/1.1 SSE streams (<code>200</code> sessions × <code>5 s / 15 s / 30 s</code> stalls), a real <code>50,000</code>-row local SQLite WAL <code>EXPLAIN QUERY PLAN</code> benchmark, a Node.js <code>v22.23.2</code> ESM verification of our Effect 4.0 + TanStack Start 1.0 seams, and a 3-seed Marc Brooker discrete-event OCC simulator (<code>50</code> concurrent writers × <code>200</code> trials)—paired with offline-validated multi-cloud Terraform (<code>AWS</code>, <code>GCP</code>, <code>Cloudflare</code>).</li>
+</ul>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-mermaid">  flowchart LR
+    A[&quot;LocalMockLlmSseServer\n(5s/15s/30s + 429/Drop/JSON/Abort)&quot;] --&gt; B[&quot;TanStack Start 1.0 + Effect 4.0\n(poc/app/ts_effect/ + sse_workbench.py)&quot;]
+    B --&gt; C1[&quot;Cloudflare Workers\n($5/mo CPU-only, 128 MB cap)&quot;]
+    B --&gt; C2[&quot;Vercel Fluid Compute\n($0.128 CPU + $0.0106/GB-hr RAM)&quot;]
+    B --&gt; C3[&quot;Google Cloud Run v2\n(Request vs. Instance billing)&quot;]
+    C1 &amp; C2 &amp; C3 --&gt; D1[&quot;Neon CoW Postgres\n(525 ms p50 wake, depth 0/1/3/5)&quot;]
+    C1 &amp; C2 &amp; C3 --&gt; D2[&quot;Aurora PG 17 Branching\n(0-ACU 15.1 s wake, 1-level cap)&quot;]
+    C1 &amp; C2 &amp; C3 --&gt; D3[&quot;Aurora DSQL OCC Sim\n(40001/OC000, 3k-row / 500-row chunk)&quot;]
+    C1 &amp; C2 &amp; C3 --&gt; D4[&quot;Cloudflare D1 SQLite WAL\n(EXPLAIN PLAN + x-d1-bookmark)&quot;]
+    D1 &amp; D2 &amp; D3 &amp; D4 --&gt; E[&quot;CostTracker + Receipts\n(poc/outputs/*.json)&quot;]</code></pre></div>
+<ul>
+<li><strong>Four Verified Experimental Hypotheses (Measured in <code>../outputs/benchmark_results.json</code>)</strong>:</li>
+</ul>
+<ol>
+<li><strong>H1 — Compute Memory-Meter Crossover</strong>: On the <code>15 s</code> SSE stall profile (<code>200</code> real loopback streams), active CPU averaged <strong><code>54.2 ms</code></strong> out of <strong><code>14.725 s</code></strong> wall time (<strong><code>99.63%</code> CPU-idle</strong>). At <code>c = 1</code> (<code>100k</code> sessions/mo), <strong>Provisioned Memory accounts for <code>97.32%</code></strong> of Vercel Fluid Compute&#x27;s marginal bill (<code>$8.67</code> RAM vs. <code>$0.18</code> Active CPU). At <code>1M</code> sessions/mo (<code>c = 1</code>), Fluid Compute (<code>2 GB</code>) costs <strong><code>$89.10/mo</code></strong> vs. <strong><code>$5.40/mo</code></strong> on Cloudflare Workers (<code>16.5x</code> cheaper), crossing over only at <strong><code>c* = 29.28x</code></strong> overlapping streams (<code>58.65x</code> on <code>30 s</code> stalls).</li>
+<li><strong>H2 — Cold-Resume Coupling (<code>15.1 s</code> vs. <code>525 ms</code>)</strong>: Waking a <code>0-ACU</code> paused Aurora PG 17 branch (<code>15,058.6 ms</code> p50, <code>16,143.7 ms</code> p95 — <strong><code>28.7x</code> slower than Neon&#x27;s <code>525.2 ms</code> p50</strong>) inside an active <code>15 s</code> SSE request doubles open wall time (<code>15 s -&gt; 30 s</code>) and doubles <code>c = 1</code> Fluid Compute RAM spend (<code>$8.99 -&gt; $17.83/mo</code>) and Cloud Run spend (<code>$37.88 -&gt; $75.75/mo</code>), while Workers stays flat at <code>$5.00/mo</code>.</li>
+<li><strong>H3 — Contention &amp; Scan Cliffs</strong>: Under 50 concurrent hot-key writers on Aurora DSQL (<code>3</code> seeds × <code>200</code> trials), naive <code>async/await</code> completes only <strong><code>80.5% ± 2.5%</code></strong> (<code>20</code> <code>SQLSTATE 54000</code> failures, <code>9.67</code> partial corruptions, <strong><code>3.88x</code></strong> DPU amplification). Meanwhile, on a real <code>50,000</code>-row SQLite WAL table, adding one composite index <code>(tenant_id, updated_at DESC)</code> flips <code>SCAN agent_sessions</code> to <code>SEARCH ... USING INDEX</code>, cutting rows scanned <strong><code>2,500x</code></strong> (<code>50,000 -&gt; 20</code>) and latency <strong><code>231.6x</code></strong> (<code>4.133 ms -&gt; 0.018 ms</code>), eliminating <strong><code>$225.00/mo</code></strong> in D1 overage at <code>250k</code> rows × <code>1M</code> queries.</li>
+<li><strong>H4 — Effect 4.0 Typed Control Plane</strong>: Scoping <code>OccConflict40001</code> retries strictly to SQL with full-jitter exponential backoff + <code>500</code>-row chunking lifts completion to <strong><code>100.0% ± 0.0%</code></strong> (<code>+19.5</code> pts), cuts DPU amplification to <strong><code>1.89x</code></strong>, eliminates partial corruptions (<code>0</code>), cuts wasted LLM retry tokens by <strong><code>90.8%</code></strong> (<code>544,267 -&gt; 50,240</code>, saving <code>$358.71/100k</code> turns), and keeps peak harness heap at <strong><code>3.95 MB</code></strong> (far below Workers&#x27; <code>128 MB</code> cap) with only a <code>7.1 kB</code> Effect 4.0 runtime delta.</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Disables global Windows <code>pytest11</code> plugin autoloading (avoids <code>14–55 s</code> cold-start stalls; runs our 8-test suite in <code>0.68 s</code>).</li>
+<li><code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code>: Stops HashiCorp outbound checkpoint pings during offline Terraform <code>fmt</code> / <code>validate</code>.</li>
+<li><strong>Node.js <code>22+</code> (ESM)</strong>: Executes <a href="../app/ts_effect/verify_ts_seams.mjs" target="_blank" rel="noopener">../app/ts_effect/verify_ts_seams.mjs</a> natively with zero <code>npm install</code> overhead.</li>
+</ul>
+<ul>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version                                                                 # Tested: Python 3.12.3
+  node --version                                                                   # Tested: v22.23.2
+  terraform version                                                                # Tested: v1.9.3
+  pip install -r requirements.txt
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  pytest -v tests              # Expect: 8 passed in &lt;1s</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmarks.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — Reading the Console &amp; <code>../outputs/</code> JSON Receipts</strong>:</li>
+<li><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>: Inspect <code>scenario_1_sse_compute.profiles[&quot;15s&quot;]</code> (<code>avg_active_cpu_ms</code>, <code>cpu_idle_wait_pct</code>, <code>peak_harness_heap_mb</code>), <code>scenario_1_sse_compute.crossover_concurrency_2gb_vs_workers_1m</code> (<code>stall_15s_c_star = 29.28</code>), <code>scenario_2_db_branching.double_idle_coupling_100k_c1</code>, <code>scenario_3_occ_reliability.headline_deltas</code>, and <code>scenario_4_d1_scans.d1_250k_table_1m_queries_mo</code>.</li>
+<li><a href="../outputs/occ_simulation.json" target="_blank" rel="noopener">../outputs/occ_simulation.json</a>: Multi-seed breakdown (<code>seeds: [20261216, 20261217, 20261218]</code>) for <code>async_await_naive</code>, <code>effect4_no_jitter</code>, and <code>effect4_scoped_jitter</code>.</li>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a>: <code>CostTracker</code> receipt confirming <code>actual_local_replay_usd: 0.0</code> and extrapolated <code>per_1k_sessions</code> / <code>per_100k_sessions</code> / <code>per_1m_sessions</code>.</li>
+<li><a href="../outputs/arch_cost_comparison.json" target="_blank" rel="noopener">../outputs/arch_cost_comparison.json</a>: <code>CostTracker.compare_cloud_hosting</code> tables at <code>c = 1</code> and <code>c = 16</code> plus <code>full_stack_100k_sessions_mo</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Published Billing Equations &amp; Crossover Solver</strong> (<a href="../app/pricing.py#L84-L280" target="_blank" rel="noopener">../app/pricing.py</a>):</li>
+<li>Separates Cloudflare Workers (<code>idle_wait_meter_usd = 0.0</code>), Vercel Fluid Compute (<code>active_cpu_usd</code> vs. <code>idle_wait_meter_usd</code> over <code>wall_s / concurrency</code>), and Cloud Run (<code>request_based</code> vs. <code>instance_based</code>), plus <code>model_serverless_sql_monthly()</code> across all 5 SQL engines.</li>
+<li><strong>Stop 2 — Loopback <code>asyncio</code> SSE Server &amp; Zombie Abort Perturbation</strong> (<a href="../app/sse_workbench.py#L60-L245" target="_blank" rel="noopener">../app/sse_workbench.py</a>):</li>
+<li><code>LocalMockLlmSseServer</code> injects exact <code>429</code>, socket-drop, and malformed-JSON faults over TCP loopback; toggling <code>propagate_abort=False</code> immediately reproduces <code>71.25 s</code> of zombie stream wait and drops completion from <code>100% -&gt; 69.0%</code>.</li>
+<li><strong>Stop 3 — Real SQLite WAL <code>EXPLAIN QUERY PLAN</code> &amp; CoW Overlay Chain</strong> (<a href="../app/sql_bench.py#L31-L195" target="_blank" rel="noopener">../app/sql_bench.py</a>):</li>
+<li>Runs real SQLite WAL queries on <code>50,000</code> rows before/after creating <code>idx_tenant_updated</code>, verifies <code>withSession(x-d1-bookmark)</code> cuts stale reads from <code>35.5% -&gt; 0.0%</code>, and measures CoW overlay hops across depths <code>0 / 1 / 3 / 5</code>.</li>
+<li><strong>Stop 4 — Marc Brooker Discrete-Event OCC Simulator &amp; Survivorship-Bias Fix</strong> (<a href="../app/occ_simulator.py#L91-L215" target="_blank" rel="noopener">../app/occ_simulator.py</a>):</li>
+<li>Priority-queue event loop (<code>heapq</code>) modeling 50 concurrent writers on 12 hot keys. Documented in the companion engineering notes: normalizing DPUs per <em>successfully completed</em> task and scoping chunk retries fixed an early survivorship-bias bug where failed <code>54000</code> batches artificially lowered naive raw DPUs.</li>
+<li><strong>Stop 5 — Effect 4.0 + TanStack Start 1.0 TypeScript Seams</strong> (<a href="../app/ts_effect/effect_occ_retry.ts#L1-L92" target="_blank" rel="noopener">../app/ts_effect/effect_occ_retry.ts</a> &amp; <a href="../app/ts_effect/tanstack_server_fn.ts#L1-L72" target="_blank" rel="noopener">../app/ts_effect/tanstack_server_fn.ts</a>):</li>
+<li>Shows genuine Effect 4.0 <code>Data.TaggedError</code>, PascalCase <code>Config.String</code>, <code>Schedule.exponential</code> + <code>Schedule.jittered</code>, <code>500</code>-row batching, and <code>Effect.acquireRelease</code> abort cleanup inside <code>createServerFn</code>, verified via <code>node poc/app/ts_effect/verify_ts_seams.mjs</code>.</li>
+<li><strong>Stop 6 — Offline-Validated Multi-Cloud Ephemeral IaC</strong> (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <a href="../infra/gcp/main.tf" target="_blank" rel="noopener">../infra/gcp/main.tf</a>, <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>):</li>
+<li>Pinning <code>hashicorp/aws ~&gt; 5.95</code> unlocked both <code>aws_dsql_cluster</code> and Aurora PG 17 <code>seconds_until_auto_pause = 300</code>; all 3 stacks pass <code>poc-infra.ps1 -Action validate-offline</code> with zero credentials.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown (<code> Verified in /article-write </code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 17 Visuals From PoC Telemetry &amp; Live CLI Stdout</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Code Seam -&gt; Article Section Map (the companion article &amp; the companion article)</strong>:</li>
+<li><strong>Verified <code>$0.00</code> Teardown</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE = &quot;1&quot;; $env:TF_IN_AUTOMATION = &quot;1&quot;
+  .\shared\infra_templates\poc-infra.ps1 -Article streaming-ai-double-idle-tax-serverless -Provider aws -Action validate-offline
+  .\shared\infra_templates\poc-infra.ps1 -Article streaming-ai-double-idle-tax-serverless -Provider gcp -Action validate-offline
+  .\shared\infra_templates\poc-infra.ps1 -Article streaming-ai-double-idle-tax-serverless -Provider cloudflare -Action validate-offline</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/double_idle_tax.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/double_idle_tax.gif" alt="double_idle_tax.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>double_idle_tax.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/occ_retry_storm_isolation.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/occ_retry_storm_isolation.gif" alt="occ_retry_storm_isolation.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>occ_retry_storm_isolation.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/double_idle_cost_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/double_idle_cost_eq.png" alt="double_idle_cost_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>double_idle_cost_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_1_double_idle_timeline.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_1_double_idle_timeline.png" alt="scenario_1_double_idle_timeline.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_1_double_idle_timeline.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_2_aurora_branching_vs_dsql.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_2_aurora_branching_vs_dsql.png" alt="scenario_2_aurora_branching_vs_dsql.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_2_aurora_branching_vs_dsql.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_3_d1_scan_and_occ_storm.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_3_d1_scan_and_occ_storm.png" alt="scenario_3_d1_scan_and_occ_storm.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_3_d1_scan_and_occ_storm.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/branch_wake_and_depth_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/branch_wake_and_depth_cliff.png" alt="branch_wake_and_depth_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>branch_wake_and_depth_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cost_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cost_crossover.png" alt="cost_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/occ_reliability_pareto.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/occ_reliability_pareto.png" alt="occ_reliability_pareto.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>occ_reliability_pareto.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/sql_backend_ceilings.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/sql_backend_ceilings.png" alt="sql_backend_ceilings.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sql_backend_ceilings.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_effect_occ_retry_ts.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_effect_occ_retry_ts.png" alt="poc_effect_occ_retry_ts.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_effect_occ_retry_ts.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_sql_bench_and_3cloud_tf.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_sql_bench_and_3cloud_tf.png" alt="poc_sql_bench_and_3cloud_tf.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_sql_bench_and_3cloud_tf.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_sse_996_idle_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_sse_996_idle_stdout.png" alt="poc_sse_996_idle_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_sse_996_idle_stdout.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Eliminating the Double Idle Tax: TanStack Start 1.0 + Effect 4 Streaming Agents on Cloudflare Workers &amp; Vercel Fluid Compute Over Neon, Aurora Branching/DSQL &amp; D1</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Compute Idle-Wait Billing] ──▶ [2. CoW Branching &amp; Wake Cliffs] ──▶ [3. OCC Contention &amp; D1 Scans] ──▶ [4. Effect 4 + TanStack Control Plane]
+ (Workers vs. Fluid vs. Cloud Run)   (Neon vs. Aurora PG 17 0-ACU)        (Aurora DSQL 40001 vs. D1)        (Typed retries, 128 MB cap, $0 teardown)</code></pre></div>
+<h2>Where Concepts Live in <code>../</code> (<code> Wired in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source File</th><th>Measured Receipt in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Published late-2026 SKU billing &amp; <code>c*</code> crossover solver</td><td><a href="../app/pricing.py#L84-L280" target="_blank" rel="noopener">../app/pricing.py</a></td><td><a href="../outputs/arch_cost_comparison.json" target="_blank" rel="noopener">../outputs/arch_cost_comparison.json</a></td></tr>
+<tr><td>Loopback <code>asyncio</code> SSE server &amp; zombie-abort fault workbench</td><td><a href="../app/sse_workbench.py#L60-L370" target="_blank" rel="noopener">../app/sse_workbench.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>scenario_1_sse_compute</code>)</td></tr>
+<tr><td>Real SQLite WAL <code>EXPLAIN QUERY PLAN</code>, D1 bookmarks &amp; CoW depth</td><td><a href="../app/sql_bench.py#L31-L265" target="_blank" rel="noopener">../app/sql_bench.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>scenario_2</code> &amp; <code>scenario_4</code>)</td></tr>
+<tr><td>Marc Brooker discrete-event OCC <code>40001/OC000</code> &amp; <code>54000</code> simulator</td><td><a href="../app/occ_simulator.py#L91-L250" target="_blank" rel="noopener">../app/occ_simulator.py</a></td><td><a href="../outputs/occ_simulation.json" target="_blank" rel="noopener">../outputs/occ_simulation.json</a></td></tr>
+<tr><td>Effect 4.0 typed retries &amp; TanStack Start 1.0 <code>createServerFn</code> seam</td><td><a href="../app/ts_effect/effect_occ_retry.ts" target="_blank" rel="noopener">../app/ts_effect/effect_occ_retry.ts</a> &amp; <a href="../app/ts_effect/tanstack_server_fn.ts" target="_blank" rel="noopener">tanstack_server_fn.ts</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>ts_effect_seam_verification</code>)</td></tr>
+<tr><td>Ephemeral multi-cloud IaC (<code>AWS</code> / <code>GCP</code> / <code>Cloudflare</code>)</td><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <a href="../infra/gcp/main.tf" target="_blank" rel="noopener">gcp/main.tf</a>, <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">cloudflare/main.tf</a></td><td><code>poc-infra.ps1 -Action validate-offline</code> (all 3 exit <code>0</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: The Compute Idle-Wait Paradox — Cloudflare Workers vs. Vercel Fluid Compute vs. Cloud Run</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Imagine hiring a chef to watch water boil for 30 seconds. Traditional serverless (Cloud Run request-based) charges you for the chef&#x27;s hands <em>and</em> the whole kitchen for all 30 seconds. Vercel Fluid Compute stops charging for the chef&#x27;s hands (Active CPU) while the water boils, but keeps charging rent on the kitchen (Provisioned Memory) until the last pot leaves the stove. Cloudflare Workers only charges for the 15 milliseconds the chef actually turns the dial—provided your entire kitchen fits in a <code>128 MB</code> food truck.</li>
+<li><strong>Staff Engineer</strong>:</li>
+<li><strong>Vercel Fluid Compute</strong>: Multiplexes overlapping requests inside a single warm Node/V8 instance (<code>2 GB</code> Standard or <code>4 GB</code> Performance). Billing splits into <strong>Active CPU</strong> (<code>$0.128+/CPU-hr</code>, paused on async I/O) + <strong>Provisioned Memory</strong> (<code>$0.0106+/GB-hr</code>, billed continuously across the union of overlapping request lifetimes) + <code>$0.60/M</code> invocations past Pro limits. Effective memory cost per request drops as <code>1 / c</code> where <code>c</code> is average overlapping concurrency per instance.</li>
+<li><strong>Cloudflare Workers</strong>: Schedules requests inside lightweight V8 isolates (<code>workerd</code>). Paid billing (<code>$5/mo</code> base including <code>10M</code> requests &amp; <code>30M</code> CPU-ms; <code>$0.30/M</code> extra requests, <code>$0.02/M</code> extra CPU-ms, <code>$0</code> egress) excludes all <code>fetch()</code> / SSE wait time completely—but enforces a strict <code>128 MB</code> isolate memory cap and <code>30 s</code> default CPU limit (<code>5 m</code> configurable).</li>
+<li><strong>Google Cloud Run</strong>: Request-based billing charges <code>$0.000024/vCPU-s</code> + <code>$0.0000025/GiB-s</code> + <code>$0.40/M</code> requests whenever <em>any</em> request (including an idle SSE stream) is open; instance-based billing drops rates (<code>$0.000018/vCPU-s</code>, <code>$0.000002/GiB-s</code>) at the expense of continuous idle charges.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Fluid Compute makes LLM wait time free.&quot;</em> — False. Only Active CPU pauses; Provisioned Memory ticks across every open SSE stream, so spiky low-concurrency agent traffic (<code>c = 1–4</code>) still pays a steep memory tax.</li>
+<li><em>&quot;Workers CPU limits mean a 60-second streaming response will time out.&quot;</em> — False. Paid Workers allow long wall-clock streams as long as synchronous JS CPU execution stays under <code>30 s</code> (or <code>5 m</code> via <code>limits.cpu_ms</code>).</li>
+<li><em>&quot;Cloudflare Workers can run any npm package now that <code>nodejs_compat</code> is default.&quot;</em> — False. Even with Aug 4, 2026+ <code>nodejs_compat_v2</code>, native C++ addons, OS threads, and module-top-level async I/O still crash isolates.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Workers wins</strong> decisively at low-to-medium concurrency (<code>10k–1M</code> streaming sessions/mo) when payloads fit in <code>&lt;128 MB</code> and rely on Web-standard / HTTP SQL drivers.</li>
+<li><strong>Fluid Compute &amp; Cloud Run win</strong> when your agent needs &gt;128 MB heap (e.g., in-process PDF/Wasm/native bindings), long-lived TCP Postgres connection pools, or high sustained concurrency (<code>c &gt;= 16–32</code>) that amortizes Provisioned Memory across many overlapping streams.</li>
+<li><strong>Shared-State Pollution</strong>: Because Fluid Compute reuses warm instances concurrently, module-level singletons leak state between users unless isolated per request.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>Measured CPU-Idle Ratio (<code>200</code> loopback SSE sessions)</strong>: <code>15 s</code> stall averaged <strong><code>54.2 ms</code> active CPU</strong> across <strong><code>14.725 s</code></strong> wall time (<strong><code>99.63%</code> CPU-idle</strong>); <code>30 s</code> stall hit <strong><code>99.83%</code> CPU-idle</strong>; peak harness heap stayed at <strong><code>3.95 MB</code></strong> vs. Workers&#x27; <code>128 MB</code> cap.</li>
+<li><strong>Measured Memory-Meter Dominance &amp; Crossover <code>c*</code></strong>: At <code>100k</code> sessions/mo (<code>15 s</code> stall, <code>c = 1</code>), Provisioned Memory accounted for <strong><code>97.32%</code></strong> of Fluid Compute&#x27;s marginal bill (<code>$8.67</code> RAM vs. <code>$0.18</code> Active CPU; <code>$8.91/mo</code> marginal on <code>2 GB</code>, <code>$17.58/mo</code> on <code>4 GB</code>, <code>$37.18/mo</code> on Cloud Run Request-Based vs. <code>$5.00/mo</code> on Workers). At <code>1M</code> sessions/mo (<code>c = 1</code>), Fluid <code>2 GB</code> reaches <strong><code>$89.10/mo</code></strong> vs. Workers <strong><code>$5.40/mo</code></strong> (<code>16.5x</code>), crossing over only at <strong><code>c* = 29.28x</code></strong> (<code>58.65x</code> on <code>30 s</code> stalls).</li>
+<li><strong>Zombie Abort Perturbation</strong>: Removing <code>AbortSignal</code> / <code>Effect.acquireRelease</code> cleanup leaked <strong><code>71.25 s</code></strong> of zombie stream time across 200 turns and cut completion from <code>100.0%</code> -&gt; <code>69.0%</code>.</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Linked in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_1_double_idle_timeline.png" target="_blank" rel="noopener">Double Idle Tax Timeline (15s SSE + 15s Aurora Wake)</a></li>
+<li><a href="./assets/animations/double_idle_tax.gif" target="_blank" rel="noopener">Animated Double Idle Tax Meter Ticker (GIF)</a></li>
+<li><a href="./assets/equations/double_idle_cost_eq.png" target="_blank" rel="noopener">Double Idle Tax Cost Equation</a></li>
+<li><a href="./assets/charts/cost_crossover.png" target="_blank" rel="noopener">Monthly Compute Cost Crossover (10k -&gt; 1M Sessions)</a></li>
+<li><a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">Unit Economics &amp; PoC Duplication Spend Table</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Vercel Fluid Compute pauses Active CPU billing while an agent waits on LLM tokens, yet keeps billing 2–4 GB of Provisioned Memory until the last overlapping SSE stream closes—creating a memory-meter penalty at low concurrency. Cloudflare Workers eliminates I/O wait billing entirely by metering only V8 CPU-milliseconds, trading away native Node addons and enforcing a strict 128 MB per-isolate RAM ceiling.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Copy-on-Write Database Branching — Neon vs. Aurora PostgreSQL 17 Branching &amp; BranchBench</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Instead of copying a 50 GB database every time an AI coding agent opens a pull request, CoW branching hands the agent a sticky note pointing to the parent database&#x27;s pages and only saves the handful of modified pages. The catch is waking the database back up after a nap—and reading through too many stacked sticky notes.</li>
+<li><strong>Staff Engineer</strong>:</li>
+<li><strong>Neon</strong>: Disaggregates stateless Postgres compute from Safekeepers (WAL quorum) and Pageservers (page reconstruction over S3). After 5 minutes idle, compute suspends to <code>$0</code> and wakes in <code>~300–800 ms</code> (first query warms local page cache from S3). Launch costs <code>$0.106/CU-hr</code> (<code>$0.222/CU-hr</code> Scale), <code>$0.35/GB-mo</code> storage, plus <code>~$0.002/extra branch-hr</code>.</li>
+<li><strong>AWS Aurora PostgreSQL 17 Database Branching (Dec 2026 Preview)</strong>: Forks Aurora&#x27;s shared distributed storage volume with a dedicated single Serverless v2 instance (<code>0–16</code> ACUs default, <code>64</code> max, no Multi-AZ). Auto-pauses to <code>0 ACUs</code> after <code>300 s</code>, resumes in <strong><code>~15 s</code></strong>, enforces a mandatory <code>1h–90d</code> TTL (<code>24h</code> default), and caps topologies at <code>50</code> branches (<code>10</code> Free Tier) and <strong><code>1</code>-level branch-of-branch depth</strong>.</li>
+<li><strong>BranchBench (<code>arXiv:2604.17180</code>)</strong>: Proved a fundamental storage-layer trade-off: fast-branching CoW engines suffer <code>5x–4,000x</code> read amplification as branch trees grow deep, while read-optimized engines pay <code>25x–1,500x</code> slower branch creation/switching.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Scale-to-zero means zero user-visible latency penalty.&quot;</em> — False. Aurora PG 17&#x27;s <code>~15 s</code> <code>0-ACU</code> cold resume can exceed the LLM&#x27;s own TTFT and directly compounds upstream compute memory billing if triggered inside an SSE request.</li>
+<li><em>&quot;Neon always scales to zero after 5 minutes.&quot;</em> — False. Periodic health checks, ORM keep-alives, or active logical replication slots silently reset the inactivity timer and burn CU-hours 24/7.</li>
+<li><em>&quot;AI agents can fork arbitrarily deep trees of database branches for MCTS search.&quot;</em> — False. Aurora PG 17 hard-caps branch-of-branch depth at <code>1</code>, and deeper CoW trees hit severe BranchBench read amplification.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Neon wins</strong> on sub-second cold wakeups (<code>300–800 ms</code>), deep agentic CI ergonomics, and HTTP/WebSocket serverless drivers compatible with Cloudflare Workers.</li>
+<li><strong>Aurora PG 17 Branching wins</strong> for AWS-native enterprise teams requiring inherited KMS encryption, IAM <code>${aws:userid}</code> guardrails, data masking, and mandatory TTL auto-expiry over existing production Aurora clusters—provided workloads tolerate <code>~15 s</code> cold resumes or pre-warm branches asynchronously before opening user streams.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>Cold-Resume Cliff (<code>50</code> cold-wake samples/backend)</strong>: Aurora PG 17 <code>0-ACU</code> median wake measured <strong><code>15,058.6 ms</code></strong> (<code>16,143.7 ms</code> p95) vs. Neon <strong><code>525.2 ms</code></strong> (<code>738.7 ms</code> p95) — <strong><code>28.7x</code> slower</strong> (and <code>1,537x</code> slower than D1&#x27;s <code>9.8 ms</code> p50).</li>
+<li><strong>Double Idle Tax Coupling</strong>: Waking a paused Aurora PG 17 branch inside a <code>15 s</code> SSE request stretched open wall duration to <code>30.0 s</code>, doubling <code>c = 1</code> Fluid Compute (<code>2 GB</code>) spend from <strong><code>$8.99 -&gt; $17.83/mo</code></strong> (<code>+$8.84/mo</code>) and Cloud Run from <strong><code>$37.88 -&gt; $75.75/mo</code></strong>, while Workers remained <code>$5.00/mo</code>.</li>
+<li><strong>CoW Depth Amplification &amp; Health-Ping Trap</strong>: CoW overlay hops climbed from <code>1.0</code> (depth 0) -&gt; <code>1.84</code> (depth 1, Aurora cap) -&gt; <code>3.17</code> (depth 3, <code>4.8x</code> storage amp) -&gt; <code>4.18</code> (depth 5, <code>18.4x</code> storage amp). A naive <code>60 s</code> Neon health check broke <code>5-min</code> scale-to-zero and inflated monthly Neon Launch spend <strong><code>14.3x</code></strong> (<code>$12.15 -&gt; $173.71/mo</code>).</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Linked in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_2_aurora_branching_vs_dsql.png" target="_blank" rel="noopener">Aurora PG 17 Branching vs. Aurora DSQL Split &amp; CoW Depth</a></li>
+<li><a href="./assets/charts/branch_wake_and_depth_cliff.png" target="_blank" rel="noopener">Cold-Resume Wake Latency Comparison (Lollipop)</a></li>
+<li><a href="./assets/tables/sql_backend_ceilings.png" target="_blank" rel="noopener">5-Engine Serverless SQL Scorecard Table</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Copy-on-write branching avoids duplicating storage for ephemeral AI agent PRs, but its operational cliff lies in cold-resume latency (<code>~15 s</code> on Aurora PG 17 <code>0-ACU</code> vs. <code>300–800 ms</code> on Neon) and BranchBench read amplification (<code>5x–4,000x</code>) in deep fork trees. Triggering a <code>15 s</code> database wakeup inside an open streaming request compounds both TTFT and upstream serverless compute bills.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Aurora DSQL OCC Contention vs. Edge SQLite (Cloudflare D1 &amp; Turso)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Standard Postgres makes writers wait in a single-file line with locks. Aurora DSQL lets everyone write at once across regions and checks at the finish line whether two edits collided—sending the loser back to retry. Cloudflare D1 puts fast read-only copies of SQLite right next to every user, but still sends every write to one central desk and charges you for every page it flips through to answer a query.</li>
+<li><strong>Staff Engineer</strong>:</li>
+<li><strong>Amazon Aurora DSQL (<code>arXiv:2607.13276</code>)</strong>: Disaggregates stateless Firecracker MicroVM Query Processors, AWS TimeSync coordination-free MVCC snapshots, distributed journals, and OCC Adjudicators. Charges <code>~$8.00/1M</code> DPUs (<code>$0</code> idle, <code>2x</code> <code>MultiRegionWriteDPU</code> when peered), enforces hard <strong><code>3,000</code>-row / <code>10 MiB</code> / <code>5-min</code></strong> transaction limits (<code>SQLSTATE 54000</code>), <code>1-hr</code> max connections, and <code>15-min</code> IAM tokens. Concurrent hot-key updates or FK validation reads trigger commit-time <code>SQLSTATE 40001/OC000</code> aborts.</li>
+<li><strong>Cloudflare D1</strong>: Single-threaded SQLite primary (<code>50–285 ms</code> global write RTT) paired with zero-surcharge global read replicas (<code>3–15 ms</code> local reads) and <code>env.DB.withSession()</code> <code>x-d1-bookmark</code> sequential consistency. Workers Paid (<code>$5/mo</code>) includes <code>25B</code> rows read (<code>+$0.001/1M</code>) and <code>50M</code> rows written (<code>+$1.00/1M</code> — <code>1,000x</code> asymmetry), with a hard <code>10 GB</code> per-DB cap.</li>
+<li><strong>Turso / libSQL</strong>: Pairs embedded local SQLite replicas (<code>file:local.db</code> + <code>syncUrl</code>, <code>0.3–0.8 ms</code> local reads) with <code>--from-db</code> CoW branching (<code>$4.99/mo</code> annual Developer plan: <code>9 GB</code>, <code>2.5B</code> reads, <code>25M</code> writes), while deprecating Multi-DB Schemas and Data Edge.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Aurora DSQL is a drop-in replacement for Aurora PostgreSQL with branching.&quot;</em> — False. DSQL has <strong>no CoW branching</strong>, rejects <code>&gt;3,000</code>-row transactions (<code>SQLSTATE 54000</code>), dislikes default <code>SERIAL</code> hot sequences (use UUIDs/cached sequences), and omits explicit cursors/<code>EXCEPTION</code> blocks in initial PL/pgSQL.</li>
+<li><em>&quot;Cloudflare D1 is always $5/month flat.&quot;</em> — False. Unindexed queries over large agent tables bill on <em>rows scanned</em> (<code>61.69B</code> rows from <code>60k</code> SSR requests in <code>@sumitkanoje</code>&#x27;s postmortem), and hitting <code>10 GB</code> halts writes completely until manually sharded.</li>
+<li><em>&quot;D1 Read Replication automatically guarantees read-your-writes.&quot;</em> — False. Without propagating <code>x-d1-bookmark</code> through <code>env.DB.withSession()</code>, follow-up edge reads can hit lagging replicas and miss the agent&#x27;s previous turn commit.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Aurora DSQL wins</strong> for active-active multi-region OLTP with <code>$0</code> idle compute and zero cold-resume pause—provided schemas use UUIDs, <code>&lt;=500</code>-row batching, outbox patterns, and jittered <code>40001/OC000</code> retries.</li>
+<li><strong>Cloudflare D1 wins</strong> for read-heavy edge apps under <code>10 GB</code> (or sharded per tenant) paired directly with Cloudflare Workers—provided every hot query is strictly index-covered and bookmark-propagated.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>Real SQLite WAL Scan Cliff (<code>50,000</code> rows, <code>40</code> timed queries)</strong>: Unindexed query ran <code>SCAN agent_sessions</code> + <code>USE TEMP B-TREE FOR ORDER BY</code> (<code>50,000</code> rows scanned, <code>4.133 ms</code> p50). Adding <code>idx_tenant_updated(tenant_id, updated_at DESC)</code> flipped to <code>SEARCH ... USING INDEX</code> (<code>20</code> rows scanned, <code>0.018 ms</code> p50) — a <strong><code>2,500x</code> scan reduction</strong> and <strong><code>231.6x</code> speedup</strong>, eliminating <strong><code>$225.00/mo</code></strong> in D1 overage at <code>250k</code> rows × <code>1M</code> monthly reads.</li>
+<li><strong>D1 Sessions Bookmark Consistency (<code>200</code> multi-turn transitions)</strong>: Without <code>x-d1-bookmark</code>, <strong><code>35.5%</code> (<code>71/200</code>)</strong> of follow-up reads returned stale state (<code>8.34 ms</code> p50). Propagating <code>env.DB.withSession(bookmark)</code> achieved <strong><code>0.0%</code> stale reads (<code>0/200</code>)</strong> at <code>10.93 ms</code> p50 (<code>54.28 ms</code> p95).</li>
+<li><strong>Aurora DSQL OCC Contention (<code>50</code> writers, <code>3</code> seeds × <code>200</code> trials)</strong>: Naive <code>async/await</code> hit <strong><code>80.5% ± 2.5%</code></strong> completion, <code>20.0</code> <code>SQLSTATE 54000</code> failures, <code>9.67</code> partial corruptions, and <strong><code>3.88x</code></strong> DPU amplification per completed task.</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Linked in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_3_d1_scan_and_occ_storm.png" target="_blank" rel="noopener">D1 Scan/Bookmark Cliff &amp; Aurora DSQL OCC Storm</a></li>
+<li><a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">Full-Stack Compute × SQL Cost &amp; Ceiling Matrix</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Aurora DSQL trades away CoW branching and large transactions (3,000 rows / 10 MiB max) to achieve active-active, <code>$0</code>-idle distributed SQL via commit-time OCC (<code>40001/OC000</code>), meaning apps must retry conflicts with jittered backoff and avoid hot sequences. Cloudflare D1 delivers sub-15 ms edge reads on a <code>$5/mo</code> Workers base, but requires propagating <code>x-d1-bookmark</code> sessions, staying under 10 GB per database, and eliminating full-table scans that explode rows-scanned bills.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Effect 4.0 + TanStack Start 1.0 as a Typed Edge Control Plane</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Plain <code>async/await</code> lets an AI rate limit, a broken JSON tool call, and a database commit conflict all crash into the same vague <code>catch (e)</code> bucket—often retrying the entire expensive LLM prompt when only the SQL write needed a 20 ms retry. Effect 4.0 puts every error into a labeled lane with its own retry rule and automatic cleanup, in just <code>7.1 kB</code> of code.</li>
+<li><strong>Staff Engineer</strong>:</li>
+<li><strong>TanStack Start 1.0</strong> compiles <code>createServerFn</code> handlers through Vite for both <code>@cloudflare/vite-plugin</code> (<code>workerd</code>) and Nitro (Vercel Fluid Compute / Node 22+ ESM) without vendor-specific route rewrites.</li>
+<li><strong>Effect 4.0</strong> (Sept 30, 2026) rewrote its fiber scheduler with zero runtime dependencies (<code>7.1 kB</code> minimal bundle, <code>4.57M</code> tasks/sec, <code>21.8 MB</code> for 50k fibers). By typing error channels explicitly (<code>RateLimited429 | SseStreamDropped | OccConflict40001 | DsqlQuota54000 | SchemaDecodeError</code>), Effect lets us attach <strong>scoped retry schedules</strong>: retry <code>OccConflict40001</code> at the SQL layer with <code>Schedule.exponential(&quot;25 millis&quot;) |&gt; Schedule.jittered |&gt; Schedule.upTo(5)</code> without re-invoking the upstream LLM stream, fail fast on non-retryable <code>DsqlQuota54000</code>, and release SSE readers/DB handles via <code>Effect.acquireRelease</code> on client abort.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Effect is too heavy for Cloudflare Workers and edge bundles.&quot;</em> — Outdated (pre-4.0). Effect 4.0&#x27;s <code>~5x</code> minimal bundle reduction (<code>35.6 kB -&gt; 7.1 kB</code>) eliminates the edge bundle penalty.</li>
+<li><em>&quot;Typed errors are just academic FP boilerplate.&quot;</em> — Refuted by <a href="https://arxiv.org/abs/2601.21186" target="_blank" rel="noopener"><code>arXiv:2601.21186</code></a>: real TypeScript bugs cluster precisely at async error-handling and integration boundaries, where mismatched retry scopes directly multiply LLM token and DPU bills.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Onboarding &amp; AI-Coding Friction</strong>: Effect 4.0&#x27;s breaking changes (unified versioning, PascalCase <code>Config</code>, <code>effect/unstable/*</code> modules) cause LLM coding assistants trained on Effect 3.x to hallucinate invalid imports unless constrained by explicit workspace rules and pinned types.</li>
+<li><strong>When <code>async/await</code> is enough</strong>: Simple CRUD endpoints with a single DB call and no streaming fault choreography rarely justify introducing Effect&#x27;s mental model to a team.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>Multi-Seed Reliability &amp; Retry-Token Delta (<code>poc/outputs/occ_simulation.json</code>)</strong>: Effect 4.0 scoped jittered retries + <code>500</code>-row chunking lifted completion from <strong><code>80.5% ± 2.5%</code> -&gt; <code>100.0% ± 0.0%</code></strong> (<code>+19.5</code> pts), dropped <code>SQLSTATE 54000</code> failures (<code>20 -&gt; 0</code>) and partial corruptions (<code>9.67 -&gt; 0</code>), cut DPU amplification from <strong><code>3.88x -&gt; 1.89x</code></strong>, and cut wasted LLM retry tokens by <strong><code>90.8%</code></strong> (<code>544,267 -&gt; 50,240</code>, saving <code>$358.71</code> per <code>100k</code> turns) for a <code>7.1 kB</code> minimal runtime delta.</li>
+<li><strong>Jitter Perturbation</strong>: Dropping full jitter (<code>effect4_no_jitter</code>) triggered thundering-herd collisions (<code>369</code> vs. <code>285</code> OCC aborts — <strong><code>23.6%</code> fewer aborts with jitter</strong>) and spiked p99 commit latency <strong><code>4.2x</code></strong> (<code>423.4 ms</code> -&gt; <code>1,792.3 ms</code>).</li>
+<li><strong>Node 22 ESM Verification</strong>: <code>node poc/app/ts_effect/verify_ts_seams.mjs</code> confirmed Effect 4.0 PascalCase <code>Config.String</code>, zero v3 <code>@effect/platform</code> imports, <code>7</code> chunks for <code>3,500</code> rows, <code>1</code> LLM call across <code>3</code> SQL OCC retries, and immediate <code>AbortController</code> cleanup.</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Linked in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/charts/occ_reliability_pareto.png" target="_blank" rel="noopener">Effect 4.0 vs. async/await OCC Completion &amp; Retry Tokens</a></li>
+<li><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Architecture &amp; Ephemeral Boundary Blueprint</a></li>
+<li><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">Programmatic 16:9 Editorial Hero Cover</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Effect 4.0&#x27;s zero-dependency <code>7.1 kB</code> runtime lets TanStack Start 1.0 server functions isolate LLM rate-limit retries from database OCC <code>40001</code> retries inside a single <code>128 MB</code> edge isolate, preventing expensive prompt replays and orphaned streams on client aborts. Its primary tax is no longer bundle size—it is team ramp-up and AI coding assistants hallucinating deprecated Effect 3.x imports.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Eliminating the Double Idle Tax: TanStack Start 1.0 + Effect 4 Streaming Agents on Cloudflare Workers &amp; Vercel Fluid Compute Over Neon, Aurora Branching/DSQL &amp; D1</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing (<code> Measured in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured PoC Receipt / Published Baseline</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>SSE Active CPU vs. Idle Wall Ratio</strong></td><td><strong><code>54.2 ms</code> CPU / <code>14.725 s</code> wall (<code>99.63%</code> CPU-idle)</strong> (<code>99.83%</code> at <code>30 s</code>)</td><td>Streaming agents spend &gt;99.6% of wall time asleep waiting on tokens—so any wall-clock RAM/vCPU meter dominates the bill.</td></tr>
+<tr><td><strong>Fluid Compute Memory Share &amp; Crossover <code>c*</code></strong></td><td><strong><code>97.32%</code></strong> Provisioned Memory share at <code>c = 1</code> · <strong><code>c* = 29.28x</code></strong> (<code>1M</code> mo, <code>15 s</code>)</td><td>At <code>1M</code> sessions/mo (<code>c = 1</code>), Fluid <code>2 GB</code> costs <code>$89.10/mo</code> vs. Workers <code>$5.40/mo</code> (<code>16.5x</code>); you need ~29 overlapping streams/instance to break even.</td></tr>
+<tr><td><strong>Cloudflare Workers Isolate Headroom</strong></td><td><strong><code>3.95 MB</code></strong> peak harness heap vs. <strong><code>128 MB</code></strong> RAM cap · <strong><code>$5.00/mo</code></strong> base</td><td>Zero charge for LLM waits and ample heap headroom for Effect 4.0 (<code>7.1 kB</code> minimal bundle), provided no heavy native addons.</td></tr>
+<tr><td><strong>Aurora PG 17 Cold Resume vs. Neon</strong></td><td><strong><code>15,059 ms</code> p50</strong> (<code>16,144 ms</code> p95) vs. <strong><code>525 ms</code> p50</strong> (<strong><code>28.7x</code> slower</strong>)</td><td>Waking a <code>0-ACU</code> Aurora branch inside a <code>15 s</code> SSE turn doubles Fluid <code>c = 1</code> RAM spend (<code>$8.99 -&gt; $17.83/mo</code>) and doubles TTFT.</td></tr>
+<tr><td><strong>Neon Health-Ping Scale-to-Zero Cliff</strong></td><td><strong><code>14.3x</code> bill jump</strong> (<code>$12.15 -&gt; $173.71/mo</code>) if a <code>60 s</code> <code>/health</code> ping blocks suspend</td><td>One forgotten liveness probe silently turns ephemeral <code>$0</code> idle Neon branches into 24/7 billed CU-hours.</td></tr>
+<tr><td><strong>Aurora DSQL OCC Recovery (Effect 4 vs. Naive)</strong></td><td><strong><code>100.0%</code> vs. <code>80.5%</code></strong> completion · <strong><code>-90.8%</code></strong> wasted retry tokens · <strong><code>1.89x</code> vs. <code>3.88x</code></strong> DPUs</td><td>Scoping <code>40001/OC000</code> retries to SQL with full jitter + <code>500</code>-row chunking eliminates <code>54000</code> failures and saves <code>$358.71/100k</code> turns.</td></tr>
+<tr><td><strong>Cloudflare D1 Rows-Scanned Cliff (<code>SQLite WAL</code>)</strong></td><td><strong><code>2,500x</code></strong> scan cut (<code>50,000 -&gt; 20</code> rows) · <strong><code>231.6x</code></strong> speedup (<code>4.13 -&gt; 0.018 ms</code>)</td><td>Adding one composite index eliminates <strong><code>$225.00/mo</code></strong> in D1 overage at <code>250k</code> rows × <code>1M</code> queries (<code>250B -&gt; 0.02B</code> rows read).</td></tr>
+<tr><td><strong>D1 Sessions <code>x-d1-bookmark</code> Consistency</strong></td><td><strong><code>35.5%</code> -&gt; <code>0.0%</code></strong> stale reads (<code>71/200 -&gt; 0/200</code>) at <code>+2.59 ms</code> p50 (<code>8.34 -&gt; 10.93 ms</code>)</td><td>Passing <code>x-d1-bookmark</code> into <code>env.DB.withSession()</code> eliminates multi-turn edge replica races for ~2.6 ms median overhead.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Amazon Aurora PostgreSQL Branching vs. Amazon Aurora DSQL</strong></td><td><strong>Aurora PG 17 Branching</strong> (Dec 2026 preview) creates single-instance Serverless v2 copy-on-write forks (<code>1h–90d</code> TTL, <code>0-ACU</code> <code>~15 s</code> resume, max 1-level depth). <strong>Aurora DSQL</strong> is an active-active distributed SQL engine (Firecracker QPs + TimeSync MVCC + commit-time OCC) with <strong>zero CoW branching</strong>.</td><td>Teams expecting CoW agent PR branches on DSQL hit a dead end; teams expecting active-active zero-cold-start multi-region SQL on Aurora PG Branching hit <code>~15 s</code> pauses and single-AZ branches.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Vercel Active CPU vs. Provisioned Memory (Fluid Compute)</strong></td><td><strong>Active CPU</strong> (<code>$0.128+/CPU-hr</code>) meters only JavaScript execution cycles and pauses during <code>fetch()</code> / SSE I/O waits. <strong>Provisioned Memory</strong> (<code>$0.0106+/GB-hr</code>) meters allocated instance RAM (<code>2–4 GB</code>) continuously from first request start until the <em>last</em> overlapping request exits.</td><td>Calculating streaming AI cost from Active CPU alone underestimates low-concurrency <code>15–30 s</code> SSE bills by <code>3x–10x</code>.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Cloudflare Workers CPU Time vs. Wall-Clock Duration</strong></td><td><strong>CPU Time</strong> counts only synchronous V8 execution (<code>10 ms</code> Free, <code>30 s</code> default / <code>5 m</code> max Paid), excluding all <code>await fetch()</code> and SSE stream waits. <strong>Wall-Clock Duration</strong> is total elapsed request time.</td><td>Teams wrongly assume Workers bills for 30-second LLM streams—or conversely assume unlimited CPU and trip Error <code>1102</code> during heavy synchronous SSR/JSON parsing.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>D1 Rows Returned vs. D1 Rows Scanned</strong></td><td><strong>Rows Returned</strong> is the <code>LIMIT 20</code> result set sent to the app. <strong>Rows Scanned</strong> is every B-tree/table row SQLite touches to evaluate the query—and is what Cloudflare bills (<code>$0.001/1M</code> past <code>25B</code> included).</td><td>A <code>LIMIT 20</code> query lacking a composite index over a 1M-row agent-history table scans 1M rows per request, turning <code>60k</code> page loads into <code>60B+</code> billed reads.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Optimistic Concurrency Control (OCC) vs. Pessimistic Row Locking</strong></td><td><strong>Pessimistic locking</strong> (standard Postgres/Aurora PG) acquires row locks <em>during</em> transaction execution, blocking competing writers. <strong>OCC</strong> (Aurora DSQL) takes no cross-node locks during execution and validates read/write sets at <code>COMMIT</code>, aborting conflicts with <code>SQLSTATE 40001/OC000</code>.</td><td>Porting standard Postgres code to DSQL without bounded exponential-backoff jitter retries and idempotent side effects causes silent checkout/tool failures and retry storms.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Effect 3.x vs. Effect 4.0 (Sept 2026)</strong></td><td><strong>Effect 3.x</strong> shipped split packages (<code>@effect/platform</code>, <code>@effect/rpc</code>) with <code>~35.6 kB</code> minimal bundles. <strong>Effect 4.0</strong> rewrote the fiber runtime with zero deps (<code>7.1 kB</code>), unified versioning, PascalCase <code>Config</code>, and <code>effect/unstable/*</code> namespaces.</td><td>AI coding assistants trained on v3 hallucinate broken imports and package splits, stalling builds unless pinned with explicit rules.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: SSE Idle-Wait Memory Creep &amp; Zombie Abort Leak (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>On <code>15 s</code> reasoning SSE streams (<code>~54 ms</code> active CPU), what percentage of Vercel Fluid Compute&#x27;s marginal bill at <code>c = 1</code> is Provisioned Memory, and what happens to open wall seconds if you drop <code>AbortSignal</code> cleanup on <code>10%</code> early client disconnects?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_benchmarks.py --sessions 200</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> -&gt; <code>scenario_1_sse_compute.profiles[&quot;15s&quot;]</code> (<code>cpu_idle_wait_pct: 99.63%</code>, <code>peak_harness_heap_mb: 3.95 MB</code>) and <code>concurrency_sweep_100k_mo[0]</code> (<code>fluid_2gb_15s_idle_share_pct: 97.32%</code>).</li>
+<li>Compare <code>crossover_concurrency_2gb_vs_workers_1m</code> (<code>stall_15s_c_star: 29.28x</code>, <code>stall_30s_c_star: 58.65x</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Compare <code>profiles[&quot;15s&quot;]</code> (<code>propagate_abort: true</code>, <code>0.0 s</code> zombie wait, <code>100.0%</code> completion) against <code>zombie_abort_perturbation_15s</code> (<code>propagate_abort: false</code>, <strong><code>71.25 s</code></strong> leaked zombie wait across 200 turns, <code>69.0%</code> completion), implemented in <a href="../app/sse_workbench.py#L205-L214" target="_blank" rel="noopener">../app/sse_workbench.py</a>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>At what concurrency <code>c*</code> does your own agent traffic cross over between Cloudflare Workers and Vercel Fluid Compute?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Cold-Resume Coupling (<code>15.1 s</code> Aurora <code>0-ACU</code> vs. <code>525 ms</code> Neon) &amp; Health-Ping Cliff (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If a <code>0-ACU</code> paused Aurora PG 17 branch wakes synchronously inside a <code>15 s</code> SSE turn, how much extra upstream compute bill does it add—and what happens to Neon&#x27;s bill if a <code>60 s</code> <code>/health</code> check prevents <code>5-min</code> scale-to-zero?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python -c &quot;import sys, json; sys.path.insert(0, &#x27;app&#x27;); from sql_bench import run_cow_branching_and_wake_benchmark; print(json.dumps(run_cow_branching_and_wake_benchmark(), indent=2))&quot;</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>double_idle_coupling_100k_c1</code>: Fluid <code>2 GB</code> (<code>c = 1</code>) jumps <strong><code>$8.99 -&gt; $17.83/mo</code></strong> (<code>+$8.84/mo</code>), Cloud Run jumps <strong><code>$37.88 -&gt; $75.75/mo</code></strong>, while Workers stays <strong><code>$5.00/mo</code></strong>.</li>
+<li>Inspect <code>branch_depth_amplification</code>: overlay hops rise <code>1.0 -&gt; 1.84 -&gt; 3.17 -&gt; 4.18</code> (and Aurora PG 17 rejects depths <code>&gt;= 2</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Inspect <code>neon_health_ping_perturbation</code> (toggled via <code>neon_health_ping_blocks_s2z=True</code> in <a href="../app/pricing.py#L294-L300" target="_blank" rel="noopener">../app/pricing.py</a>): monthly Neon Launch cost explodes <strong><code>14.3x</code></strong> (<code>$12.15 -&gt; $173.71/mo</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>How would you decouple Aurora PG 17 branch pre-warming from user-facing SSE requests?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Hot-Key Aurora DSQL <code>40001/OC000</code> OCC Contention — <code>async/await</code> vs. Effect 4.0 (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When 50 concurrent writers hit 12 hot keys in Aurora DSQL with 10% bulk <code>3,500</code>-row checkpoints, how much does scoping retries to SQL + adding full jitter cut wasted LLM retry tokens and p99 commit tail?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python -c &quot;import sys, json; sys.path.insert(0, &#x27;app&#x27;); from occ_simulator import run_occ_discrete_event_simulation; print(json.dumps(run_occ_discrete_event_simulation()[&#x27;headline_deltas&#x27;], indent=2))&quot;
+   node app/ts_effect/verify_ts_seams.mjs</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../outputs/occ_simulation.json" target="_blank" rel="noopener">../outputs/occ_simulation.json</a>: <code>async_await_naive</code> (<code>80.5%</code> completion, <code>20</code> <code>54000</code> failures, <code>9.67</code> partial corruptions, <code>3.88x</code> DPU, <code>544,267</code> wasted retry tokens) vs. <code>effect4_scoped_jitter</code> (<code>100.0%</code> completion, <code>0</code> failures/corruptions, <code>1.89x</code> DPU, <code>50,240</code> wasted retry tokens — <strong><code>-90.8%</code></strong>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Compare <code>effect4_scoped_jitter</code> against <code>effect4_no_jitter</code> (drops <code>Schedule.jittered</code> in <a href="../app/occ_simulator.py#L64-L82" target="_blank" rel="noopener">../app/occ_simulator.py</a>): synchronized retries cause <strong><code>369</code> vs. <code>285</code> OCC aborts</strong> and blow p99 commit latency from <strong><code>423.4 ms</code> -&gt; <code>1,792.3 ms</code> (<code>4.2x</code> worse)</strong>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why is keeping <code>OccConflict40001</code> strictly inside the SQL boundary (and outside the LLM turn) worth more than tuning the backoff constant?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Cloudflare D1 Rows-Scanned Cliff &amp; <code>x-d1-bookmark</code> Verification (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>On a <code>50,000</code>-row local SQLite WAL table queried with <code>LIMIT 20</code>, how much does one missing composite index inflate rows scanned and latency—and how often do unbookmarked edge replicas return stale turns?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python -c &quot;import sys, json; sys.path.insert(0, &#x27;app&#x27;); from sql_bench import run_d1_sqlite_scan_and_session_benchmark; print(json.dumps(run_d1_sqlite_scan_and_session_benchmark(), indent=2))&quot;</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>unindexed.explain_query_plan</code> (<code>SCAN agent_sessions</code> + <code>USE TEMP B-TREE FOR ORDER BY</code>, <code>50,000</code> rows, <code>4.133 ms</code> p50) vs. <code>indexed.explain_query_plan</code> (<code>SEARCH agent_sessions USING INDEX idx_tenant_updated</code>, <code>20</code> rows, <code>0.018 ms</code> p50 — <strong><code>2,500x</code></strong> scan reduction).</li>
+<li>Inspect <code>sessions_bookmark_consistency_200_turns</code>: <code>35.5%</code> stale reads without bookmark -&gt; <strong><code>0.0%</code></strong> stale reads with <code>withSession(x-d1-bookmark)</code> at <code>+2.59 ms</code> p50.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run with <code>--sqlite-rows 100000</code> via <code>run_benchmarks.py</code> and verify the <code>EXPLAIN QUERY PLAN</code> assertion in <a href="../tests/test_poc_harness.py#L72-L84" target="_blank" rel="noopener">../tests/test_poc_harness.py</a> catches any regression back to <code>SCAN</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Where in your CI pipeline should an automated <code>EXPLAIN QUERY PLAN</code> check block deploys to Cloudflare D1?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Eliminating the Double Idle Tax: TanStack Start 1.0 + Effect 4 Streaming Agents on Cloudflare Workers &amp; Vercel Fluid Compute Over Neon, Aurora Branching/DSQL &amp; D1</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Public serverless billing inflates compute spend <code>4.35x–5.49x</code> via allocation &amp; keep-alive overhead</td><td><a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Demystifying Serverless Costs (<code>arXiv:2506.01283</code>)</a></td><td>Evaluation of wall-clock billing inflation &amp; rounding overhead</td></tr>
+<tr><td>Vercel Fluid Compute pauses Active CPU (<code>$0.128+/CPU-hr</code>) while continuously metering Provisioned Memory (<code>$0.0106+/GB-hr</code>)</td><td><a href="https://vercel.com/blog/introducing-active-cpu-pricing-for-fluid-compute" target="_blank" rel="noopener">Introducing Active CPU pricing for Fluid compute</a></td><td>Pricing table: Active CPU vs. Provisioned Memory + <code>$0.60/M</code> invocations</td></tr>
+<tr><td>Cloudflare Workers bills CPU time only (<code>$5/mo</code>, <code>10M</code> reqs, <code>30M</code> CPU-ms, <code>$0</code> egress)</td><td><a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Workers Pricing Documentation</a></td><td>Paid plan CPU-ms overage (<code>$0.02/M</code>) &amp; request overage (<code>$0.30/M</code>)</td></tr>
+<tr><td>Google Cloud Run request-based billing ticks vCPU (<code>$0.000024/vCPU-s</code>) &amp; memory (<code>$0.0000025/GiB-s</code>) across open streams</td><td><a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Google Cloud Run Pricing</a></td><td>Request-based vs. instance-based billing rate comparison</td></tr>
+<tr><td>Effect 4.0 cuts minimal bundle <code>~5x</code> (<code>35.6 kB -&gt; 7.1 kB</code>), boosts fiber throughput <code>6.4x</code>, zero runtime deps</td><td><a href="https://effect.website/blog/releases/effect/40" target="_blank" rel="noopener">Effect 4.0 Release Announcement</a></td><td>Benchmarks section: bundle size, <code>4.57M</code> tasks/sec, <code>21.8 MB</code> 50k-fiber heap</td></tr>
+<tr><td>TypeScript reliability bugs concentrate at async error-handling and integration boundaries</td><td><a href="https://arxiv.org/abs/2601.21186" target="_blank" rel="noopener">Empirical Study of Bugs in the TypeScript Ecosystem (<code>arXiv:2601.21186</code>)</a></td><td>Bug taxonomy across async/error boundaries</td></tr>
+<tr><td>Aurora PG 17 Branching auto-pauses to <code>0 ACUs</code> after <code>300 s</code>, resumes in <code>~15 s</code>, enforces <code>1h–90d</code> TTL &amp; 1-level depth</td><td><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/database-branching.html" target="_blank" rel="noopener">Using database branches in Amazon Aurora</a></td><td>Quotas, <code>0-ACU</code> auto-pause lifecycle &amp; branch-of-branch limit</td></tr>
+<tr><td>Neon wakes in <code>300–800 ms</code> after <code>5-min</code> idle (<code>$0.106–$0.222/CU-hr</code>, <code>$0.35/GB-mo</code>)</td><td><a href="https://neon.tech/docs/introduction/plans" target="_blank" rel="noopener">Neon Documentation — Plans and Pricing</a></td><td>Launch &amp; Scale CU-hr rates, branch quotas (<code>$0.002/extra branch-hr</code>)</td></tr>
+<tr><td>Deep CoW database branch trees incur <code>5x–4,000x</code> read amplification</td><td><a href="https://arxiv.org/abs/2604.17180" target="_blank" rel="noopener">BranchBench (<code>arXiv:2604.17180</code>)</a></td><td>Depth-scaling read amplification vs. branch creation latency</td></tr>
+<tr><td>Aurora DSQL enforces <code>3,000</code>-row / <code>10 MiB</code> / <code>5-min</code> transaction caps &amp; <code>$8/1M</code> DPUs (<code>2x</code> multi-region)</td><td><a href="https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html" target="_blank" rel="noopener">Cluster quotas and database limits in Amazon Aurora DSQL</a></td><td>Transaction size/duration caps &amp; <a href="https://aws.amazon.com/rds/aurora/dsql/pricing/" target="_blank" rel="noopener">Aurora DSQL Pricing</a></td></tr>
+<tr><td>Aurora DSQL uses stateless Firecracker QPs, AWS TimeSync MVCC &amp; commit-time OCC adjudicators</td><td><a href="https://arxiv.org/abs/2607.13276" target="_blank" rel="noopener">Aurora DSQL: Scalable, Multi-Region OLTP (<code>arXiv:2607.13276</code>)</a></td><td>Disaggregated architecture &amp; OCC adjudication protocol</td></tr>
+<tr><td>Cloudflare D1 has a <code>10 GB</code> hard cap, <code>1,000x</code> read/write price asymmetry (<code>$0.001</code> vs. <code>$1.00/1M</code>), and <code>withSession()</code> bookmarks</td><td><a href="https://developers.cloudflare.com/d1/platform/pricing/" target="_blank" rel="noopener">Cloudflare D1 Platform Pricing</a></td><td>Rows-scanned billing table &amp; <a href="https://blog.cloudflare.com/d1-read-replication-beta" target="_blank" rel="noopener">D1 Read Replication and Sessions API</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://vercel.com/blog/introducing-active-cpu-pricing-for-fluid-compute" target="_blank" rel="noopener">Introducing Active CPU pricing for Fluid compute</a></strong> — <em>Vercel</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Reveals the exact two-part billing formula (Active CPU + Provisioned Memory) that powers Tax Layer 1 of our benchmark.</li>
+<li><strong>Exact Section to Focus On</strong>: Provisioned Memory duration rules when multiple overlapping requests share a warm instance.</li>
+<li><strong>Active Reading Question</strong>: <em>If 1 user holds a <code>2 GB</code> Fluid Compute instance open for <code>30 s</code> waiting on LLM tokens versus 16 concurrent users sharing that instance, how does memory cost per request change?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/database-branching.html" target="_blank" rel="noopener">Using database branches in Amazon Aurora</a></strong> — <em>Amazon Web Services</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Ground truth on Dec 2026 Aurora PostgreSQL 17 Database Branching quotas (<code>0-ACU</code> auto-pause, <code>~15 s</code> resume, <code>1h–90d</code> TTL, 1-level depth, single Serverless instance).</li>
+<li><strong>Exact Section to Focus On</strong>: Limitations and auto-pause/resume behavior.</li>
+<li><strong>Active Reading Question</strong>: <em>Why do developers confuse this feature with Aurora DSQL, and what breaks if an agent creates nested depth-3 branches here?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://brooker.co.za/blog/2024/12/04/inside-dsql.html" target="_blank" rel="noopener">DSQL Vignette: Transactions and Durability</a></strong> — <em>Marc Brooker (AWS)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains from first principles <em>why</em> Aurora DSQL caps transactions at <code>5 minutes</code> and <code>3,000 rows / 10 MiB</code> and relies on commit-time OCC instead of distributed row locks.</li>
+<li><strong>Exact Section to Focus On</strong>: Head-of-line blocking avoidance and MVCC garbage collection trade-offs.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does an unguarded <code>ON DELETE CASCADE</code> or hot-counter update fail on DSQL even when your single-node Postgres test suite passed?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://effect.website/blog/releases/effect/40" target="_blank" rel="noopener">Effect 4.0 Release Announcement</a></strong> — <em>The Effect Team / Effectful Technologies</em> (<code>~9 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Documents the Sept 2026 fiber rewrite (<code>7.1 kB</code> minimal bundle, zero runtime deps, <code>6.4x</code> throughput) that makes typed concurrency practical inside <code>128 MB</code> Cloudflare Workers isolates.</li>
+<li><strong>Exact Section to Focus On</strong>: Bundle-size breakdown and <code>effect/unstable/*</code> migration notes.</li>
+<li><strong>Active Reading Question</strong>: <em>Which Effect 3.x patterns break in 4.0, and how does Effect&#x27;s typed error union prevent silent retry-token leaks during LLM + OCC faults?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://blog.cloudflare.com/d1-read-replication-beta" target="_blank" rel="noopener">D1 Read Replication (Beta) and Sessions API</a></strong> — <em>Cloudflare</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains how edge SQLite achieves <code>3–15 ms</code> global reads without stale read-after-write bugs via <code>env.DB.withSession()</code> and <code>x-d1-bookmark</code>.</li>
+<li><strong>Exact Section to Focus On</strong>: Bookmark propagation flow between Workers requests.</li>
+<li><strong>Active Reading Question</strong>: <em>What happens to an agent&#x27;s multi-turn tool memory if your client omits the <code>x-d1-bookmark</code> header on turn 2?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/" target="_blank" rel="noopener">Amazon Aurora PostgreSQL Database Branching (Preview)</a></strong> — <em>AWS</em> (<code>~5 min</code>): Dec 2026 launch scope (Ohio, Frankfurt, Mumbai), IAM/masking inheritance, and AWS MCP Server integration.</li>
+<li><strong><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-major-version-upgrades-preview/" target="_blank" rel="noopener">Amazon Aurora DSQL previews PostgreSQL 18 and always-online major version upgrades</a></strong> — <em>AWS</em> (<code>~5 min</code>): Dec 2026 MVR.2026.1 PG 18 preview and dual-engine online upgrades.</li>
+<li><strong><a href="https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-plpgsql.html" target="_blank" rel="noopener">Working with PL/pgSQL in Amazon Aurora DSQL</a></strong> — <em>AWS</em> (<code>~7 min</code>): Native stored functions/procedures to shrink round trips, plus initial cursor/<code>EXCEPTION</code> exclusions.</li>
+<li><strong><a href="https://neon.tech/docs/introduction/branching" target="_blank" rel="noopener">Neon Documentation — Branching</a></strong> &amp; <strong><a href="https://neon.tech/docs/introduction/scale-to-zero" target="_blank" rel="noopener">Neon Documentation — Scale to Zero</a></strong> — <em>Neon</em> (<code>~10 min</code>): Pageserver/Safekeeper CoW architecture, delta storage, and what silently prevents 5-minute suspension.</li>
+<li><strong><a href="https://tanstack.com/blog/tanstack-start-1-0" target="_blank" rel="noopener">TanStack Start 1.0 is Stable</a></strong> — <em>TanStack</em> (<code>~8 min</code>): Runtime-agnostic Vite + server-function architecture free of vendor lock-in.</li>
+<li><strong><a href="https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start" target="_blank" rel="noopener">TanStack Start · Cloudflare Workers Framework Guide</a></strong> &amp; <strong><a href="https://developers.cloudflare.com/workers/runtime-apis/nodejs/" target="_blank" rel="noopener">Node.js compatibility · Cloudflare Workers docs</a></strong> — <em>Cloudflare</em> (<code>~10 min</code>): <code>@cloudflare/vite-plugin</code> setup and Aug 4, 2026+ default <code>nodejs_compat_v2</code>.</li>
+<li><strong><a href="https://github.com/honojs/hono/releases/tag/v5.0.0" target="_blank" rel="noopener">Hono v5.0.0 Release Notes</a></strong> &amp; <strong><a href="https://vercel.com/blog/ai-sdk-7" target="_blank" rel="noopener">AI SDK 7 is now available</a></strong> — <em>Hono / Vercel</em> (<code>~10 min</code>): Node 22+ ESM-only baselines, <code>@hono/cli 1.0</code>, and structured agent tool streaming.</li>
+<li><strong><a href="https://vercel.com/blog/how-fluid-compute-works-on-vercel" target="_blank" rel="noopener">How Fluid compute works on Vercel</a></strong> — <em>Vercel</em> (<code>~8 min</code>): In-function concurrency model and why warm instance reuse demands strict per-request state isolation.</li>
+<li><strong><a href="https://docs.turso.tech/features/branching" target="_blank" rel="noopener">Turso Documentation — Branching</a></strong>, <strong><a href="https://docs.turso.tech/features/embedded-replicas/introduction" target="_blank" rel="noopener">Turso Documentation — Embedded Replicas Introduction</a></strong> &amp; <strong><a href="https://turso.tech/blog/upcoming-changes-to-the-turso-platform-and-roadmap" target="_blank" rel="noopener">Upcoming Changes to the Turso Platform and Roadmap</a></strong> — <em>Turso</em> (<code>~12 min</code>): <code>--from-db</code> branching, sub-ms local SQLite replicas, and Multi-DB Schemas/Data Edge deprecations.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2604.17180" target="_blank" rel="noopener">BranchBench: Aligning Database Branching with Agentic Demands</a></strong> — <em>Columbia University</em> (<code>~25 min</code>): Exposes the <code>5x–4,000x</code> read-amplification vs. <code>25x–1,500x</code> branch-creation latency Pareto frontier in CoW databases.</li>
+<li><strong><a href="https://arxiv.org/abs/2607.13276" target="_blank" rel="noopener">Aurora DSQL: Scalable, Multi-Region OLTP</a></strong> — <em>Brooker, Bowes, Hershey et al. (AWS)</em> (<code>~25 min</code>): Disaggregated Firecracker Query Processors, AWS TimeSync coordination-free MVCC, and OCC adjudicators.</li>
+<li><strong><a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Demystifying Serverless Costs on Public Platforms: Bridging Billing, Architecture, and OS Scheduling</a></strong> — <em>Lin, Ma, Shahrad</em> (<code>~20 min</code>): Empirical proof of <code>4.35x–5.49x</code> billing inflation in public serverless clouds.</li>
+<li><strong><a href="https://arxiv.org/abs/2601.21186" target="_blank" rel="noopener">From Logic to Toolchains: An Empirical Study of Bugs in the TypeScript Ecosystem</a></strong> — <em>Tang, Alimadadi, Sumner</em> (<code>~20 min</code>): Grounds our Effect 4.0 vs. <code>async/await</code> fault-injection benchmark in real async error-handling bug distributions.</li>
+<li><strong><a href="https://arxiv.org/abs/2609.14889" target="_blank" rel="noopener">Chronos: Efficient Bolt-on Branching Across Data Stores for Stateful Agentic Applications</a></strong> — <em>MIT</em> (<code>~20 min</code>): Interval-based versioning to bolt branching onto Postgres/SQLite/DuckDB/Qdrant.</li>
+<li><strong><a href="https://www.vldb.org/pvldb/vol19/p4385-dange.pdf" target="_blank" rel="noopener">Lakebase: Serverless Postgres over Open Lake Storage</a></strong> — <em>Databricks (PVLDB Vol. 19)</em> (<code>~20 min</code>): Neon-lineage serverless Postgres decoupled over object lake storage.</li>
+<li><strong><a href="https://arxiv.org/abs/2502.15524" target="_blank" rel="noopener">HydraServe: Minimizing Cold Start Latency for Serverless LLM Serving in Public Clouds</a></strong> &amp; <strong><a href="https://arxiv.org/abs/2504.09246" target="_blank" rel="noopener">Type-Constrained Code Generation with Language Models</a></strong> — <em>arXiv</em> (<code>~15 min</code> each): Cold-start dependency-loading bottlenecks and formal TypeScript type-guided generation.</li>
+</ul>
+<h3>Tier 3 — SDKs, Pricing Mechanics &amp; Video Technical Talks</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=nyvB6nRe5x0" target="_blank" rel="noopener">Building Effect 4.0 | Michael Arnaldi (Effect Days 2025)</a></strong> — <em>YouTube Talk</em> (<code>~35 min</code>): Fiber runtime rewrite, zero-dep core, and bundle-size cuts for edge isolates.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=8a4_AAds0vU" target="_blank" rel="noopener">Introducing Fluid compute: The power of servers, in serverless form</a></strong> — <em>Vercel (YouTube)</em> (<code>~10 min</code>): Visual walkthrough of in-function concurrency and I/O pause behavior.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=SNnUpYvBfow" target="_blank" rel="noopener">AWS re:Invent 2025 - A tale of two transactions (DAT455)</a></strong> — <em>Marc Brooker, AWS Events (YouTube)</em> (<code>~50 min</code>): Code-level comparison of Aurora PostgreSQL locking vs. Aurora DSQL commit-time OCC.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=9brMQnc01Yc" target="_blank" rel="noopener">Improving app performance with Cloudflare D1 read replication</a></strong> — <em>Cloudflare Developers (YouTube)</em> (<code>~12 min</code>): Hands-on walkthrough of D1 global read replicas and Sessions API bookmarks.</li>
+<li><strong><a href="https://github.com/Effect-TS/effect" target="_blank" rel="noopener">Effect-TS/effect GitHub Repository</a></strong>, <strong><a href="https://github.com/TanStack/router" target="_blank" rel="noopener">TanStack/router GitHub Repository</a></strong> &amp; <strong><a href="https://github.com/amazon-contributing/aurora-dsql-benchbase-benchmarking" target="_blank" rel="noopener">amazon-contributing/aurora-dsql-benchbase-benchmarking</a></strong> — <em>Reference Repos</em>.</li>
+<li><strong>Primary Pricing &amp; Quota Pages</strong>: <a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Workers Pricing</a>, <a href="https://developers.cloudflare.com/workers/vite-plugin/" target="_blank" rel="noopener">Cloudflare Workers Vite Plugin</a>, <a href="https://developers.cloudflare.com/d1/platform/pricing/" target="_blank" rel="noopener">Cloudflare D1 Pricing</a>, <a href="https://developers.cloudflare.com/d1/platform/limits/" target="_blank" rel="noopener">Cloudflare D1 Limits</a>, <a href="https://aws.amazon.com/rds/aurora/dsql/pricing/" target="_blank" rel="noopener">Amazon Aurora DSQL Pricing</a>, <a href="https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html" target="_blank" rel="noopener">Amazon Aurora DSQL Quotas</a>, <a href="https://neon.tech/docs/introduction/plans" target="_blank" rel="noopener">Neon Plans</a>, <a href="https://turso.tech/pricing" target="_blank" rel="noopener">Turso Pricing</a>, <a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Google Cloud Run Pricing</a>.</li>
+</ul>
+<h3>Tier 4 — RSS-Verified Medium Practitioner Deep Dives</h3>
+<ul>
+<li><strong><a href="https://medium.com/@prabhakaranjm/a-database-branch-for-every-agent-testing-schema-changes-safely-with-amazon-aurora-postgresql-e3cb9d400462" target="_blank" rel="noopener">A Database Branch for Every Agent: Testing Schema Changes Safely with Amazon Aurora PostgreSQL Branching</a></strong> — <em>Prabhakaran Jayaraman Masani (<a href="https://medium.com/@prabhakaranjm" target="_blank" rel="noopener">@prabhakaranjm</a>)</em>: Tag-based <code>${aws:userid}</code> IAM guardrails and TTL cleanup for Aurora PG 17 agent branches.</li>
+<li><strong><a href="https://theoneamin.medium.com/read-this-before-migrating-to-aurora-dsql-d0cc087dc42a" target="_blank" rel="noopener">Read this before migrating to Aurora DSQL</a></strong> — <em>Amin M (<a href="https://medium.com/@theoneamin" target="_blank" rel="noopener">@theoneamin</a>)</em>: Production RDS-to-DSQL migration lessons covering <code>40001/OC000</code> retries, UUID keys, and 3,000-row limits.</li>
+<li><strong><a href="https://medium.com/@cdcore/neon-became-a-backend-and-the-bottleneck-for-agents-just-moved-a4144b15e7d0" target="_blank" rel="noopener">Neon Became a Backend…and the Bottleneck for Agents Just Moved</a></strong> — <em>Cordero Core (<a href="https://medium.com/@cdcore" target="_blank" rel="noopener">@cdcore</a>)</em>: Why instant CoW database branching shifts agentic bottlenecks from provisioning to verification.</li>
+<li><strong><a href="https://medium.com/@jaingxyz/aurora-dsql-connection-pooling-guide-9b85ae7b217d" target="_blank" rel="noopener">Aurora DSQL Connection Pooling Guide</a></strong> — <em>Gaurav Jain (<a href="https://medium.com/@jaingxyz" target="_blank" rel="noopener">@jaingxyz</a>)</em>: Non-adjustable DSQL connection lifetimes (<code>1 hr</code>), IAM token expiry (<code>15 min</code>), and <code>1,000</code> connection ceilings.</li>
+<li><strong><a href="https://levelup.gitconnected.com/working-with-aws-dsql-and-lambda-first-part-setup-of-the-project-ca388546a040" target="_blank" rel="noopener">Working with AWS DSQL and Lambda: First Part — Setup of the project</a></strong> — <em>Răileanu Alex (<a href="https://medium.com/@raileanualex" target="_blank" rel="noopener">@raileanualex</a>)</em>: AWS CDK blueprint pairing serverless compute with Aurora DSQL.</li>
+<li><strong><a href="https://medium.com/@firmanbrilian/time-travel-and-branching-in-neon-for-data-engineering-use-cases-9efb1950bd2a" target="_blank" rel="noopener">Time-Travel and Branching in Neon for Data Engineering Use Cases</a></strong> — <em>Firman Brilian (<a href="https://medium.com/@firmanbrilian" target="_blank" rel="noopener">@firmanbrilian</a>)</em>: CoW branching and <code>AS OF</code> time-travel for zero-copy schema debugging.</li>
+<li><strong><a href="https://medium.com/@philmcc/neon-postgres-review-serverless-postgresql-that-actually-scales-to-zero-ee14d4e109ba" target="_blank" rel="noopener">Neon Postgres Review: Serverless PostgreSQL That Actually Scales to Zero</a></strong> — <em>Philip McClarence (<a href="https://medium.com/@philmcc" target="_blank" rel="noopener">@philmcc</a>)</em>: Practical evaluation of Neon&#x27;s <code>300–800 ms</code> cold starts and Pageserver/Safekeeper disaggregation.</li>
+<li><strong><a href="https://medium.com/@tristantrommer/scaling-cloudflare-d1-from-10-gb-to-500-gb-with-manual-database-sharding-4e95d6deb742" target="_blank" rel="noopener">Scaling Cloudflare D1 from 10 GB to 500 GB with Manual Database Sharding</a></strong> — <em>Tristan Trommer (<a href="https://medium.com/@tristantrommer" target="_blank" rel="noopener">@tristantrommer</a>)</em>: Breaking past D1&#x27;s <code>10 GB</code> ceiling with deterministic SHA-256 UUID-prefix sharding across 50 databases.</li>
+<li><strong><a href="https://medium.com/@sumitkanoje/how-we-cut-cloudflare-d1-database-reads-from-56-billion-to-200k-and-saved-our-bill-4aaec45ef115" target="_blank" rel="noopener">How We Cut Cloudflare D1 Database Reads from 56 Billion to 200k and Saved Our Bill</a></strong> — <em>Sumit Kanoje (<a href="https://medium.com/@sumitkanoje" target="_blank" rel="noopener">@sumitkanoje</a>)</em>: Production postmortem of SSR full-table scans exploding D1 rows-read billing and fixing it with summary tables.</li>
+<li><strong><a href="https://medium.com/@ramunarasinga/effect-a-typescript-library-for-building-production-grade-software-bfd60bf42c62" target="_blank" rel="noopener">Effect, a TypeScript library for building production-grade software.</a></strong> — <em>Ramu Narasinga (<a href="https://medium.com/@ramunarasinga" target="_blank" rel="noopener">@ramunarasinga</a>)</em>: Typed error channels and dependency layers compared to untyped <code>try/catch</code>.</li>
+<li><strong><a href="https://falexm.medium.com/from-astro-to-tanstack-to-cloudflare-os-building-the-ai-experience-836fe61cc185" target="_blank" rel="noopener">From Astro to TanStack to Cloudflare OS: Building the AI Experience</a></strong> — <em>Alex Fuentes (<a href="https://medium.com/@falexm" target="_blank" rel="noopener">@falexm</a>)</em>: Real-world migration to TanStack Start on Cloudflare Workers for AI web workloads.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "streaming-ai-double-idle-tax-serverless", "title": "Your Streaming AI Agent Sits 99.6% Idle—Yet Pays Twice to Wait", "public_reader": true, "flashcards": [{"term": "The Double Idle Tax", "category": "Core Domain & Protocol Terms", "intuition": "Paying twice for waiting during an AI agent turn—first when your compute runtime charges RAM while waiting on LLM tokens, and again when a paused serverless database stalls or forces retries right around that wait.", "definition": "The compounding latency and dollar penalty arising when wall-clock-metered serverless compute (e.g., Fluid Compute Provisioned Memory or Cloud Run request-based vCPU/GiB-s across `5–30 s` SSE streams) couples with database cold-resume stalls (`~15 s` Aurora PG `0-ACU` wake), CoW read amplification, or commit-time OCC retry amplification.", "relevance": "Central thesis uniting the 2-axis benchmark (Compute Runtime × Serverless SQL Backend) into normalized `$/100k` streaming session unit economics.", "contrast": "Pure LLM token cost, which is billed per input/output token independently of orchestration compute or DB idle timers.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Server-Sent Events (SSE) Stream Stall", "category": "Core Domain & Protocol Terms", "intuition": "The long silent gaps (5 to 30+ seconds) while a reasoning model thinks or executes tools before sending the next text chunk down an open HTTP response.", "definition": "Long-lived unidirectional HTTP/1.1 or HTTP/2 `text/event-stream` response connections exhibiting low CPU duty cycles (`<2%`) and high inter-token I/O wait ratios.", "relevance": "Our deterministic mock LLM server injects `5 s`, `15 s`, and `30 s` SSE stall profiles to expose the exact gap between CPU-only billing (Workers) and Provisioned Memory / vCPU-second billing (Fluid Compute, Cloud Run).", "contrast": "WebSocket bidirectional framing or batch non-streaming JSON completions (which suffer worse perceived TTFT).", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Copy-on-Write (CoW) Database Branching", "category": "Core Domain & Protocol Terms", "intuition": "Creating an instant `git branch` of a multi-gigabyte database where the clone shares all unchanged storage pages with its parent and only allocates disk space for rows you actually modify.", "definition": "Metadata-only storage snapshotting over disaggregated storage engines (Neon Pageservers/Safekeepers, Aurora storage volumes, Turso libSQL) that forks a child timeline at a specific Log Sequence Number (LSN) in milliseconds to seconds.", "relevance": "Enables isolated schema-migration sandboxes for AI coding agents, but exposes cold-resume differences (`300–800 ms` Neon vs. `~15 s` Aurora PG 17) and BranchBench deep-tree read amplification (`5x–4,000x`).", "contrast": "Full logical `pg_dump`/`pg_restore` cloning (minutes + full storage duplication) or Aurora DSQL (which does not support CoW branching).", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "D1 Sessions API & `x-d1-bookmark`", "category": "Core Domain & Protocol Terms", "intuition": "A lightweight receipt token proving which database write your user just made, so the next edge read waits just long enough for the nearest replica to catch up instead of showing stale data.", "definition": "Cloudflare D1's sequential-consistency protocol (`env.DB.withSession(bookmark)`) that encodes a monotonic replication watermark in a bookmark string propagated across HTTP requests to guarantee read-your-writes across globally replicated read-only SQLite replicas.", "relevance": "Essential in Scenario 4 to preserve consistent multi-turn agent state across Cloudflare's edge without routing every read back to the single primary writer (`50–285 ms`).", "contrast": "Strong linearizable multi-region writes (D1 still serializes all writes at a single primary region).", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Effect 4.0 Typed Error Channel (`Effect<A, E, R>`)", "category": "Core Domain & Protocol Terms", "intuition": "A TypeScript return type that forces the compiler to track every expected failure (like a rate limit or database conflict) alongside the happy-path result and required services, so nothing gets swallowed by an untyped `catch (err: unknown)`.", "definition": "A functional effect descriptor parameterized by success value `A`, typed recoverable failure union `E` (e.g., `RateLimited | OccConflict40001 | SchemaDecodeError`), and dependency environment `R`, executed on Effect 4.0's zero-dependency fiber runtime (`7.1 kB` minimal bundle).", "relevance": "Drives our Scenario 3 control-plane ablation comparing plain `async/await` against declarative `Schedule.exponential` + jitter retries and `Effect.acquireRelease` abort cleanup inside TanStack Start 1.0 server functions.", "contrast": "Untyped JavaScript `Promise<A>` (which erases error types at compile time) or Rust `Result<T, E>` without structured fiber interruption and dependency layers.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "TanStack Start 1.0 Server Functions (`createServerFn`)", "category": "Core Domain & Protocol Terms", "intuition": "Type-safe backend RPC functions written right beside your React routes that Vite compiles to run anywhere—Cloudflare Workers, Vercel Fluid Compute, or Node containers—without rewriting your app.", "definition": "Full-stack React RPC and streaming SSR boundary built atop TanStack Router and Vite, decoupled from hosting providers via pluggable adapters (`@cloudflare/vite-plugin` vs. Nitro presets).", "relevance": "Lets us deploy the *exact same* application codebase across Cloudflare Workers, Vercel Fluid Compute, and Cloud Run for an apples-to-apples multi-cloud benchmark.", "contrast": "Next.js Server Actions / RSC tightly coupled to Vercel's proprietary build output internals.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Provisioned Memory Creep (Fluid Compute)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Leaving a 2 GB server meter running for 30 seconds while only 1 user is waiting on ChatGPT, even though your CPU is 99% asleep.", "definition": "The continuous GB-hour charge (`$0.0106+/GB-hr` on `2 GB` Standard or `4 GB` Performance instances) billed by Vercel Fluid Compute across the union of all overlapping in-flight request wall-clock intervals on a warm instance.", "relevance": "Explains why Fluid Compute's headline \"up to 90% savings\" holds at high stream concurrency (`c >= 16`) yet loses sharply to Cloudflare Workers at low-to-medium concurrency (`c = 1–4`).", "contrast": "Vercel Active CPU (`$0.128+/CPU-hr`), which stops ticking during network I/O waits.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "V8 Isolate `128 MB` Memory Ceiling & Global-Scope Trap", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Cloudflare Workers run your app in a tiny sandboxed JavaScript tab instead of a full Linux container—so it starts in milliseconds and ignores I/O wait, but crashes immediately if your app uses over 128 MB of RAM or runs async setup at import time.", "definition": "The per-isolate memory cap (`128 MB` combined JS heap + WebAssembly) and request-scoped I/O security invariant enforced by Cloudflare `workerd` (`Disallowed operation called within global scope`).", "relevance": "Defines the practical engineering boundary of our Workers deployment when bundling TanStack Start 1.0, Effect 4.0, and SQL HTTP drivers.", "contrast": "Container memory limits on Cloud Run (`512 MiB–32 GiB`) or Fluid Compute (`2–4 GB`), which allow large in-memory caches and native C++ addons at higher idle/cold-start cost.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Distributed Processing Unit (DPU) & `MultiRegionWriteDPU` (Aurora DSQL)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "AWS's unified usage token for Aurora DSQL work—covering reads, writes, and validation—where turning on multi-region replication quietly doubles the write token price.", "definition": "Aurora DSQL's normalized compute billing unit (`~$8.00 per 1M DPUs` in `us-east-2`, `100k` free/month, `$0` idle) aggregating query processing, read/write I/O, and OCC adjudication; peered multi-region clusters add matching `MultiRegionWriteDPU` charges per peer region.", "relevance": "OCC retry storms directly multiply consumed DPUs per committed agent transaction, making retry efficiency a first-class FinOps metric.", "contrast": "Aurora Serverless v2 ACUs (capacity-time units billed per second of provisioned RAM/CPU while awake).", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Aurora Capacity Unit (ACU) & `0-ACU` Auto-Pause", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Aurora Serverless v2's elastic slice of database RAM and CPU (`~2 GiB` RAM per ACU) that can shrink all the way to `$0` after 5 minutes of silence—at the cost of a `~15`-second wakeup nap.", "definition": "Capacity unit metering Aurora Serverless v2 compute (`0` to `64` ACUs on Aurora PG 17 branches, `16` default, `4` Free Tier) with automatic pause to `0 ACUs` after `300 s` of inactivity and cold-resume latency of `~15 s`.", "relevance": "Directly tested in Scenario 2 against Neon's `300–800 ms` CU scale-to-zero wakeup (`$0.106–$0.222/CU-hr`).", "contrast": "Aurora DSQL DPUs (which have zero idle compute *and* no `15 s` cold-resume pause because Query Processors are stateless multi-tenant pools).", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Branch-Depth Read Amplification (BranchBench)", "category": "Evaluation, Reliability & Statistical Metrics", "intuition": "Looking up a row on a branch forked five levels deep can force the storage engine to walk a long chain of parent deltas, making reads orders of magnitude slower than on `main`.", "definition": "The ratio of query read latency or storage-page traversal cost on a depth-`d` copy-on-write child branch relative to a depth-`0` root branch, empirically measured at `5x–4,000x` in fast-branching engines by Columbia University's *BranchBench* (`arXiv:2604.17180`).", "relevance": "Explains why AWS capped Aurora PG 17 Branching at 1-level branch-of-branch depth and why agentic MCTS workflows need shallow branch topologies or periodic compaction.", "contrast": "Storage-space amplification (CoW delta storage stays small even when read amplification spikes).", "reach": "ai-specialist", "series_cluster": "serverless-ai-economics"}, {"term": "OCC Conflict & Retry-Token Amplification (`SQLSTATE 40001/OC000`)", "category": "Evaluation, Reliability & Statistical Metrics", "intuition": "When two concurrent agents update the same database row in Aurora DSQL, one fails at commit time—and if your retry code naively restarts the whole LLM call instead of just the SQL transaction, you burn extra LLM tokens *and* extra DPUs.", "definition": "The product of commit-time serialization abort rate (`P(40001/OC000)`) and the retry scope blast radius (SQL-only bounded retry with jitter vs. full agent-turn replay), determining both tail latency and dollar amplification under hot-key contention.", "relevance": "Scenario 3 directly measures how separating SQL transaction retry scopes inside Effect 4.0 from upstream LLM SSE streams prevents token-spend explosions under contention.", "contrast": "Hard quota rejection (`SQLSTATE 54000`), which fails permanently until the write is chunked below `3,000` rows / `10 MiB` and should *never* be blindly retried.", "reach": "ai-specialist", "series_cluster": "serverless-ai-economics"}], "defense_qa": [{"question": "Isn't Vercel Fluid Compute actually cheaper than Cloudflare Workers once you have steady production traffic sharing warm instances?", "answer_html": "Yes—past the analytical crossover concurrency <code>c*</code>. At <code>100k</code> sessions/mo (<code>15 s</code> stall), Fluid <code>2 GB</code> marginal spend (<code>$0.79/mo</code> at <code>c = 16</code>) undercuts Workers&#x27; <code>$5.00</code> base fee above <code>c* = 1.83x</code> (excluding Vercel&#x27;s <code>$20/mo</code> Pro seat). At <code>1M</code> sessions/mo, however, Workers amortizes its base to <code>$5.49/mo</code> total while Fluid <code>2 GB</code> costs <code>$89.24/mo</code> at <code>c = 1</code>—requiring <strong><code>c* = 29.28x</code> sustained overlapping streams per warm instance</strong> on <code>15 s</code> stalls (<code>58.65x</code> on <code>30 s</code> stalls) just to break even, unless your app breaches Workers&#x27; <code>128 MB</code> RAM cap or needs native C++ addons."}, {"question": "Why compare Aurora PostgreSQL Branching against Aurora DSQL and Cloudflare D1 when they solve different problems?", "answer_html": "Precisely because engineering teams routinely conflate Aurora PG 17 Branching (<code>0-ACU</code> <code>15,058.6 ms</code> p50 wake, 1-level depth, <code>50</code> branches max, <code>1h–90d</code> TTL) with Aurora DSQL (<code>19.2 ms</code> stateless wake, zero CoW branching, <code>3,000</code>-row / <code>10 MiB</code> cap, <code>40001/OC000</code> OCC). Putting all five SQL engines on one normalized <code>500k</code> txn + <code>100</code> PR branch workload exposes each engine&#x27;s physical cliff—from Aurora&#x27;s <code>28.7x</code> slower cold resume vs. Neon (<code>525.2 ms</code>) to D1&#x27;s <code>$225.00/mo</code> unindexed scan cliff (<code>2,500x</code> row-scan cut via one composite index)."}, {"question": "Do I really need Effect 4.0 when a 20-line retry helper around `async/await` can catch `40001` and `429`?", "answer_html": "For simple single-call CRUD routes, plain <code>async/await</code> wins. Once you compose streaming SSE cancellation (<code>AbortSignal</code>), malformed tool-JSON decoding, <code>500</code>-row DSQL batching, and SQL-only <code>40001</code> retries without replaying the upstream LLM turn, our 3-seed Scenario 3 ablation proved why typed error boundaries matter: Effect 4.0 lifted completion from <strong><code>80.5% ± 2.5%</code> -&gt; <code>100.0% ± 0.0%</code></strong>, dropped <code>SQLSTATE 54000</code> failures (<code>20 -&gt; 0</code>) and partial corruptions (<code>9.67 -&gt; 0</code>), halved DPU amplification (<code>3.88x -&gt; 1.89x</code>), and cut wasted LLM retry tokens <strong><code>90.8%</code></strong> (<code>544,267 -&gt; 50,240</code>) for a <code>7.1 kB</code> minimal bundle delta. Dropping jitter (<code>effect4_no_jitter</code>) spiked p99 commit latency <strong><code>4.3x</code></strong> (<code>423.4 ms -&gt; 1,803.8 ms</code>)."}, {"question": "Are your local `$0.00` benchmark numbers realistic if they don't hit live multi-region cloud networks?", "answer_html": "Local deterministic replay isolates exact protocol mechanics (<code>54.25 ms</code> active CPU / <code>14.725 s</code> wall over real loopback TCP/SSE, real <code>50,000</code>-row SQLite WAL <code>EXPLAIN QUERY PLAN</code> plans cutting latency <code>265.8x</code> from <code>4.943 ms -&gt; 0.019 ms</code>, Node <code>v22.23.2</code> ESM seam verification, and discrete-event OCC waves) paired with published vendor SKU equations at <code>$0.00</code>. Live multi-region WAN jitter and real cloud smoke checks are kept cleanly separated in <code>infra/{aws,gcp,cloudflare}/</code> (<code>&lt;$2.50</code> optional smoke with verified <code>$0.00</code> teardown)."}, {"question": "Why did your first Aurora DSQL OCC run show Effect 4.0 using MORE DPUs than naive `async/await`?", "answer_html": "Classic survivorship bias: naive failed fast on all 20 bulk <code>3,500</code>-row <code>SQLSTATE 54000</code> batches without paying DPUs to commit them, while our initial chunked retry loop re-charged all 7 chunks (<code>42 DPUs</code>) whenever one chunk hit <code>40001</code>. Scoping retries strictly to the contested chunk (<code>6 DPUs</code>) and normalizing DPUs per <em>successfully completed</em> task corrected the ratio from <code>4.59x vs. 2.62x</code> to the true <strong><code>1.89x</code> (Effect 4.0) vs. <code>3.88x</code> (naive)</strong>."}], "readings": [{"title": "Introducing Active CPU pricing for Fluid compute", "url": "https://vercel.com/blog/introducing-active-cpu-pricing-for-fluid-compute", "meta": "Vercel* (`~8 min`)"}, {"title": "Using database branches in Amazon Aurora", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/database-branching.html", "meta": "Amazon Web Services* (`~10 min`)"}, {"title": "DSQL Vignette: Transactions and Durability", "url": "https://brooker.co.za/blog/2024/12/04/inside-dsql.html", "meta": "Marc Brooker (AWS)* (`~10 min`)"}, {"title": "Effect 4.0 Release Announcement", "url": "https://effect.website/blog/releases/effect/40", "meta": "The Effect Team / Effectful Technologies* (`~9 min`)"}, {"title": "D1 Read Replication (Beta) and Sessions API", "url": "https://blog.cloudflare.com/d1-read-replication-beta", "meta": "Cloudflare* (`~8 min`)"}, {"title": "Amazon Aurora PostgreSQL Database Branching (Preview)", "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/", "meta": "AWS* (`~5 min`): Dec 2026 launch scope (Ohio, Frankfurt, Mumbai), IAM/masking inheritance, and AWS MCP Server integration."}, {"title": "Amazon Aurora DSQL previews PostgreSQL 18 and always-online major version upgrades", "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-dsql-major-version-upgrades-preview/", "meta": "AWS* (`~5 min`): Dec 2026 MVR.2026.1 PG 18 preview and dual-engine online upgrades."}, {"title": "Working with PL/pgSQL in Amazon Aurora DSQL", "url": "https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-plpgsql.html", "meta": "AWS* (`~7 min`): Native stored functions/procedures to shrink round trips, plus initial cursor/`EXCEPTION` exclusions."}, {"title": "Neon Documentation — Branching", "url": "https://neon.tech/docs/introduction/branching", "meta": "& **[Neon Documentation — Scale to Zero](https://neon.tech/docs/introduction/scale-to-zero)** — *Neon* (`~10 min`): Pageserver/Safekeeper CoW architecture, delta storage, and what silently prevents 5-minute suspension."}, {"title": "TanStack Start 1.0 is Stable", "url": "https://tanstack.com/blog/tanstack-start-1-0", "meta": "TanStack* (`~8 min`): Runtime-agnostic Vite + server-function architecture free of vendor lock-in."}, {"title": "TanStack Start · Cloudflare Workers Framework Guide", "url": "https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start", "meta": "& **[Node.js compatibility · Cloudflare Workers docs](https://developers.cloudflare.com/workers/runtime-apis/nodejs/)** — *Cloudflare* (`~10 min`): `@cloudflare/vite-plugin` setup and Aug 4, 2026+ default `nodejs_compat_v2`."}, {"title": "Hono v5.0.0 Release Notes", "url": "https://github.com/honojs/hono/releases/tag/v5.0.0", "meta": "& **[AI SDK 7 is now available](https://vercel.com/blog/ai-sdk-7)** — *Hono / Vercel* (`~10 min`): Node 22+ ESM-only baselines, `@hono/cli 1.0`, and structured agent tool streaming."}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "Double Idle Tax: Streaming Compute Monthly Cost & Concurrency Crossover Explorer", "description": "Wired directly to poc/outputs/benchmark_results.json (measured 54.2 ms active CPU across 14.725 s SSE wall = 99.63% CPU-idle). Drag monthly streaming agent sessions, SSE stall duration (add +15 s for Aurora PG 17 0-ACU cold resume!), and overlapping concurrency (c) to inspect exact break-even thresholds.", "sliders": [{"id": "sessions_k", "label": "Monthly Streaming Agent Sessions (thousands)", "min": 10, "max": 1000, "step": 10, "default": 100, "unit": "k/mo"}, {"id": "stall_s", "label": "Average Open SSE Stream Duration (add +15s for Aurora 0-ACU wake)", "min": 5, "max": 45, "step": 1, "default": 15, "unit": " s"}, {"id": "concurrency", "label": "Avg Overlapping Streams per Warm Instance (c)", "min": 1, "max": 64, "step": 1, "default": 1, "unit": "x"}, {"id": "cpu_ms", "label": "Active JS CPU per Session (PoC measured: 54 ms)", "min": 10, "max": 250, "step": 2, "default": 54, "unit": " ms"}], "series": [{"label": "Cloudflare Workers Paid ($5 base + CPU-ms only, $0 egress)", "color": "#10b981", "format": "usd", "expr": "5.0 + (Math.max(0, sessions_k * 1000 - 10000000) / 1000000) * 0.30 + (Math.max(0, sessions_k * 1000 * cpu_ms - 30000000) / 1000000) * 0.02"}, {"label": "Vercel Fluid Compute — 2 GB Standard (Pro $20 + Active CPU + Memory)", "color": "#38bdf8", "format": "usd", "expr": "20.0 + ((sessions_k * 1000 * (cpu_ms / 1000.0)) / 3600.0) * 0.128 + (((sessions_k * 1000 * stall_s) / concurrency) * 2.0 / 3600.0) * 0.0106 + (sessions_k * 1000 / 1000000) * 0.60"}, {"label": "Vercel Fluid Compute — 4 GB Performance (Pro $20 + Active CPU + Memory)", "color": "#a78bfa", "format": "usd", "expr": "20.0 + ((sessions_k * 1000 * (cpu_ms / 1000.0)) / 3600.0) * 0.128 + (((sessions_k * 1000 * stall_s) / concurrency) * 4.0 / 3600.0) * 0.0106 + (sessions_k * 1000 / 1000000) * 0.60"}, {"label": "Google Cloud Run Request-Based (1 vCPU / 512 MiB, shared at c)", "color": "#f59e0b", "format": "usd", "expr": "((sessions_k * 1000 * stall_s) / concurrency) * (0.000024 + 0.5 * 0.0000025) + (Math.max(0, sessions_k * 1000 - 2000000) / 1000000) * 0.40"}, {"label": "Google Cloud Run Request-Based (Unshared c=1 Worst Case)", "color": "#ef4444", "format": "usd", "expr": "(sessions_k * 1000 * stall_s) * (0.000024 + 0.5 * 0.0000025) + (Math.max(0, sessions_k * 1000 - 2000000) / 1000000) * 0.40"}], "insight_expr": "'At ' + sessions_k + 'k sessions/mo (' + stall_s + 's SSE stalls, c=' + concurrency + '), Fluid Compute 2 GB Provisioned Memory alone adds <strong>$' + ((((sessions_k * 1000 * stall_s) / concurrency) * 2.0 / 3600.0) * 0.0106).toFixed(2) + '/mo</strong> vs. <strong>$' + ((sessions_k * 1000 * (cpu_ms / 1000.0) / 3600.0) * 0.128).toFixed(2) + '/mo</strong> for Active CPU — while Cloudflare Workers pays <strong>$0.00</strong> for all ' + ((sessions_k * 1000 * stall_s) / 3600.0).toFixed(0) + ' stream-wait hours!'"}, {"title": "Serverless SQL Unit Economics: Branching, OCC Retry Storms & D1 Scan Cliff Simulator", "description": "Models Tax Layer 2 across Neon Launch ($0.106/CU-hr + $0.002/extra branch-hr), AWS Aurora PG 17 Branching ($0.12/ACU-hr est. + 15 s wake coupling), Aurora DSQL ($8/1M DPUs with OCC conflict amplification), Cloudflare D1 ($0.001/1M reads vs. $1/1M writes), and Turso Developer ($4.99/mo).", "sliders": [{"id": "pr_branches", "label": "Ephemeral Agent PR Branches / Month", "min": 10, "max": 500, "step": 10, "default": 100, "unit": " branches"}, {"id": "active_min", "label": "Active Compute Minutes per Branch", "min": 5, "max": 120, "step": 5, "default": 20, "unit": " min"}, {"id": "txns_k", "label": "Monthly Agent SQL Transactions (thousands)", "min": 50, "max": 2000, "step": 50, "default": 500, "unit": "k txns"}, {"id": "occ_retry_pct", "label": "Hot-Key OCC 40001 Conflict Rate (DSQL)", "min": 0, "max": 60, "step": 5, "default": 20, "unit": "%"}], "series": [{"label": "Cloudflare D1 Indexed (Workers Paid $5 base + indexed reads/writes)", "color": "#10b981", "format": "usd", "expr": "5.0 + (Math.max(0, txns_k * 1000 * 20 - 25000000000) / 1000000) * 0.001 + (Math.max(0, txns_k * 1000 * 4 - 50000000) / 1000000) * 1.00"}, {"label": "Turso Developer ($4.99/mo annual + --from-db branches)", "color": "#22d3ee", "format": "usd", "expr": "4.99 + (Math.max(0, txns_k * 1000 * 4 - 25000000) / 1000000) * 1.00"}, {"label": "Neon Launch (0.5 CU active + 10 GB storage + extra branch-hrs)", "color": "#38bdf8", "format": "usd", "expr": "(pr_branches * (active_min / 60.0) * 0.5) * 0.106 + 10.0 * 0.35 + Math.max(0, pr_branches - 10) * 24.0 * 0.002"}, {"label": "Aurora PG 17 Branching (1 ACU active + 24h TTL branches, est. $0.12/ACU-hr)", "color": "#f59e0b", "format": "usd", "expr": "(pr_branches * ((active_min + 5.0) / 60.0) * 1.0) * 0.12 + 10.0 * 0.10"}, {"label": "Aurora DSQL Single-Region ($8/1M DPUs x OCC retry multiplier)", "color": "#a78bfa", "format": "usd", "expr": "(Math.max(0, txns_k * 1000 * 6.0 * (1.0 / Math.max(0.25, 1.0 - occ_retry_pct / 100.0)) - 100000) / 1000000) * 8.0 + 10.0 * 0.33"}, {"label": "Aurora DSQL Multi-Region (2x Write DPU x OCC retry multiplier)", "color": "#ef4444", "format": "usd", "expr": "(Math.max(0, txns_k * 1000 * 10.0 * (1.0 / Math.max(0.25, 1.0 - occ_retry_pct / 100.0)) - 100000) / 1000000) * 8.0 + 10.0 * 0.33"}], "insight_expr": "'At <strong>' + occ_retry_pct + '%</strong> OCC conflict rate, Aurora DSQL multiplies effective DPU work by <strong>' + (1.0 / Math.max(0.25, 1.0 - occ_retry_pct / 100.0)).toFixed(2) + 'x</strong> — while Aurora PG 17 Branching adds <strong>~15 s cold-resume latency</strong> on every paused 0-ACU branch wakeup (vs. 0.5 s on Neon)!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

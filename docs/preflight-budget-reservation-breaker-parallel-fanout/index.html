@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>ai-finops</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/preflight-budget-reservation-breaker-parallel-fanout/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 0</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Credits Pinterest&#x27;s V2 shared rolling pools (<code>-95.2%</code> escalations, <code>$7,585.68</code> stranded reservations recovered across 50 engineers), then isolates why post-response metering fails under parallel fan-out (<code>+722.2%</code> overrun on 20 concurrent <code>$1.85</code> calls against <code>$4.50</code> remaining) and proves how a <code>&lt;2 ms</code> atomic pre-flight reservation + post-response reconciliation breaker caps overrun at <code>$0.00</code>.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [50-Eng Seeded Demand + Fan-Out Sweep] ──▶ [finops_triad_audit.py] ──▶ [pytest + explore.ipynb] ──▶ [audit_results.json] ──▶ [8 Net-New Visuals]</code></pre></div>
+<ul>
+<li><strong>Concurrency &amp; Gateway Landmines Watched</strong>:</li>
+<li>Check-then-act (<code>TOCTOU</code>) race between pre-request balance read and post-response token debit during multi-second LLM calls.</li>
+<li>SQLite default deferred transactions (<code>BEGIN</code>) vs. <code>BEGIN IMMEDIATE</code> write-lock acquisition.</li>
+<li>Orphaned pre-flight holds on worker crash without a reservation lease TTL (<code>expires_at</code>).</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite Exists</strong>:</li>
+<li>Core replay uses Python <code>3.12+</code> standard library only (<code>sqlite3</code>, <code>random</code>, <code>json</code>) — zero <code>pip</code> installs, zero API keys, and zero cloud accounts.</li>
+<li>Setting <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;</code> on Windows eliminates slow third-party plugin discovery during <code>pytest</code>.</li>
+<li><strong>Step-by-Step Setup &amp; Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  python articles/pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest articles/pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py -v</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Key JSON Fields in <a href="../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json</code></a></strong>:</li>
+<li><code>pillar1_pinterest_pools.v1_personal_buckets</code>: <code>escalations: 400</code>, <code>stranded_unused_reservation_usd: 7585.68</code>.</li>
+<li><code>pillar1_pinterest_pools.v2_shared_pool_rolling_28d</code>: <code>escalations: 19</code>, <code>escalation_reduction_pct: 95.2</code>.</li>
+<li><code>pillar1_pinterest_pools.inflight_concurrency_overrun</code>: <code>N = 1, 5, 10, 20</code> showing post-response spend rising <code>$1.85 -&gt; $9.25 -&gt; $18.50 -&gt; $37.00</code> (<code>+722.2%</code>) while <code>preflight_breaker_spend_usd</code> stays capped at <code>$3.70</code> (<code>preflight_overrun_usd: 0.0</code>).</li>
+<li><strong>Interactive Notebook Replay</strong>: Open <a href="../explore.ipynb" target="_blank" rel="noopener"><code>../explore.ipynb</code></a> locally or in Google Colab to sweep custom fan-out depths (<code>1 -&gt; 50</code>) and watch the live SQLite <code>BEGIN IMMEDIATE</code> reserve-and-reconcile proof refund unused hold deltas.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; Sharp Edges</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — <code>simulate_pinterest_shared_pools()</code></strong> (<a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code></a>):</li>
+<li>Replays 50 engineers (70% light/medium, 20% heavy, 10% power users) across 84 days (<code>3</code> rolling 28-day windows) to prove why shared pools eliminate stranded personal limits before examining concurrency.</li>
+<li><strong>Stop 2 — <code>simulate_inflight_burst()</code></strong> (<a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code></a>):</li>
+<li>Isolates the check-then-act race directly: post-response admits all <code>parallel_calls</code>, whereas the pre-flight reservation breaker admits <code>min(parallel_calls, int(remaining_guardrail_usd // cost_per_inflight_call))</code> (<code>floor(4.50 / 1.85) = 2</code> calls).</li>
+<li><strong>Stop 3 — Atomic Reserve-and-Reconcile Seam</strong> (<a href="../explore.ipynb" target="_blank" rel="noopener"><code>../explore.ipynb</code></a>):</li>
+<li>Demonstrates <code>BEGIN IMMEDIATE</code> in Python&#x27;s stdlib <a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener"><code>sqlite3</code></a> (mirroring single-threaded Redis Lua <code>EVALSHA</code>) so balance checks and hold increments cannot interleave, followed by post-response delta refunds.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 8 Net-New Visuals</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Teardown Verification</strong>: Zero cloud resources provisioned (<code>cloud_providers: []</code>) — teardown cost is <strong><code>$0.00</code></strong>.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/toctou_burst_vs_reservation.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/toctou_burst_vs_reservation.gif" alt="toctou_burst_vs_reservation.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>toctou_burst_vs_reservation.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/toctou_race_timeline.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/toctou_race_timeline.png" alt="toctou_race_timeline.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>toctou_race_timeline.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/burst_breaker_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/burst_breaker_comparison.png" alt="burst_breaker_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>burst_breaker_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_fanout_perturbation_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_fanout_perturbation_receipt.png" alt="poc_fanout_perturbation_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_fanout_perturbation_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pool_and_burst_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pool_and_burst_receipt.png" alt="poc_pool_and_burst_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pool_and_burst_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_invariants_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_invariants_receipt.png" alt="poc_pytest_invariants_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_invariants_receipt.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Variance Pooling (V1 -&gt; V2)] ──▶ [2. Check-Then-Act (TOCTOU) Race] ──▶ [3. Atomic Reserve &amp; Reconcile] ──▶ [4. Lease TTL &amp; Over-Reservation Bounds]</code></pre></div>
+<h2>Where Concepts Live in PoC &amp; Notebook</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Source File</th><th>Captured Evidence</th></tr></thead>
+<tbody>
+<tr><td>V1 Personal Buckets vs. V2 Rolling 28d Shared Pools</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code></a> (<code>simulate_pinterest_shared_pools</code>)</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json</code></a> (<code>v1_personal_buckets</code>, <code>v2_shared_pool_rolling_28d</code>)</td></tr>
+<tr><td>Post-Response TOCTOU Race vs. Pre-Flight Breaker</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code></a> (<code>simulate_inflight_burst</code>)</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json</code></a> (<code>inflight_concurrency_overrun</code>)</td></tr>
+<tr><td>Automated Invariant Verification (<code>pytest</code>)</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py</code></a></td><td><code>test_pinterest_v2_cuts_escalations_and_exposes_burst_overrun</code></td></tr>
+<tr><td>Interactive Replay &amp; SQLite <code>BEGIN IMMEDIATE</code> Proof</td><td><a href="../explore.ipynb" target="_blank" rel="noopener"><code>../explore.ipynb</code></a></td><td>Executed cells 1–4 (<code>$0.00</code> local / Colab)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Why Shared Rolling Pools Win on Allocation (Pinterest V1 -&gt; V2)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Assigning fixed <code>$120</code>/month personal buckets to 50 engineers traps money inside light users&#x27; accounts while heavy users hit their wall mid-cycle and file manual escalation tickets.</li>
+<li>Pooling that exact <code>$6,000</code> budget into a shared rolling 28-day team pool with <code>$360</code> individual guardrails lets heavy-tailed developer variance cancel out across the team—recovering <strong><code>$7,585.68</code></strong> in stranded reservations across 3 cycles and slashing escalations <strong><code>-95.2%</code></strong> (<code>400 -&gt; 19</code>), mirroring Pinterest&#x27;s published <code>85%</code> real-world ticket drop.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Assuming individual guardrails must sum to <code>&lt;=</code> the team pool. In a shared pool, guardrails are <em>rate-of-consumption ceilings</em>, not reserved cash slices.</li>
+</ul>
+<h3>3. Visual Mental Models</h3>
+<ul>
+<li>See <a href="./assets/screenshots/poc_pool_and_burst_receipt.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_pool_and_burst_receipt.png</code></a> and <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener"><code>./assets/diagrams/hero_cover.png</code></a>.</li>
+</ul>
+<hr/>
+<h2>Topic 2: The Check-Then-Act (<code>TOCTOU</code>) Concurrency Flaw Under Parallel Fan-Out</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Post-response metering checks <code>spent &lt; cap</code> at request arrival $T_0$ and writes <code>spent += actual_cost</code> at response completion $T_1$.</li>
+<li>For an interactive IDE user typing one prompt at a time, concurrency $N = 1$, so maximum overshoot is bounded by one request.</li>
+<li>When an autonomous coding agent, batch pipeline, or fan-out microservice dispatches $N$ parallel calls during the multi-second LLM latency window ($T_1 - T_0 \approx 5\text{--}30\text{ s}$), all $N$ workers read the exact same stale <code>$4.50</code> balance and pass admission simultaneously. Overrun grows linearly with fan-out: <code>overrun = max(0, N * unit_cost - remaining_cap)</code>.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>At <code>$4.50</code> remaining and <code>$1.85</code> per long-context subagent call:</li>
+<li><code>N = 1</code>: <code>$1.85</code> (<code>+0.0%</code> overrun)</li>
+<li><code>N = 5</code>: <code>$9.25</code> (<strong><code>+105.6%</code></strong> overrun, <code>$4.75</code> over)</li>
+<li><code>N = 10</code>: <code>$18.50</code> (<strong><code>+311.1%</code></strong> overrun, <code>$14.00</code> over)</li>
+<li><code>N = 20</code>: <code>$37.00</code> (<strong><code>+722.2%</code></strong> overrun, <code>$32.50</code> over)</li>
+</ul>
+<h3>3. Visual Mental Models</h3>
+<ul>
+<li>See <a href="./assets/diagrams/toctou_race_timeline.png" target="_blank" rel="noopener"><code>./assets/diagrams/toctou_race_timeline.png</code></a>, <a href="./assets/tables/burst_breaker_comparison.png" target="_blank" rel="noopener"><code>./assets/tables/burst_breaker_comparison.png</code></a>, and <a href="./assets/animations/toctou_burst_vs_reservation.gif" target="_blank" rel="noopener"><code>./assets/animations/toctou_burst_vs_reservation.gif</code></a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Post-response metering only bounds spend when requests run serially because the ledger is not decremented until the upstream call finishes. Under parallel fan-out, every concurrent request reads the same stale remaining balance and passes admission before the first response returns, multiplying overshoot linearly with concurrency.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Atomic Pre-Flight Reserve-and-Reconcile (<code>&lt;2 ms</code> Overhead)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Before calling the upstream provider, the gateway executes a single serialized check-and-hold (<code>spent + held + max_est &lt;= cap -&gt; held += max_est</code>) inside a Redis Lua script (<code>EVALSHA</code>) or SQLite <code>BEGIN IMMEDIATE</code> transaction (<code>&lt;2 ms</code> overhead vs. multi-second LLM TTFT).</li>
+<li>Against <code>$4.50</code> remaining and <code>$1.85</code> worst-case hold, exactly <code>floor(4.50 / 1.85) = 2</code> calls are admitted (<code>$3.70</code> held) and the remaining <code>18</code> receive HTTP <code>429</code> immediately (<code>$0.00</code> overrun).</li>
+<li>When each admitted call returns actual token usage (<code>gen_ai.usage.*</code>), the gateway reconciles: <code>held -= max_est; spent += actual_cost</code>, refunding the unused delta immediately. Every hold carries a short lease TTL (<code>60–180 s</code>) so crashed workers cannot freeze budget forever.</li>
+</ul>
+<h3>2. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Over-reservation starvation</strong>: Setting <code>max_est</code> to a model&#x27;s full <code>64K</code> output limit when real completions average <code>1.5K</code> tokens starves legitimate concurrency. Clamp <code>max_tokens</code> per route or size holds from p95 observed cost.</li>
+<li><strong>Fail-open vs. fail-closed split</strong>: Keep interactive single-prompt IDE routes fail-open + post-response if latency/availability is king; enforce fail-closed pre-flight reservations specifically on parallel subagent, CI, and headless worker API keys.</li>
+</ul>
+<h3>3. Visual Mental Models</h3>
+<ul>
+<li>See <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener"><code>./assets/diagrams/poc_setup_overview.png</code></a> and <a href="./assets/screenshots/poc_fanout_perturbation_receipt.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_fanout_perturbation_receipt.png</code></a>.</li>
+</ul>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <p>Review key contrast pairs and anchor numbers in <code>glossary.md</code>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/preflight-budget-reservation-breaker-parallel-fanout/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Replay V1-&gt;V2 Pools &amp; Inspect the <code>+722.2%</code> Fan-Out Race (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If a developer has <code>$4.50</code> left under their individual budget guardrail and an autonomous agent spawns <code>20</code> parallel <code>$1.85</code> calls before the first LLM response finishes, how many calls pass a post-response rate limiter—and how many pass a pre-flight reservation breaker?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python articles/pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest articles/pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py -v</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>simulate_pinterest_shared_pools()</code> and <code>simulate_inflight_burst()</code> in <a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code></a>.</li>
+<li>Confirm in <a href="../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json</code></a> that V2 cuts escalations <code>-95.2%</code> (<code>400 -&gt; 19</code>) and recovers <code>$7,585.68</code>, while 20 parallel calls spend <code>$37.00</code> (<code>+722.2%</code> overrun) vs. <code>$3.70</code> (<code>$0.00</code> overrun) with the breaker.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Concurrency Fan-Out Knob)</strong>:</p>
+<ul>
+<li>Run <code>simulate_inflight_burst()</code> with <code>burst_sizes=(1, 2, 5, 10, 20, 50)</code> or open <a href="../explore.ipynb" target="_blank" rel="noopener"><code>../explore.ipynb</code></a> Cell 4 and bump <code>CUSTOM_FANOUTS</code> to <code>50</code> (or shrink <code>REMAINING_CAP_USD</code> to <code>$2.00</code>):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python -c &quot;import sys; sys.path.insert(0, &#x27;articles/pinterest-microsoft-walmart-finops-audit/poc/app&#x27;); from finops_triad_audit import simulate_inflight_burst; [print(r) for r in simulate_inflight_burst(4.50, 1.85, (1, 2, 5, 10, 20, 50))]&quot;</code></pre></div>
+<ul>
+<li>Watch post-response spend explode linearly to <code>$92.50</code> (<code>+1,955.6%</code> overrun) at <code>N=50</code>, while the pre-flight breaker holds firm at <code>$3.70</code> (<code>2</code> calls admitted, <code>48</code> rejected with HTTP <code>429</code>, <code>$0.00</code> overrun).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>At what concurrency fan-out $N$ does your own production gateway&#x27;s worst-case overrun stop looking like a &quot;minor rounding error&quot; and start looking like a billing incident?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Verify Atomic SQLite <code>BEGIN IMMEDIATE</code> Reserve-and-Reconcile (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>After the atomic breaker admits <code>2</code> of <code>20</code> parallel <code>$1.85</code> calls (<code>$3.70</code> reserved out of <code>$4.50</code>), what happens to the remaining available balance if both calls actually return <code>$1.42</code> in billed tokens?</em></li>
+<li><strong>Run Cell 4 of <a href="../explore.ipynb" target="_blank" rel="noopener"><code>../explore.ipynb</code></a></strong>:</li>
+</ol>
+<ul>
+<li>Execute all 4 cells top-to-bottom and confirm peak reserved spend is <code>$3.70</code> (<code>$0.00</code> overrun), <code>18</code> excess calls are rejected, and post-reconciliation returns <code>$0.86</code> of unused hold headroom (<code>$1.66</code> available out of <code>$4.50</code>).</li>
+</ul>
+<ol>
+<li><strong>Break It On Purpose</strong>:</li>
+</ol>
+<ul>
+<li>Change the reconciliation step in Cell 4 to omit decrementing <code>held_cents</code> (simulating a crashed worker with no lease TTL) and observe how the <code>$3.70</code> hold stays permanently leaked—demonstrating why every reservation must carry an <code>expires_at</code> lease TTL.</li>
+</ul></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism</th><th>Primary Verified Source</th><th>Category</th></tr></thead>
+<tbody>
+<tr><td>Pinterest&#x27;s evolution from V1 personal monthly buckets to V2 shared 28-day rolling team pools (-85% escalations) with post-response usage recording and fail-open auth</td><td><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a> (<a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a>)</td><td><code>medium_practitioner</code></td></tr>
+<tr><td>Enterprise AI gateways as FinOps control planes enforcing virtual keys, hard budget caps, and fallback policies</td><td><a href="https://medium.com/@adnanmasood/llm-gateways-for-enterprise-risk-building-an-ai-control-plane-e7bed1fdcd9c" target="_blank" rel="noopener">LLM Gateways for Enterprise Risk — Building an AI Control Plane</a> (<a href="https://medium.com/@adnanmasood" target="_blank" rel="noopener">@adnanmasood</a>)</td><td><code>medium_practitioner</code></td></tr>
+<tr><td>Real-world runaway multi-agent loop demonstrating why missing runtime financial circuit breakers turn bugs into five-figure bills</td><td><a href="https://medium.com/@mohamedmsatfi1/i-spent-0-20-reproducing-the-multi-agent-loop-that-cost-someone-47k-7f57c51f3c06" target="_blank" rel="noopener">I Spent $0.20 Reproducing the Multi-Agent Loop That Cost Someone $47K</a> (<a href="https://medium.com/@mohamedmsatfi1" target="_blank" rel="noopener">@mohamedmsatfi1</a>)</td><td><code>medium_practitioner</code></td></tr>
+<tr><td>Atomic <code>BEGIN IMMEDIATE</code> transaction semantics in Python&#x27;s zero-dependency <code>sqlite3</code> standard library</td><td><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python sqlite3 — DB-API 2.0 Interface for SQLite Databases</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Canonical GenAI token usage attributes (<code>gen_ai.usage.input_tokens</code>, <code>output_tokens</code>, <code>cache_read.input_tokens</code>) for post-response reconciliation</td><td><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions: GenAI Registry Attributes</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Gateway-level request rate limiting, caching, and analytics controls</td><td><a href="https://developers.cloudflare.com/ai-gateway/" target="_blank" rel="noopener">Cloudflare AI Gateway Documentation</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Dependency-free fail-closed middleware separating pre-call <code>check()</code> from post-call <code>record()</code></td><td><a href="https://github.com/major-matters/budget-guard" target="_blank" rel="noopener">BudgetGuard (major-matters/budget-guard)</a></td><td><code>repo</code></td></tr>
+<tr><td>In-process hard USD session caps, nested child budgets, and loop detection</td><td><a href="https://github.com/AgentBudget/agentbudget" target="_blank" rel="noopener">AgentBudget (AgentBudget/agentbudget)</a></td><td><code>repo</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 30-Minute Core Reading Path</h2>
+<ol>
+<li><strong><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a></strong> — <em>Pinterest Engineering (Tan Wang, <a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a>)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Explains why shared 28-day rolling team pools with overlapping individual guardrails cut escalation tickets 85%, while candidly noting the gateway records usage post-response and fails open on auth hiccups.</li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/@adnanmasood/llm-gateways-for-enterprise-risk-building-an-ai-control-plane-e7bed1fdcd9c" target="_blank" rel="noopener">LLM Gateways for Enterprise Risk — Building an AI Control Plane</a></strong> — <em>Adnan Masood, PhD (<a href="https://medium.com/@adnanmasood" target="_blank" rel="noopener">@adnanmasood</a>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Frames AI gateways as centralized FinOps control planes enforcing virtual keys, hard spend ceilings, and auditable policy boundaries.</li>
+</ul>
+<ol>
+<li><strong><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python sqlite3 — DB-API 2.0 Interface for SQLite Databases</a></strong> — <em>Python Software Foundation</em> (<code>~7 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Reference for <code>isolation_level=None</code> and explicit <code>BEGIN IMMEDIATE</code> write-lock transactions that eliminate check-then-act races in single-node gateways and local tests.</li>
+</ul>
+<ol>
+<li><strong><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions: GenAI Registry Attributes</a></strong> — <em>OpenTelemetry Project</em> (<code>~5 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Key Takeaway</strong>: Standardized token-accounting fields used to reconcile worst-case pre-flight holds against actual upstream token usage.</li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>1. Practitioner Learning Articles (Medium)</h3>
+<ul>
+<li><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a> by <a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a> — Rolling 28-day shared AI team pools, individual guardrails, and post-response metering.</li>
+<li><a href="https://medium.com/@adnanmasood/llm-gateways-for-enterprise-risk-building-an-ai-control-plane-e7bed1fdcd9c" target="_blank" rel="noopener">LLM Gateways for Enterprise Risk — Building an AI Control Plane</a> by <a href="https://medium.com/@adnanmasood" target="_blank" rel="noopener">@adnanmasood</a> — Enterprise AI gateway control planes enforcing virtual keys, hard budget caps, and audit trails.</li>
+<li><a href="https://medium.com/@mohamedmsatfi1/i-spent-0-20-reproducing-the-multi-agent-loop-that-cost-someone-47k-7f57c51f3c06" target="_blank" rel="noopener">I Spent $0.20 Reproducing the Multi-Agent Loop That Cost Someone $47K</a> by <a href="https://medium.com/@mohamedmsatfi1" target="_blank" rel="noopener">@mohamedmsatfi1</a> — Hands-on reproduction showing how missing financial circuit breakers amplify autonomous agent loops.</li>
+</ul>
+<h3>2. Secondary Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=uyW9Vsi7O5A" target="_blank" rel="noopener">Intelligent LLM Routing: Why Cost Savings Fail and How to Fix It</a> by Kong — Explains how gateway-level guardrails and routing policies prevent runaway token bills.</li>
+<li><a href="https://www.youtube.com/watch?v=rKC5XM3hqh8" target="_blank" rel="noopener">Claude Certified Developer: Ep 11 | Prompt Caching, Token Costs &amp; Error Handling Explained</a> by Peace Of Code — Practical walkthrough of token billing components, retry handling, and cost control.</li>
+</ul>
+<h3>3. Official Documentation &amp; Open-Source Reference Middleware</h3>
+<ul>
+<li><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python sqlite3 — DB-API 2.0 Interface for SQLite Databases</a> — Python Software Foundation: Atomic <code>BEGIN IMMEDIATE</code> transaction control for local state ledgers.</li>
+<li><a href="https://developers.cloudflare.com/ai-gateway/" target="_blank" rel="noopener">Cloudflare AI Gateway Documentation</a> — Cloudflare: Gateway-level request rate limiting, caching, and spend analytics.</li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions: GenAI Registry Attributes</a> — OpenTelemetry Project: Standard <code>gen_ai.usage.*</code> fields for reconciling actual post-response token spend.</li>
+<li><a href="https://github.com/AgentBudget/agentbudget" target="_blank" rel="noopener">AgentBudget: Real-time cost enforcement for AI agent sessions</a> — AgentBudget Contributors: Hard USD session ceilings, nested child budgets, and loop breakers.</li>
+<li><a href="https://github.com/major-matters/budget-guard" target="_blank" rel="noopener">BudgetGuard: Per-task budget, loop detection, and kill-switch middleware</a> — Major Labs: Fail-closed pre-call <code>check()</code> and post-call <code>record()</code> budget middleware.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "preflight-budget-reservation-breaker-parallel-fanout", "title": "Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out", "public_reader": true, "flashcards": [], "defense_qa": [{"question": "Doesn't a pre-flight reservation hurt throughput because you don't know exact LLM output tokens in advance?", "answer_html": "You already know exact input tokens before dispatch and you control <code>max_tokens</code> (the hard ceiling on output tokens). Reserving <code>input_cost + clamped_output_estimate</code> takes <code>&lt;2 ms</code> in Redis Lua or SQLite <code>BEGIN IMMEDIATE</code>—under <code>0.1%</code> of a multi-second LLM call—and the reconciliation step refunds unused output headroom as soon as the stream closes."}, {"question": "What happens if a worker crashes or the upstream provider times out before reconciliation runs?", "answer_html": "Every reservation row or Redis hash entry stores an <code>expires_at</code> lease TTL (typically <code>1.5x</code> the upstream HTTP timeout, e.g., <code>90–180 s</code>). The next <code>reserve()</code> call—or Redis key expiration—sweeps expired holds automatically so orphaned reservations never permanently lock team budget."}], "readings": [{"title": "Shared Pools, Individual Limits: How Pinterest Budgets AI Tools", "url": "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae", "meta": "Pinterest Engineering (Tan Wang, [@Pinterest_Engineering](https://medium.com/@Pinterest_Engineering))* (`~10 min`)"}, {"title": "LLM Gateways for Enterprise Risk — Building an AI Control Plane", "url": "https://medium.com/@adnanmasood/llm-gateways-for-enterprise-risk-building-an-ai-control-plane-e7bed1fdcd9c", "meta": "Adnan Masood, PhD ([@adnanmasood](https://medium.com/@adnanmasood))* (`~8 min`)"}, {"title": "Python sqlite3 — DB-API 2.0 Interface for SQLite Databases", "url": "https://docs.python.org/3/library/sqlite3.html", "meta": "Python Software Foundation* (`~7 min`)"}, {"title": "OpenTelemetry Semantic Conventions: GenAI Registry Attributes", "url": "https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/", "meta": "OpenTelemetry Project* (`~5 min`)"}], "labs_count": 2, "wt_count": 5, "calculators": [{"title": "TOCTOU Fan-Out Overrun vs. Pre-Flight Reservation Breaker", "description": "Drag remaining guardrail balance, worst-case cost per parallel call, and concurrent fan-out depth to compare unguarded post-response metering against an atomic pre-flight reservation breaker.", "sliders": [{"id": "cap", "label": "Remaining Guardrail Balance", "min": 1.0, "max": 25.0, "step": 0.5, "default": 4.5, "unit": " USD"}, {"id": "unit_cost", "label": "Cost per Parallel In-Flight Call", "min": 0.25, "max": 5.0, "step": 0.05, "default": 1.85, "unit": " USD"}, {"id": "fanout", "label": "Parallel Fan-Out Concurrency (N)", "min": 1, "max": 50, "step": 1, "default": 20, "unit": " calls"}], "series": [{"label": "Post-Response Metering Spend (TOCTOU Race)", "color": "#ef4444", "format": "usd", "expr": "fanout * unit_cost"}, {"label": "Remaining Guardrail Cap", "color": "#38bdf8", "format": "usd", "expr": "cap"}, {"label": "Atomic Pre-Flight Reservation Breaker Spend", "color": "#10b981", "format": "usd", "expr": "Math.min(fanout, Math.floor(cap / unit_cost)) * unit_cost"}], "insight_expr": "'Post-response metering overshoots by $' + Math.max(0, fanout * unit_cost - cap).toFixed(2) + ' (+' + (Math.max(0, fanout * unit_cost - cap) / cap * 100).toFixed(1) + '%) vs. $0.00 overrun with pre-flight reservation (' + Math.min(fanout, Math.floor(cap / unit_cost)) + ' calls admitted, ' + Math.max(0, fanout - Math.floor(cap / unit_cost)) + ' rejected with HTTP 429).'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

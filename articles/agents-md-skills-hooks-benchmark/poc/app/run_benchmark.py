@@ -713,7 +713,7 @@ def aggregate_ablation_summary(records: list[dict[str, Any]], mode: str) -> dict
         }
 
     return {
-        "benchmark": "agents-md-skills-hooks-benchmark",
+        "benchmark": "agents-md-claude-md-skills-hooks-benchmark",
         "mode": mode,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "total_graded_runs": len(records),
@@ -762,7 +762,7 @@ def run_benchmark(
 
     total_units = len(all_tasks) * len(arms)
     tracker = CostTracker(
-        run_name=f"agents-md-skills-hooks-benchmark-{mode}",
+        run_name=f"agents-md-claude-md-skills-hooks-benchmark-{mode}",
         unit_label="agent_task",
         units_processed=max(1, total_units),
         custom_rates=CACHE_WRITE_CUSTOM_RATES,

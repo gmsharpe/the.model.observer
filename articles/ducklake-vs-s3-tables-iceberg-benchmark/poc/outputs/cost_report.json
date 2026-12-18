@@ -1,0 +1,222 @@
+{
+  "local_poc_execution_spend_usd": 0.0,
+  "optional_cloud_smoke_budget_cap_usd": 5.0,
+  "cost_tracker": {
+    "run_name": "ducklake-vs-s3-tables-iceberg-benchmark-local-replay",
+    "captured_utc": "2026-12-16T22:53:01Z",
+    "unit_label": "query",
+    "units_processed": 10000,
+    "total_events": 3,
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "total_api_cost_usd": 0.0,
+    "cost_per_unit_usd": 0.0,
+    "projected_cost_usd": {
+      "per_1k_querys": 0.0,
+      "per_100k_querys": 0.0,
+      "per_1m_querys": 0.0
+    },
+    "cost_by_stage_usd": {
+      "local_duckdb_ducklake_replay": 0.0,
+      "local_pyiceberg_replay": 0.0,
+      "terraform_offline_validation": 0.0
+    },
+    "events": [
+      {
+        "label": "local_duckdb_ducklake_replay",
+        "model_or_service": "duckdb-2.0.1-local",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 2.177,
+        "cost_usd": 0.0
+      },
+      {
+        "label": "local_pyiceberg_replay",
+        "model_or_service": "pyiceberg-0.12.0-sqlite",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 38.465,
+        "cost_usd": 0.0
+      },
+      {
+        "label": "terraform_offline_validation",
+        "model_or_service": "terraform-validate-offline",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 0.0,
+        "cost_usd": 0.0
+      }
+    ]
+  },
+  "sku_rates_2026": {
+    "s3_tables_storage_per_gb_mo": 0.0265,
+    "s3_tables_compaction_per_gb": 0.005,
+    "s3_tables_compaction_per_1k_objects": 0.002,
+    "s3_tables_compaction_cadence_hours": 2.9,
+    "glue_optimizer_multiplier_vs_s3_tables": 15.11,
+    "s3_standard_storage_per_gb_mo": 0.023,
+    "s3_put_list_per_1k": 0.005,
+    "s3_get_per_1k": 0.0004,
+    "athena_duckdb_dpu_hr": 0.35,
+    "athena_duckdb_min_ms": 100.0,
+    "athena_v3_per_tb_scanned": 5.0,
+    "athena_v3_min_scan_mb": 10.0,
+    "r2_storage_per_gb_mo": 0.015,
+    "r2_class_a_per_1m": 4.5,
+    "r2_class_b_per_1m": 0.36,
+    "r2_egress_per_gb": 0.0,
+    "motherduck_business_floor_mo": 250.0,
+    "motherduck_pulse_per_hr": 0.6,
+    "motherduck_storage_per_gb_mo": 0.04,
+    "neon_launch_cu_hr": 0.106,
+    "neon_storage_per_gb_mo": 0.35,
+    "neon_extra_branch_hr": 0.002,
+    "neon_included_branches": 10,
+    "aurora_pg17_acu_hr": 0.12,
+    "aurora_storage_per_gb_mo": 0.1,
+    "aurora_zero_etl_extra_fee": 0.0
+  },
+  "small_file_r2_5tb_trap": {
+    "dataset_gb": 5000.0,
+    "small_file_mb": 1.0,
+    "compacted_file_mb": 128.0,
+    "uncompacted_file_count": 5120000,
+    "compacted_file_count": 40000,
+    "published_reference_audit": {
+      "author": "Nazmul Hasan",
+      "s3_storage_only_usd": 115.0,
+      "s3_with_small_file_api_usd": 1236.0,
+      "api_multiplier_x": 10.75
+    },
+    "s3_uncompacted_monthly_usd": {
+      "storage": 115.0,
+      "api_requests": 225.28,
+      "total": 340.28
+    },
+    "r2_uncompacted_monthly_usd": {
+      "storage": 75.0,
+      "class_a_millions": 20.48,
+      "class_b_millions": 307.2,
+      "api_requests": 202.75,
+      "total": 277.75,
+      "api_share_pct": 73.0
+    },
+    "r2_compacted_128mb_monthly_usd": {
+      "storage": 75.0,
+      "api_requests": 1.06,
+      "total": 76.06,
+      "savings_vs_uncompacted_usd": 201.69,
+      "api_reduction_pct": 99.48
+    },
+    "s3_compacted_128mb_monthly_usd": {
+      "storage": 115.0,
+      "api_requests": 1.18,
+      "total": 116.18
+    }
+  },
+  "lakehouse_tco": {
+    "assumptions": {
+      "commits_per_month": 10000,
+      "branches_per_month": 100,
+      "dataset_gb": 50.0,
+      "measured_iceberg_puts_per_commit": 4.002,
+      "measured_ducklake_inlined_puts_per_commit": 0.0,
+      "athena_duckdb_per_10k_queries_usd": 0.2431,
+      "athena_v3_per_10k_queries_usd": 0.4768,
+      "s3_tables_compaction_10k_commits_usd": 0.33,
+      "glue_optimizer_10k_commits_usd": 4.9869,
+      "glue_vs_s3_tables_ratio_x": 15.11
+    },
+    "ravi_dubey_7day_cdc_audit": {
+      "s3_tables_maintenance_usd": 0.0875,
+      "glue_optimizer_maintenance_usd": 1.3222,
+      "glue_premium_x": 15.11,
+      "s3_tables_residual_files": 74,
+      "glue_residual_files": 549,
+      "s3_tables_compaction_cadence_hours": 2.9
+    },
+    "branching_comparison_100_pr_mo": {
+      "neon_launch_usd": 7.23,
+      "neon_cold_resume_ms": "300-800 ms",
+      "aurora_pg17_usd": 7.0,
+      "aurora_cold_resume_ms": "~15,000 ms (0-ACU)",
+      "aurora_max_branches": 50,
+      "aurora_max_depth": 1
+    },
+    "monthly_tco_by_query_volume_usd": {
+      "Neon + DuckLake 1.0 (Inlined) + DuckDB 2.0 on R2": {
+        "1000": 7.98,
+        "10000": 8.0,
+        "100000": 8.14,
+        "1000000": 9.54
+      },
+      "Aurora PG 17 + Zero-ETL S3 Tables + Athena-on-DuckDB": {
+        "1000": 8.68,
+        "10000": 8.9,
+        "100000": 11.09,
+        "1000000": 32.96
+      },
+      "Aurora PG 17 + Standard S3 + Glue Optimizer + Athena v3": {
+        "1000": 13.39,
+        "10000": 13.85,
+        "100000": 18.51,
+        "1000000": 65.02
+      },
+      "Neon + Uncompacted PyIceberg on R2 (Small-File Trap)": {
+        "1000": 8.25,
+        "10000": 9.09,
+        "100000": 17.49,
+        "1000000": 101.5
+      },
+      "Neon + DuckLake 1.0 + MotherDuck Business ($250 Floor)": {
+        "1000": 259.31,
+        "10000": 260.06,
+        "100000": 267.56,
+        "1000000": 342.56
+      }
+    },
+    "component_breakdown_at_10k_queries_usd": {
+      "Neon + DuckLake 1.0 (Inlined) + DuckDB 2.0 on R2": {
+        "branching_usd": 7.23,
+        "storage_usd": 0.75,
+        "maintenance_and_api_usd": 0.0073,
+        "query_compute_usd": 0.0083,
+        "total_usd": 8.0
+      },
+      "Aurora PG 17 + Zero-ETL S3 Tables + Athena-on-DuckDB": {
+        "branching_usd": 7.0,
+        "storage_usd": 1.32,
+        "maintenance_and_api_usd": 0.33,
+        "query_compute_usd": 0.2431,
+        "total_usd": 8.9
+      },
+      "Aurora PG 17 + Standard S3 + Glue Optimizer + Athena v3": {
+        "branching_usd": 7.0,
+        "storage_usd": 1.15,
+        "maintenance_and_api_usd": 5.227,
+        "query_compute_usd": 0.4768,
+        "total_usd": 13.85
+      },
+      "Neon + Uncompacted PyIceberg on R2 (Small-File Trap)": {
+        "branching_usd": 7.23,
+        "storage_usd": 0.75,
+        "maintenance_and_api_usd": 1.0801,
+        "query_compute_usd": 0.0334,
+        "total_usd": 9.09
+      },
+      "Neon + DuckLake 1.0 + MotherDuck Business ($250 Floor)": {
+        "branching_usd": 7.23,
+        "storage_usd": 2.0,
+        "maintenance_and_api_usd": 250.0,
+        "query_compute_usd": 0.8333,
+        "total_usd": 260.06
+      }
+    }
+  }
+}

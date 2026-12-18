@@ -1,0 +1,20 @@
+<!-- Clean Reference Fixture 11: Accessible Form with Logical RTL Properties & W3C DTCG Tokens -->
+<form class="settings-form" aria-label="Notification preferences">
+  <style>
+    .settings-form {
+      background-color: var(--color-semantic-surface);
+      color: var(--color-semantic-text-primary);
+      padding-inline: var(--spacing-lg);
+      margin-block: var(--spacing-md);
+      border: 1px solid var(--color-semantic-border);
+      border-radius: var(--radius-md);
+    }
+    .settings-form .field-label {
+      color: var(--color-semantic-text-muted);
+      min-height: 2.5rem;
+    }
+  </style>
+  <label class="field-label" for="alert-email">Alert delivery email</label>
+  <input id="alert-email" name="alert_email" type="email" autocomplete="email" />
+  <button type="submit">Save Preferences</button>
+</form>

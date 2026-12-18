@@ -1,0 +1,75 @@
+{
+  "run_name": "local-qwen4-python-to-rust-pyo3-porting-3arm-replay",
+  "captured_utc": "2026-12-17T19:27:50Z",
+  "unit_label": "ported_hot_function",
+  "units_processed": 3,
+  "total_events": 5,
+  "total_input_tokens": 733000,
+  "total_output_tokens": 97000,
+  "total_api_cost_usd": 1.7733,
+  "cost_per_unit_usd": 0.5911,
+  "projected_cost_usd": {
+    "per_1k_ported_hot_functions": 591.1,
+    "per_100k_ported_hot_functions": 59110.0,
+    "per_1m_ported_hot_functions": 591100.0
+  },
+  "cost_by_stage_usd": {
+    "arm_a_local_qwen4_port": 0.0,
+    "arm_a_local_gpu_amort_and_power": 0.0272,
+    "arm_b_freehand_opus_port": 0.6676,
+    "arm_b_freehand_sandbox_compute": 0.012,
+    "arm_c_claude_code_sonnet_port": 1.0665
+  },
+  "events": [
+    {
+      "label": "arm_a_local_qwen4_port",
+      "model_or_service": "qwen4-35b-a3b-local",
+      "input_tokens": 168000,
+      "cached_input_tokens": 122000,
+      "output_tokens": 31000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 840000.0,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "arm_a_local_gpu_amort_and_power",
+      "model_or_service": "local-24gb-gpu-tco",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0272,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0272
+    },
+    {
+      "label": "arm_b_freehand_opus_port",
+      "model_or_service": "claude-opus-5.5",
+      "input_tokens": 145000,
+      "cached_input_tokens": 109000,
+      "output_tokens": 24000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 288000.0,
+      "cost_usd": 0.6676
+    },
+    {
+      "label": "arm_b_freehand_sandbox_compute",
+      "model_or_service": "ephemeral-sandbox-container",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.012,
+      "latency_ms": 0.0,
+      "cost_usd": 0.012
+    },
+    {
+      "label": "arm_c_claude_code_sonnet_port",
+      "model_or_service": "claude-sonnet-5.5",
+      "input_tokens": 420000,
+      "cached_input_tokens": 305000,
+      "output_tokens": 42000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 390000.0,
+      "cost_usd": 1.0665
+    }
+  ]
+}

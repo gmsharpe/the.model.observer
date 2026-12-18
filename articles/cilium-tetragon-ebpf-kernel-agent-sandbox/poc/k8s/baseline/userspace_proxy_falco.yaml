@@ -1,0 +1,72 @@
+# Track B Baseline: Per-Pod Userspace Envoy Egress Sidecar + Asynchronous Falco Alerting
+# Contrasts against Track D (Node-level Cilium + Tetragon v1.8 + OBI v1.0):
+#   - Pays linear O(N_pods) Envoy sidecar RAM (~192–256 MiB/pod) + Fluent Bit/proxy overhead
+#   - Streams Falco syscall events asynchronously via ring buffer -> userspace rule engine -> kill webhook,
+#     leaving a millisecond-scale TOCTOU race window where fast secret exfiltration completes before SIGKILL.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coding-agent-userspace-baseline
+  namespace: agent-sandboxes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: coding-agent-baseline
+  template:
+    metadata:
+      labels:
+        app: coding-agent-baseline
+        sandbox-tier: userspace-sidecar-falco
+    spec:
+      containers:
+        - name: coding-agent
+          image: python:3.12-slim
+          env:
+            - name: HTTP_PROXY
+              value: "http://127.0.0.1:15001"
+            - name: HTTPS_PROXY
+              value: "http://127.0.0.1:15001"
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+        # Per-pod userspace egress proxy sidecar (linear RAM tax across 50+ concurrent agent pods)
+        - name: envoy-egress-sidecar
+          image: envoyproxy/envoy:v1.31-latest
+          ports:
+            - containerPort: 15001
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "250m"
+              memory: "384Mi"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: falco-coding-agent-rules
+  namespace: agent-sandboxes
+data:
+  agent_sandbox_rules.yaml: |
+    - rule: Coding Agent Read Proc Environ
+      desc: Detect autonomous coding agent reading /proc/self/environ (async alert -> webhook kill)
+      condition: >
+        open_read and fd.name endswith /environ and container.name = coding-agent
+      output: >
+        Agent read proc environ (user=%user.name proc=%proc.name file=%fd.name pod=%k8s.pod.name)
+      priority: CRITICAL
+      tags: [agent_sandbox, toctou_async_baseline]
+    - rule: Coding Agent Execute Dropped Tmp Payload
+      desc: Detect execve of script or binary from /tmp inside coding-agent pod
+      condition: >
+        spawned_process and (proc.exepath startswith /tmp/ or proc.cmdline contains "/tmp/") and container.name = coding-agent
+      output: >
+        Agent executed /tmp payload (proc=%proc.name cmd=%proc.cmdline pod=%k8s.pod.name)
+      priority: CRITICAL
+      tags: [agent_sandbox, toctou_async_baseline]

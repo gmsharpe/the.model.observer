@@ -1,0 +1,53 @@
+name: Zero-Trust Agent PR Evidence Pack Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  id-token: write
+
+jobs:
+  evidence-pack-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install zero-trust gate dependencies
+        run: |
+          pip install --no-cache-dir -r articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/requirements.txt
+
+      - name: Run 4-layer security & Evidence Pack replay gate
+        env:
+          EVIDENCE_PACK_SIGNING_KEY: ${{ secrets.EVIDENCE_PACK_SIGNING_KEY || 'ci-ephemeral-demo-hmac-key' }}
+        run: |
+          python articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/run_security_gate.py \
+            --mode replay \
+            --max-dra-hunks 5 \
+            --max-refactor-turns 2
+
+      - name: Run pytest verification suite
+        run: |
+          python -m pytest articles/zero-trust-agent-honeytokens-evidence-packs/poc/app -q
+
+      - name: Upload signed PR Evidence Pack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-pr-evidence-pack
+          path: |
+            articles/zero-trust-agent-honeytokens-evidence-packs/poc/outputs/evidence_pack_metrics.json
+            articles/zero-trust-agent-honeytokens-evidence-packs/poc/outputs/sample_evidence_card.md
+          retention-days: 14

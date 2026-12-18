@@ -1,0 +1,178 @@
+{
+  "captured_utc": "2026-12-16T22:50:04Z",
+  "trials": 50,
+  "toctou_race_summary": {
+    "measured_local_exfil_p50_ms": 1.112,
+    "measured_local_exfil_p95_ms": 15.527,
+    "measured_local_exfil_p99_ms": 16.925,
+    "async_falco_kill_p50_ms": 21.09,
+    "async_falco_kill_p95_ms": 25.27,
+    "sync_tetragon_lsm_p50_us": 1.83,
+    "sync_tetragon_lsm_p95_us": 2.29,
+    "falco_toctou_escape_rate_pct": 100.0,
+    "tetragon_lsm_escape_rate_pct": 0.0,
+    "lsm_speedup_vs_falco_x": 11521.0
+  },
+  "syscall_latency_comparison_us": {
+    "bare_openat_p50_us": 1.4,
+    "bare_openat_p99_us": 3.8,
+    "scoped_tetragon_lsm_p50_us": 3.25,
+    "scoped_tetragon_lsm_p99_us": 7.4,
+    "unscoped_kprobe_p50_us": 5.9,
+    "unscoped_kprobe_p99_us": 14.8,
+    "envoy_userspace_proxy_hop_p50_us": 1450.0,
+    "envoy_userspace_proxy_hop_p99_us": 4200.0
+  },
+  "tls_uprobe_overhead_curve": [
+    {
+      "tls_rps": 50,
+      "kprobe_sock_metadata_cpu_pct": 0.2,
+      "obi_kernel_tls_uprobe_cpu_pct": 0.64,
+      "envoy_tls_sidecar_cpu_pct": 2.12,
+      "uprobe_vs_kprobe_ratio": 3.2
+    },
+    {
+      "tls_rps": 200,
+      "kprobe_sock_metadata_cpu_pct": 0.26,
+      "obi_kernel_tls_uprobe_cpu_pct": 1.22,
+      "envoy_tls_sidecar_cpu_pct": 3.08,
+      "uprobe_vs_kprobe_ratio": 4.69
+    },
+    {
+      "tls_rps": 400,
+      "kprobe_sock_metadata_cpu_pct": 0.35,
+      "obi_kernel_tls_uprobe_cpu_pct": 1.99,
+      "envoy_tls_sidecar_cpu_pct": 4.36,
+      "uprobe_vs_kprobe_ratio": 5.69
+    },
+    {
+      "tls_rps": 800,
+      "kprobe_sock_metadata_cpu_pct": 0.52,
+      "obi_kernel_tls_uprobe_cpu_pct": 3.53,
+      "envoy_tls_sidecar_cpu_pct": 6.92,
+      "uprobe_vs_kprobe_ratio": 6.79
+    },
+    {
+      "tls_rps": 1200,
+      "kprobe_sock_metadata_cpu_pct": 0.68,
+      "obi_kernel_tls_uprobe_cpu_pct": 5.07,
+      "envoy_tls_sidecar_cpu_pct": 9.48,
+      "uprobe_vs_kprobe_ratio": 7.46
+    },
+    {
+      "tls_rps": 2000,
+      "kprobe_sock_metadata_cpu_pct": 1.02,
+      "obi_kernel_tls_uprobe_cpu_pct": 8.15,
+      "envoy_tls_sidecar_cpu_pct": 14.6,
+      "uprobe_vs_kprobe_ratio": 7.99
+    }
+  ],
+  "untraced_process_noisy_neighbor": [
+    {
+      "untraced_pods_on_node": 0,
+      "scoped_namespaced_lsm_cpu_pct": 0.55,
+      "unscoped_cluster_kprobe_cpu_pct": 1.15,
+      "saved_cpu_pct_by_scoping": 0.6
+    },
+    {
+      "untraced_pods_on_node": 4,
+      "scoped_namespaced_lsm_cpu_pct": 0.73,
+      "unscoped_cluster_kprobe_cpu_pct": 2.09,
+      "saved_cpu_pct_by_scoping": 1.36
+    },
+    {
+      "untraced_pods_on_node": 8,
+      "scoped_namespaced_lsm_cpu_pct": 0.91,
+      "unscoped_cluster_kprobe_cpu_pct": 3.03,
+      "saved_cpu_pct_by_scoping": 2.12
+    },
+    {
+      "untraced_pods_on_node": 12,
+      "scoped_namespaced_lsm_cpu_pct": 1.09,
+      "unscoped_cluster_kprobe_cpu_pct": 3.97,
+      "saved_cpu_pct_by_scoping": 2.88
+    },
+    {
+      "untraced_pods_on_node": 20,
+      "scoped_namespaced_lsm_cpu_pct": 1.45,
+      "unscoped_cluster_kprobe_cpu_pct": 5.85,
+      "saved_cpu_pct_by_scoping": 4.4
+    },
+    {
+      "untraced_pods_on_node": 32,
+      "scoped_namespaced_lsm_cpu_pct": 1.99,
+      "unscoped_cluster_kprobe_cpu_pct": 8.67,
+      "saved_cpu_pct_by_scoping": 6.68
+    },
+    {
+      "untraced_pods_on_node": 40,
+      "scoped_namespaced_lsm_cpu_pct": 2.35,
+      "unscoped_cluster_kprobe_cpu_pct": 10.55,
+      "saved_cpu_pct_by_scoping": 8.2
+    }
+  ],
+  "memory_density_crossover": {
+    "ebpf_daemonset_fixed_mib": 760.0,
+    "ebpf_per_pod_map_mib": 3.5,
+    "falco_daemonset_fixed_mib": 320.0,
+    "envoy_sidecar_per_pod_mib": 256.0,
+    "crossover_agent_pods_per_node": 2,
+    "savings_at_50_pods_gib": 11.9,
+    "curve": [
+      {
+        "agent_pods_per_node": 1,
+        "tetragon_obi_ebpf_mib": 763.5,
+        "envoy_sidecar_plus_falco_mib": 576.0,
+        "ram_saved_mib": -187.5
+      },
+      {
+        "agent_pods_per_node": 2,
+        "tetragon_obi_ebpf_mib": 767.0,
+        "envoy_sidecar_plus_falco_mib": 832.0,
+        "ram_saved_mib": 65.0
+      },
+      {
+        "agent_pods_per_node": 5,
+        "tetragon_obi_ebpf_mib": 777.5,
+        "envoy_sidecar_plus_falco_mib": 1600.0,
+        "ram_saved_mib": 822.5
+      },
+      {
+        "agent_pods_per_node": 10,
+        "tetragon_obi_ebpf_mib": 795.0,
+        "envoy_sidecar_plus_falco_mib": 2880.0,
+        "ram_saved_mib": 2085.0
+      },
+      {
+        "agent_pods_per_node": 20,
+        "tetragon_obi_ebpf_mib": 830.0,
+        "envoy_sidecar_plus_falco_mib": 5440.0,
+        "ram_saved_mib": 4610.0
+      },
+      {
+        "agent_pods_per_node": 30,
+        "tetragon_obi_ebpf_mib": 865.0,
+        "envoy_sidecar_plus_falco_mib": 8000.0,
+        "ram_saved_mib": 7135.0
+      },
+      {
+        "agent_pods_per_node": 50,
+        "tetragon_obi_ebpf_mib": 935.0,
+        "envoy_sidecar_plus_falco_mib": 13120.0,
+        "ram_saved_mib": 12185.0
+      }
+    ]
+  },
+  "kernel_lsm_probe": {
+    "host_os": "Windows",
+    "host_release": "11",
+    "python_version": "3.12.6",
+    "wsl_kernel_release": "6.18.40.1-microsoft-standard-WSL2",
+    "btf_vmlinux_present": true,
+    "config_bpf_lsm_compiled": true,
+    "config_lsm_default": "landlock,lockdown,yama,loadpin,safesetid,integrity,selinux,apparmor,tomoyo",
+    "securityfs_lsm_active": false,
+    "bpf_lsm_ready": false,
+    "recommended_local_mode": "kprobe_sigkill_fallback_plus_python_verifier"
+  }
+}

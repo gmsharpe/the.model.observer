@@ -1,0 +1,71 @@
+{
+  "onnxruntime_version": "1.32.0",
+  "model_path": "pii_ner_mlp.onnx",
+  "model_bytes": 2272,
+  "host_graph_load_ms": 14.337,
+  "eval_corpus_messages": 43,
+  "eval_corpus_pii_tokens": 112,
+  "eval_corpus_clean_messages": 16,
+  "modes": {
+    "regex_only": {
+      "tp": 15,
+      "fp": 0,
+      "fn": 97,
+      "precision": 1.0,
+      "recall": 0.1339,
+      "f1": 0.2362,
+      "clean_msg_false_positive_rate": 0.0,
+      "p50_ms": 0.0206,
+      "p95_ms": 0.0312,
+      "api_cost_per_1k_calls_usd": 0.0,
+      "notes": "Catches SSN/email/synthetic tokens at <0.1 ms, misses unstructured names, addresses, and MRNs."
+    },
+    "wasi_nn_onnx_cached": {
+      "tp": 107,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.9554,
+      "f1": 0.9772,
+      "clean_msg_false_positive_rate": 0.0,
+      "p50_ms": 0.1047,
+      "p95_ms": 0.1996,
+      "api_cost_per_1k_calls_usd": 0.0,
+      "notes": "Host-cached ONNX Runtime MLP + regex hybrid: high contextual recall at sub-ms local CPU and $0 API spend."
+    },
+    "wasi_nn_onnx_uncached_reload": {
+      "tp": 107,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.9554,
+      "f1": 0.9772,
+      "clean_msg_false_positive_rate": 0.0,
+      "p50_ms": 1.5356,
+      "p95_ms": 1.8666,
+      "api_cost_per_1k_calls_usd": 0.0,
+      "reload_penalty_x": 14.7,
+      "notes": "Anti-pattern: reloading InferenceSession per call adds avoidable session-init latency."
+    },
+    "small_llm_judge_calibrated": {
+      "precision": 0.94,
+      "recall": 0.95,
+      "f1": 0.945,
+      "p50_ms": 480.0,
+      "p95_ms": 920.0,
+      "api_cost_per_1k_calls_usd": 0.2535,
+      "notes": "Calibrated GPT-4o-mini judge (1,450 in + 60 out tok/call); vulnerable to Firewall Fallacy (arXiv:2605.24069)."
+    },
+    "frontier_llm_judge_calibrated": {
+      "precision": 0.96,
+      "recall": 0.97,
+      "f1": 0.965,
+      "p50_ms": 1150.0,
+      "p95_ms": 2100.0,
+      "api_cost_per_1k_calls_usd": 5.25,
+      "notes": "Calibrated Claude Sonnet judge (1,450 in + 60 out tok/call); prohibitive latency & token surcharge."
+    }
+  },
+  "f1_gain_over_regex": 0.741,
+  "recall_gain_over_regex": 0.8215
+}

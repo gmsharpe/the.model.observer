@@ -1,0 +1,111 @@
+{
+  "corpus_name": "one-dollar-fullstack-pr-quality-gate-v1",
+  "description": "12 UI component fixtures (8 AI-smell/defect-seeded + 4 clean reference components) grounded in Taylor Finley's Dec 2026 'LLM UI Smells' taxonomy, W3C DTCG 2025.10 token hygiene, and WCAG 2.1 AA / RTL accessibility invariants.",
+  "components": [
+    {
+      "file": "01_hero_aurora_slop.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "smell-monospace-eyebrow",
+        "smell-slop-copy",
+        "a11y-missing-name"
+      ]
+    },
+    {
+      "file": "02_telemetry_card_inception.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "smell-fake-live-dot",
+        "smell-card-inception"
+      ]
+    },
+    {
+      "file": "03_context_leak_uploader.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "smell-monospace-eyebrow",
+        "smell-slop-copy",
+        "a11y-missing-name"
+      ]
+    },
+    {
+      "file": "04_pricing_contrast_overflow.html",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-fake-live-dot",
+        "smell-slop-copy",
+        "a11y-contrast-and-rtl"
+      ]
+    },
+    {
+      "file": "05_dashboard_metrics_slop.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "smell-purple-aurora",
+        "smell-monospace-eyebrow",
+        "smell-fake-live-dot",
+        "smell-card-inception",
+        "a11y-missing-name"
+      ]
+    },
+    {
+      "file": "06_checkout_modal_a11y.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "smell-slop-copy",
+        "a11y-missing-name"
+      ]
+    },
+    {
+      "file": "07_settings_rtl_drawer.css",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "a11y-contrast-and-rtl"
+      ]
+    },
+    {
+      "file": "08_sidebar_nav_slop.jsx",
+      "is_clean": false,
+      "expected_rules": [
+        "dtcg-raw-hex",
+        "smell-purple-aurora",
+        "smell-monospace-eyebrow",
+        "smell-fake-live-dot",
+        "smell-card-inception",
+        "smell-slop-copy",
+        "a11y-missing-name"
+      ]
+    },
+    {
+      "file": "09_clean_invoice_summary.jsx",
+      "is_clean": true,
+      "expected_rules": []
+    },
+    {
+      "file": "10_clean_loading_skeleton.jsx",
+      "is_clean": true,
+      "expected_rules": []
+    },
+    {
+      "file": "11_clean_settings_form.html",
+      "is_clean": true,
+      "expected_rules": []
+    },
+    {
+      "file": "12_clean_status_feed.jsx",
+      "is_clean": true,
+      "expected_rules": []
+    }
+  ]
+}

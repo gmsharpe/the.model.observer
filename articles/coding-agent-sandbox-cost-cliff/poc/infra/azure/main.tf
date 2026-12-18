@@ -24,7 +24,7 @@ provider "azurerm" {
 variable "article_slug" {
   description = "Kebab-case Medium article slug for tagging and naming"
   type        = string
-  default     = "coding-agent-sandbox-cost-cliff"
+  default     = "coding-agent-sandbox-idle-wait-costs"
 }
 
 variable "location" {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit & Integration Verification Suite for `fastmcp-code-mode-token-cliff`."""
+"""Unit & Integration Verification Suite for `fastmcp-code-mode-prompt-caching-benchmark`."""
 
 from __future__ import annotations
 

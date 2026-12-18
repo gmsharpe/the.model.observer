@@ -1,0 +1,42 @@
+# Cilium CNI v1.20 L3/L4/L7 Egress Policy for Autonomous Coding-Agent Sandboxes (Blocks V4 IMDS)
+# Explicitly denies AWS/GCP/Azure Instance Metadata Service (169.254.169.254/32) in the eBPF TC datapath
+# and restricts outbound HTTPS strictly to DNS + allowlisted credential-brokering gateway endpoints.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: coding-agent-egress-imds-deny
+  namespace: agent-sandboxes
+spec:
+  endpointSelector:
+    matchLabels:
+      app: coding-agent-sandbox
+  egressDeny:
+    - toCIDR:
+        # Block EC2 / Cloud Instance Metadata Service (V4 canary target)
+        - "169.254.169.254/32"
+        - "fd00:ec2::254/128"
+  egress:
+    # Allow DNS resolution via kube-dns so Cilium FQDN rules and Hubble DNS logs stay accurate
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Allow HTTPS only to approved LLM / package / external credential-broker FQDNs
+    - toFQDNs:
+        - matchName: "api.openai.com"
+        - matchName: "api.anthropic.com"
+        - matchName: "pypi.org"
+        - matchName: "files.pythonhosted.org"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

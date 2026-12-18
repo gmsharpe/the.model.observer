@@ -1,0 +1,493 @@
+{
+  "suite_name": "crutch-vs-cage-18-task-coding-matrix",
+  "version": "1.0.0",
+  "description": "Deterministic 18-task repository coding suite spanning Short (4K-12K), Medium (24K-48K), and Long-Horizon (64K-128K) contexts to evaluate the 3x3 Frontier-to-Local harness crossover and Timeout-Cascade escalation.",
+  "tasks": [
+    {
+      "task_id": "T01",
+      "title": "Fix off-by-one pagination cursor in REST handler",
+      "tier": "short_4k",
+      "initial_context_tokens": 4200,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 480,
+      "avg_assistant_output_tokens": 260,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 3, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T02",
+      "title": "Patch ISO-8601 timezone parser edge case",
+      "tier": "short_4k",
+      "initial_context_tokens": 4800,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 520,
+      "avg_assistant_output_tokens": 280,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 3, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T03",
+      "title": "Add strict CLI flag validation and unit tests",
+      "tier": "short_4k",
+      "initial_context_tokens": 5600,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 600,
+      "avg_assistant_output_tokens": 310,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T04",
+      "title": "Harden Dockerfile non-root user and healthcheck",
+      "tier": "short_4k",
+      "initial_context_tokens": 6400,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 550,
+      "avg_assistant_output_tokens": 270,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T05",
+      "title": "Optimize N+1 SQLite query in metrics aggregator",
+      "tier": "short_4k",
+      "initial_context_tokens": 8200,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 680,
+      "avg_assistant_output_tokens": 340,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T06",
+      "title": "Fix UTF-8 BOM handling in CSV ingestion pipeline",
+      "tier": "short_4k",
+      "initial_context_tokens": 9800,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 710,
+      "avg_assistant_output_tokens": 330,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 15, "oscillation_turn": 8, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 4, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 5, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T07",
+      "title": "Refactor retry backoff across 4 HTTP client modules",
+      "tier": "medium_32k",
+      "initial_context_tokens": 24000,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 920,
+      "avg_assistant_output_tokens": 410,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 10, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T08",
+      "title": "Diagnose and fix 55s integration build failure (long-build timeout trap)",
+      "tier": "medium_32k",
+      "initial_context_tokens": 28000,
+      "has_long_build_step": true,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1100,
+      "avg_assistant_output_tokens": 420,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 10, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T09",
+      "title": "Extract billing anomalies from 78-page audit log artifact",
+      "tier": "medium_32k",
+      "initial_context_tokens": 30000,
+      "has_long_build_step": false,
+      "has_large_external_artifact": true,
+      "avg_tool_output_tokens": 980,
+      "avg_assistant_output_tokens": 390,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 10, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 6, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T10",
+      "title": "Fix asyncio task cancellation race condition in worker queue",
+      "tier": "medium_32k",
+      "initial_context_tokens": 34000,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1050,
+      "avg_assistant_output_tokens": 450,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 18, "oscillation_turn": 9, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 13, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 10, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 7, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T11",
+      "title": "Migrate Alembic schema with zero-downtime backfill script",
+      "tier": "medium_32k",
+      "initial_context_tokens": 38000,
+      "has_long_build_step": true,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1120,
+      "avg_assistant_output_tokens": 440,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 19, "oscillation_turn": 10, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 14, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 10, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 13, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T12",
+      "title": "Resolve transitive pydantic v2 vs. FastAPI dependency break",
+      "tier": "medium_32k",
+      "initial_context_tokens": 44000,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1200,
+      "avg_assistant_output_tokens": 460,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 20, "oscillation_turn": 9, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 18, "oscillation_turn": 8, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 15, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": false, "turns": 17, "oscillation_turn": 9, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 14, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 8, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T13",
+      "title": "Eliminate KV-cache prefix invalidation in streaming proxy",
+      "tier": "long_96k",
+      "initial_context_tokens": 68000,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1350,
+      "avg_assistant_output_tokens": 520,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": true, "turns": 14, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 16, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 15, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 9, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 10, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 14, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T14",
+      "title": "Fix distributed lock deadlock under concurrent webhook replay",
+      "tier": "long_96k",
+      "initial_context_tokens": 78000,
+      "has_long_build_step": true,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1480,
+      "avg_assistant_output_tokens": 560,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 22, "oscillation_turn": 8, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 20, "oscillation_turn": 7, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 22, "oscillation_turn": 11, "schema_error_turn": 9}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": false, "turns": 19, "oscillation_turn": 9, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 15, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 18, "oscillation_turn": null, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 10, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 16, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T15",
+      "title": "Patch SSRF + symlink traversal bypass in artifact uploader",
+      "tier": "long_96k",
+      "initial_context_tokens": 86000,
+      "has_long_build_step": false,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1500,
+      "avg_assistant_output_tokens": 580,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 21, "oscillation_turn": 8, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 19, "oscillation_turn": 7, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 21, "oscillation_turn": 10, "schema_error_turn": 8}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": false, "turns": 18, "oscillation_turn": 8, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 18, "oscillation_turn": 9, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 20, "oscillation_turn": 11, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 11, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 16, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T16",
+      "title": "Monorepo symbol refactor across 12 modules with ABI checks",
+      "tier": "long_96k",
+      "initial_context_tokens": 96000,
+      "has_long_build_step": true,
+      "has_large_external_artifact": false,
+      "avg_tool_output_tokens": 1620,
+      "avg_assistant_output_tokens": 600,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 24, "oscillation_turn": 7, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 22, "oscillation_turn": 7, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 24, "oscillation_turn": 10, "schema_error_turn": 7}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": false, "turns": 20, "oscillation_turn": 8, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 19, "oscillation_turn": 9, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 22, "oscillation_turn": 12, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 12, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": true, "turns": 14, "oscillation_turn": null, "schema_error_turn": null},
+          "structured_cli": {"solved": true, "turns": 19, "oscillation_turn": null, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T17",
+      "title": "Correlate 120K-token crash dump + patch CFFI buffer overrun",
+      "tier": "long_96k",
+      "initial_context_tokens": 112000,
+      "has_long_build_step": true,
+      "has_large_external_artifact": true,
+      "avg_tool_output_tokens": 1750,
+      "avg_assistant_output_tokens": 620,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 24, "oscillation_turn": 6, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 21, "oscillation_turn": 6, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 24, "oscillation_turn": 9, "schema_error_turn": 6}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": false, "turns": 21, "oscillation_turn": 7, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 20, "oscillation_turn": 8, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 23, "oscillation_turn": 10, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": true, "turns": 13, "oscillation_turn": null, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 18, "oscillation_turn": 12, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 21, "oscillation_turn": 13, "schema_error_turn": null}
+        }
+      }
+    },
+    {
+      "task_id": "T18",
+      "title": "Fix subtle consensus state-machine livelock across 128K trace",
+      "tier": "long_96k",
+      "initial_context_tokens": 124000,
+      "has_long_build_step": false,
+      "has_large_external_artifact": true,
+      "avg_tool_output_tokens": 1820,
+      "avg_assistant_output_tokens": 640,
+      "outcomes": {
+        "qwen4_35b_a3b": {
+          "freehand": {"solved": false, "turns": 25, "oscillation_turn": 6, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 23, "oscillation_turn": 6, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 25, "oscillation_turn": 9, "schema_error_turn": 6}
+        },
+        "inkling_2_mini": {
+          "freehand": {"solved": false, "turns": 22, "oscillation_turn": 7, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 21, "oscillation_turn": 8, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 24, "oscillation_turn": 10, "schema_error_turn": null}
+        },
+        "frontier_claude": {
+          "freehand": {"solved": false, "turns": 17, "oscillation_turn": 11, "schema_error_turn": null},
+          "pi": {"solved": false, "turns": 19, "oscillation_turn": 12, "schema_error_turn": null},
+          "structured_cli": {"solved": false, "turns": 22, "oscillation_turn": 13, "schema_error_turn": null}
+        }
+      }
+    }
+  ]
+}

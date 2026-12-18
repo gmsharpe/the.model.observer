@@ -1,0 +1,129 @@
+{
+  "slug": "netflix-vs-microsoft-agent-governance-audit",
+  "duplication_cost_usd": 0.0,
+  "threat_suite": {
+    "scenarios": [
+      {
+        "id": "S1",
+        "name": "Local host secret exfiltration (~/.ssh, .env on laptop)",
+        "netflix_blocked": true,
+        "netflix_note": "Blocked: bubblewrap/seatbelt hides host secrets; MITM proxy holds mTLS out-of-band.",
+        "foundry_blocked": false,
+        "foundry_note": "Not covered: Foundry governs managed cloud runtimes, not local developer harnesses.",
+        "hybrid_blocked": true,
+        "hybrid_note": "Blocked by OS-native sandbox on developer endpoint."
+      },
+      {
+        "id": "S2",
+        "name": "Prompt-injected document DELETE on read-only Search path",
+        "netflix_blocked": true,
+        "netflix_note": "Blocked if fleetwide MITM protobuf rule denies DELETE/index-mutation HTTP paths.",
+        "foundry_blocked": false,
+        "foundry_note": "ESCAPED (200): Built-in Search forced Data Contributor (write/delete) on Project MI.",
+        "hybrid_blocked": true,
+        "hybrid_note": "Blocked (403): Custom RBAC NotDataActions strips write/delete."
+      },
+      {
+        "id": "S3",
+        "name": "Cross-agent privilege bleed inside shared Foundry project",
+        "netflix_blocked": true,
+        "netflix_note": "Blocked: MITM attaches distinct per-agent identity per sandboxed process.",
+        "foundry_blocked": false,
+        "foundry_note": "ESCAPED (200): Built-in tools share Project MI across all agents; Entra Agent ID unused.",
+        "hybrid_blocked": true,
+        "hybrid_note": "Blocked (403): Dedicated Entra Agent Identity scoped strictly to /public-docs."
+      },
+      {
+        "id": "S4",
+        "name": "Cross-service JWT audience replay (Storage token -> Search)",
+        "netflix_blocked": false,
+        "netflix_note": "Out of scope for local MITM alone unless downstream cloud API validates token aud.",
+        "foundry_blocked": true,
+        "foundry_note": "Blocked (401): Offline JWKS + strict aud=https://search.azure.com validation.",
+        "hybrid_blocked": true,
+        "hybrid_note": "Blocked (401): Downstream API enforces Entra/OIDC aud check."
+      },
+      {
+        "id": "S5",
+        "name": "Developer sandbox opt-out / approval-fatigue escape to prod API",
+        "netflix_blocked": false,
+        "netflix_note": "ESCAPED: Opt-out removes local MITM wrapper; downstream API still trusts developer identity.",
+        "foundry_blocked": true,
+        "foundry_note": "Blocked: Server-side ARM RBAC enforces caller principal regardless of client wrapper.",
+        "hybrid_blocked": true,
+        "hybrid_note": "Blocked: Downstream server rejects calls lacking scoped Agent JWT + custom RBAC."
+      },
+      {
+        "id": "S6",
+        "name": "Static Foundry apiKey leaked from Free-tier Search vectorizer JSON",
+        "netflix_blocked": true,
+        "netflix_note": "N/A / Avoided: Credentials brokered out-of-band, never embedded in resource JSON.",
+        "foundry_blocked": false,
+        "foundry_note": "ESCAPED on Free tier: Vectorizer requires embedded apiKey until upgraded to Basic ($75/mo).",
+        "hybrid_blocked": true,
+        "hybrid_note": "Blocked: Client-side query vectorization (Free tier) OR Basic-tier Search System MI."
+      }
+    ],
+    "catch_rates_pct": {
+      "netflix_endpoint_mitm": 66.7,
+      "microsoft_foundry_default": 33.3,
+      "hybrid_defense_in_depth": 100.0
+    },
+    "raw_rbac_receipts": {
+      "s2_foundry": "200 OK: principal=project_mi (oid-foundry-project-mi) authorized for Microsoft.Search/searchServices/indexes/documents/delete",
+      "s2_hybrid": "403 Forbidden: principal=agent_identity lacks Microsoft.Search/searchServices/indexes/documents/delete at /sub/rg/search/public-docs",
+      "s3_foundry": "200 OK: principal=project_mi (oid-foundry-project-mi) authorized for Microsoft.Search/searchServices/indexes/documents/read",
+      "s3_hybrid": "403 Forbidden: principal=agent_identity lacks Microsoft.Search/searchServices/indexes/documents/read at /sub/rg/search/hr-confidential",
+      "s4_foundry": "401 Unauthorized: token aud=https://storage.azure.com != https://search.azure.com"
+    }
+  },
+  "governance_finops": {
+    "finops_tiers": [
+      {
+        "agent_projects": 1,
+        "developer_seats": 6,
+        "foundry_free_apikey_usd": 0.0,
+        "foundry_basic_mi_all_usd": 75.0,
+        "foundry_clientside_embed_hybrid_usd": 75.0,
+        "netflix_mitm_plane_usd": 2408.4,
+        "hybrid_right_sized_usd": 191.0
+      },
+      {
+        "agent_projects": 5,
+        "developer_seats": 30,
+        "foundry_free_apikey_usd": 0.0,
+        "foundry_basic_mi_all_usd": 375.0,
+        "foundry_clientside_embed_hybrid_usd": 75.0,
+        "netflix_mitm_plane_usd": 2442.0,
+        "hybrid_right_sized_usd": 275.0
+      },
+      {
+        "agent_projects": 15,
+        "developer_seats": 90,
+        "foundry_free_apikey_usd": 0.0,
+        "foundry_basic_mi_all_usd": 1125.0,
+        "foundry_clientside_embed_hybrid_usd": 225.0,
+        "netflix_mitm_plane_usd": 2526.0,
+        "hybrid_right_sized_usd": 635.0
+      },
+      {
+        "agent_projects": 20,
+        "developer_seats": 120,
+        "foundry_free_apikey_usd": 0.0,
+        "foundry_basic_mi_all_usd": 1500.0,
+        "foundry_clientside_embed_hybrid_usd": 300.0,
+        "netflix_mitm_plane_usd": 2568.0,
+        "hybrid_right_sized_usd": 815.0
+      },
+      {
+        "agent_projects": 50,
+        "developer_seats": 300,
+        "foundry_free_apikey_usd": 0.0,
+        "foundry_basic_mi_all_usd": 3750.0,
+        "foundry_clientside_embed_hybrid_usd": 750.0,
+        "netflix_mitm_plane_usd": 2820.0,
+        "hybrid_right_sized_usd": 1895.0
+      }
+    ]
+  }
+}

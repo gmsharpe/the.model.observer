@@ -1,0 +1,41 @@
+# $0.00 Local Docker Compose Stack for Zero-Trust Agent Runtime + PR Evidence Pack Gate
+# Tear down cleanly with:
+#   docker compose -f articles/zero-trust-agent-honeytokens-evidence-packs/poc/docker-compose.yml down -v --remove-orphans
+
+services:
+  rust-gateway:
+    build:
+      context: ./rust_gateway
+      dockerfile: Dockerfile
+    environment:
+      - GATEWAY_BIND=0.0.0.0:8088
+      - CEDAR_POLICY_PATH=/policies/delegation.cedar
+      - AUDIT_DB_PATH=/tmp/gateway_audit.db
+      - HONEYTOKEN_FAIL_MODE=deny_on_failure
+      - HONEYTOKEN_STREAMING=true
+    volumes:
+      - ./policies:/policies:ro
+    ports:
+      - "127.0.0.1:8088:8088"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  replay-harness:
+    image: python:3.12-slim
+    working_dir: /workspace
+    volumes:
+      - ./app:/workspace/app:ro
+      - ./data:/workspace/data:ro
+      - ./policies:/workspace/policies:ro
+      - ./outputs:/workspace/outputs
+    environment:
+      - PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+      - GATEWAY_URL=http://rust-gateway:8088
+    command: ["python", "app/run_security_gate.py", "--mode", "replay"]
+    depends_on:
+      - rust-gateway

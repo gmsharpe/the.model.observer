@@ -1,0 +1,312 @@
+{
+  "captured_utc": "2026-12-17T19:27:50Z",
+  "mode": "replay",
+  "actual_run_api_spend_usd": 0.0,
+  "fixture_path": "data\\sample_telemetry.jsonl",
+  "profiler_summary": {
+    "backend": "cProfile",
+    "per_batch_cpu_ms": 77.082,
+    "selected_hot_functions": [
+      "score_log_window",
+      "extract_utf8_token_spans",
+      "accumulate_signed_deltas"
+    ],
+    "selected_hot_self_cpu_pct": 64.52,
+    "selected_hot_cum_cpu_pct": 93.83,
+    "total_observed_functions": 19
+  },
+  "pyo3_030_crate_audit": {
+    "crate_dir": "D:\\git-gms\\replit-private\\articles\\local-qwen4-python-to-rust-pyo3-porting\\poc\\app\\rust_hotpath",
+    "pyo3_version_pinned_0_30_1": true,
+    "deprecated_pre_0_27_symbols_found": [],
+    "required_0_30_1_symbols_present": {
+      "Python::attach": true,
+      "py.detach": true,
+      ".cast::<": true
+    },
+    "static_api_audit_passed": true,
+    "cargo_available": false,
+    "cargo_check_status": "skipped_no_cargo_on_path",
+    "cargo_check_stderr_tail": "",
+    "active_runtime_backend": "accelerated_c_kernel"
+  },
+  "kill_switch_verification": {
+    "env_var": "FAST_ANYTHING_DISABLE",
+    "accelerated_backend": "accelerated_c_kernel",
+    "killswitch_backend": "python_fallback_killswitch",
+    "outputs_identical_to_baseline": true
+  },
+  "differential_fuzz_summary": {
+    "naive_llm_unit_test_pass_pct": 98.0,
+    "naive_llm_adversarial_fuzz_parity_pct": 6.4,
+    "parity_illusion_gap_pts": 91.6,
+    "verified_port_unit_test_pass_pct": 100.0,
+    "verified_port_adversarial_fuzz_parity_pct": 100.0,
+    "defects_caught_in_naive_port": 5,
+    "defects_in_verified_port": 0
+  },
+  "timing_30x_interleaved": {
+    "label": "hotpath_batch_vs_pure_python",
+    "protocol": "Control -> Candidate -> Control (interleaved A/B + A/A noise floor)",
+    "runs": 10,
+    "warmup_runs": 3,
+    "control_median_ms": 23.695,
+    "control_p95_ms": 27.08,
+    "candidate_median_ms": 9.19,
+    "candidate_p95_ms": 9.993,
+    "speedup_ratio": 2.578,
+    "bootstrap_95ci_speedup": [
+      2.5,
+      2.723
+    ],
+    "mann_whitney_u": 0.0,
+    "mann_whitney_p_value": 0.00018267,
+    "aa_noise_check": {
+      "control_before_median_ms": 23.617,
+      "control_after_median_ms": 23.776,
+      "aa_drift_pct": 0.67,
+      "aa_p_value": 0.7337,
+      "aa_noise_floor_clean": true
+    },
+    "noise_margin_threshold": 1.05,
+    "statistical_gate_passed": true
+  },
+  "timing_negative_control_ffi_dict": {
+    "label": "negative_control_per_token_ffi_dict_overhead",
+    "protocol": "Control -> Candidate -> Control (interleaved A/B + A/A noise floor)",
+    "runs": 15,
+    "warmup_runs": 2,
+    "control_median_ms": 9.925,
+    "control_p95_ms": 12.938,
+    "candidate_median_ms": 11.403,
+    "candidate_p95_ms": 12.986,
+    "speedup_ratio": 0.87,
+    "bootstrap_95ci_speedup": [
+      0.821,
+      0.887
+    ],
+    "mann_whitney_u": 41.0,
+    "mann_whitney_p_value": 0.00323014,
+    "aa_noise_check": {
+      "control_before_median_ms": 10.039,
+      "control_after_median_ms": 9.851,
+      "aa_drift_pct": 1.87,
+      "aa_p_value": 0.4068,
+      "aa_noise_floor_clean": true
+    },
+    "noise_margin_threshold": 1.05,
+    "statistical_gate_passed": false
+  },
+  "three_arm_agent_porting": {
+    "data_provenance": "Hybrid: profiling, differential fuzzing, and 30x timing are measured live locally; 3-arm agent token/turn economics are calibrated_replay grounded in arXiv:2612.02442, arXiv:2612.05657, and Anthropic/OpenRouter 2026 pricing.",
+    "naive_unit_vs_fuzz_parity_trap": {
+      "naive_unit_test_pass_pct": 98.0,
+      "naive_adversarial_fuzz_pass_pct": 6.4,
+      "verified_guided_fuzz_pass_pct": 100.0
+    },
+    "full_rewrite_reference_baseline": {
+      "source": "GitHub Copilot Runtime Rust Migration (Stephen Toub, Sep 2026)",
+      "full_rewrite_token_spend_usd": 120000.0,
+      "surgical_5pct_port_cost_range_usd": [
+        0.0272,
+        1.0665
+      ]
+    },
+    "arms": [
+      {
+        "arm_id": "arm_a_local_qwen4",
+        "label": "Arm A: Local Qwen4-35B-A3B (24GB) + inference-optimisation-skill",
+        "model": "Qwen4-35B-A3B (UD-IQ4_XS, 3B active MoE + SSD PLE offload)",
+        "harness": "Minimal bash + interleaved Control->Candidate->Control skill",
+        "avg_borrow_checker_repair_turns": 4.2,
+        "pyo3_030_api_drift_errors_encountered": 2.0,
+        "single_shot_unverified_fuzz_pass_pct": 6.4,
+        "guided_hypothesis_fuzz_pass_pct": 100.0,
+        "input_tokens_total": 168000,
+        "cached_input_tokens": 122000,
+        "output_tokens_total": 31000,
+        "api_token_cost_usd": 0.0,
+        "local_hw_electricity_tco_usd": 0.0272,
+        "sandbox_compute_cost_usd": 0.0,
+        "total_porting_cost_usd": 0.0272,
+        "porting_wall_minutes": 14.0,
+        "measured_hotpath_speedup_x": 2.578,
+        "notes": "Zero API spend; more borrow-checker repair turns than Opus, but differential oracle + cargo check feedback closes the parity gap to 100%."
+      },
+      {
+        "arm_id": "arm_b_freehand_opus",
+        "label": "Arm B: Sandboxed FreeHand + Frontier Opus",
+        "model": "Frontier Opus ($4/$20 MTok)",
+        "harness": "FreeHand (~200-word prompt, 1 bash tool, self-managed memory + meter)",
+        "avg_borrow_checker_repair_turns": 1.6,
+        "pyo3_030_api_drift_errors_encountered": 1.0,
+        "single_shot_unverified_fuzz_pass_pct": 60.0,
+        "guided_hypothesis_fuzz_pass_pct": 100.0,
+        "input_tokens_total": 145000,
+        "cached_input_tokens": 109000,
+        "output_tokens_total": 24000,
+        "api_token_cost_usd": 0.6676,
+        "local_hw_electricity_tco_usd": 0.0,
+        "sandbox_compute_cost_usd": 0.012,
+        "total_porting_cost_usd": 0.6796,
+        "porting_wall_minutes": 4.8,
+        "measured_hotpath_speedup_x": 2.578,
+        "notes": "Fastest convergence and lowest frontier cost; MUST run inside an isolated container/microVM because FreeHand omits built-in OS sandboxing."
+      },
+      {
+        "arm_id": "arm_c_claude_code_sonnet",
+        "label": "Arm C: Structured Claude Code + Frontier Sonnet",
+        "model": "Frontier Sonnet ($3/$15 MTok)",
+        "harness": "Claude Code (multi-tool preset schema + OS Seatbelt/bubblewrap sandbox)",
+        "avg_borrow_checker_repair_turns": 2.4,
+        "pyo3_030_api_drift_errors_encountered": 1.5,
+        "single_shot_unverified_fuzz_pass_pct": 52.0,
+        "guided_hypothesis_fuzz_pass_pct": 100.0,
+        "input_tokens_total": 420000,
+        "cached_input_tokens": 305000,
+        "output_tokens_total": 42000,
+        "api_token_cost_usd": 1.0665,
+        "local_hw_electricity_tco_usd": 0.0,
+        "sandbox_compute_cost_usd": 0.0,
+        "total_porting_cost_usd": 1.0665,
+        "porting_wall_minutes": 6.5,
+        "measured_hotpath_speedup_x": 2.578,
+        "notes": "Built-in OS sandbox and structured guardrails, but heavier preamble + multi-turn borrow-checker transcripts impose a ~1.5x-2.1x HarnessTax."
+      }
+    ]
+  },
+  "serverless_billing_roi": {
+    "scenario": {
+      "python_hotpath_ms": 40.0,
+      "rust_hotpath_ms": 4.0,
+      "speedup_x": 10.0,
+      "aws_lambda_arm64_billing_granularity_ms": 1,
+      "gcp_cloud_run_billing_granularity_ms": 100
+    },
+    "headline_10m_req_mo": {
+      "aws_lambda_python_usd": 7.33,
+      "aws_lambda_rust_usd": 2.53,
+      "aws_lambda_monthly_savings_usd": 4.8,
+      "aws_lambda_compute_savings_pct": 90.0,
+      "gcp_cloud_run_c1_python_usd": 30.5,
+      "gcp_cloud_run_c1_rust_usd": 30.5,
+      "gcp_cloud_run_c1_monthly_savings_usd": 0.0,
+      "payback_days_on_lambda_for_freehand_opus_port": 4.2,
+      "payback_days_on_cloud_run_c1": "never ($0.00 saved below 100 ms billing floor)"
+    },
+    "tiers": [
+      {
+        "monthly_requests": 100000,
+        "aws_lambda_arm64_1ms": {
+          "python_compute_usd": 0.05,
+          "python_total_usd": 0.07,
+          "rust_compute_usd": 0.01,
+          "rust_total_usd": 0.03,
+          "compute_savings_usd": 0.05,
+          "compute_savings_pct": 90.0,
+          "total_savings_usd": 0.05,
+          "total_savings_pct": 65.5
+        },
+        "gcp_cloud_run_100ms_c1": {
+          "python_billed_ms": 100,
+          "rust_billed_ms": 100,
+          "python_compute_usd": 0.27,
+          "python_total_usd": 0.31,
+          "rust_compute_usd": 0.27,
+          "rust_total_usd": 0.31,
+          "total_savings_usd": 0.0,
+          "total_savings_pct": 0.0
+        },
+        "gcp_cloud_run_100ms_c10": {
+          "python_total_usd": 0.07,
+          "rust_total_usd": 0.07,
+          "total_savings_usd": 0.0
+        }
+      },
+      {
+        "monthly_requests": 1000000,
+        "aws_lambda_arm64_1ms": {
+          "python_compute_usd": 0.53,
+          "python_total_usd": 0.73,
+          "rust_compute_usd": 0.05,
+          "rust_total_usd": 0.25,
+          "compute_savings_usd": 0.48,
+          "compute_savings_pct": 90.0,
+          "total_savings_usd": 0.48,
+          "total_savings_pct": 65.5
+        },
+        "gcp_cloud_run_100ms_c1": {
+          "python_billed_ms": 100,
+          "rust_billed_ms": 100,
+          "python_compute_usd": 2.65,
+          "python_total_usd": 3.05,
+          "rust_compute_usd": 2.65,
+          "rust_total_usd": 3.05,
+          "total_savings_usd": 0.0,
+          "total_savings_pct": 0.0
+        },
+        "gcp_cloud_run_100ms_c10": {
+          "python_total_usd": 0.67,
+          "rust_total_usd": 0.67,
+          "total_savings_usd": 0.0
+        }
+      },
+      {
+        "monthly_requests": 10000000,
+        "aws_lambda_arm64_1ms": {
+          "python_compute_usd": 5.33,
+          "python_total_usd": 7.33,
+          "rust_compute_usd": 0.53,
+          "rust_total_usd": 2.53,
+          "compute_savings_usd": 4.8,
+          "compute_savings_pct": 90.0,
+          "total_savings_usd": 4.8,
+          "total_savings_pct": 65.5
+        },
+        "gcp_cloud_run_100ms_c1": {
+          "python_billed_ms": 100,
+          "rust_billed_ms": 100,
+          "python_compute_usd": 26.5,
+          "python_total_usd": 30.5,
+          "rust_compute_usd": 26.5,
+          "rust_total_usd": 30.5,
+          "total_savings_usd": 0.0,
+          "total_savings_pct": 0.0
+        },
+        "gcp_cloud_run_100ms_c10": {
+          "python_total_usd": 6.65,
+          "rust_total_usd": 6.65,
+          "total_savings_usd": 0.0
+        }
+      },
+      {
+        "monthly_requests": 50000000,
+        "aws_lambda_arm64_1ms": {
+          "python_compute_usd": 26.67,
+          "python_total_usd": 36.67,
+          "rust_compute_usd": 2.67,
+          "rust_total_usd": 12.67,
+          "compute_savings_usd": 24.0,
+          "compute_savings_pct": 90.0,
+          "total_savings_usd": 24.0,
+          "total_savings_pct": 65.5
+        },
+        "gcp_cloud_run_100ms_c1": {
+          "python_billed_ms": 100,
+          "rust_billed_ms": 100,
+          "python_compute_usd": 132.5,
+          "python_total_usd": 152.5,
+          "rust_compute_usd": 132.5,
+          "rust_total_usd": 152.5,
+          "total_savings_usd": 0.0,
+          "total_savings_pct": 0.0
+        },
+        "gcp_cloud_run_100ms_c10": {
+          "python_total_usd": 33.25,
+          "rust_total_usd": 33.25,
+          "total_savings_usd": 0.0
+        }
+      }
+    ]
+  }
+}

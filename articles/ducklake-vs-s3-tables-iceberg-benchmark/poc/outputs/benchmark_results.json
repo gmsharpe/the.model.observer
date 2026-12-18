@@ -1,0 +1,419 @@
+{
+  "captured_utc": "2026-12-16T22:53:01Z",
+  "environment": {
+    "python": "3.12.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "duckdb": "2.0.1",
+    "pyiceberg": "0.12.0",
+    "pyarrow": "22.0.0",
+    "local_spend_usd": 0.0
+  },
+  "small_commit_amplification": {
+    "benchmark": "small_commit_metadata_amplification",
+    "commits": 500,
+    "rows_per_commit": 10,
+    "total_rows": 5000,
+    "engines": {
+      "ducklake_inlined": {
+        "engine": "ducklake_1_0_inlining_on",
+        "inlining_row_limit": 10,
+        "commits": 500,
+        "rows_written": 5000,
+        "total_write_s": 15.715,
+        "commits_per_sec": 31.82,
+        "commit_latency": {
+          "mean_ms": 31.429,
+          "p50_ms": 29.8,
+          "p95_ms": 44.131,
+          "p99_ms": 54.926,
+          "max_ms": 70.763
+        },
+        "query_agg_pre_flush_ms": 17.092,
+        "flush_inlined_ms": 85.633,
+        "query_agg_post_flush_ms": 18.659,
+        "pre_flush_object_store": {
+          "total_files": 0,
+          "parquet_files": 0,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 0,
+          "parquet_bytes": 0,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_object_store": {
+          "total_files": 1,
+          "parquet_files": 1,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 143632,
+          "parquet_bytes": 143632,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 667648,
+          "snapshots": 502,
+          "catalog_data_file_rows": 0,
+          "catalog_column_stat_rows": 0,
+          "inlined_rows_remaining": 5000
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 667648,
+          "snapshots": 503,
+          "catalog_data_file_rows": 1,
+          "catalog_column_stat_rows": 10,
+          "inlined_rows_remaining": 0
+        },
+        "object_puts_per_commit_pre_flush": 0.0
+      },
+      "ducklake_no_inlining": {
+        "engine": "ducklake_1_0_inlining_off",
+        "inlining_row_limit": 0,
+        "commits": 500,
+        "rows_written": 5000,
+        "total_write_s": 15.504,
+        "commits_per_sec": 32.25,
+        "commit_latency": {
+          "mean_ms": 31.006,
+          "p50_ms": 30.447,
+          "p95_ms": 39.672,
+          "p99_ms": 43.386,
+          "max_ms": 45.407
+        },
+        "query_agg_pre_flush_ms": 263.98,
+        "flush_inlined_ms": 0.0,
+        "query_agg_post_flush_ms": 263.98,
+        "pre_flush_object_store": {
+          "total_files": 500,
+          "parquet_files": 500,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 1050546,
+          "parquet_bytes": 1050546,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_object_store": {
+          "total_files": 500,
+          "parquet_files": 500,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 1050546,
+          "parquet_bytes": 1050546,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 458752,
+          "snapshots": 502,
+          "catalog_data_file_rows": 500,
+          "catalog_column_stat_rows": 5000,
+          "inlined_rows_remaining": 0
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 458752,
+          "snapshots": 502,
+          "catalog_data_file_rows": 500,
+          "catalog_column_stat_rows": 5000,
+          "inlined_rows_remaining": 0
+        },
+        "object_puts_per_commit_pre_flush": 1.0
+      },
+      "pyiceberg_sqlite": {
+        "engine": "pyiceberg_0_12_sql_catalog",
+        "commits": 500,
+        "rows_written": 5000,
+        "total_write_s": 98.305,
+        "commits_per_sec": 5.09,
+        "commit_latency": {
+          "mean_ms": 196.609,
+          "p50_ms": 189.523,
+          "p95_ms": 356.999,
+          "p99_ms": 412.309,
+          "max_ms": 450.741
+        },
+        "query_agg_uncompacted_ms": 140.02,
+        "compaction_rewrite_ms": 96.687,
+        "query_agg_compacted_ms": 12.517,
+        "compacted_parquet_bytes": 116528,
+        "object_store": {
+          "total_files": 2001,
+          "parquet_files": 500,
+          "manifest_avro_files": 1000,
+          "metadata_json_files": 501,
+          "total_bytes": 105229570,
+          "parquet_bytes": 2184630,
+          "metadata_bytes": 103044940,
+          "largest_metadata_json_bytes": 358015
+        },
+        "catalog_sqlite_bytes": 20480,
+        "object_puts_per_commit": 4.002,
+        "metadata_to_data_byte_ratio": 47.17
+      },
+      "raw_parquet": {
+        "engine": "raw_parquet_no_catalog",
+        "commits": 500,
+        "rows_written": 5000,
+        "total_write_s": 1.067,
+        "commits_per_sec": 468.69,
+        "commit_latency": {
+          "mean_ms": 2.132,
+          "p50_ms": 1.674,
+          "p95_ms": 3.211,
+          "p99_ms": 3.643,
+          "max_ms": 113.108
+        },
+        "query_agg_uncompacted_ms": 521.342,
+        "object_store": {
+          "total_files": 500,
+          "parquet_files": 500,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 1744422,
+          "parquet_bytes": 1744422,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "object_puts_per_commit": 1.0
+      }
+    },
+    "headline_ratios": {
+      "pyiceberg_total_files": 2001,
+      "ducklake_inlined_pre_flush_files": 0,
+      "ducklake_inlined_post_flush_files": 1,
+      "ducklake_no_inlining_files": 500,
+      "iceberg_vs_ducklake_post_flush_file_reduction_x": 2001.0,
+      "iceberg_vs_ducklake_no_inlining_file_ratio_x": 4.0,
+      "iceberg_metadata_to_data_byte_ratio_x": 47.17,
+      "iceberg_largest_metadata_json_kb": 349.6,
+      "ducklake_vs_iceberg_p95_commit_speedup_x": 8.09,
+      "compaction_query_speedup_x": 11.19
+    }
+  },
+  "wide_table_and_concurrency": {
+    "benchmark": "wide_table_and_concurrency_cliff",
+    "wide_table_metadata_growth": {
+      "commits_per_width": 50,
+      "measured_widths": [
+        {
+          "columns": 10,
+          "commits": 50,
+          "rows_verified": 50,
+          "file_rows": 50,
+          "column_stat_rows": 500,
+          "sqlite_catalog_bytes": 176128,
+          "sqlite_catalog_kb": 172.0,
+          "total_write_s": 1.411,
+          "commit_p50_ms": 26.99,
+          "commit_p95_ms": 35.87,
+          "point_query_ms": 13.02,
+          "projected_100k_files_sqlite_gb": 0.33,
+          "projected_100k_files_postgres_raven_gb": 0.1
+        },
+        {
+          "columns": 64,
+          "commits": 50,
+          "rows_verified": 50,
+          "file_rows": 50,
+          "column_stat_rows": 3200,
+          "sqlite_catalog_bytes": 253952,
+          "sqlite_catalog_kb": 248.0,
+          "total_write_s": 2.759,
+          "commit_p50_ms": 40.03,
+          "commit_p95_ms": 82.28,
+          "point_query_ms": 15.85,
+          "projected_100k_files_sqlite_gb": 0.47,
+          "projected_100k_files_postgres_raven_gb": 0.65
+        },
+        {
+          "columns": 320,
+          "commits": 50,
+          "rows_verified": 50,
+          "file_rows": 50,
+          "column_stat_rows": 16000,
+          "sqlite_catalog_bytes": 663552,
+          "sqlite_catalog_kb": 648.0,
+          "total_write_s": 5.128,
+          "commit_p50_ms": 90.39,
+          "commit_p95_ms": 112.66,
+          "point_query_ms": 17.04,
+          "projected_100k_files_sqlite_gb": 1.24,
+          "projected_100k_files_postgres_raven_gb": 3.26
+        }
+      ],
+      "marginal_sqlite_bytes_per_col_stat_row": 31.45,
+      "width_320_vs_10_commit_slowdown_x": 3.63,
+      "width_320_vs_10_stat_row_multiplier_x": 32.0,
+      "raven_reference": {
+        "source": "arXiv:2611.15975",
+        "cols_320_files_100k_gb": 3.27,
+        "cols_10000_files_100k_gb": 109.31,
+        "single_row_lookup_slowdown_x": 15.6,
+        "lookup_baseline_s": 1.55,
+        "lookup_bloated_s": 24.17
+      }
+    },
+    "real_ducklake_multithread": {
+      "disjoint_tables_measured": [
+        {
+          "threads": 1,
+          "ops_per_thread": 12,
+          "max_retry_setting": "default",
+          "committed": 12,
+          "aborted": 0,
+          "abort_rate_pct": 0.0,
+          "wall_s": 1.152,
+          "effective_tps": 10.42,
+          "p50_ms": 27.12,
+          "p95_ms": 304.59,
+          "sample_error": ""
+        },
+        {
+          "threads": 4,
+          "ops_per_thread": 12,
+          "max_retry_setting": "default",
+          "committed": 48,
+          "aborted": 0,
+          "abort_rate_pct": 0.0,
+          "wall_s": 1.797,
+          "effective_tps": 26.71,
+          "p50_ms": 25.8,
+          "p95_ms": 415.77,
+          "sample_error": ""
+        },
+        {
+          "threads": 8,
+          "ops_per_thread": 12,
+          "max_retry_setting": "default",
+          "committed": 96,
+          "aborted": 0,
+          "abort_rate_pct": 0.0,
+          "wall_s": 4.398,
+          "effective_tps": 21.83,
+          "p50_ms": 63.54,
+          "p95_ms": 1080.64,
+          "sample_error": ""
+        },
+        {
+          "threads": 16,
+          "ops_per_thread": 12,
+          "max_retry_setting": "default",
+          "committed": 192,
+          "aborted": 0,
+          "abort_rate_pct": 0.0,
+          "wall_s": 11.154,
+          "effective_tps": 17.21,
+          "p50_ms": 100.97,
+          "p95_ms": 2367.7,
+          "sample_error": ""
+        }
+      ],
+      "no_retry_perturbation_8_threads": {
+        "threads": 8,
+        "ops_per_thread": 12,
+        "max_retry_setting": 0,
+        "committed": 19,
+        "aborted": 77,
+        "abort_rate_pct": 80.21,
+        "wall_s": 1.759,
+        "effective_tps": 10.8,
+        "p50_ms": 56.71,
+        "p95_ms": 153.19,
+        "sample_error": "TransactionException: TransactionContext Error: Failed to commit: Failed to commit DuckLake transaction."
+      },
+      "p95_amplification_16_vs_1_x": 7.8,
+      "tps_drop_16_vs_peak_pct": 35.6
+    },
+    "postgres_global_snapshot_model": {
+      "model_note": "Discrete-event serialization model calibrated to Raven (arXiv:2611.15975) Postgres bounds",
+      "calibration_anchors": {
+        "raven_40_threads_tps": 25.4,
+        "raven_90_threads_abort_pct": 41.6
+      },
+      "curve": [
+        {
+          "threads": 1,
+          "ducklake_pg_abort_rate_pct": 0.0,
+          "ducklake_pg_committed_tps": 1.1,
+          "ducklake_pg_mean_commit_ms": 25.6,
+          "iceberg_disjoint_abort_rate_pct": 0.0,
+          "iceberg_disjoint_committed_tps": 2.5
+        },
+        {
+          "threads": 8,
+          "ducklake_pg_abort_rate_pct": 0.0,
+          "ducklake_pg_committed_tps": 9.2,
+          "ducklake_pg_mean_commit_ms": 36.2,
+          "iceberg_disjoint_abort_rate_pct": 0.0,
+          "iceberg_disjoint_committed_tps": 19.6
+        },
+        {
+          "threads": 16,
+          "ducklake_pg_abort_rate_pct": 0.5,
+          "ducklake_pg_committed_tps": 18.3,
+          "ducklake_pg_mean_commit_ms": 53.1,
+          "iceberg_disjoint_abort_rate_pct": 0.0,
+          "iceberg_disjoint_committed_tps": 39.2
+        },
+        {
+          "threads": 32,
+          "ducklake_pg_abort_rate_pct": 4.1,
+          "ducklake_pg_committed_tps": 27.3,
+          "ducklake_pg_mean_commit_ms": 99.5,
+          "iceberg_disjoint_abort_rate_pct": 0.0,
+          "iceberg_disjoint_committed_tps": 78.4
+        },
+        {
+          "threads": 40,
+          "ducklake_pg_abort_rate_pct": 7.6,
+          "ducklake_pg_committed_tps": 25.4,
+          "ducklake_pg_mean_commit_ms": 124.0,
+          "iceberg_disjoint_abort_rate_pct": 0.0,
+          "iceberg_disjoint_committed_tps": 98.0
+        },
+        {
+          "threads": 64,
+          "ducklake_pg_abort_rate_pct": 22.3,
+          "ducklake_pg_committed_tps": 19.4,
+          "ducklake_pg_mean_commit_ms": 217.5,
+          "iceberg_disjoint_abort_rate_pct": 0.0,
+          "iceberg_disjoint_committed_tps": 156.8
+        },
+        {
+          "threads": 90,
+          "ducklake_pg_abort_rate_pct": 41.6,
+          "ducklake_pg_committed_tps": 13.2,
+          "ducklake_pg_mean_commit_ms": 329.0,
+          "iceberg_disjoint_abort_rate_pct": 0.4,
+          "iceberg_disjoint_committed_tps": 220.0
+        }
+      ]
+    }
+  },
+  "microquery_summary": {
+    "files_in_uncompacted_set": 200,
+    "total_rows": 2000,
+    "queries_executed_per_layout": 200,
+    "uncompacted_small_parquet": {
+      "mean_ms": 38.465,
+      "p50_ms": 38.233,
+      "p95_ms": 43.552,
+      "projected_10k_queries_wall_s": 384.65
+    },
+    "compacted_single_parquet": {
+      "mean_ms": 2.177,
+      "p50_ms": 1.961,
+      "p95_ms": 3.624,
+      "projected_10k_queries_wall_s": 21.77
+    },
+    "ducklake_inlined_sql": {
+      "mean_ms": 13.311,
+      "p50_ms": 13.218,
+      "p95_ms": 15.823,
+      "projected_10k_queries_wall_s": 133.11
+    },
+    "compacted_vs_uncompacted_speedup_x": 19.5,
+    "inlined_vs_uncompacted_speedup_x": 2.89
+  }
+}

@@ -1,0 +1,103 @@
+# Runnable 3-Tier $1 Full-Stack PR Quality Gate (GitHub Actions)
+# Uses modern anthropics/claude-code-action@v1 inputs (`prompt` + `claude_args`),
+# Ubuntu Linux runners ($0.006/min vs. $0.062/min macOS), and Tier-3 turn caps.
+name: "3-Tier $1 Full-Stack PR Quality Gate"
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "tokens/**"
+      - "poc/app/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-quality-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # TIER 1 ($0.00, <2s): Zero-LLM W3C DTCG 2025.10 + Anti-Slop + ARIA Gate
+  # Fails fast BEFORE any LLM tokens or browser shards are billed.
+  # ---------------------------------------------------------------------------
+  tier1-anti-slop:
+    name: "Tier 1: Zero-LLM Anti-Slop & DTCG Token Gate"
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile W3C DTCG 2025.10 tokens -> Tailwind v4 @theme & run Tier-1 audit
+        run: |
+          python poc/app/tier1_anti_slop.py
+
+  # ---------------------------------------------------------------------------
+  # TIER 2 + TIER 3 (~$0.26/PR): Sharded Linux @playwright/mcp Aria Snapshot
+  # Committee with neutral task framing and hard --max-turns early-stop guard.
+  # ---------------------------------------------------------------------------
+  tier2-aria-qa-committee:
+    name: "Tier 2: Aria Snapshot QA (${{ matrix.persona }})"
+    needs: tier1-anti-slop
+    runs-on: ubuntu-latest # $0.006/min vs $0.062/min macOS (10.3x savings)
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        persona:
+          - mobile_rtl_200zoom
+          - keyboard_screenreader
+          - slow_3g_network
+          - checkout_edge_cases
+          - console_a11y_auditor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22" # Required by Playwright v1.53+ and Stylelint v18
+      - name: Sanitize QA Prompt (Tier-3 Anti-Framing-Drift Hook)
+        id: sanitize
+        run: |
+          python -c "from poc.app.tier3_turn_guardrails import sanitize_qa_prompt; print(sanitize_qa_prompt('Inspect PR routes for persona ${{ matrix.persona }} using @playwright/mcp Aria Snapshots.').sanitized_prompt)" > /tmp/qa_prompt.txt
+      - name: Run Framed-Hardened Batched Playwright MCP Agent (claude-code-action v1)
+        if: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # v1 unified `prompt` + `claude_args` (deprecated v0.x inputs removed)
+          prompt: |
+            Inspect the preview app strictly for persona `${{ matrix.persona }}` via `@playwright/mcp` Aria Snapshots (no full-page pixel loops).
+            Write deduplicatable JSON findings to `qa-${{ matrix.persona }}.json` and stop immediately once assigned checks finish.
+          claude_args: >-
+            --model claude-haiku-4-5-20251001
+            --max-turns 10
+            --output-format json
+      - name: Upload shard findings artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-findings-${{ matrix.persona }}
+          path: qa-${{ matrix.persona }}.json
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # COMMITTEE DEDUP SYNTHESIS: Collapses duplicate persona findings into PR summary
+  # ---------------------------------------------------------------------------
+  tier2-committee-dedup:
+    name: "Tier 2: SUMMARY.md Committee Deduplication"
+    needs: tier2-aria-qa-committee
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-findings-*
+          merge-multiple: true
+      - name: Run deterministic committee deduplication & emit PR report
+        run: |
+          python poc/app/tier2_qa_committee.py

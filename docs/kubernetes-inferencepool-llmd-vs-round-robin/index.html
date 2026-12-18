@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Round-Robin Breaks Multi-Turn Agents—11.6× Slower Even Behind Rust Proxies</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Round-Robin Breaks Multi-Turn Agents—11.6× Slower Even Behind Rust Proxies</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>k8s-ai-inference</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 10</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 5</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (17)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (10)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (5)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Why Round-Robin Breaks Multi-Turn Agents: Benchmarking Kubernetes InferencePool, llm-d EPP, and LiteLLM</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves (Measured <code>$0.00</code> Live Loopback Receipts)</strong>:</li>
+<li><strong>H1 (Round-Robin Prefix-Cache Collapse)</strong>: Across 4 live local <code>vLLM</code> mock pods (<code>3,900</code> FP8 KV blocks / <code>62,400</code> tokens per 24 GB NVIDIA L4 pod) serving 16 interleaved 32-turn agent sessions (<code>512</code> turns, <code>4k -&gt; 16k</code> tokens), stateless <code>k8s_service_rr</code> collapses to <strong><code>39.7%</code> prefix hits</strong>, <strong><code>178,264</code> LRU block evictions</strong>, and <strong><code>1,061.7 ms</code> p95 TTFT</strong>, whereas <strong>GAIE <code>InferencePool</code> v1 + <code>llm-d</code> v1.0 EPP</strong> achieves <strong><code>93.6%</code> prefix hits (<code>+53.9 pp</code>)</strong>, <strong><code>5,104</code> evictions (<code>-97.1%</code>)</strong>, and <strong><code>91.8 ms</code> p95 TTFT (<code>11.56×</code> faster)</strong>.</li>
+<li><strong>H2 (Proxy Tax vs. Cache-Aware Routing Dominance)</strong>: Under Lin Sun&#x27;s dual-pass mock-upstream methodology (uncapped + fixed <code>80</code>/<code>180</code> QPS + verified <code>x-*</code> response headers), Python LiteLLM (<code>x-litellm-rust: false</code>) saturates first (<code>198.7 QPS</code> loopback / <code>3,198 QPS</code> Linux Fortio ref), yet standalone Rust <code>agentgateway</code> <em>without</em> EPP still hits <strong><code>1,053.0 ms</code> p95 TTFT (<code>42.2%</code> hits)</strong>. Meanwhile, <code>llm-d</code> EPP&#x27;s <strong><code>1.45 ms</code> <code>ext-proc</code> hop saves <code>969.9 ms</code> of p95 TTFT (<code>669×</code> payback)</strong>.</li>
+<li><strong>H3 (Non-RDMA Prefill-Decode Disaggregation Penalty)</strong>: Over commodity cloud VPC TCP (<code>9.5 ms</code> handshake + <code>1.85 ms/1k tok</code>), unconditional P/D disaggregation (<code>100%</code> offloaded) inflates warm-turn mean TTFT by <strong><code>+37.0 ms</code> (<code>88.8 -&gt; 125.8 ms</code>, <code>+41.7%</code>)</strong> for only <code>0.23 ms</code> p95 TPOT gain; conditional <code>disagg-profile-handler</code> (<code>&gt;=4,096</code> uncached tokens, <code>1.9%</code> offloaded) recovers <strong><code>36.5 ms</code></strong> (<code>89.3 ms</code> warm mean TTFT).</li>
+<li><strong>H4 (Real GPU Unit Economics)</strong>: On GKE Spot <code>g2-standard-4</code> L4 (<code>$0.423/hr</code>), <code>llm-d</code> EPP cuts <code>$/10,000</code> 32-turn sessions by <strong><code>44.4%</code></strong> (<strong><code>$26.14</code></strong> vs. <strong><code>$46.98</code></strong> Round-Robin, <strong><code>$49.43</code></strong> LiteLLM+RR, <strong><code>$71.19</code></strong> Cloud Run L4, and <strong><code>$2,405.79</code></strong> cached Claude Sonnet), reducing a <code>100k</code> sessions/mo fleet from <code>3</code> to <code>2</code> L4 nodes.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  Stage 1 ($0.00 Local Default — Live Asyncio Loopback HTTP/SSE Cluster)
+  [poc/app/trace_generator.py: 16x32 Agent Turns]
+       │
+       ├──▶ Track 1A: Proxy Isolation (5 Live HTTP Routers + Live EPP Server -&gt; /v1/mock-instant)
+       │        └──▶ uncapped + fixed 80/180 QPS + verified x-* response headers
+       │
+       └──▶ Track 1B: 4-Replica Mock vLLM Pool (3,900 FP8 KV blocks/L4 pod -&gt; /v1/chat/completions SSE)
+                └──▶ 5 Routers + PYTHONHASHSEED/block_size Skew + Non-RDMA P/D Ablation
+                         │
+                         ▼
+
+  Stage 2 (Optional &lt;$2 Cloud Verification — Offline-Validated GKE Spot L4 Terraform)
+  [poc/infra/gcp/main.tf + poc/k8s/*.yaml] ──▶ [poc-infra.ps1 -Action validate-offline | destroy ($0.00)]</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>python 3.11+</code> (<code>httpx</code>, <code>numpy</code>, <code>pyyaml</code>, <code>pytest</code>, <code>matplotlib</code>, <code>pillow</code>): Powers the live local loopback HTTP servers (<code>127.0.0.1</code> ephemeral ports—zero Docker/Kind requirement on Windows) and visual renderers.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents Windows global <code>pytest11</code> plugins (e.g., <code>deepeval</code> PyPI update pings) from adding <code>15–55 s</code> cold-start stalls.</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Stops Terraform CLI version-check hangs on Windows during offline HCL validation.</li>
+<li><code>poc/infra/gcp/terraform.tfvars.example</code>: Example-only variable template (never commit real <code>terraform.tfvars</code> or <code>*.tfstate</code>).</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  pip install -r requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  pytest -v tests/test_k8s_manifests.py</code></pre></div>
+<p><em>Expected</em>: <code>4 passed</code> in <code>&lt;1s</code> confirming GAIE <code>InferencePool</code> v1, <code>llm-d</code> EPP <code>PYTHONHASHSEED=42</code>/<code>--block-size=16</code> alignment, Agent Router/agentgateway YAML schemas, and GKE Terraform <code>CHANNEL_STANDARD</code> + ephemeral labels.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/benchmark_runner.py
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  pytest -v tests</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
+<li><code>../outputs/benchmark_results.json</code>:</li>
+<li><code>headline_summary</code>: <code>round_robin_hit_pct</code> (<code>39.7</code>), <code>llmd_epp_hit_pct</code> (<code>93.6</code>), <code>round_robin_p95_ttft_ms</code> (<code>1061.7</code>), <code>llmd_epp_p95_ttft_ms</code> (<code>91.8</code>), <code>p95_ttft_speedup_x</code> (<code>11.56</code>), <code>ttft_saved_per_epp_hop_ratio</code> (<code>669.0</code>).</li>
+<li><code>track1a_proxy_overhead.&lt;strategy&gt;.verified_response_headers</code>: Confirms active proxy mode (<code>x-litellm-rust: false</code>, <code>x-ai-eg-model</code>, <code>x-agentgateway-dataplane</code>, <code>x-inference-pool</code>).</li>
+<li><code>perturbation_hash_skew</code>: Proves <code>http_200_rate: 1.0</code> while <code>prefix_cache_hit_pct</code> collapses to <code>44.02%</code> (<code>p95 = 1,043.6 ms</code>).</li>
+<li><code>../outputs/disagg_ablation.json</code>:</li>
+<li><code>key_deltas</code>: <code>unconditional_vs_aggregated_warm_ttft_penalty_ms</code> (<code>+37.0 ms</code> / <code>+41.7%</code>), <code>conditional_vs_unconditional_warm_ttft_savings_ms</code> (<code>36.5 ms</code>).</li>
+<li><code>../outputs/cost_report.json</code> &amp; <code>../outputs/arch_cost_comparison.json</code>:</li>
+<li><code>headline_savings</code>: <code>rr_spot_l4_per_10k_usd</code> (<code>$46.98</code>) vs. <code>llmd_epp_spot_l4_per_10k_usd</code> (<code>$26.14</code>, <code>-44.4%</code>), <code>gpu_hours_saved_per_10k_sessions</code> (<code>49.2</code> GPU-hrs), plus Cloud Run L4 (<code>$71.19</code>) and Frontier API (<code>$291.97</code>–<code>$4,866.12</code>) comparisons.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Chained PagedAttention Trace Generator</strong> (<a href="../app/trace_generator.py#L48-L152" target="_blank" rel="noopener">trace_generator.py</a>):</li>
+<li><code>compute_chained_block_hashes()</code> chains every <code>16</code>-token block&#x27;s SHA-256 digest to its parent digest, <code>block_size</code>, and <code>hash_seed</code> (<code>PYTHONHASHSEED</code>).</li>
+<li><code>generate_multiturn_agent_traces()</code> interleaves 16 sessions (<code>1,024</code>-token shared org preamble + <code>3,072</code>-token repo context growing <code>+384</code> tokens/turn to <code>16,000</code> tokens) with a rotating turn offset so Round-Robin cannot artificially phase-lock onto 4 pods.</li>
+<li><strong>Stop 2 — Live 4-Replica Prefix-Aware Mock <code>vLLM</code> Cluster</strong> (<a href="../app/vllm_mock_cluster.py#L36-L246" target="_blank" rel="noopener">vllm_mock_cluster.py</a>):</li>
+<li>Derived <code>max_kv_blocks = 3900</code> (<code>62,400</code> tokens/pod) from real Qwen2.5-14B FP8 KV math (<code>96 KiB/tok</code> -&gt; <code>~5.7 GiB</code> KV headroom on a 24 GB NVIDIA L4). See Entry 2 in the companion engineering notes for how an oversized <code>6,400</code>-block cache originally masked Round-Robin thrashing.</li>
+<li><code>evaluate_prefix_and_update_kv()</code> enforces strict contiguous prefix matching from block 0, real <code>OrderedDict</code> LRU eviction, calibrated L4 prefill/decode latency, and VPC TCP P/D disaggregation transfer math.</li>
+<li><strong>Stop 3 — Live 5-Strategy HTTP Routers &amp; <code>llm-d</code> EPP Scorer</strong> (<a href="../app/routers.py#L24-L165" target="_blank" rel="noopener">routers.py</a>):</li>
+<li><code>LLMdEPPServer.score_replicas()</code> executes <code>Filter -&gt; Cold Balance -&gt; Score(H, U^1.5, Q) -&gt; Pick</code>.</li>
+<li><strong>What Broke (Entry 3 in the companion engineering notes)</strong>: Before adding <code>_cold_placements</code> balancing and <code>min_sticky_prefix_ratio = 0.35</code>, concurrent Turn-1 arrivals piled 5-3-3-5 onto Pods 0 and 3, overflowing KV VRAM at Turn 27 and keeping p95 TTFT stuck at <code>933.9 ms</code>!</li>
+<li><strong>Windows Timer Trap (Entry 1 in the companion engineering notes)</strong>: <code>_run_litellm_python_middleware()</code> uses synchronous CPU-bound JSON + HMAC loops because <code>asyncio.sleep(0.0035)</code> quantized to <code>15.6 ms</code> Windows clock ticks.</li>
+<li><strong>Stop 4 — Unit Economics &amp; Offline-Validated IaC</strong> (<a href="../app/benchmark_runner.py#L440-L600" target="_blank" rel="noopener">benchmark_runner.py</a>, <a href="../infra/gcp/main.tf" target="_blank" rel="noopener">main.tf</a>, <a href="../k8s/" target="_blank" rel="noopener">k8s/</a>):</li>
+<li>Separates compute-bound prefill GPU-seconds from batched decode GPU-seconds inside <code>CostTracker</code> (<code>shared/poc_tools/cost_tracker.py</code>).</li>
+<li><code>poc/k8s/llmd-epp-config.yaml</code> mirrors the exact tuned weights (<code>0.60</code>, <code>0.45</code>, <code>0.20</code>), <code>minStickyPrefixRatio: 0.35</code>, <code>PYTHONHASHSEED=42</code>, <code>--kv-cache-dtype=fp8</code>, and <code>--block-size=16</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 17 Visuals From PoC Telemetry</strong> <em>(incl. 3 live terminal screenshots + 2 contrasting GIFs)</em>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Optional Live Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Offline validation passed (<code>0</code> credentials, <code>$0.00</code>):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">    $env:CHECKPOINT_DISABLE=&quot;1&quot;; $env:TF_IN_AUTOMATION=&quot;1&quot;
+    .\shared\infra_templates\poc-infra.ps1 -Article kubernetes-inferencepool-llmd-vs-round-robin -Provider gcp -Action validate-offline</code></pre></div>
+<ul>
+<li>Post-live-run teardown (<code>$0.00</code> recurring spend):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">    .\shared\infra_templates\poc-infra.ps1 -Article kubernetes-inferencepool-llmd-vs-round-robin -Provider gcp -Action destroy
+    gcloud asset search-all-resources --query=&quot;labels.article:kubernetes-inferencepool-llmd-vs-round-robin&quot;</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/prefix_cache_routing.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/prefix_cache_routing.gif" alt="prefix_cache_routing.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>prefix_cache_routing.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/turn27_hotspot_vs_epp_bars.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/turn27_hotspot_vs_epp_bars.gif" alt="turn27_hotspot_vs_epp_bars.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>turn27_hotspot_vs_epp_bars.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/epp_scoring_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/epp_scoring_eq.png" alt="epp_scoring_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>epp_scoring_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_control_vs_data_plane.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_control_vs_data_plane.png" alt="scenario_control_vs_data_plane.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_control_vs_data_plane.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_non_rdma_disagg_trap.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_non_rdma_disagg_trap.png" alt="scenario_non_rdma_disagg_trap.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_non_rdma_disagg_trap.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_round_robin_thrashing.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_round_robin_thrashing.png" alt="scenario_round_robin_thrashing.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_round_robin_thrashing.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/arch_cost_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/arch_cost_crossover.png" alt="arch_cost_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/ttft_by_router_dumbbell.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/ttft_by_router_dumbbell.png" alt="ttft_by_router_dumbbell.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ttft_by_router_dumbbell.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/turn_hit_rate_curve.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/turn_hit_rate_curve.png" alt="turn_hit_rate_curve.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>turn_hit_rate_curve.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/disagg_ablation.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/disagg_ablation.png" alt="disagg_ablation.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>disagg_ablation.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_5router_benchmark_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_5router_benchmark_stdout.png" alt="poc_5router_benchmark_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_5router_benchmark_stdout.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_k8s_manifest_pytest_and_tf.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_k8s_manifest_pytest_and_tf.png" alt="poc_k8s_manifest_pytest_and_tf.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_k8s_manifest_pytest_and_tf.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pythonhashseed_silent_skew.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pythonhashseed_silent_skew.png" alt="poc_pythonhashseed_silent_skew.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pythonhashseed_silent_skew.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Why Round-Robin Breaks Multi-Turn Agents: Benchmarking Kubernetes InferencePool, llm-d EPP, and LiteLLM</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Multi-Turn KV/Prefix Caching in vLLM &amp; Round-Robin Thrashing]
+        │
+        ▼
+[2. GAIE InferencePool v1 &amp; llm-d v1.0 EPP ext-proc Scoring]
+        │
+        ▼
+[3. Data-Plane Proxy Tax: LiteLLM vs. Envoy Agent Router vs. Rust agentgateway]
+        │
+        ▼
+[4. Non-RDMA Prefill-Decode Disaggregation &amp; Spot L4 GPU Unit Economics]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Multi-turn 32-turn agent trace &amp; 4-replica PagedAttention FP8 KV simulator</td><td><a href="../app/trace_generator.py#L48-L152" target="_blank" rel="noopener">trace_generator.py</a> &amp; <a href="../app/vllm_mock_cluster.py#L105-L246" target="_blank" rel="noopener">vllm_mock_cluster.py</a></td><td><code>benchmark_results.json</code> (<code>track1b_multiturn_routing</code>)</td></tr>
+<tr><td>Uncapped + fixed-QPS proxy overhead harness (Lin Sun methodology + headers)</td><td><a href="../app/routers.py#L220-L390" target="_blank" rel="noopener">routers.py</a> &amp; <a href="../app/benchmark_runner.py#L118-L245" target="_blank" rel="noopener">benchmark_runner.py</a></td><td><code>benchmark_results.json</code> (<code>track1a_proxy_overhead</code>)</td></tr>
+<tr><td><code>llm-d</code> v1.0 EPP composite scorer, Turn-1 cold balancing &amp; hash-skew trap</td><td><a href="../app/routers.py#L24-L165" target="_blank" rel="noopener">routers.py</a> &amp; <a href="../k8s/llmd-epp-config.yaml#L1-L92" target="_blank" rel="noopener">llmd-epp-config.yaml</a></td><td><code>benchmark_results.json</code> (<code>gaie_llmd_epp</code>, <code>perturbation_hash_skew</code>)</td></tr>
+<tr><td>Non-RDMA P/D disaggregation &amp; conditional bypass (<code>disagg-profile-handler</code>)</td><td><a href="../app/vllm_mock_cluster.py#L180-L215" target="_blank" rel="noopener">vllm_mock_cluster.py</a> &amp; <a href="../app/benchmark_runner.py#L365-L435" target="_blank" rel="noopener">benchmark_runner.py</a></td><td><code>disagg_ablation.json</code> (<code>variants</code>, <code>key_deltas</code>)</td></tr>
+<tr><td><code>CostTracker</code> GPU-hour &amp; <code>$/10k</code> agent session crossover model + GKE Spot IaC</td><td><a href="../app/benchmark_runner.py#L438-L600" target="_blank" rel="noopener">benchmark_runner.py</a> &amp; <a href="../infra/gcp/main.tf#L66-L155" target="_blank" rel="noopener">main.tf</a></td><td><code>cost_report.json</code> &amp; <code>arch_cost_comparison.json</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Why Stateless Round-Robin Destroys Multi-Turn KV/Prefix Caches</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: k8s-ai-inference</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Every time a multi-turn AI agent calls an LLM (turn 1 -&gt; turn 32), it re-sends the entire system prompt, MCP/tool schemas, and all prior turns as a growing prefix (<code>4k -&gt; 24k+</code> tokens).</li>
+<li>Inside a single GPU pod, <code>vLLM</code>&#x27;s <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/" target="_blank" rel="noopener">Automatic Prefix Caching</a> (<code>--enable-prefix-caching</code>) slices the token sequence into fixed blocks (e.g., <code>16</code> or <code>64</code> tokens), hashes each block chained to its parent block hash, and stores the computed Key-Value (KV) tensors in GPU HBM. When turn $t+1$ arrives on <strong>the same pod</strong>, <code>vLLM</code> skips prefill compute for turns $1..t$ and only prefills the new delta tokens—cutting TTFT by <code>50%–88%</code>.</li>
+<li>When you scale to $N$ pods behind a standard Kubernetes <code>Service</code> (<code>kube-proxy</code> iptables/IPVS round-robin), turn 1 lands on Pod A, turn 2 lands on Pod B, turn 3 on Pod C, turn 4 on Pod D. Every pod misses the cache, recomputes the entire growing prefix from scratch, and stores duplicate copies of the exact same KV blocks in VRAM—evicting other active sessions&#x27; caches in a cascading thrashing loop.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Just enable <code>--enable-prefix-caching</code> in <code>vLLM</code> and you get automatic savings.&quot;</strong> False on multi-replica Kubernetes deployments: APC is strictly pod-local. Without cache-aware routing upstream, horizontal scaling <em>reduces</em> per-request cache hit rate roughly as $1/N$.</li>
+<li><strong>&quot;Adding more GPU replicas will fix our p95 TTFT spike.&quot;</strong> As <a href="https://medium.com/@yakovbeder/llm-d-the-inference-scheduler-that-fixes-what-more-gpus-cant-03644ac55504" target="_blank" rel="noopener">Yakov Beder</a> highlights, adding replicas behind round-robin spreads the same agent sessions across even <em>more</em> cold caches, lowering prefix hit probability unless traffic is steered with cache affinity.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Pure session stickiness (e.g., naive consistent hashing on <code>session_id</code>) fixes prefix locality but creates <strong>hotspot collapse</strong>: if one pod receives three concurrent 32k-token coding sessions, its KV VRAM hits <code>&gt;95%</code> and its wait queue explodes while neighbor GPUs sit idle. Production routing must balance <strong>prefix-cache affinity</strong> against <strong>live queue depth and KV-cache utilization</strong>.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>poc/outputs/benchmark_results.json</code>)</strong>: On 4 live local 24 GB L4 mock pods (<code>3,900</code> FP8 KV blocks / <code>62,400</code> tokens each), stateless <code>k8s_service_rr</code> collapsed to <strong><code>39.7%</code> prefix hits</strong>, <strong><code>178,264</code> LRU evictions</strong>, <strong><code>361.1 ms</code> p50</strong>, and <strong><code>1,061.7 ms</code> p95 TTFT</strong> (<code>237.5 s</code> prefill GPU compute). Switching to <code>gaie_llmd_epp</code> recovered <strong><code>93.6%</code> prefix hits (<code>+53.9 pp</code>)</strong>, slashed evictions <code>-97.1%</code> (<code>5,104</code>), and dropped p95 TTFT to <strong><code>91.8 ms</code> (<code>11.56×</code> faster)</strong>.</li>
+<li><strong>Build-Journal Lesson</strong>: Before adding Turn-1 cold-placement balancing, concurrent Turn-1 sessions created a 5-3-3-5 hotspot that overflowed Pod 0 &amp; Pod 3 KV VRAM at Turn 27, leaving p95 stuck at <code>933.9 ms</code> despite an <code>88.1%</code> mean hit rate!</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>!<a href="./assets/diagrams/scenario_round_robin_thrashing.png" target="_blank" rel="noopener">Why Round-Robin Thrashes 4 vLLM KV Caches</a></li>
+<li>!<a href="./assets/animations/prefix_cache_routing.gif" target="_blank" rel="noopener">Animated 4-step Prefix-Cache Routing Flow</a></li>
+<li>!<a href="./assets/charts/turn_hit_rate_curve.png" target="_blank" rel="noopener">32-Turn Prefix Hit Rate Trajectory</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><code>vLLM</code> Automatic Prefix Caching only remembers computed KV-cache blocks inside the individual GPU pod that processed the previous turn. Putting a stateless round-robin Kubernetes <code>Service</code> in front of $N$ replicas scatters consecutive turns of a 32-turn agent across cold pods, forcing duplicate prefill compute and slashing cache hits toward $1/N$.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: GAIE <code>InferencePool</code> v1 &amp; <code>llm-d</code> v1.0 EPP <code>ext-proc</code> Routing Internals</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: k8s-ai-inference</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><a href="https://gateway-api-inference-extension.sigs.k8s.io/" target="_blank" rel="noopener">Kubernetes Gateway API Inference Extension (GAIE)</a> replaces stateless <code>Service</code> backends with an <strong><code>InferencePool</code> v1</strong> CRD referenced by a standard <code>HTTPRoute</code>.</li>
+<li>When a prompt hits the Gateway data plane (Envoy / Agent Router / <code>agentgateway</code> / GKE Inference Gateway), Envoy invokes an <strong>Endpoint Picker (EPP)</strong> over its External Processing (<code>ext-proc</code>) gRPC filter (<code>~1–2 ms</code> hop).</li>
+<li>Inside <a href="https://llm-d.ai/docs/architecture/kv-management/prefix-cache-aware-routing" target="_blank" rel="noopener"><code>llm-d</code> v1.0</a>, the EPP executes a multi-scorer pipeline over candidate pods:</li>
+</ul>
+<ol>
+<li><strong>Filter</strong>: Drops saturated pods (<code>vllm:kv_cache_usage_perc</code> or waiting queue above threshold).</li>
+<li><strong>Score</strong>: Combines <strong>prefix-cache affinity</strong> (either <em>approximate</em> rolling-hash estimation or <em>precise</em> KV-block event lookup fed directly from <code>vLLM</code> pods), <strong>queue depth</strong>, and <strong>KV-cache headroom</strong>.</li>
+<li><strong>Pick</strong>: Returns the winning pod IP/header to Envoy, which streams the SSE response directly without buffering tokens in the EPP.</li>
+</ol>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;EPP proxies all the streaming LLM tokens, so it becomes a bandwidth bottleneck.&quot;</strong> False: <code>ext-proc</code> only inspects the request headers/body on ingress to choose the endpoint; response token streaming flows straight from the chosen <code>vLLM</code> pod through the compiled Envoy/Rust data plane.</li>
+<li><strong>&quot;Precise mode is strictly plug-and-play once enabled.&quot;</strong> False: Precise KV-block indexing requires matching <code>block_size</code> and deterministic <code>PYTHONHASHSEED</code> between <code>vLLM</code> replicas and the EPP indexer; mismatches silently fail open to ~round-robin hit rates.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Operational footprint</strong>: Adds <code>InferencePool</code> CRDs, EPP deployment/RBAC, metrics scraping/ZMQ event plumbing, and strict managed-cluster version alignment (<code>--gateway-api=standard</code> and GKE CRD cutoffs documented by <a href="https://medium.com/google-cloud/how-to-deploy-llm-inference-on-gke-the-parts-tutorials-skip-8182747124f6" target="_blank" rel="noopener">Diego Flaborea</a>).</li>
+<li><strong>When NOT to use</strong>: Single-replica <code>vLLM</code> deployments, purely single-turn unique-prompt workloads with zero shared system prompt, or external SaaS API routing (where an AI Gateway suffices).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>poc/outputs/benchmark_results.json</code>)</strong>: <code>llm-d</code> EPP&#x27;s <strong><code>~1.45 ms</code></strong> <code>ext-proc</code> hop saved <strong><code>969.9 ms</code></strong> of p95 TTFT (<strong><code>669×</code> payback</strong>). Approximate rolling-hash routing (<code>envoy_agent_router</code>) hit <code>79.2%</code> average reuse (<code>69.3 ms</code> p50), but because it lacks live LRU eviction visibility, p95 TTFT still spiked to <strong><code>1,020.5 ms</code></strong> on window shifts/evictions.</li>
+<li><strong>Perturbation Proof</strong>: Skewing <code>PYTHONHASHSEED</code> and <code>--block-size=64</code> on 3 of 4 pods returned <strong>100% HTTP <code>200 OK</code></strong> while silently collapsing prefix hits from <code>93.6%</code> to <strong><code>44.0%</code></strong> and blowing p95 TTFT back up to <strong><code>1,043.6 ms</code></strong>.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>!<a href="./assets/diagrams/scenario_control_vs_data_plane.png" target="_blank" rel="noopener">Control vs Data Plane Envoy ext-proc and llm-d EPP</a></li>
+<li>!<a href="./assets/equations/epp_scoring_eq.png" target="_blank" rel="noopener">llm-d EPP Composite Scoring Equation</a></li>
+<li>!<a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Architecture Blueprint</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Instead of routing blindly through <code>kube-proxy</code>, Gateway API <code>InferencePool</code> v1 lets Envoy ask an out-of-band Endpoint Picker (<code>llm-d</code> EPP) via a <code>~1–2 ms</code> <code>ext-proc</code> gRPC call which GPU pod has both the longest cached prompt prefix and spare KV-cache capacity. The EPP picks the pod once on ingress, then steps aside so Envoy streams tokens directly from <code>vLLM</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Data-Plane Proxy Tax — LiteLLM vs. Envoy Agent Router vs. Rust <code>agentgateway</code></h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: k8s-ai-inference</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Perimeter AI Gateways handle virtual API keys, tenant token budgets, provider translation, and OpenInference tracing (<a href="https://medium.com/@davidbchase/ai-gateway-vs-inference-gateway-what-they-are-how-they-differ-and-1b7713d339d9" target="_blank" rel="noopener">David B Chase</a>).</li>
+<li>Architectural implementation determines data-plane efficiency:</li>
+<li><strong><a href="https://docs.litellm.ai/docs/proxy/quick_start" target="_blank" rel="noopener">LiteLLM Proxy</a></strong>: Python ASGI server (fast iteration, massive provider catalog, virtual keys), but single-process GIL/serialization overhead limits standard Python throughput to <code>~3,198 QPS</code> (<code>p99 32.192 ms</code>) on mock upstreams unless Rust fast-path optimizations are active.</li>
+<li><strong><a href="https://theagentrouter.ai" target="_blank" rel="noopener">Agent Router v1.0 (formerly Envoy AI Gateway)</a></strong>: C++ Envoy data plane controlled by Kubernetes Gateway API CRDs (<code>aigateway.envoyproxy.io</code>) with native GAIE <code>InferencePool</code> v1 support and OpenInference TTFT/reasoning-token telemetry.</li>
+<li><strong>Rust <code>agentgateway</code></strong>: Async Rust data plane purpose-built for LLM, MCP, and A2A traffic; in <a href="https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm" target="_blank" rel="noopener">Lin Sun&#x27;s Part 1</a> and <a href="https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm-part-2" target="_blank" rel="noopener">Part 2</a> mock-upstream runs, it sustained <code>~36,933 QPS</code> (<code>p99 1.970 ms</code>) and held <code>2,998.94 / 3,000 QPS</code> at <code>0.436 ms</code> p99.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;10x faster proxy QPS means 10x faster LLM responses.&quot;</strong> False: Proxy overhead (<code>0.4 ms</code> vs. <code>30 ms</code>) is tiny compared to a <code>1,200 ms</code> cold LLM prefill. A blazing-fast Rust proxy doing round-robin will still <em>lose</em> end-to-end TTFT to a slower proxy backed by prefix-cache-aware <code>InferencePool</code> routing.</li>
+<li><strong>&quot;Uncapped max-QPS benchmarks tell the whole story.&quot;</strong> False: Open-loop fixed-throughput tests (Lin Sun Part 2) reveal coordinated omission and latency cliffs <em>before</em> total collapse—e.g., LiteLLM dropping from <code>3,000</code> requested QPS to <code>2,465.89</code> actual QPS with <code>30.6 ms</code> p99.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Best-of-both-worlds composition</strong>: Use Envoy Agent Router or Rust <code>agentgateway</code> at the perimeter <em>wired directly</em> to GAIE <code>InferencePool</code> v1 + <code>llm-d</code> EPP for self-hosted <code>vLLM</code> pools—getting <code>&lt;2 ms</code> compiled data-plane overhead AND <code>80%+</code> prefix-cache hit rates.</li>
+<li><strong>When LiteLLM still makes sense</strong>: Small teams (&lt;500 QPS) routing predominantly to external frontier APIs (OpenAI/Anthropic/Bedrock) who prioritize 100+ provider adapters and built-in virtual-key spend dashboards over raw proxy QPS.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>poc/outputs/benchmark_results.json</code>)</strong>: In Track 1A on Windows loopback, <code>litellm_proxy</code> (<code>x-litellm-rust: false</code>) dropped to <strong><code>198.7 QPS</code></strong> uncapped (<code>151.3 ms</code> p99) and spiked to <strong><code>78.3 ms</code> p99</strong> at <code>180 QPS</code> fixed-rate vs. lean proxies (<code>370–467 QPS</code>, <code>19–31 ms</code> p99 at <code>180 QPS</code>), mirroring Lin Sun&#x27;s Linux Fortio gap (<code>3,198</code> vs. <code>36,933 QPS</code>). Yet in Track 1B, standalone <code>rust_agentgateway</code> <em>without</em> EPP still hit <strong><code>1,053.0 ms</code> p95 TTFT (<code>42.2%</code> hits)</strong>—confirming proxy speed alone cannot save multi-turn agents.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>!<a href="./assets/charts/ttft_by_router_dumbbell.png" target="_blank" rel="noopener">p50 vs p95 TTFT Dumbbell Chart Across 5 Routers</a></li>
+<li>!<a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">Head-to-Head Kubernetes Inference Routing Benchmark Table</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Compiled proxies like Envoy Agent Router and Rust <code>agentgateway</code> cut data-plane proxy latency from <code>~7–32 ms</code> (standard Python LiteLLM) down to <code>&lt;2 ms</code> and handle &gt;10x more concurrent streams per vCPU. Still, proxy speed alone cannot save multi-turn TTFT—only coupling the gateway to a prefix-cache-aware <code>InferencePool</code> EPP eliminates redundant GPU prefill.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Non-RDMA Prefill-Decode Disaggregation &amp; Spot L4 GPU Unit Economics</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: k8s-ai-inference</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener">DistServe (<code>arXiv:2401.09670</code>)</a> and <a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener">Mooncake (<code>arXiv:2407.00079</code>)</a> proved that colocating compute-heavy prompt prefill with memory-bandwidth-bound token decode on the same GPU causes prefill bursts to stall active decode streams (spiking ITL/TPOT). Disaggregating prefill and decode onto separate GPU pools solves interference—<em>when KV caches move across InfiniBand/NVLink/RoCE RDMA in sub-millisecond time</em>.</li>
+<li>On commodity cloud VMs (like GKE <code>g2-standard-4</code> L4 nodes over standard VPC TCP), transferring tens or hundreds of megabytes of KV tensors between a prefill pod and a decode pod adds <code>5–15+ ms</code> of serialization and TCP transfer latency plus prefill queue delays.</li>
+<li><a href="https://arxiv.org/abs/2508.01989" target="_blank" rel="noopener">TaiChi (<code>arXiv:2508.01989</code>)</a> and <a href="https://arxiv.org/abs/2612.07221" target="_blank" rel="noopener">DepthPivot (<code>arXiv:2612.07221</code>)</a> show that pure end-of-prefill disaggregation hurts tight TTFT SLOs under bursty or short-prompt loads. That is why <a href="https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2" target="_blank" rel="noopener"><code>llm-d</code> v1.0</a> ships <strong>conditional disaggregation (<code>disagg-profile-handler</code>)</strong>: short or prefix-cache-warm turns stay aggregated on a single decode-capable pod, while only long cold prefills split across P/D pools.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Disaggregated P/D serving is always faster than aggregated serving.&quot;</strong> False on commodity cloud Ethernet/TCP and short/cached multi-turn agent turns: paying a network transfer tax on a turn that only had 200 new uncached tokens <em>increases</em> TTFT and strands GPU pool capacity.</li>
+<li><strong>&quot;Self-hosted GPU inference costs the same regardless of load balancer because the GPUs are already rented.&quot;</strong> False: under fixed p95 TTFT SLOs, round-robin&#x27;s redundant prefill compute cuts effective cluster goodput by <code>35%–60%</code>, forcing you to provision <code>~1.5x–2.5x</code> more L4 nodes (<code>~$0.423/hr</code> Spot / <code>$0.7068/hr</code> on-demand each) to handle the same 10,000-session agent workload.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Small-cluster pool fragmentation</strong>: Splitting a 2-node L4 pool into 1 prefill node + 1 decode node creates a rigid 50/50 split that cannot absorb bursty decode or bursty prefill; aggregated prefix-sticky routing dominates on small (<code>&lt;=4</code> GPU) clusters.</li>
+<li><strong>Hidden cloud costs</strong>: GKE cluster management fee (<code>$0.10/hr</code> beyond the first free cluster), Spot preemption warm-cache loss (when a Spot L4 is preempted, its warm KV cache evaporates), and cross-zone VPC egress if prefill and decode pods land in different zones.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured (<code>poc/outputs/disagg_ablation.json</code> &amp; <code>cost_report.json</code>)</strong>: Over simulated GCP VPC TCP (<code>9.5 ms + 1.85 ms/1k tok</code>), unconditional non-RDMA P/D disaggregation (<code>100%</code> offloaded) inflated warm-turn mean TTFT by <strong><code>+37.0 ms</code> (<code>88.8 -&gt; 125.8 ms</code>, <code>+41.7%</code>)</strong> for only <code>0.23 ms</code> TPOT improvement (<code>16.73 -&gt; 16.50 ms</code>). Conditional <code>disagg-profile-handler</code> (<code>&gt;=4,096</code> uncached tokens, <code>1.9%</code> offloaded) recovered <strong><code>36.5 ms</code></strong> (<code>89.3 ms</code>).</li>
+<li><strong>Unit Economics</strong>: <code>llm-d</code> EPP cut GKE Spot L4 spend per 10,000 32-turn sessions by <strong><code>44.4%</code></strong> (<strong><code>$26.14</code></strong> vs. <strong><code>$46.98</code></strong> Round-Robin, <strong><code>$43.45</code></strong> On-Demand L4, <strong><code>$71.19</code></strong> Cloud Run L4, and <strong><code>$2,405.79</code></strong> cached Claude Sonnet), reducing a <code>100k/mo</code> cluster from <code>3</code> to <code>2</code> L4 nodes.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>!<a href="./assets/diagrams/scenario_non_rdma_disagg_trap.png" target="_blank" rel="noopener">When Non-RDMA P/D Disaggregation Backfires</a></li>
+<li>!<a href="./assets/tables/disagg_ablation.png" target="_blank" rel="noopener">Track 1B Non-RDMA Disaggregation Ablation Table</a></li>
+<li>!<a href="./assets/charts/arch_cost_crossover.png" target="_blank" rel="noopener">Cross-Architecture Cost Lollipop Chart</a></li>
+<li>!<a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">Unit Economics &amp; Cross-Architecture Cost Breakdown Table</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Prefill-decode disaggregation stops long prompts from stuttering token streams, but over standard cloud VPC TCP without RDMA, shipping KV tensors between nodes adds a <code>5–15+ ms</code> transfer tax that hurts warm multi-turn agent turns. On small commodity L4 clusters, aggregated prefix-cache-sticky routing (or <code>llm-d</code> conditional disaggregation) maximizes SLO goodput per GPU dollar.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Why Round-Robin Breaks Multi-Turn Agents: Benchmarking Kubernetes InferencePool, llm-d EPP, and LiteLLM</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Baseline Research Anchor / Measured PoC Value</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Round-Robin Prefix-Cache Hit Rate (4 L4 Pods)</strong></td><td><code>~25%–35%</code> anchor · <strong><code>39.7%</code> measured (<code>178,264</code> evictions)</strong></td><td>Stateless load balancing scatters turns across GPUs, burning <code>237.5 s</code> prefill GPU compute and <code>1,061.7 ms</code> p95 TTFT</td></tr>
+<tr><td><strong>GAIE / <code>llm-d</code> EPP Prefix-Cache Hit Rate</strong></td><td><code>75%–88%+</code> anchor · <strong><code>93.6%</code> measured (<code>5,104</code> evictions)</strong></td><td>Prefix-sticky + cold-balanced routing cuts p95 TTFT <strong><code>11.56×</code></strong> (<code>1,061.7 -&gt; 91.8 ms</code>) and evictions <strong><code>-97.1%</code></strong></td></tr>
+<tr><td><strong>EPP <code>ext-proc</code> gRPC Routing Hop Tax</strong></td><td><code>~1–2 ms</code> anchor · <strong><code>1.45 ms</code> modeled -&gt; <code>969.9 ms</code> saved (<code>669×</code> ROI)</strong></td><td>Tiny ingress routing overhead dwarfed by avoiding a single full cold prefill</td></tr>
+<tr><td><strong>Proxy Overhead (Mock Upstream Isolation)</strong></td><td>Lin Sun: <code>agentgateway 0.436 ms</code> vs. <code>LiteLLM 30.6 ms p99</code>; Local: <code>198.7</code> vs. <code>466.6 QPS</code></td><td>Python ASGI proxies saturate early, yet fast proxies <em>without</em> EPP still hit <code>1,053.0 ms</code> p95 TTFT</td></tr>
+<tr><td><strong>Non-RDMA VPC TCP KV-Transfer Penalty</strong></td><td><code>5–15+ ms</code> anchor · <strong><code>+37.0 ms</code> (<code>+41.7%</code>) warm-turn TTFT penalty</strong></td><td>Unconditional P/D disaggregation backfires (<code>88.8 -&gt; 125.8 ms</code>); conditional <code>&gt;=4k</code> bypass recovers <code>36.5 ms</code></td></tr>
+<tr><td><strong>Silent <code>PYTHONHASHSEED</code> / <code>--block-size</code> Skew</strong></td><td><strong><code>100%</code> HTTP <code>200 OK</code> · Hit rate collapses <code>93.6% -&gt; 44.0%</code></strong></td><td>Misaligned pod hashing looks healthy in HTTP logs while exploding p95 TTFT back to <code>1,043.6 ms</code></td></tr>
+<tr><td><strong>GKE Spot L4 Unit Economics (<code>$/10k</code> Sessions)</strong></td><td><strong><code>$26.14</code> (<code>llm-d</code> EPP) vs. <code>$46.98</code> (RR) · <code>-44.4%</code> savings</strong></td><td>Beats On-Demand L4 (<code>$43.45</code>), Cloud Run L4 (<code>$71.19</code>), and cached Claude Sonnet (<code>$2,405.79</code>)</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>AI Gateway</strong> vs. <strong>Inference Gateway</strong></td><td>AI Gateways (LiteLLM, Envoy Agent Router, <code>agentgateway</code>) sit at the <em>perimeter</em> for auth, API keys, token rate limits, and multi-provider routing; Inference Gateways (GAIE <code>InferencePool</code> + <code>llm-d</code> EPP) sit in front of <em>self-hosted GPU pools</em> to pick the best replica using live KV-cache and queue telemetry.</td><td>Deploying only a perimeter AI Gateway with round-robin backends leaves self-hosted <code>vLLM</code> prefix caches shattered across pods.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Kubernetes <code>Service</code> (<code>kube-proxy</code>)</strong> vs. <strong>GAIE <code>InferencePool</code> v1</strong></td><td>A standard <code>Service</code> balances L4/L7 traffic statelessly via round-robin or random endpoints; an <code>InferencePool</code> targets model-server pods via <code>HTTPRoute</code> and delegates per-request replica selection to an Endpoint Picker (EPP) over <code>ext-proc</code> gRPC.</td><td>Round-robin treats a 24k-token stateful agent turn like a stateless REST GET, duplicating KV caches and spiking p95 TTFT.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Approximate</strong> vs. <strong>Precise Prefix-Aware Routing (<code>llm-d</code>)</strong></td><td>Approximate mode estimates pod cache warmth via router-side rolling prompt hashes and recent routing history; Precise mode ingests live KV-block publication/eviction events from <code>vLLM</code> pods into a global indexer.</td><td>Approximate mode drifts under heavy LRU evictions or autoscaling; Precise mode silently fails if <code>PYTHONHASHSEED</code> or <code>--block-size</code> diverges across pods.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>Unconditional</strong> vs. <strong>Conditional P/D Disaggregation</strong></td><td>Unconditional disaggregation splits <em>every</em> request across separate prefill and decode GPU pools; conditional disaggregation (<code>disagg-profile-handler</code>) bypasses cross-node KV transfer for short or already-cached prompts.</td><td>Over commodity cloud VPC TCP (no RDMA), transferring KV blocks on short/cached turns adds <code>5–15+ ms</code> transfer latency and degrades TTFT.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>TTFT (Time to First Token)</strong> vs. <strong>TPOT / ITL (Inter-Token Latency)</strong></td><td>TTFT measures wall-clock time from request arrival through proxy + queue + prompt prefill to token #1; TPOT/ITL measures average time between subsequent decode tokens.</td><td>Prefix-cache routing primarily collapses TTFT (prefill-bound), while P/D disaggregation primarily protects TPOT/ITL from long-prompt prefill interference.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Round-Robin Thrashing &amp; Silent <code>PYTHONHASHSEED</code> Collapse (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>On 4 NVIDIA L4 pods (<code>3,900</code> FP8 KV blocks / <code>62,400</code> tokens each) serving 16 interleaved 32-turn agent sessions, what prefix hit rate and p95 TTFT do you expect for Round-Robin vs. <code>llm-d</code> EPP—and what happens if 3 pods drift to <code>--block-size=64</code>?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/benchmark_runner.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/benchmark_results.json</code> -&gt; <code>headline_summary</code> (<code>39.7%</code> vs. <code>93.6%</code> hits; <code>1,061.7 ms</code> vs. <code>91.8 ms</code> p95 TTFT; <code>178,264</code> vs. <code>5,104</code> evictions) and <code>perturbation_hash_skew</code> (<code>100%</code> HTTP 200 OK while hits collapse to <code>44.0%</code> and p95 jumps to <code>1,043.6 ms</code>).</li>
+<li>Trace <code>LLMdEPPServer.score_replicas()</code> in <code>../app/routers.py</code> (<code>min_sticky_prefix_ratio=0.35</code>, <code>kv_usage ** 1.5</code>, <code>_cold_placements</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob — Remove Turn-1 Cold-Placement Balancing)</strong>:</p>
+<ul>
+<li>Temporarily comment out the <code>if not has_warm_match:</code> cold-balancing block in <code>poc/app/routers.py</code> and re-run <code>benchmark_runner.py</code>. Watch Pods 0 and 3 absorb 5 sessions each (5-3-3-5 imbalance), overflow their KV caches on Turn 27, and blow <code>llm-d</code> EPP p95 TTFT from <code>91.8 ms</code> up past <code>930 ms</code>—then restore the block!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why did a 1-session imbalance (5 vs. 4 sessions per L4 pod) cause a 10× jump in p95 TTFT on Turn 27?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Uncapped vs. Fixed-QPS Proxy Overhead Isolation (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Against <code>/v1/mock-instant</code> (Lin Sun&#x27;s methodology), how does Python LiteLLM&#x27;s p99 latency behave at <code>180 QPS</code> fixed-rate compared to lean proxies—and does Rust <code>agentgateway</code>&#x27;s speed advantage translate to lower multi-turn TTFT without EPP?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   pytest -v tests/test_prefix_cache_and_routers.py -k &quot;hypotheses&quot;</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>track1a_proxy_overhead</code> in <code>../outputs/benchmark_results.json</code>: compare <code>litellm_proxy</code> (<code>198.7 QPS</code> uncapped, <code>78.3 ms</code> p99 at <code>180 QPS</code>, <code>x-litellm-rust: false</code>) against <code>rust_agentgateway</code> (<code>370.7 QPS</code>, <code>31.3 ms</code> p99 at <code>180 QPS</code>, <code>x-agentgateway-dataplane: rust-zero-copy</code>)—then compare their Track 1B p95 TTFT (<code>1,069.9 ms</code> vs. <code>1,053.0 ms</code> vs. <code>91.8 ms</code> with EPP!).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob — Push LiteLLM Beyond Saturation)</strong>:</p>
+<ul>
+<li>In <code>poc/app/benchmark_runner.py</code>, raise <code>fixed_qps_targets</code> from <code>(80, 180)</code> to <code>(120, 260)</code> and re-run. Watch <code>litellm_proxy</code> drop achieved QPS (<code>~121 QPS</code>) and spike p99 past <code>1,000 ms</code>—reproducing Lin Sun Part 2&#x27;s saturation cliff—then restore <code>(80, 180)</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>When proxy overhead is <code>10–30 ms</code> and a prefix miss costs <code>970 ms</code>, which architectural investment actually moves user-perceived latency first?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Non-RDMA P/D Disaggregation Penalty &amp; Unit-Economics Crossover (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Over commodity GCP VPC TCP (<code>9.5 ms + 1.85 ms/1k tok</code>), how much does unconditional P/D disaggregation hurt warm-turn TTFT—and what happens when <code>disagg-profile-handler</code> sets a <code>4,096</code>-token uncached bypass threshold?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   pytest -v tests/test_prefix_cache_and_routers.py -k &quot;disagg or cost&quot;</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/disagg_ablation.json</code> (<code>88.8 ms</code> aggregated vs. <code>125.8 ms</code> unconditional <code>+41.7%</code> vs. <code>89.3 ms</code> conditional <code>1.9%</code> offloaded).</li>
+<li>Inspect <code>../outputs/cost_report.json</code> (<code>$26.14</code> Spot L4 EPP vs. <code>$46.98</code> RR <code>-44.4%</code> vs. <code>$71.19</code> Cloud Run L4 vs. <code>$2,405.79</code> cached Claude Sonnet).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob — Set Conditional Threshold to <code>256</code> Tokens)</strong>:</p>
+<ul>
+<li>Lower <code>x-disagg-threshold</code> from <code>&quot;4096&quot;</code> to <code>&quot;256&quot;</code> in <code>run_track1b_disagg_ablation()</code> (<code>poc/app/benchmark_runner.py</code>) so every <code>384</code>-token warm turn triggers VPC TCP transfer. Watch <code>disagg_triggered_pct</code> jump from <code>1.9%</code> to <code>100%</code> and warm-turn TTFT jump <code>+37 ms</code>—then restore <code>&quot;4096&quot;</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>At what monthly session volume does self-hosted GKE Spot L4 + <code>llm-d</code> EPP pay back the operational overhead of running Kubernetes vs. Cloud Run L4 or Frontier APIs?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Why Round-Robin Breaks Multi-Turn Agents: Benchmarking Kubernetes InferencePool, llm-d EPP, and LiteLLM</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td><code>InferencePool</code> graduated to <code>v1</code> in <code>v1.0.0</code> (Sept 2025) and iterated to <code>v1.5.0–v1.6.x</code> in 2026</td><td><a href="https://gateway-api-inference-extension.sigs.k8s.io/" target="_blank" rel="noopener">Gateway API Inference Extension Documentation &amp; Releases</a> · <a href="https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases" target="_blank" rel="noopener">GAIE Releases</a></td><td><code>v1.0.0</code> through <code>v1.6.x</code> release notes &amp; <code>InferencePool</code> v1 spec</td></tr>
+<tr><td><code>llm-d</code> v1.0 adds stable v1 APIs, session/prefix-aware KV routing, and conditional disaggregation (<code>disagg-profile-handler</code>)</td><td><a href="https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2" target="_blank" rel="noopener">llm-d v1.0: State-of-the-art inference, ready for Day 2</a> · <a href="https://llm-d.ai/docs/architecture/kv-management/prefix-cache-aware-routing" target="_blank" rel="noopener">llm-d Prefix Cache-Aware Routing</a></td><td>Approximate vs. Precise KV-event scorers &amp; conditional disaggregation</td></tr>
+<tr><td>GKE Inference Gateway (<code>$0</code> license) lifted prefix cache hits to <code>75%–80%</code>, cutting queue wait <code>92.8%</code> and ITL <code>62.6%</code></td><td><a href="https://cloud.google.com/blog/products/ai-machine-learning/gke-inference-gateway-prefix-caching" target="_blank" rel="noopener">GKE Inference Gateway prefix caching accelerates AI inference</a></td><td>Prefix-caching benchmark metrics &amp; throughput delta (<code>+15.7%</code>)</td></tr>
+<tr><td>Rust <code>agentgateway</code> sustains <code>~36.9k QPS</code> (<code>p99 1.97 ms</code>) vs. Python LiteLLM at <code>~3.2k QPS</code> (<code>p99 32.19 ms</code>) on mock upstreams</td><td><a href="https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm" target="_blank" rel="noopener">Benchmarking Agentgateway vs LiteLLM</a> · <a href="https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm-part-2" target="_blank" rel="noopener">Part 2: Fixed Throughput</a></td><td>Uncapped max-QPS &amp; 3,000 QPS fixed-throughput latency tables</td></tr>
+<tr><td>Pure P/D disaggregation can hurt tight TTFT SLOs over slow interconnects or bursty prefill queues</td><td><a href="https://arxiv.org/abs/2508.01989" target="_blank" rel="noopener">TaiChi (<code>arXiv:2508.01989</code>)</a> · <a href="https://arxiv.org/abs/2612.07221" target="_blank" rel="noopener">DepthPivot (<code>arXiv:2612.07221</code>)</a></td><td>Hybrid aggregation/disaggregation tradeoff &amp; intermediate-layer handoff</td></tr>
+<tr><td>Envoy AI Gateway rebranded to Agent Router (<code>v1.0.0 GA</code>) while retaining <code>aigateway.envoyproxy.io</code> CRDs</td><td><a href="https://theagentrouter.ai" target="_blank" rel="noopener">Agent Router (Envoy AI Gateway) Documentation &amp; Release Notes</a></td><td>GAIE <code>v1.0</code> integration &amp; OpenInference TTFT/reasoning-token telemetry</td></tr>
+<tr><td>GKE <code>g2-standard-4</code> NVIDIA L4 runs <code>~$0.423/hr</code> Spot vs. <code>$0.7068/hr</code> on-demand in <code>us-central1</code></td><td><a href="https://cloud.google.com/compute/gpus-pricing" target="_blank" rel="noopener">Google Cloud Compute Engine GPUs Pricing</a></td><td>NVIDIA L4 (<code>g2-standard-4</code>) standard vs. Spot VM pricing table</td></tr>
+<tr><td>Real GKE Inference Gateway deployments fail on <code>--gateway-api=standard</code>, CRD/EPP version cutoffs, and L4 Spot stockouts</td><td><a href="https://medium.com/google-cloud/how-to-deploy-llm-inference-on-gke-the-parts-tutorials-skip-8182747124f6" target="_blank" rel="noopener">How to Deploy LLM Inference on GKE — The Parts Tutorials Skip</a></td><td>Production VPC, CRD version cutoff, and Spot stockout sections</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://llm-d.ai/docs/architecture/kv-management/prefix-cache-aware-routing" target="_blank" rel="noopener">llm-d Architecture: Prefix Cache-Aware Routing</a></strong> — <em>llm-d Maintainers</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains the exact mechanism distinguishing approximate rolling-hash estimation from precise KV-block event indexing inside the Endpoint Picker (EPP).</li>
+<li><strong>Exact Section to Focus On</strong>: Scorer pipeline architecture, <code>block_size</code> alignment, and cache-hit vs. load-balancing weight interplay.</li>
+<li><strong>Active Reading Question</strong>: <em>What happens if an agent session is pinned to a single hot GPU pod whose <code>vllm:kv_cache_usage_perc</code> crosses 90%—how does the EPP prevent hotspot collapse?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm-part-2" target="_blank" rel="noopener">Benchmarking Agentgateway vs LiteLLM Part 2: Fixed Throughput</a></strong> — <em>Lin Sun</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Teaches benchmark methodology rigor—why uncapped max-QPS alone hides queueing collapse, and how fixed-rate testing (<code>3,000 QPS</code>) plus instant mock upstreams isolate proxy overhead cleanly.</li>
+<li><strong>Exact Section to Focus On</strong>: Fixed-throughput latency percentiles (<code>0.227 ms</code> vs. <code>12.318 ms</code> p50) and mock-upstream methodology caveats.</li>
+<li><strong>Active Reading Question</strong>: <em>When does a <code>30 ms</code> proxy p99 penalty actually matter against a <code>500 ms</code> LLM TTFT, and when is it noise?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=NN-1JvnMMrU" target="_blank" rel="noopener">Precise Prefix Cache-Aware Routing &amp; Distributed Tracing in llm-d</a></strong> — <em>llm-d Project (YouTube)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Visual end-to-end walkthrough of real-time KV-cache block hashing, EPP scoring decisions, and distributed trace spans across <code>vLLM</code> pods.</li>
+<li><strong>Exact Section to Focus On</strong>: Block-hash event flow from <code>vLLM</code> replicas into the EPP KV-cache indexer.</li>
+<li><strong>Active Reading Question</strong>: <em>How much latency does the <code>ext-proc</code> gRPC hop add relative to a full prefill miss?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2508.01989" target="_blank" rel="noopener">TaiChi: Prefill-Decode Aggregation or Disaggregation? Unifying Both for Goodput-Optimized LLM Serving</a></strong> — <em>Wang et al.</em> (<code>~15 min</code> — Abstract, Intro &amp; Fig. 1–3)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Immunizes you against &quot;disaggregation is always better&quot; hype—proving mathematically and empirically why pure disaggregation hurts tight TTFT SLOs while pure aggregation hurts TPOT.</li>
+<li><strong>Exact Section to Focus On</strong>: Section 1–2 motivation figures comparing aggregated vs. disaggregated goodput regimes.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does conditional disaggregation (<code>disagg-profile-handler</code>) outperform unconditional disaggregation on multi-turn agents running over VPC TCP?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://gateway-api-inference-extension.sigs.k8s.io/" target="_blank" rel="noopener">Gateway API Inference Extension Documentation &amp; Releases</a></strong> (<code>~10 min</code>) &amp; <strong><a href="https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases" target="_blank" rel="noopener">GAIE Releases</a></strong> (<code>~5 min</code>): Canonical <code>InferencePool</code> v1 CRD spec, <code>HTTPRoute</code> binding, and <code>ext-proc</code> EPP contract across <code>v1.0.0–v1.6.x</code>.</li>
+<li><strong><a href="https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2" target="_blank" rel="noopener">llm-d v1.0: State-of-the-art inference, ready for Day 2</a></strong> (<code>~8 min</code>): Stable v1 config APIs, agent/session-aware KV routing, conditional disaggregation (<code>disagg-profile-handler</code> + <code>NixlConnector</code>), and zero-downtime P/D upgrades.</li>
+<li><strong><a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/" target="_blank" rel="noopener">vLLM Documentation: Automatic Prefix Caching</a></strong> (<code>~8 min</code>) &amp; <strong><a href="https://docs.vllm.ai/en/latest/deployment/integrations/llm-d/" target="_blank" rel="noopener">vLLM Documentation: Deploying with llm-d</a></strong> (<code>~8 min</code>): PagedAttention hash-indexed prefix reuse (<code>--enable-prefix-caching</code>), eviction behavior, and <code>vLLM</code> &lt;-&gt; <code>llm-d</code> wiring.</li>
+<li><strong><a href="https://theagentrouter.ai" target="_blank" rel="noopener">Agent Router (Envoy AI Gateway) Documentation &amp; Release Notes</a></strong> (<code>~8 min</code>): Governance transition from Envoy AI Gateway to Agent Router under the Agentic AI Foundation, <code>aigateway.envoyproxy.io</code> CRDs, GAIE v1.0 integration, and OpenInference telemetry.</li>
+<li><strong><a href="https://docs.litellm.ai/docs/proxy/quick_start" target="_blank" rel="noopener">LiteLLM Proxy Server Quick Start &amp; Deployment Docs</a></strong> (<code>~6 min</code>): Standard Python ASGI gateway architecture, OpenAI-compatible multi-provider routing, and Kubernetes deployment primitives.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks, Academic Papers &amp; Conference Talks</h3>
+<ul>
+<li><strong><a href="https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm" target="_blank" rel="noopener">Benchmarking Agentgateway vs LiteLLM</a></strong> (<code>~8 min</code>) &amp; <strong><a href="https://github.com/linsun/litellm-agw-perf" target="_blank" rel="noopener">linsun/litellm-agw-perf</a></strong> (<code>~10 min</code> code review): Uncapped max-QPS mock-upstream methodology and exact benchmark harness structure we adapt in Stage 1.</li>
+<li><strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/gke-inference-gateway-prefix-caching" target="_blank" rel="noopener">GKE Inference Gateway prefix caching accelerates AI inference</a></strong> (<code>~7 min</code>): Google Cloud&#x27;s empirical prefix-caching numbers (<code>75%–80%</code> hit rates, <code>-92.8%</code> queue wait, <code>-62.6%</code> ITL) on GKE.</li>
+<li><strong><a href="https://arxiv.org/abs/2401.09670" target="_blank" rel="noopener">DistServe (<code>arXiv:2401.09670</code>)</a></strong> (<code>~15 min</code>) &amp; <strong><a href="https://arxiv.org/abs/2407.00079" target="_blank" rel="noopener">Mooncake (<code>arXiv:2407.00079</code>)</a></strong> (<code>~15 min</code>): Foundational prefill-decode disaggregation and KV-cache-centric global scheduling papers (note their high-bandwidth RDMA/InfiniBand assumptions vs. commodity cloud TCP).</li>
+<li><strong><a href="https://arxiv.org/abs/2608.01526" target="_blank" rel="noopener">An Internet for the KV Cache (<code>arXiv:2608.01526</code>)</a></strong> (<code>~12 min</code>) &amp; <strong><a href="https://arxiv.org/abs/2612.07221" target="_blank" rel="noopener">DepthPivot (<code>arXiv:2612.07221</code>)</a></strong> (<code>~12 min</code>): Treats KV-cache routing/transfer as first-class networking primitives and exposes end-of-prefill handoff queue bottlenecks under bursty load.</li>
+<li><strong>YouTube Technical Talks (<code>category: &quot;video_tutorial&quot;</code>)</strong>:</li>
+<li><strong><a href="https://www.youtube.com/watch?v=2YCDvZokqnk" target="_blank" rel="noopener">LLMs on Kubernetes: Squeeze 5x GPU Efficiency With Cache, Route, Repeat!</a></strong> — <em>Yuhan Liu &amp; Suraj Deshmukh (CNCF / KubeCon)</em>: KubeCon deep dive into KV-cache reuse and cache-aware routing across Kubernetes <code>vLLM</code> fleets.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=IQG3Nh4vwlM" target="_blank" rel="noopener">Build an Intelligent LLM Inference Stack on k8s (agentgateway + llm-d + vLLM)</a></strong> — <em>Michael Levan</em>: Hands-on architecture and deployment walkthrough combining <code>agentgateway</code>, <code>llm-d</code>, <code>InferencePool</code>, and <code>vLLM</code>.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=vBLDv_bzgo8" target="_blank" rel="noopener">Lightning Talk: Efficient Inference Serving with Kubernetes Gateway API Inference Extension</a></strong> — <em>Lin Sun (PyTorch Foundation)</em>: Concise framing of why GAIE replaces stateless Services for LLM serving.</li>
+</ul>
+<h3>Tier 3 — SDKs, Pricing Mechanics &amp; PoC Troubleshooting Docs</h3>
+<ul>
+<li><strong><a href="https://cloud.google.com/compute/gpus-pricing" target="_blank" rel="noopener">Google Cloud Compute Engine GPUs Pricing</a></strong> (<code>~5 min</code>): Exact NVIDIA L4 (<code>g2-standard-4</code>) on-demand vs. Spot pricing rates powering <code>cost_tracker.py</code> unit-economics curves.</li>
+<li><strong><a href="https://medium.com/google-cloud/how-to-deploy-llm-inference-on-gke-the-parts-tutorials-skip-8182747124f6" target="_blank" rel="noopener">How to Deploy LLM Inference on GKE — The Parts Tutorials Skip</a></strong> — <em>Diego Flaborea</em> (<code>~10 min</code>): Essential pre-flight checklist before running optional Stage 2 GKE Terraform (<code>--gateway-api=standard</code>, CRD/EPP cutoffs, Spot stockouts, DCGM telemetry).</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<ul>
+<li><strong><a href="https://medium.com/@davidbchase/ai-gateway-vs-inference-gateway-what-they-are-how-they-differ-and-1b7713d339d9" target="_blank" rel="noopener">AI Gateway vs. Inference Gateway. What They Are, How They Differ, and...</a></strong> — <em>David B Chase (<a href="https://medium.com/@davidbchase" target="_blank" rel="noopener">@davidbchase</a>)</em>: Clean architectural taxonomy separating perimeter AI Gateways from pool-level Inference Gateways.</li>
+<li><strong><a href="https://medium.com/@yakovbeder/llm-d-the-inference-scheduler-that-fixes-what-more-gpus-cant-03644ac55504" target="_blank" rel="noopener">llm-d: The Inference Scheduler That Fixes What More GPUs Can&#x27;t</a></strong> — <em>Yakov Beder (<a href="https://medium.com/@yakovbeder" target="_blank" rel="noopener">@yakovbeder</a>)</em>: Explains why horizontal GPU scaling fails multi-turn tail latency without cache-aware routing.</li>
+<li><strong><a href="https://medium.com/@ritukampani/cutting-your-llm-bill-in-half-how-prefix-cache-aware-routing-on-kubernetes-actually-works-ddd4d8578531" target="_blank" rel="noopener">Cutting Your LLM Bill in Half: How Prefix-Cache-Aware Routing on Kubernetes Actually Works</a></strong> — <em>Ritu Kampani (<a href="https://medium.com/@ritukampani" target="_blank" rel="noopener">@ritukampani</a>)</em>: Practical explainer on eliminating redundant prefill compute across <code>vLLM</code> pods.</li>
+<li><strong><a href="https://medium.com/@krishnafattepurkar/the-inference-stack-explained-vllm-kserve-llm-d-and-the-new-devops-job-of-serving-ai-models-cb7a1e861510" target="_blank" rel="noopener">The Inference Stack Explained: vLLM, KServe, llm-d, and the New DevOps Job of Serving AI Models</a></strong> — <em>Krishna Fattepurkar (<a href="https://medium.com/@krishnafattepurkar" target="_blank" rel="noopener">@krishnafattepurkar</a>)</em>: Maps operational responsibilities across <code>vLLM</code>, KServe, and <code>llm-d</code>.</li>
+<li><strong><a href="https://medium.com/@rahulranganathan/inference-gateway-intelligent-load-balancing-for-llms-on-gke-5d46bb22b102" target="_blank" rel="noopener">Inference Gateway: Intelligent Load Balancing for LLMs on GKE</a></strong> — <em>Rahul Ranganathan (<a href="https://medium.com/@rahulranganathan" target="_blank" rel="noopener">@rahulranganathan</a>)</em>: Explains <code>InferenceModel</code> criticality multiplexing and EPP scoring on GKE.</li>
+<li><strong><a href="https://medium.com/@realvarez/an-introduction-to-envoy-ai-gateway-032d847144e5" target="_blank" rel="noopener">An introduction to Envoy AI Gateway</a></strong> — <em>Re Alvarez Parmar (<a href="https://medium.com/@realvarez" target="_blank" rel="noopener">@realvarez</a>)</em> &amp; <strong><a href="https://medium.com/devops-dev/building-a-multi-llm-ai-gateway-with-envoy-gateway-and-kubernetes-c1a798b31a89" target="_blank" rel="noopener">Building a Multi-LLM AI Gateway with Envoy Gateway and Kubernetes</a></strong> — <em>Berk Yavuz (<a href="https://medium.com/@berk.yavuzz" target="_blank" rel="noopener">@berk.yavuzz</a>)</em>: Hands-on Envoy Gateway model-header extraction (<code>x-ai-eg-model</code>) and token governance tutorials.</li>
+<li><strong><a href="https://medium.com/@krishnansriram/agentgateway-ai-gateway-with-a-difference-318498f32ac6" target="_blank" rel="noopener">AgentGateway — AI gateway with a difference</a></strong> — <em>Krishnan Sriram (<a href="https://medium.com/@krishnansriram" target="_blank" rel="noopener">@krishnansriram</a>)</em>: Overview of Rust <code>agentgateway</code>&#x27;s unified LLM + MCP + A2A data plane.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "kubernetes-inferencepool-llmd-vs-round-robin", "title": "Round-Robin Breaks Multi-Turn Agents—11.6× Slower Even Behind Rust Proxies", "public_reader": true, "flashcards": [{"term": "Automatic Prefix Caching (APC in `vLLM`)", "category": "Core Domain & Protocol Terms", "intuition": "A per-GPU memory shortcut that lets `vLLM` skip re-reading shared prompt prefixes (system instructions, tool schemas, prior agent turns) by reusing already-computed KV tensors.", "definition": "Hash-indexed PagedAttention block caching (`--enable-prefix-caching`) that computes rolling hashes over fixed-size token blocks (e.g., `block_size=16` or `64`) and reuses resident GPU KV blocks on exact prefix matches.", "relevance": "APC only works *inside a single replica*; our PoC proves how round-robin destroys APC hit rates across 4 pods while `llm-d` EPP restores `75%–88%+` reuse.", "contrast": "Semantic response caching (which caches entire output strings for similar queries rather than internal attention KV tensors).", "reach": "broad-swe", "series_cluster": "k8s-ai-inference"}, {"term": "Gateway API Inference Extension (GAIE) & `InferencePool` v1", "category": "Core Domain & Protocol Terms", "intuition": "Kubernetes' official standard way to tell a load balancer \"these pods are GPU LLM replicas—ask a smart model-aware router which pod to pick instead of guessing round-robin.\"", "definition": "Kubernetes SIG-Network extension to Gateway API (`InferencePool` graduated to `v1` in `v1.0.0`, Sept 2025; `v1.5–v1.6` in 2026) allowing `HTTPRoute` to target a pool of model servers mediated by an external Endpoint Picker (`EPP`) service.", "relevance": "Serves as the vendor-neutral Kubernetes API substrate hosting our `llm-d` v1.0 prefix-cache-aware routing benchmark.", "contrast": "Legacy Kubernetes `Ingress` or stateless `ClusterIP` `Service` load balancing.", "reach": "broad-swe", "series_cluster": "k8s-ai-inference"}, {"term": "Endpoint Picker (EPP) & Envoy `ext-proc` gRPC Hop", "category": "Core Domain & Protocol Terms", "intuition": "The lightweight \"air-traffic controller\" side-service that Envoy asks via a `~1–2 ms` gRPC call before forwarding an LLM prompt to a specific GPU pod.", "definition": "An Envoy External Processing (`ext-proc`) gRPC server invoked on the Gateway request path that parses prompt/model metadata, scores candidate `InferencePool` pods via pluggable scorers (prefix affinity, queue depth, KV-cache utilization), and injects the winning target endpoint header.", "relevance": "We isolate the exact `~1–2 ms` `ext-proc` latency tax in Track 1A and weigh it against `100s–1,000s of ms` of TTFT saved in Track 1B.", "contrast": "In-band heavyweight Python API proxies that terminate, buffer, and re-serialize full streaming SSE payloads on the data path.", "reach": "broad-swe", "series_cluster": "k8s-ai-inference"}, {"term": "`llm-d` v1.0 (Distributed Inference Scheduler)", "category": "Core Domain & Protocol Terms", "intuition": "An open-source Kubernetes-native \"brain\" for `vLLM` fleets that coordinates prefix-cache-sticky routing and optional prefill/decode splitting across GPUs.", "definition": "CNCF Sandbox distributed LLM serving framework (reached `v1.0` Oct 20, 2026) implementing GAIE EPP scorers (approximate and precise KV-block-event prefix routing), session-aware routing, and conditional P/D disaggregation (`disagg-profile-handler` + `NixlConnector`).", "relevance": "Our flagship inference-aware routing contender pitted head-to-head against round-robin Services, LiteLLM, Envoy Agent Router, and `agentgateway`.", "contrast": "A model serving engine like `vLLM` or `SGLang`—`llm-d` orchestrates and routes across `vLLM` pods rather than replacing the CUDA kernel engine.", "reach": "ai-specialist", "series_cluster": "k8s-ai-inference"}, {"term": "Agent Router (formerly Envoy AI Gateway) & Rust `agentgateway`", "category": "Core Domain & Protocol Terms", "intuition": "Cloud-native, compiled high-throughput AI data planes (C++/Envoy and Rust) built to replace slower Python LLM proxy bottlenecks at the Kubernetes perimeter.", "definition": "Agent Router (`theagentrouter.ai`, v1.0.0 GA under the Agentic AI Foundation, retaining `aigateway.envoyproxy.io` CRDs) and Rust `agentgateway` are Gateway API-native data planes supporting OpenAI-compatible routing, token rate limiting, MCP/A2A governance, and GAIE `InferencePool` integration.", "relevance": "Track 1A benchmarks both against Python LiteLLM under uncapped max-QPS and fixed-throughput saturation regimes.", "contrast": "`llm-d` EPP itself—Envoy Agent Router and `agentgateway` are the *data plane* proxies that can call an EPP or route directly.", "reach": "broad-swe", "series_cluster": "k8s-ai-inference"}, {"term": "Prefill-Decode (P/D) Disaggregation & Non-RDMA Transfer Tax", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Splitting prompt reading (prefill) and token generation (decode) onto separate GPU pools so long prompts don't stutter ongoing streams—except moving the KV cache between pools over normal cloud networking costs real milliseconds.", "definition": "Serving architecture (pioneered by DistServe and Mooncake) separating compute-bound prefill workers from memory-bandwidth-bound decode workers via KV-cache transfer (`NixlConnector`/RDMA); over commodity VPC TCP without InfiniBand/RoCE, transfer serialization adds `5–15+ ms` latency.", "relevance": "Track 1B models non-RDMA VPC TCP transfer penalties to prove why conditional disaggregation beats unconditional P/D splitting on small cloud L4 pools.", "contrast": "Tensor parallelism (splitting a single model's layers across GPUs inside one node via NVLink).", "reach": "ai-specialist", "series_cluster": "k8s-ai-inference"}, {"term": "Effective GPU-Hours per 10,000 Agent Sessions", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "The true cloud compute bill of running 10,000 32-turn agent conversations at a target p95 TTFT SLO—which doubles or triples when round-robin forces GPUs to recompute the same prefix repeatedly.", "definition": "Normalized FinOps unit metric computed by `cost_tracker.py` multiplying required replica-hours (at GKE `g2-standard-4` L4 Spot `~$0.423/hr` or On-Demand `$0.7068/hr` plus cluster fees) by workload duration at fixed SLO goodput.", "relevance": "Grounds latency percentages in concrete monthly infrastructure dollars across all five routing architectures.", "contrast": "List price per million API tokens from hosted frontier providers (self-hosted Kubernetes bills GPU-wall-clock capacity, not per-token API meters).", "reach": "broad-swe", "series_cluster": "k8s-ai-inference"}, {"term": "`PYTHONHASHSEED` & `--block-size` Hash Alignment", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A hidden configuration trap where `vLLM` and `llm-d` must slice prompts into the exact same token chunks and hash them with the same seed, or else the router looks up keys that never match.", "definition": "Synchronization requirement between `vLLM` startup flags (`--block-size`, deterministic `PYTHONHASHSEED`) and `llm-d` EPP prefix-indexer settings for precise KV-block matching.", "relevance": "Explicitly perturbed in our Stage 1 failure-mode test to demonstrate a \"failure mode that resembles success\" (HTTP 200s with collapsed cache hit rate).", "contrast": "TLS or API key hashing—this affects KV-block lookup keys inside the inference router.", "reach": "ai-specialist", "series_cluster": "k8s-ai-inference"}, {"term": "Mock-Upstream Overhead Isolation (Dual Uncapped / Fixed-QPS Regime)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Benchmarking the gateway against an instant zero-latency dummy backend at both \"pedal to the metal\" and \"cruise control\" speeds so you see the proxy's true latency tax without GPU noise hiding it.", "definition": "Performance testing methodology (exemplified by Lin Sun's `linsun/litellm-agw-perf`) pairing an instant-return mock HTTP upstream with (1) uncapped concurrency max-QPS runs and (2) fixed-rate open-loop throughput runs (e.g., `3,000 QPS`) plus response-header mode verification.", "relevance": "Forms Track 1A of our benchmark, cleanly separating data-plane saturation cliffs from Track 1B GPU prefill latency.", "contrast": "End-to-end LLM throughput benchmarking—mock-upstream tests measure *only* the gateway's ceiling, never GPU generation speed.", "reach": "broad-swe", "series_cluster": "k8s-ai-inference"}, {"term": "SLO Goodput (TTFT + TPOT Joint Attainment)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Counting only the requests that actually stayed fast enough for a human or agent—not raw tokens per second produced while users waited 8 seconds for the first word.", "definition": "Maximum request throughput (req/s) or session rate sustained while simultaneously satisfying both p95 TTFT and p95 TPOT/ITL latency targets (core metric in DistServe and TaiChi).", "relevance": "Shows how prefix-cache-aware routing expands usable GPU capacity under fixed latency SLOs without buying additional L4 nodes.", "contrast": "Peak offline batch throughput (which maximizes tokens/sec at the expense of multi-second queueing tails).", "reach": "ai-specialist", "series_cluster": "k8s-ai-inference"}], "defense_qa": [{"question": "If LLM TTFT is 500–2,000 ms, why should I care at all about a 20 ms difference between Python LiteLLM and Rust `agentgateway`?", "answer_html": "At low QPS (<code>&lt;500 QPS</code>) against slow frontier APIs, you mostly shouldn&#x27;t—prefix-cache hit rate dominates proxy micro-latency by two orders of magnitude (<code>1.45 ms</code> EPP hop saving <code>969.9 ms</code> p95 TTFT = <code>669×</code> payback in our benchmark; standalone Rust <code>agentgateway</code> without EPP still stalled at <code>1,053.0 ms</code> p95 vs. Python LiteLLM&#x27;s <code>1,069.9 ms</code>). The proxy data plane only bites when you push past <code>~2,000–3,000 QPS</code> (where Python LiteLLM saturates and drops throughput from <code>3,000 -&gt; 2,465.89 QPS</code> with <code>30.6 ms</code> p99 per <a href=\"https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm-part-2\" target=\"_blank\" rel=\"noopener\">Lin Sun Part 2</a>), run tight proxy CPU budgets (<code>$2.80</code> vs. <code>$0.35</code> per 10k sessions), or want native GAIE <code>InferencePool</code> <code>ext-proc</code> integration."}, {"question": "Why not just use sticky sessions (consistent hashing on `user_id` or `session_id`) in NGINX/Envoy instead of deploying GAIE `InferencePool` and `llm-d` EPP?", "answer_html": "Session-ID hashing solves single-session affinity but fails two production realities: (1) cross-session shared prefixes (identical 4k–8k system prompts and MCP tool catalogs shared across <em>different</em> agents) still duplicate across pods, and (2) static hashing is blind to live <code>vllm:kv_cache_usage_perc</code> and queue depth, causing hotspot stalls when heavy sessions collide on one GPU. <code>llm-d</code> EPP blends prefix-block affinity with live load scoring."}, {"question": "Doesn't LiteLLM have a Rust fast-path now—are you benchmarking an outdated Python configuration?", "answer_html": "Following Lin Sun&#x27;s self-correcting methodology (<a href=\"https://github.com/linsun/litellm-agw-perf\" target=\"_blank\" rel=\"noopener\"><code>linsun/litellm-agw-perf</code></a>), we explicitly assert response headers (<code>x-litellm-rust: false</code>, <code>x-agentgateway-dataplane: rust-zero-copy</code>, <code>x-inference-pool: vllm-agent-pool-v1</code>) in <code>outputs/benchmark_results.json</code> so readers know the exact mode tested. More importantly, even if a Rust fast-path cut LiteLLM&#x27;s proxy overhead to <code>0.4 ms</code>, our standalone Rust <code>agentgateway</code> run proves a zero-latency proxy <em>without</em> an EPP still hits <code>1,053.0 ms</code> p95 TTFT (<code>42.2%</code> hits) on 32-turn agents."}, {"question": "Why did `llm-d` EPP's hit rate dip to `63.4%` (`976 ms` p99) on Turn 32—is that a routing bug?", "answer_html": "No—it is physical 24 GB NVIDIA L4 VRAM math (<code>Qwen2.5-14B-Instruct-AWQ</code> at <code>--kv-cache-dtype=fp8</code> = <code>96 KiB/token</code> -&gt; <code>62,400</code> tokens / <code>3,900</code> blocks per pod). With 4 sticky sessions per pod, Turns 2–31 fit cleanly inside <code>62,400</code> tokens (<code>91.4%–97.5%</code> hit rate), and on Turn 32 the 4 sessions cross <code>4 × 16,000 = 64,000</code> tokens (<code>+1,600</code> tokens over pod VRAM), triggering expected LRU eviction of a few oldest prefixes on the final turn."}, {"question": "Why does your non-RDMA P/D disaggregation ablation penalize warm turns by `+41.7%` when DistServe and Mooncake report huge goodput gains?", "answer_html": "DistServe (<code>arXiv:2401.09670</code>) and Mooncake (<code>arXiv:2407.00079</code>) run over InfiniBand/RoCE RDMA fabrics where KV transfer takes sub-millisecond time. Over commodity GCP VPC TCP (<code>9.5 ms</code> handshake + <code>1.85 ms/1k</code> tokens), unconditionally splitting a 96%-cached warm turn transfers the entire <code>4k–16k</code> KV state (<code>28.1 ms</code> mean copy tax) just to prefill <code>384</code> new tokens—raising warm mean TTFT from <code>88.8</code> to <code>125.8 ms</code> (<code>+37.0 ms</code>) for only <code>0.23 ms</code> TPOT gain. Gating behind <code>disagg-profile-handler</code> (<code>&gt;=4,096</code> uncached tokens, <code>1.95%</code> offloaded) recovers <code>36.5 ms</code> while corroborating TaiChi (<code>arXiv:2508.01989</code>) and DepthPivot (<code>arXiv:2612.07221</code>)."}], "readings": [{"title": "llm-d Architecture: Prefix Cache-Aware Routing", "url": "https://llm-d.ai/docs/architecture/kv-management/prefix-cache-aware-routing", "meta": "llm-d Maintainers* (`~10 min`)"}, {"title": "Benchmarking Agentgateway vs LiteLLM Part 2: Fixed Throughput", "url": "https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm-part-2", "meta": "Lin Sun* (`~8 min`)"}, {"title": "Precise Prefix Cache-Aware Routing & Distributed Tracing in llm-d", "url": "https://www.youtube.com/watch?v=NN-1JvnMMrU", "meta": "llm-d Project (YouTube)* (`~12 min`)"}, {"title": "TaiChi: Prefill-Decode Aggregation or Disaggregation? Unifying Both for Goodput-Optimized LLM Serving", "url": "https://arxiv.org/abs/2508.01989", "meta": "Wang et al.* (`~15 min` — Abstract, Intro & Fig. 1–3)"}, {"title": "Gateway API Inference Extension Documentation & Releases", "url": "https://gateway-api-inference-extension.sigs.k8s.io/", "meta": "(`~10 min`) & **[GAIE Releases](https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases)** (`~5 min`): Canonical `InferencePool` v1 CRD spec, `HTTPRoute` binding, and `ext-proc` EPP contract across `v1.0.0–v1.6.x`."}, {"title": "llm-d v1.0: State-of-the-art inference, ready for Day 2", "url": "https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2", "meta": "(`~8 min`): Stable v1 config APIs, agent/session-aware KV routing, conditional disaggregation (`disagg-profile-handler` + `NixlConnector`), and zero-downtime P/D upgrades."}, {"title": "vLLM Documentation: Automatic Prefix Caching", "url": "https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/", "meta": "(`~8 min`) & **[vLLM Documentation: Deploying with llm-d](https://docs.vllm.ai/en/latest/deployment/integrations/llm-d/)** (`~8 min`): PagedAttention hash-indexed prefix reuse (`--enable-prefix-caching`), eviction behavior, and `vLLM` <-> `llm-d` wiring."}, {"title": "Agent Router (Envoy AI Gateway) Documentation & Release Notes", "url": "https://theagentrouter.ai", "meta": "(`~8 min`): Governance transition from Envoy AI Gateway to Agent Router under the Agentic AI Foundation, `aigateway.envoyproxy.io` CRDs, GAIE v1.0 integration, and OpenInference telemetry."}, {"title": "LiteLLM Proxy Server Quick Start & Deployment Docs", "url": "https://docs.litellm.ai/docs/proxy/quick_start", "meta": "(`~6 min`): Standard Python ASGI gateway architecture, OpenAI-compatible multi-provider routing, and Kubernetes deployment primitives."}, {"title": "Benchmarking Agentgateway vs LiteLLM", "url": "https://agentgateway.dev/blog/2026-06-26-benchmarking-agentgateway-vs-litellm", "meta": "(`~8 min`) & **[linsun/litellm-agw-perf](https://github.com/linsun/litellm-agw-perf)** (`~10 min` code review): Uncapped max-QPS mock-upstream methodology and exact benchmark harness structure we adapt in Stage 1."}, {"title": "GKE Inference Gateway prefix caching accelerates AI inference", "url": "https://cloud.google.com/blog/products/ai-machine-learning/gke-inference-gateway-prefix-caching", "meta": "(`~7 min`): Google Cloud's empirical prefix-caching numbers (`75%–80%` hit rates, `-92.8%` queue wait, `-62.6%` ITL) on GKE."}, {"title": "DistServe (`arXiv:2401.09670`)", "url": "https://arxiv.org/abs/2401.09670", "meta": "(`~15 min`) & **[Mooncake (`arXiv:2407.00079`)](https://arxiv.org/abs/2407.00079)** (`~15 min`): Foundational prefill-decode disaggregation and KV-cache-centric global scheduling papers (note their high-bandwidth RDMA/InfiniBand assumptions vs. commodity cloud TCP)."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Multi-Turn Agent GPU Fleet Economics: Round-Robin vs. InferencePool + llm-d EPP (PoC-Calibrated)", "description": "Calibrated from poc/outputs/cost_report.json (4x 24 GB NVIDIA L4 pods, 32-turn agent sessions growing 4k->16k tokens, measured hit rates: 93.6% llm-d EPP, 79.2% Envoy Approx, 42.2% agentgateway without EPP, 39.7% Round-Robin).", "sliders": [{"id": "sessions_k", "label": "Monthly 32-Turn Agent Sessions (thousands)", "min": 1, "max": 500, "step": 5, "default": 100, "unit": "k sessions/mo"}, {"id": "prefix_k", "label": "Average Carried Prompt per Turn (k tokens)", "min": 4, "max": 20, "step": 2, "default": 10, "unit": "k tok"}, {"id": "gpu_hr", "label": "L4 Hourly Rate ($0.423 Spot / $0.707 On-Demand / $1.16 Cloud Run)", "min": 0.35, "max": 1.25, "step": 0.05, "default": 0.42, "unit": " $/GPU-hr"}], "series": [{"label": "GAIE InferencePool v1 + llm-d EPP (93.6% Measured Hit)", "color": "#0d9488", "format": "usd", "expr": "(sessions_k / 10.0) * (61.0 * (prefix_k / 10.0) * gpu_hr + 0.35)"}, {"label": "Envoy Agent Router v1.0 Approx Hash (79.2% Measured Hit)", "color": "#2563eb", "format": "usd", "expr": "(sessions_k / 10.0) * (74.1 * (prefix_k / 10.0) * gpu_hr + 0.35)"}, {"label": "Rust agentgateway Least-Conn, No EPP (42.2% Measured Hit)", "color": "#d97706", "format": "usd", "expr": "(sessions_k / 10.0) * (107.9 * (prefix_k / 10.0) * gpu_hr + 0.35)"}, {"label": "Stateless K8s Service Round-Robin (39.7% Measured Hit)", "color": "#dc2626", "format": "usd", "expr": "(sessions_k / 10.0) * (110.2 * (prefix_k / 10.0) * gpu_hr + 0.35)"}, {"label": "LiteLLM Python ASGI + Round-Robin (39.7% Hit + Proxy CPU)", "color": "#991b1b", "format": "usd", "expr": "(sessions_k / 10.0) * (110.2 * (prefix_k / 10.0) * gpu_hr + 2.80)"}], "insight_expr": "'At <strong>' + sessions_k + 'k sessions/mo</strong> and <strong>$' + gpu_hr.toFixed(2) + '/GPU-hr</strong>, GAIE + llm-d EPP saves <strong>$' + (((sessions_k / 10.0) * ((110.2 - 61.0) * (prefix_k / 10.0) * gpu_hr))).toFixed(0) + '/mo</strong> (-44.4% GPU-hrs) vs. Round-Robin!'"}, {"title": "Warm-Turn TTFT Breakdown: EPP ext-proc Hop vs. Prefix Miss vs. Non-RDMA VPC TCP Transfer", "description": "Calibrated from poc/outputs/benchmark_results.json and disagg_ablation.json: see how a 1.45 ms ext-proc hop compares to a 970 ms Round-Robin prefill miss and a +37 ms unconditional VPC TCP transfer tax.", "sliders": [{"id": "cold_prefill_ms", "label": "Cold Full-Prefix Prefill Time on L4 (ms)", "min": 200, "max": 1600, "step": 50, "default": 970, "unit": " ms"}, {"id": "tcp_kv_ms", "label": "Non-RDMA VPC TCP KV-Transfer Overhead (ms)", "min": 0, "max": 60, "step": 2, "default": 37, "unit": " ms"}, {"id": "litellm_proxy_ms", "label": "Python Proxy Overhead at Current QPS (ms)", "min": 5, "max": 80, "step": 5, "default": 20, "unit": " ms"}], "series": [{"label": "GAIE InferencePool + llm-d EPP (Aggregated, 1.45 ms hop)", "color": "#0d9488", "format": "num", "expr": "87.3 + 1.45"}, {"label": "Conditional P/D (disagg-profile-handler >=4k bypass)", "color": "#2563eb", "format": "num", "expr": "87.8 + 1.45"}, {"label": "Unconditional Non-RDMA P/D over VPC TCP (backfires!)", "color": "#d97706", "format": "num", "expr": "87.3 + 1.45 + tcp_kv_ms"}, {"label": "Rust agentgateway (No EPP -> p95 Prefix Miss)", "color": "#f97316", "format": "num", "expr": "83.0 + cold_prefill_ms"}, {"label": "LiteLLM Python + K8s Round-Robin (Proxy + Prefix Miss)", "color": "#dc2626", "format": "num", "expr": "83.0 + litellm_proxy_ms + cold_prefill_ms"}], "insight_expr": "'The <strong>1.45 ms</strong> EPP ext-proc hop saves <strong>' + cold_prefill_ms + ' ms</strong> of cold GPU prefill (<strong>' + (cold_prefill_ms / 1.45).toFixed(0) + 'x payback</strong>), while unconditional VPC TCP P/D adds <strong>+' + tcp_kv_ms + ' ms</strong> to every warm turn!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

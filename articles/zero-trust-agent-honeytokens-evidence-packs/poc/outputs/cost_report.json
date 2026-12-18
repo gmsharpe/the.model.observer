@@ -1,0 +1,91 @@
+{
+  "run_name": "zero_trust_local_replay_full_suite",
+  "captured_utc": "2026-12-17T19:22:57Z",
+  "unit_label": "tool_call",
+  "units_processed": 100,
+  "total_events": 3,
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "total_api_cost_usd": 0.0,
+  "cost_per_unit_usd": 0.0,
+  "projected_cost_usd": {
+    "per_1k_tool_calls": 0.0,
+    "per_100k_tool_calls": 0.0,
+    "per_1m_tool_calls": 0.0
+  },
+  "cost_by_stage_usd": {
+    "layer1_aho_corasick_local": 0.0,
+    "layer2_spiffe_cedar_local": 0.0,
+    "layer3_4_hooks_evidence_pack_local": 0.0
+  },
+  "events": [
+    {
+      "label": "layer1_aho_corasick_local",
+      "model_or_service": "local-python-rust-honeytoken",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 1.1144,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "layer2_spiffe_cedar_local",
+      "model_or_service": "local-sts-cedar-sqlite-wal",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.002,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "layer3_4_hooks_evidence_pack_local",
+      "model_or_service": "local-pytest-dra-codehealth",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 8717.4,
+      "cost_usd": 0.0
+    }
+  ],
+  "duplication_cost_summary": {
+    "local_replay_usd": 0.0,
+    "optional_live_smoke_cap_usd": 0.5,
+    "cloud_resources_provisioned": 0
+  },
+  "codehealth_refactor_economics": {
+    "model_rate_basis": "claude-sonnet ($3/M input, $15/M output)",
+    "bounded_3_degraded_prs_usd": 0.1146,
+    "unbounded_3_degraded_prs_usd": 0.472731,
+    "bounded_per_degraded_pr_usd": 0.0382,
+    "unbounded_per_degraded_pr_usd": 0.157577,
+    "multiplier_observed": 4.13,
+    "monthly_pr_projections": {
+      "100_prs_per_month": {
+        "degraded_prs_assumed_30pct": 30,
+        "bounded_max2_turns_llm_usd": 1.15,
+        "unbounded_codehealth_cliff_llm_usd": 4.73,
+        "monthly_llm_savings_usd": 3.58
+      },
+      "1000_prs_per_month": {
+        "degraded_prs_assumed_30pct": 300,
+        "bounded_max2_turns_llm_usd": 11.46,
+        "unbounded_codehealth_cliff_llm_usd": 47.27,
+        "monthly_llm_savings_usd": 35.81
+      }
+    }
+  },
+  "cross_architecture_crossover": {
+    "vps_vs_agentcore_crossover_tool_calls_per_month": 160000,
+    "fargate_always_warm_monthly_usd": 16.4,
+    "vps_vs_fargate_always_warm_savings_pct": 51.2,
+    "oss_vs_10dev_commercial_suite_monthly_savings_usd": 400.0
+  },
+  "hidden_cost_traps": [
+    "Always-warm ECS Fargate / NAT Gateway idle floors ($16-$33+/mo) dominate low-volume (<100k calls/mo) agent gateways.",
+    "Unbounded codehealth-mcp loops on degraded legacy files (<6.5) multiply Claude Sonnet token spend ~4.1x per PR.",
+    "Unbounded O(N_hunks) counterfactual DRA inflates GitHub Actions runner minutes linearly on 500-line AI PRs."
+  ]
+}

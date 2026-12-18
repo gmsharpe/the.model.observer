@@ -1,0 +1,188 @@
+{
+  "captured_utc": "2026-12-16T22:56:13Z",
+  "title": "Self-Hosted L4 GPU Fleet vs. Cloud Run & Frontier API Economics",
+  "subtitle": "32-turn agent workload (~381k prompt tok + 5.9k output tok / session) across 1k, 100k, and 1M monthly sessions",
+  "headers": [
+    "Inference Architecture",
+    "$/10k Sessions",
+    "1k Sess/mo",
+    "100k Sess/mo",
+    "1M Sess/mo",
+    "Operational Trade-Off"
+  ],
+  "rows": [
+    [
+      "GKE Spot L4 (2x g2-standard-4) + GAIE llm-d EPP",
+      "$26.14",
+      "$2.61/mo",
+      "$261.43/mo",
+      "$2,614.32/mo",
+      "$0 license; watch Spot preemption warm-cache loss"
+    ],
+    [
+      "GKE Spot L4 + Envoy Agent Router (Approx Hash)",
+      "$31.70",
+      "$3.17/mo",
+      "$317.04/mo",
+      "$3,170.43/mo",
+      "No EPP deploy; cache drifts under LRU evictions"
+    ],
+    [
+      "GKE Spot L4 + K8s Service Round-Robin (Baseline)",
+      "$46.98",
+      "$4.70/mo",
+      "$469.76/mo",
+      "$4,697.60/mo",
+      "Prefix thrashing burns redundant prefill compute"
+    ],
+    [
+      "GKE On-Demand L4 + GAIE llm-d EPP",
+      "$43.45",
+      "$4.35/mo",
+      "$434.50/mo",
+      "$4,345.00/mo",
+      "Zero Spot preemption; +67% compute vs. Spot L4"
+    ],
+    [
+      "Cloud Run L4 GPU (Scale-to-Zero + 4vCPU/16GiB)",
+      "$71.19",
+      "$7.12/mo",
+      "$711.90/mo",
+      "$7,119.00/mo",
+      "$0 idle floor wins at low duty; $1.16/GPU-hr active"
+    ],
+    [
+      "Frontier API (Claude Sonnet w/ 85% Cache)",
+      "$2,405.79",
+      "$240.58/mo",
+      "$24,057.90/mo",
+      "$240,579.00/mo",
+      "Zero ops; 5-min TTL cache & frontier quality tier"
+    ]
+  ],
+  "footnote": "GKE Spot L4 = $0.423/hr; On-Demand L4 = $0.7068/hr; Cloud Run L4 = $1.1617/GPU-hr ($0.0001867/GPU-sec + 4 vCPU/16 GiB). Excludes 2nd-cluster $73/mo GKE mgmt fee.",
+  "gateway_control_plane_hosting": {
+    "title": "Monthly Infrastructure Cost Across Cloud Architectures",
+    "subtitle": "Workload profile: 398 ms wall time (4 ms active CPU), 1 vCPU, 1 GB RAM, concurrency=32",
+    "headers": [
+      "Architecture / Cloud",
+      "32,000 req/mo",
+      "3,200,000 req/mo",
+      "32,000,000 req/mo",
+      "Billing Behavior"
+    ],
+    "rows": [
+      [
+        "Azure Container Apps (Consumption)",
+        "$0.02/mo",
+        "$2.35/mo",
+        "$23.54/mo",
+        "Scale-to-zero HTTP/SSE containers; billing pauses at 0 replicas."
+      ],
+      [
+        "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "$32.80/mo",
+        "$32.80/mo",
+        "$32.80/mo",
+        "Zero cold start, but pays 24/7 idle floor unless scaled down."
+      ],
+      [
+        "AWS Lambda (x86 / ARM64 Equivalent)",
+        "$0.01/mo",
+        "$1.30/mo",
+        "$13.03/mo",
+        "Per-ms billing; 30-min timeout (re:Invent 2026); pair with Lambda MicroVMs/Durable Functions for stateful agents."
+      ],
+      [
+        "Google Cloud Run (CPU Allocated During Request)",
+        "$0.02/mo",
+        "$2.33/mo",
+        "$23.34/mo",
+        "Scale-to-zero containers with concurrent requests per instance (L4 GPU tier adds $0.0001867/GPU-sec + 4 vCPU/16 GiB floor)."
+      ],
+      [
+        "Cloudflare Workers (Standard Paid)",
+        "$5.01/mo",
+        "$6.25/mo",
+        "$17.48/mo",
+        "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!); strict 128 MB isolate RAM cap."
+      ],
+      [
+        "Cloudflare Containers (Active CPU + Wall Memory)",
+        "$5.01/mo",
+        "$6.35/mo",
+        "$18.47/mo",
+        "~648 ms median cold start; active CPU + wall RAM billing (explicitly destroy() to avoid sleepAfter memory tail)."
+      ],
+      [
+        "Vercel Fluid Compute (Active CPU + Provisioned Memory)",
+        "$0.03/mo",
+        "$2.55/mo",
+        "$25.49/mo",
+        "Concurrent Node instances; Active CPU pauses during LLM waits, but Provisioned Memory keeps metering across SSE stalls."
+      ],
+      [
+        "Vercel Sandbox (Firecracker MicroVM)",
+        "$0.01/mo",
+        "$0.75/mo",
+        "$7.46/mo",
+        "Firecracker microVMs; Active CPU pauses on idle, but Provisioned Memory ($0.0212/GB-hr) ticks while sandbox stays alive."
+      ],
+      [
+        "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)",
+        "$0.02/mo",
+        "$1.83/mo",
+        "$18.28/mo",
+        "gVisor sandboxes w/ optional GPU adjacency; watch 3x sandbox multiplier on max(requested, actual) resource reservation."
+      ]
+    ],
+    "footnote": "Excludes one-time free-tier allowances to show true marginal scaling economics (USD/month).",
+    "raw_usd": {
+      "Azure Container Apps (Consumption)": {
+        "32000": 0.02,
+        "3200000": 2.35,
+        "32000000": 23.54
+      },
+      "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+        "32000": 32.8,
+        "3200000": 32.8,
+        "32000000": 32.8
+      },
+      "AWS Lambda (x86 / ARM64 Equivalent)": {
+        "32000": 0.01,
+        "3200000": 1.3,
+        "32000000": 13.03
+      },
+      "Google Cloud Run (CPU Allocated During Request)": {
+        "32000": 0.02,
+        "3200000": 2.33,
+        "32000000": 23.34
+      },
+      "Cloudflare Workers (Standard Paid)": {
+        "32000": 5.01,
+        "3200000": 6.25,
+        "32000000": 17.48
+      },
+      "Cloudflare Containers (Active CPU + Wall Memory)": {
+        "32000": 5.01,
+        "3200000": 6.35,
+        "32000000": 18.47
+      },
+      "Vercel Fluid Compute (Active CPU + Provisioned Memory)": {
+        "32000": 0.03,
+        "3200000": 2.55,
+        "32000000": 25.49
+      },
+      "Vercel Sandbox (Firecracker MicroVM)": {
+        "32000": 0.01,
+        "3200000": 0.75,
+        "32000000": 7.46
+      },
+      "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": {
+        "32000": 0.02,
+        "3200000": 1.83,
+        "32000000": 18.28
+      }
+    }
+  }
+}

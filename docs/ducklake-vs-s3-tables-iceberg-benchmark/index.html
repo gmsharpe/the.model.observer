@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — DuckLake Cuts Iceberg Files 2,001x—Until 90 Writers Stall Postgres</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: DuckLake Cuts Iceberg Files 2,001x—Until 90 Writers Stall Postgres</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>serverless-data-lakehouses</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/ducklake-vs-s3-tables-iceberg-benchmark/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 10</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 6</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (16)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (10)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (6)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Zero-ETL vs. SQL-Catalog Lakehouses</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Running an identical <code>500</code>-commit (<code>5,000</code>-row) agent-trace stream, <code>10 / 64 / 320</code>-column schema-width sweep, <code>1 -&gt; 16</code>-thread contention sweep (+ Raven <code>90</code>-thread DES model), real <code>duckdb 2.0.1</code> dialect trap tests, and <code>1k -&gt; 1M</code>-query late-2026 SKU FinOps engine exposes the exact empirical cliffs hidden on <em>both</em> sides of the late-2026 lakehouse divide.</li>
+<li><strong>Verified Hypotheses (Backed by <code>../outputs/*.json</code>)</strong>:</li>
+<li><strong>H1 (Small-Commit Data Inlining)</strong>: Across <code>500</code> ten-row commits, real <strong>DuckLake 1.0</strong> (<code>DATA_INLINING_ROW_LIMIT = 10</code>) wrote <strong><code>0</code> object-store files</strong> pre-flush and <strong><code>1</code> compacted Parquet file (<code>143.6 KB</code>)</strong> post-flush (<code>85.6 ms</code> flush), cutting p95 commit latency <strong><code>8.09x</code></strong> (<code>44.1 ms</code> vs. <code>357.0 ms</code>) against real <strong>PyIceberg 0.12.0</strong> (<code>2,001</code> files: <code>500</code> Parquet + <code>1,000</code> Avro + <code>501</code> <code>metadata.json</code> = <strong><code>103.04 MB</code> metadata vs. <code>2.18 MB</code> data -&gt; <code>47.17x</code> byte amplification</strong>!).</li>
+<li><strong>H2 (Concurrency Abort &amp; Wide-Table Catalog Collapse)</strong>: Widening a DuckLake 1.0 table from <code>10 -&gt; 320</code> columns across <code>50</code> commits multiplied <code>ducklake_file_column_stats</code> rows <strong><code>32.0x</code></strong> (<code>500 -&gt; 16,000</code> rows, <code>31.45</code> marginal SQLite bytes/row) and slowed single-writer commits <strong><code>3.63x</code></strong> (<code>p95 35.9 ms -&gt; 112.7 ms</code>). On <code>1 -&gt; 16</code> concurrent threads writing to disjoint tables, p95 commit latency exploded <strong><code>7.8x</code></strong> (<code>304.6 ms -&gt; 2,367.7 ms</code>) and throughput dropped <strong><code>35.6%</code></strong> off peak; setting <code>ducklake_max_retry_count = 0</code> at <code>8</code> threads exposed <strong><code>80.21%</code> raw commit aborts</strong> (<code>77/96</code>). Our Raven-calibrated Postgres DES model reproduces <strong><code>25.4 txn/s</code> @ <code>40</code> threads</strong> and <strong><code>41.6%</code> aborts @ <code>90</code> threads</strong> vs. <code>0.4%</code> on Iceberg per-table REST commits.</li>
+<li><strong>H3 (Branch Cold-Resume &amp; CoW Depth)</strong>: Normalized <code>100</code> ephemeral agent PR branches/month cost <code>$7.23/mo</code> on Neon Launch (<code>300–800 ms</code> wake) vs. <code>$7.00/mo</code> on Aurora PG 17 (<code>~15 s</code> <code>0-ACU</code> cold resume, capped at <code>50</code> branches and <code>1</code>-level branch-of-branch depth).</li>
+<li><strong>H4 (10,000-Query Micro-Analytics &amp; Small-File Tax)</strong>: At <code>10,000</code> queries + <code>100</code> branches/mo, <strong>Neon + DuckLake 1.0 (inlined) + R2</strong> totals <strong><code>$8.00/mo</code></strong> vs. <strong><code>$8.90/mo</code></strong> on <strong>Aurora PG 17 + S3 Tables + Athena-on-DuckDB</strong> (<code>$0.24/10k</code> queries), <strong><code>$13.85/mo</code></strong> on <strong>Glue Optimizer (<code>15.11x</code> compaction tax) + Athena v3</strong>, and <strong><code>$260.06/mo</code></strong> on <strong>MotherDuck Business (<code>$250</code> floor)</strong>. At <code>1M</code> queries/mo, uncompacted PyIceberg on R2 surges to <strong><code>$101.50/mo</code></strong> (crossing Athena-on-DuckDB at <code>~25k</code> queries); on <code>5 TB</code> of <code>1 MB</code> Parquet, compacting to <code>128 MB</code> cuts R2 Class A/B API fees <strong><code>99.48%</code></strong> (<code>$277.75 -&gt; $76.06/mo</code>).</li>
+<li><strong>H5 (Silent Correctness &amp; Governance Traps)</strong>: Real <code>duckdb 2.0.1</code> proved <strong><code>3</code> silent corruptions</strong> (<code>%Y-%M-%d -&gt; &#x27;2026-35-16&#x27;</code>, <code>%M %d, %Y -&gt; &#x27;35 16, 2026&#x27;</code>, <code>%Y-%c-%d -&gt; &#x27;2026-2026-12-16 14:35:09-16&#x27;</code>) and <strong><code>2</code> loud errors</strong> (<code>%i</code>, <code>%s</code>), with <strong><code>100.0%</code></strong> deterministic catch rate (<code>6/6</code>) in <code>AthenaToDuckDBSqlLinter</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Dependency &amp; Env Flag Exists</strong>:</li>
+<li><code>duckdb==2.0.1</code>: Runs real in-process SQL + official <code>ducklake</code> and <code>sqlite</code> core extensions.</li>
+<li><code>pyiceberg[sql-sqlite]==0.12.0</code> &amp; <code>pyarrow==22.0.0</code>: Writes real Iceberg v2 manifests/metadata locally (zero cloud accounts).</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Skips slow global <code>pytest11</code> plugin autoloads on Windows (<code>5 passed in 4.59s</code>).</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Eliminates HashiCorp outbound checkpoint pings during offline Terraform validation.</li>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python -m pip install -r requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python -c &quot;import duckdb, pyiceberg; con=duckdb.connect(); con.execute(&#x27;INSTALL ducklake; LOAD ducklake; INSTALL sqlite; LOAD sqlite;&#x27;); print(&#x27;OK:&#x27;, duckdb.__version__, pyiceberg.__version__)&quot;</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Full Deterministic <code>$0.00</code> Replay &amp; Test Suite</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_all.py --commits 500 --rows-per-commit 10
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  pytest -v tests</code></pre></div>
+<ul>
+<li><strong>Step 2 — Reading <code>../outputs/</code> JSON Receipts</strong>:</li>
+<li><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>: Check <code>small_commit_amplification.headline_ratios</code> (<code>2,001</code> files, <code>47.17x</code> meta/data, <code>8.09x</code> p95 speedup), <code>wide_table_and_concurrency.wide_table_metadata_growth</code> (<code>32.0x</code> stat rows, <code>3.63x</code> write slowdown), and <code>real_ducklake_multithread.no_retry_perturbation_8_threads</code> (<code>80.21%</code> aborts).</li>
+<li><a href="../outputs/dialect_traps.json" target="_blank" rel="noopener">../outputs/dialect_traps.json</a>: Check <code>date_format_traps_executed</code> (<code>&#x27;2026-35-16&#x27;</code> silent output), <code>linter_audit.catch_rate_pct</code> (<code>100.0%</code>), and <code>microquery_latency.compacted_vs_uncompacted_speedup_x</code> (<code>19.5x</code>).</li>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="../outputs/arch_cost_comparison.json" target="_blank" rel="noopener">../outputs/arch_cost_comparison.json</a>: Verify <code>local_poc_execution_spend_usd = 0.0</code>, <code>small_file_r2_5tb_trap</code>, <code>ravi_dubey_7day_cdc_audit</code>, and <code>monthly_tco_by_query_volume_usd</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; Real Debugging Gold</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Deterministic Narrow &amp; Wide Payload Fixtures</strong> (<a href="../app/workloads.py" target="_blank" rel="noopener">../app/workloads.py</a>):</li>
+<li>Generates identical 10-column agent trace rows as both Arrow tables (<code>batch_to_arrow</code>) and SQL literals (<code>batch_to_sql_values</code>) so engine differences reflect catalog/storage physics rather than schema drift.</li>
+<li><strong>Stop 2 — Small-Commit Amplification Harness</strong> (<a href="../app/bench_inlining_vs_iceberg.py" target="_blank" rel="noopener">../app/bench_inlining_vs_iceberg.py</a>):</li>
+<li>Runs DuckLake 1.0 (<code>DATA_INLINING_ROW_LIMIT 10</code> vs. <code>0</code>), PyIceberg 0.12.0, and Raw Parquet across 500 commits, then inspects SQLite catalog tables (<code>ducklake_file_column_stats</code>, <code>ducklake_inlined_data_*</code>) directly via <code>sqlite3</code>.</li>
+<li><em>Real Windows Debugging Wall</em> (logged in the companion engineering notes): PyIceberg&#x27;s <code>PyArrowFileIO</code> rejected <code>file:///C:/...</code> with <code>WinError 123</code> because it passed <code>&#x27;/C:/...&#x27;</code> to PyArrow; passing <code>warehouse = wh_dir.as_posix()</code> fixed it cleanly.</li>
+<li><strong>Stop 3 — Wide-Table Bloat, Disjoint-Table Thread Contention &amp; Raven DES Model</strong> (<a href="../app/bench_concurrency_width.py" target="_blank" rel="noopener">../app/bench_concurrency_width.py</a>):</li>
+<li>Sweeps <code>10 -&gt; 64 -&gt; 320</code> columns and <code>1 -&gt; 16</code> threads on real DuckLake 1.0, plus the <code>ducklake_max_retry_count = 0</code> perturbation exposing <code>80.21%</code> raw commit aborts, paired with a Marc-Brooker-style DES model calibrated to Raven (<code>25.4 txn/s</code> @ 40 threads; <code>41.6%</code> aborts @ 90 threads).</li>
+<li><strong>Stop 4 — Athena-on-DuckDB Dialect Trap Verifier &amp; Linter</strong> (<a href="../app/dialect_traps.py" target="_blank" rel="noopener">../app/dialect_traps.py</a>):</li>
+<li>Executes Trino specifiers directly in <code>duckdb 2.0.1</code> <code>strftime(...)</code>, runs <code>AthenaToDuckDBSqlLinter</code> (fixed to use case-sensitive <code>%M</code>/<code>%c</code> matching so valid <code>%m</code> never false-positives), and benchmarks 200×3 micro-queries (<code>19.5x</code> compacted speedup).</li>
+<li><strong>Stop 5 — Multi-Cloud FinOps Engine &amp; Ephemeral IaC</strong> (<a href="../app/finops_model.py" target="_blank" rel="noopener">../app/finops_model.py</a>, <a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>):</li>
+<li>Feeds measured PUTs and query latencies into <code>shared/poc_tools/cost_tracker.py</code> and validates both AWS (<code>aws_s3tables_table_bucket</code>, Aurora PG 17 <code>0-ACU</code>, Athena workgroup + CloudWatch alarm) and Cloudflare (<code>cloudflare_r2_bucket</code> omitting <code>force_destroy</code>) offline at <code>$0.00</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>) &amp; Verified <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 16 Medium-Native Visuals in One Command</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Complete Output -&gt; Visual -&gt; Code Seam -&gt; Article Section Lineage Map (<code> Verified in /article-write </code>)</strong>:</li>
+</ul>
+<ul>
+<li><strong>Offline Terraform Validation &amp; <code>$0.00</code> Teardown Verification</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  .\shared\infra_templates\poc-infra.ps1 -Article ducklake-vs-s3-tables-iceberg-benchmark -Provider aws -Action validate-offline
+  .\shared\infra_templates\poc-infra.ps1 -Article ducklake-vs-s3-tables-iceberg-benchmark -Provider cloudflare -Action validate-offline
+  # After any optional &lt;$5 live cloud run:
+  # .\shared\infra_templates\poc-infra.ps1 -Article ducklake-vs-s3-tables-iceberg-benchmark -Provider cloudflare -Action destroy -AutoApprove
+  # .\shared\infra_templates\poc-infra.ps1 -Article ducklake-vs-s3-tables-iceberg-benchmark -Provider aws -Action destroy -AutoApprove</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/global_snapshot_contention.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/global_snapshot_contention.gif" alt="global_snapshot_contention.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>global_snapshot_contention.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/metadata_amplification.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/metadata_amplification.gif" alt="metadata_amplification.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>metadata_amplification.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/lakehouse_tco_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/lakehouse_tco_eq.png" alt="lakehouse_tco_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>lakehouse_tco_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_control_data_plane_split.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_control_data_plane_split.png" alt="scenario_control_data_plane_split.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_control_data_plane_split.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_hidden_maintenance_billing.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_hidden_maintenance_billing.png" alt="scenario_hidden_maintenance_billing.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_hidden_maintenance_billing.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_small_commit_explosion.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_small_commit_explosion.png" alt="scenario_small_commit_explosion.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_small_commit_explosion.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/concurrency_and_width_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/concurrency_and_width_cliff.png" alt="concurrency_and_width_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>concurrency_and_width_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cost_crossover_10k_queries.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cost_crossover_10k_queries.png" alt="cost_crossover_10k_queries.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_crossover_10k_queries.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/inlining_vs_small_files.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/inlining_vs_small_files.png" alt="inlining_vs_small_files.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>inlining_vs_small_files.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/stack_decision_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/stack_decision_matrix.png" alt="stack_decision_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>stack_decision_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_90_writer_stall_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_90_writer_stall_stdout.png" alt="poc_90_writer_stall_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_90_writer_stall_stdout.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_dialect_linter_traps.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_dialect_linter_traps.png" alt="poc_dialect_linter_traps.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_dialect_linter_traps.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_inlining_2001x_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_inlining_2001x_stdout.png" alt="poc_inlining_2001x_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_inlining_2001x_stdout.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Zero-ETL vs. SQL-Catalog Lakehouses: Benchmarking Aurora PG Branching + S3 Tables + Athena-on-DuckDB Against Neon + DuckLake 1.0 + R2</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. CoW Postgres Branching: Neon vs. Aurora PG 17 (and why DSQL ≠ Branching)]
+        │
+        ▼
+[2. The Operational-to-Analytical Seam: Aurora Zero-ETL -&gt; S3 Tables vs. DuckLake 1.0 Inlining]
+        │
+        ▼
+[3. Catalog &amp; Storage Cliffs: Raven Global Snapshot Aborts + Wide-Table Bloat vs. R2 Small-File Tax]
+        │
+        ▼
+[4. Serverless Micro-Query Compute &amp; Guardrails: Athena-on-DuckDB ($0.35/DPU-hr) vs. DuckDB 2.0 + R2]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code> (<code> Verified in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC File / Infra Template</th><th>Verified Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Deterministic 10-Col Narrow Agent Trace Fixtures</td><td><a href="../app/workloads.py" target="_blank" rel="noopener">../app/workloads.py</a></td><td>Shared across all 4 engines</td></tr>
+<tr><td>DuckLake 1.0 Data Inlining vs. PyIceberg Small Commits</td><td><a href="../app/bench_inlining_vs_iceberg.py" target="_blank" rel="noopener">../app/bench_inlining_vs_iceberg.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>2,001</code> vs. <code>0 -&gt; 1</code> files; <code>47.17x</code> meta/data)</td></tr>
+<tr><td>Multi-Writer Snapshot Aborts &amp; Wide-Table Catalog Bloat</td><td><a href="../app/bench_concurrency_width.py" target="_blank" rel="noopener">../app/bench_concurrency_width.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>32x</code> stat rows; <code>80.21%</code> no-retry aborts; <code>41.6%</code> @ 90t DES)</td></tr>
+<tr><td>10,000 Micro-Queries &amp; Trino <code>%M</code>/<code>%i</code>/<code>%c</code> Dialect Linter</td><td><a href="../app/dialect_traps.py" target="_blank" rel="noopener">../app/dialect_traps.py</a></td><td><a href="../outputs/dialect_traps.json" target="_blank" rel="noopener">../outputs/dialect_traps.json</a> (<code>3</code> silent bugs proven; <code>100%</code> catch; <code>19.5x</code> compaction speedup)</td></tr>
+<tr><td>Multi-Cloud Unit-Economics Model (<code>cost_tracker.py</code>)</td><td><a href="../app/finops_model.py" target="_blank" rel="noopener">../app/finops_model.py</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="../outputs/arch_cost_comparison.json" target="_blank" rel="noopener">../outputs/arch_cost_comparison.json</a></td></tr>
+<tr><td>Ephemeral AWS &amp; Cloudflare R2 Terraform Guardrails</td><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> · <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a></td><td><code>poc-infra.ps1 -Action validate-offline</code> (both exit <code>0</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Copy-on-Write Postgres Branching — Aurora PG 17 vs. Neon (and the DSQL Trap)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-data-lakehouses</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Both <a href="https://neon.tech/docs/introduction/branching" target="_blank" rel="noopener">Neon</a> and <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/" target="_blank" rel="noopener">Amazon Aurora PostgreSQL 17 Database Branching</a> separate stateless Postgres compute from a log-structured, page-versioned storage tier. Creating a child branch records a lightweight pointer to the parent&#x27;s Log Sequence Number (LSN); reads traverse the child&#x27;s delta layer and fall back to parent pages, while writes allocate new copy-on-write (CoW) pages only for modified <code>8 KB</code> blocks.</li>
+<li><strong>Where They Diverge Operationally</strong>:</li>
+<li><strong>Cold Resume</strong>: Neon suspends idle compute after <code>5 min</code> and wakes a VM in <code>~300–800 ms</code> (with a cold local buffer cache warming from Pageservers/S3 — <a href="https://neon.tech/docs/introduction/scale-to-zero" target="_blank" rel="noopener">Neon Scale to Zero</a>). Aurora PG 17 branches auto-pause to <code>0 ACU</code> after <code>300 s</code>, but resuming from <code>0 ACU</code> incurs a <strong><code>~15 s</code> delay</strong> (<a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/database-branching.html" target="_blank" rel="noopener">Aurora Branching User Guide</a>).</li>
+<li><strong>Topology Caps</strong>: Aurora PG 17 enforces a hard <code>1</code>-level branch-of-branch depth, max <code>50</code> branches (<code>10</code> Free Tier), single Serverless v2 instance (no Multi-AZ failover), and mandatory <code>1h–90d</code> TTL (<code>24h</code> default). Neon permits deep multi-level branch trees and bills extra branches beyond plan inclusions at <code>~$0.002/branch-hr</code> (<a href="https://neon.tech/docs/introduction/plans" target="_blank" rel="noopener">Neon Pricing</a>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>Conflating Aurora PG Branching with Aurora DSQL</strong>: Practitioner blogs routinely lump AWS&#x27;s two Aurora launches together. <a href="https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html" target="_blank" rel="noopener">Aurora DSQL</a> is an active-active OCC distributed SQL engine with <strong>no CoW branching</strong>, hard <code>3,000</code>-row / <code>10 MiB</code> / <code>5-min</code> transaction limits, and commit-time <code>40001/OC000</code> serialization aborts (<a href="https://brooker.co.za/blog/2024/12/04/inside-dsql.html" target="_blank" rel="noopener">Marc Brooker</a>).</li>
+<li><strong>&quot;Instant Branching Means Free Deep Trees&quot;</strong>: <a href="https://arxiv.org/abs/2604.17180" target="_blank" rel="noopener">BranchBench (<code>arXiv:2604.17180</code>)</a> proved a fundamental physical trade-off: fast-fork CoW engines suffer <strong><code>5x–4,000x</code> read amplification</strong> as branch depth grows—precisely why AWS capped Aurora PG 17 branching at <code>1</code> level deep.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Neon wins interactive per-agent/per-PR loops where <code>15 s</code> cold resumes break developer or LLM tool-call timeouts; Aurora PG 17 wins teams locked into AWS IAM/KMS/VPC security perimeters who want native Zero-ETL into S3 Tables without managing external CDC pipelines.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li>In <a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a>, <code>100</code> ephemeral agent PR branches/month (15 min active compute each, 10 GB storage) cost <strong><code>$7.23/mo</code> on Neon Launch</strong> (<code>300–800 ms</code> wake, <code>6 h</code> avg branch lifetime) vs. <strong><code>$7.00/mo</code> on Aurora PG 17 Serverless v2</strong> (<code>2 ACU</code> active, <code>~15 s</code> <code>0-ACU</code> cold resume, hard cap at <code>50</code> live branches and <code>1</code>-level depth). Price is virtually a tie—the real decision axis is interactive wakeup latency vs. VPC/IAM perimeter.</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_control_data_plane_split.png" target="_blank" rel="noopener">./assets/diagrams/scenario_control_data_plane_split.png</a> · <a href="./assets/tables/stack_decision_matrix.png" target="_blank" rel="noopener">./assets/tables/stack_decision_matrix.png</a> · <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">./assets/tables/cost_breakdown.png</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Copy-on-write branching forks a database in ~1 second by storing an LSN pointer instead of copying data, so you only pay for modified delta pages. Neon wakes paused branches in under a second while Aurora PG 17 takes ~15 seconds and caps branch depth at 1 level specifically to avoid BranchBench&#x27;s deep-tree read amplification—and neither should be confused with Aurora DSQL, which has no CoW branching at all.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: SQL-Catalog Lakehouses (DuckLake 1.0 Data Inlining) vs. Managed Iceberg (S3 Tables &amp; Zero-ETL)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-data-lakehouses</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Apache Iceberg / Amazon S3 Tables</strong>: Every commit writes new Parquet data file(s), a manifest Avro file, a manifest list Avro file, and a new <code>metadata.json</code> snapshot pointer on object storage—typically <code>~4</code> object-store files per streaming micro-batch. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/s3tables-integration.html" target="_blank" rel="noopener">Aurora Zero-ETL to S3 Tables</a> automates CDC from Aurora into Iceberg, and S3 Tables runs background compaction every <strong><code>~2.9 hours</code></strong> (<a href="https://blog.dataengineerthings.org/the-truth-about-amazon-s3-tables-in-2026-my-experiments-on-cost-compaction-and-duckdb-3d0ccb96ad92" target="_blank" rel="noopener">Ravi Dubey</a>) at <code>$0.005/GB</code> + <code>$0.002/1,000</code> objects (<code>15x</code> cheaper than AWS Glue Optimizer — <a href="https://blog.dataengineerthings.org/amazon-s3-tables-vs-the-glue-optimizer-glue-cost-me-15x-more-in-iceberg-maintenance-b27a6c52beb0" target="_blank" rel="noopener">Dubey 7-day Coinbase audit</a>).</li>
+<li><strong>DuckLake 1.0 + Data Inlining</strong>: <a href="https://ducklake.select/docs/stable/" target="_blank" rel="noopener">DuckLake</a> moves all snapshot metadata, file paths, and per-column min/max zone maps into standard SQL tables inside Postgres or SQLite. With <a href="https://ducklake.select/2026/04/02/data-inlining-in-ducklake/" target="_blank" rel="noopener">Data Inlining</a> enabled (<code>&lt;=10</code> rows default), micro-commits never touch S3/R2 at all—rows land inside the catalog SQL table and flush asynchronously into right-sized Parquet files, yielding <strong><code>105x</code> faster inserts</strong>, <strong><code>923x</code> faster aggregations</strong>, and <strong><code>0</code> S3 files/batch</strong>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Zero-ETL Means Zero Lag and Zero Operational Risk&quot;</strong>: Aurora Zero-ETL to S3 Tables requires <code>20–25+ min</code> initial snapshot seeding, runs at seconds-to-minutes lag, requires same-Region placement, blocks Aurora cluster renames and blue/green switchovers, and puts the target table into <code>FAILED</code> state if any row exceeds <code>100 MB</code>.</li>
+<li><strong>&quot;S3 Tables Is Expensive Like 2025 Blog Posts Claimed&quot;</strong>: AWS&#x27;s <code>90%</code> compaction fee cut (<code>$0.005/GB</code>) invalidated 2025 pricing critiques—S3 Tables maintenance cost just <code>$0.0875</code> vs. <code>$1.3222</code> for Glue Optimizer on a live 7-day CDC stream.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>DuckLake dominates sub-minute freshness and eliminates pre-compaction file sprawl for single-writer or low-concurrency telemetry streams; S3 Tables dominates multi-engine interoperability (Athena, Spark, EMR, DuckDB via REST) once a <code>~2.9 h</code> compaction cadence is acceptable.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li>Across <code>500</code> real 10-row commits (<code>5,000</code> rows) in <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>: <strong>PyIceberg 0.12.0</strong> emitted <strong><code>2,001</code> files</strong> (<code>103.04 MB</code> metadata vs. <code>2.18 MB</code> Parquet = <strong><code>47.17x</code> byte amplification</strong>, largest <code>metadata.json</code> = <code>349.6 KB</code>, <code>p95 = 357.0 ms</code>), whereas <strong>DuckLake 1.0 (inlining ON)</strong> wrote <strong><code>0</code> files</strong> pre-flush (<code>p95 = 44.1 ms</code>, <strong><code>8.09x</code> faster</strong>) and <strong><code>1</code> clean Parquet file (<code>143.6 KB</code>)</strong> in <code>85.6 ms</code> on flush (<code>18.7 ms</code> query vs. <code>140.0 ms</code> uncompacted Iceberg). Disabling inlining (<code>DATA_INLINING_ROW_LIMIT = 0</code>) still wrote <code>500</code> Parquet files (<code>264.0 ms</code> query).</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_small_commit_explosion.png" target="_blank" rel="noopener">./assets/diagrams/scenario_small_commit_explosion.png</a> · <a href="./assets/animations/metadata_amplification.gif" target="_blank" rel="noopener">./assets/animations/metadata_amplification.gif</a> · <a href="./assets/charts/inlining_vs_small_files.png" target="_blank" rel="noopener">./assets/charts/inlining_vs_small_files.png</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Iceberg on S3 Tables writes new Parquet and JSON/Avro manifest objects on every micro-batch and cleans them up roughly every 2.9 hours via cheap managed compaction ($0.005/GB, 15x cheaper than Glue). DuckLake 1.0 avoids object-store writes entirely on tiny commits by inlining rows straight into its SQL catalog database until flush, trading multi-engine Iceberg interoperability for sub-second streaming freshness.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: The Dual Collapse Cliffs — Raven&#x27;s Postgres Catalog Wall vs. Cloudflare R2&#x27;s Small-File API Tax</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: serverless-data-lakehouses</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Cliff A — DuckLake&#x27;s SQL Catalog Collapse (<a href="https://arxiv.org/abs/2611.15975" target="_blank" rel="noopener">Raven <code>arXiv:2611.15975</code></a>)</strong>:</li>
+</ul>
+<ol>
+<li><em>Global Snapshot Serialization</em>: Every DuckLake commit allocates a global snapshot ID in the catalog DB—even across disjoint tables—capping throughput at <strong><code>25.4 txn/s</code> (40 threads)</strong> and triggering a <strong><code>41.6%</code> abort cliff at <code>90</code> concurrent threads</strong>.</li>
+<li><em>Linear Wide-Table Statistics Bloat</em>: Storing <code>(file_id, column_id, min, max, null_count)</code> rows in Postgres scales catalog size as <code>O(files × columns)</code>: <strong><code>3.27 GB</code> at <code>320</code> columns</strong> and <strong><code>109.31 GB</code> at <code>10,000</code> columns</strong> across <code>100,000</code> files—slowing single-row lookups <strong><code>15.6x</code></strong> (<code>1.55 s -&gt; 24.17 s</code>).</li>
+</ol>
+<ul>
+<li><strong>Cliff B — The <code>$115 -&gt; $1,236</code> Small-File API Trap on S3 &amp; R2</strong>:</li>
+<li>Migrating an uncompacted streaming lake to <a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2</a> eliminates egress (<code>$0/GB</code>), but R2 still charges <strong><code>$4.50 / 1M</code> Class A</strong> (PUT/LIST) and <strong><code>$0.36 / 1M</code> Class B</strong> (GET/HEAD) operations. As <a href="https://levelup.gitconnected.com/small-files-turn-a-115-s3-storage-bill-into-1-236-moving-to-r2-doesnt-fix-that-c3ff547885fe" target="_blank" rel="noopener">Nazmul Hasan</a> documented, <code>1 MB</code> uncompacted Parquet fragments turn a <code>$115</code> storage bill into <code>$1,236</code> in total object-store spend unless inlined or compacted to <code>128 MB+</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;SQLite Works Fine as a DuckLake Catalog for Teams&quot;</strong>: SQLite immediately throws <code>SQLITE_BUSY</code> under concurrent writers; moving to Postgres fixes single-file locking but still hits global snapshot serialization and connection exhaustion under parallel dbt/ETL backfills (<a href="https://medium.com/@kabirbakovic/ducklake-didnt-fix-iceberg-s-metadata-bottleneck-it-moved-it-into-a-single-postgres-instance-342443419c09" target="_blank" rel="noopener"><code>@kabirbakovic</code></a>).</li>
+<li><strong>&quot;Moving to Cloudflare R2 Automatically Fixes High S3 Lakehouse Bills&quot;</strong>: R2 fixes <em>egress-heavy</em> cross-cloud reads, NOT <em>request-heavy</em> uncompacted small-file pipelines.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Use DuckLake data inlining + periodic compaction when schema width is narrow (<code>&lt;100</code> cols) and concurrent writers stay low (<code>&lt;20</code> threads); switch to S3 Tables / Iceberg REST (or hybrid file+DB metadata) when schemas exceed <code>300+</code> wide feature columns or dozens of concurrent pipelines commit simultaneously.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>Wide-Table &amp; Concurrency (<a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>)</strong>: Real DuckLake 1.0 confirmed exact linear <code>O(files x cols)</code> growth (<code>500 -&gt; 3,200 -&gt; 16,000</code> <code>ducklake_file_column_stats</code> rows across <code>10/64/320</code> cols, <code>31.45</code> marginal SQLite bytes/row, <code>3.63x</code> slower single-writer commits at 320 cols). On <code>1 -&gt; 16</code> real threads writing to disjoint tables, p95 latency jumped <strong><code>7.8x</code></strong> (<code>304.6 ms -&gt; 2,367.7 ms</code>) and disabling DuckLake retries (<code>ducklake_max_retry_count = 0</code>) at <code>8</code> threads exposed <strong><code>80.21%</code> raw commit aborts</strong> (<code>77/96</code>), matching our Raven-calibrated Postgres DES curve (<code>25.4 txn/s</code> @ 40 threads; <code>41.6%</code> aborts @ 90 threads).</li>
+<li><strong>R2 Small-File API Cliff (<a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a>)</strong>: On <code>5 TB</code> of <code>1 MB</code> Parquet (<code>5.12M</code> files), R2 API fees add <code>$202.75/mo</code> (<code>73%</code> of <code>$277.75/mo</code>), while compacting to <code>128 MB</code> cuts R2 API fees <strong><code>99.48%</code></strong> down to <code>$1.06/mo</code> (<code>$76.06/mo</code> total).</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/charts/concurrency_and_width_cliff.png" target="_blank" rel="noopener">./assets/charts/concurrency_and_width_cliff.png</a> · <a href="./assets/diagrams/scenario_hidden_maintenance_billing.png" target="_blank" rel="noopener">./assets/diagrams/scenario_hidden_maintenance_billing.png</a> · <a href="./assets/equations/lakehouse_tco_eq.png" target="_blank" rel="noopener">./assets/equations/lakehouse_tco_eq.png</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>DuckLake breaks when you throw high writer concurrency or hundreds of feature columns at it because global snapshot serialization triggers commit aborts (41.6% at 90 threads) and per-file column statistics bloat Postgres linearly. Conversely, dumping uncompacted 1 MB Parquet files directly onto Cloudflare R2 breaks your wallet via Class A/B API request multipliers ($115 storage -&gt; $1,236 total) even though egress is $0.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Micro-Query Unit Economics &amp; Silent Traps in Athena Powered by DuckDB</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-data-lakehouses</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/" target="_blank" rel="noopener">Amazon Athena powered by DuckDB</a> executes SQL on AWS-managed DuckDB / DuckDB Scales workers with Arrow streaming and ADBC. Billing shifts from Athena v3&#x27;s <code>$5/TB</code> (<code>10 MB</code> scan floor) to <strong><code>$0.35 / DPU-hr</code> with a <code>100 ms</code> minimum</strong> (<a href="https://builder.aws.com/content/3N02dbbYjv5YIydmujPvZ8YVlrX/amazon-athena-is-now-powered-by-duckdb-how-it-works-how-to-enable-it-what-it-costs-and-what-breaks" target="_blank" rel="noopener">Dipnarayan Nandi</a>). A <code>1</code>-second, <code>0.25</code>-DPU agentic point-lookup costs <code>~$0.000024</code>—meaning <strong><code>10,000</code> micro-queries cost <code>~$0.24</code></strong> with <code>$0</code> idle floor (vs. <a href="https://motherduck.com/product/pricing/" target="_blank" rel="noopener">MotherDuck Business</a>&#x27;s <code>$250/org/mo</code> fixed floor).</li>
+<li>On the open side, <a href="https://duckdb.org/2026/10/21/announcing-duckdb-200" target="_blank" rel="noopener">DuckDB 2.0 LTS</a> adds async I/O, shredded <code>VARIANT</code> columns for semi-structured agent JSON traces, and <code>Quack</code> client-server mode (<code>CONNECT</code>/<code>DISCONNECT</code>) so stateless workers can query compacted Parquet on R2 at <code>$0.00</code> engine compute markup.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><strong>&quot;Athena Workgroup Cost Caps Automatically Protect Preview Workgroups&quot;</strong>: <code>BytesScannedCutoffPerQuery</code> is accepted by the Athena API and <strong>silently ignored</strong> by Athena-on-DuckDB; runaway queries burn DPU-hours unless bounded by <code>MaxDPU</code> + CloudWatch alarms.</li>
+<li><strong>&quot;Existing Athena v3 SQL Runs Unchanged&quot;</strong>: Beyond loud failures (<code>MERGE INTO</code>, <code>OPTIMIZE</code>, <code>VACUUM</code>, Lake Formation tables), Trino <code>date_format(ts, &#x27;%Y-%m-%d %H:%i&#x27;)</code> silently corrupts output if naively rewritten or mis-mapped against DuckDB <code>strftime(..., &#x27;%M&#x27;)</code>.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Never upgrade a shared production Iceberg v2 table to Iceberg v3 inside Athena-on-DuckDB Preview until all readers support v3—the upgrade is <strong>one-way</strong> and permanently locks out Athena Engine v3.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>Real DuckDB 2.0.1 Traps (<a href="../outputs/dialect_traps.json" target="_blank" rel="noopener">../outputs/dialect_traps.json</a>)</strong>: Proved <code>3</code> silent corruptions (<code>%Y-%M-%d -&gt; &#x27;2026-35-16&#x27;</code>, <code>%M %d, %Y -&gt; &#x27;35 16, 2026&#x27;</code>, <code>%Y-%c-%d -&gt; &#x27;2026-2026-12-16 14:35:09-16&#x27;</code>) and <code>2</code> loud errors (<code>%i</code>, <code>%s</code>), with <code>100.0%</code> catch rate (<code>6/6</code>) in <code>AthenaToDuckDBSqlLinter</code>. Compacted single-Parquet micro-queries ran <strong><code>19.5x</code> faster</strong> than 200 small Parquet files (<code>1.96 ms</code> vs. <code>38.23 ms</code> p50).</li>
+<li><strong>Full-Stack Cost Crossover (<a href="../outputs/arch_cost_comparison.json" target="_blank" rel="noopener">../outputs/arch_cost_comparison.json</a>)</strong>: At <code>10k</code> queries/mo: Neon+DuckLake+R2 <code>$8.00</code> vs. Aurora+S3 Tables+Athena-on-DuckDB <code>$8.90</code> (<code>$0.24/10k</code> queries) vs. Aurora+Glue 15x+Athena v3 <code>$13.85</code> vs. MotherDuck Business <code>$260.06</code>. At <code>1M</code> queries/mo, uncompacted PyIceberg on R2 surges to <code>$101.50/mo</code> vs. <code>$9.54/mo</code> compacted/inlined.</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li><a href="./assets/charts/cost_crossover_10k_queries.png" target="_blank" rel="noopener">./assets/charts/cost_crossover_10k_queries.png</a> · <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">./assets/diagrams/poc_setup_overview.png</a> · <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">./assets/diagrams/hero_cover.png</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Athena powered by DuckDB slashes high-frequency micro-query bills to ~$0.24 per 10,000 queries by billing per DPU-millisecond ($0.35/DPU-hr, 100 ms floor) with $0 idle cost. However, migrating blindly breaks cost safety and data correctness because BytesScannedCutoffPerQuery is silently ignored, Trino %i vs. DuckDB %M date specifiers silently corrupt timestamps, and Iceberg v3 upgrades are irreversible.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Zero-ETL vs. SQL-Catalog Lakehouses: Benchmarking Aurora PG Branching + S3 Tables + Athena-on-DuckDB Against Neon + DuckLake 1.0 + R2</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing (<code> Verified in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Local PoC Receipt &amp; Published Baseline</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>DuckLake 1.0 data inlining vs. PyIceberg 0.12 (500 commits)</td><td><strong><code>0 -&gt; 1</code> file</strong> vs. <strong><code>2,001</code> files</strong> · <strong><code>47.17x</code></strong> Iceberg meta/data bytes · <strong><code>8.09x</code></strong> faster p95</td><td>Inlining tiny commits into SQL eliminates Avro/JSON sprawl (<code>103 MB</code> meta for <code>2.2 MB</code> data)</td></tr>
+<tr><td>DuckLake concurrency cliff (Local MT + Raven <code>arXiv:2611.15975</code>)</td><td>Local <code>1-&gt;16t</code>: <strong><code>7.8x</code> p95</strong>, <strong><code>80.21%</code> no-retry aborts</strong> (<code>8t</code>) · Raven PG: <code>25.4 txn/s</code> (<code>40t</code>), <strong><code>41.6%</code> aborts</strong> (<code>90t</code>)</td><td>Global snapshot serialization turns high multi-writer concurrency into retry storms</td></tr>
+<tr><td>DuckLake wide-table catalog bloat (Local + Raven)</td><td>Local <code>10-&gt;320</code> cols: <strong><code>32.0x</code> stat rows</strong>, <strong><code>3.63x</code> slower commits</strong> · Raven PG: <code>3.27 GB</code> (<code>320c</code>), <strong><code>109.31 GB</code></strong> (<code>10k c</code>)</td><td>Per-file column stats stored as SQL rows grow linearly as <code>O(files x columns)</code></td></tr>
+<tr><td>S3 Tables automated compaction cadence &amp; Glue tax</td><td><code>~2.9 h</code> cadence · <code>$0.005/GB</code> + <code>$0.002/1k</code> obj · <strong><code>15.11x</code> cheaper than Glue</strong> (<code>$0.33</code> vs. <code>$4.99</code> / 10k commits)</td><td>Managed compaction is cheap, but sub-hour streams still scan raw small files (<code>19.5x</code> slower p50)</td></tr>
+<tr><td>R2 small-file API multiplier (<code>1 MB</code> Parquet)</td><td>Published <code>$115 -&gt; $1,236</code> · PoC 5 TB R2: <strong><code>$277.75 -&gt; $76.06/mo</code></strong> (<code>99.48%</code> API cut at <code>128 MB</code>)</td><td><code>$0</code> egress never rescues uncompacted small files on R2 (<code>$4.50/M</code> Class A, <code>$0.36/M</code> Class B)</td></tr>
+<tr><td>Athena-on-DuckDB micro-query cost &amp; silent traps</td><td><strong><code>$0.24 / 10,000</code> queries</strong> (<code>$0.35/DPU-hr</code>, <code>100 ms</code> min) · <strong><code>%Y-%M-%d -&gt; &#x27;2026-35-16&#x27;</code></strong> silent bug</td><td>Undercuts Athena v3 (<code>$0.48/10k</code>) &amp; MotherDuck (<code>$250/mo</code> floor), but requires CI linter + <code>MaxDPU</code></td></tr>
+<tr><td>Cold-resume delay &amp; 100-PR branch spend</td><td>Neon <strong><code>$7.23/mo</code> (<code>300–800 ms</code>)</strong> vs. Aurora PG 17 <strong><code>$7.00/mo</code> (<code>~15 s</code> <code>0-ACU</code>)</strong></td><td>Price is a tie; Aurora&#x27;s <code>0-ACU</code> pause stalls interactive agent loops 20x–50x longer than Neon</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Aurora PostgreSQL Branching vs. Aurora DSQL</strong></td><td>Aurora PG 17 Branching uses single-cluster CoW storage + Serverless v2 (<code>1</code>-level depth, <code>~15 s</code> resume); Aurora DSQL is active-active distributed SQL using OCC (<code>3,000</code>-row / <code>10 MiB</code> cap) with <strong>no</strong> CoW branching</td><td>Teams picking DSQL expecting instant agent database forks hit a wall; teams picking Aurora PG Branching expecting active-active global writes lack Multi-AZ failover</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>SQL-Catalog Lakehouse (DuckLake) vs. File-Catalog OTF (Apache Iceberg / S3 Tables)</strong></td><td>DuckLake stores snapshots, file lists, and column min/max stats inside a relational DB (Postgres/SQLite); Iceberg writes immutable JSON/Avro manifest trees to object storage behind a REST pointer</td><td>DuckLake wins tiny single-writer streaming commits via inlining, but centralizes write contention and wide-table metadata bloat inside one SQL instance</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Athena Engine v3 (Trino) vs. Athena powered by DuckDB (Preview)</strong></td><td>Athena v3 bills <code>$5/TB</code> scanned (<code>10 MB</code> min) and enforces <code>BytesScannedCutoffPerQuery</code>; Athena-on-DuckDB bills <code>$0.35/DPU-hr</code> (<code>100 ms</code> min), uses DuckDB SQL dialect, and ignores byte-scan cutoffs</td><td>Porting Trino <code>date_format(..., &#x27;%i&#x27;)</code> to DuckDB <code>strftime(..., &#x27;%M&#x27;)</code> silently corrupts dates, and unguarded workgroups lose their cost kill-switch</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Zero-Egress Storage (Cloudflare R2) vs. Small-File Immunity</strong></td><td>R2 removes <code>$0.09/GB</code> egress fees and prices storage at <code>$0.015/GB-mo</code>, but still meters Class A PUT/LIST (<code>$4.50/M</code>) and Class B GET/HEAD (<code>$0.36/M</code>) operations</td><td>Dumping <code>1 MB</code> streaming Parquet files into R2 multiplies monthly spend 10x+ via API request charges unless compacted to <code>128 MB+</code> or inlined</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Zero-ETL CDC Replication vs. Data Inlining</strong></td><td>Aurora Zero-ETL ships committed OLTP WAL changes asynchronously into Iceberg Parquet on S3 Tables (<code>20–25+ min</code> initial seed, minutes lag); DuckLake inlining appends tiny batches straight into catalog tables</td><td>Zero-ETL cannot satisfy sub-second agent feedback loops or rows <code>&gt;100 MB</code> (table enters <code>FAILED</code> state); inlining needs periodic flushing so Postgres doesn&#x27;t bloat</td><td><code>reach: ai-specialist</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/ducklake-vs-s3-tables-iceberg-benchmark/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: DuckLake Data Inlining vs. PyIceberg&#x27;s 47.2x Metadata Explosion (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When appending <code>500</code> micro-batches (<code>10</code> rows each) of 10-column agent traces, how many files and how many megabytes of metadata do you expect PyIceberg 0.12.0 to write compared to DuckLake 1.0 with data inlining ON?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/bench_inlining_vs_iceberg.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> under <code>small_commit_amplification</code>: verify PyIceberg emitted <strong><code>2,001</code> files</strong> (<code>103.04 MB</code> metadata for <code>2.18 MB</code> Parquet = <strong><code>47.17x</code></strong> byte ratio; largest <code>metadata.json</code> = <code>349.6 KB</code>), while DuckLake 1.0 inlined wrote <strong><code>0</code> files</strong> pre-flush -&gt; <strong><code>1</code> Parquet (<code>143.6 KB</code>)</strong> post-flush at <strong><code>8.09x</code> faster p95 commit latency</strong> (<code>44.1 ms</code> vs. <code>357.0 ms</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Compare <code>ducklake_inlined</code> (<code>DATA_INLINING_ROW_LIMIT = 10</code>) against <code>ducklake_no_inlining</code> (<code>DATA_INLINING_ROW_LIMIT = 0</code>) right inside the same run: watch object-store files jump from <code>0 -&gt; 500</code>, <code>ducklake_file_column_stats</code> jump from <code>0 -&gt; 5,000</code> rows, and aggregate query latency jump <code>15.4x</code> (<code>17.1 ms -&gt; 264.0 ms</code>)!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Did you expect Iceberg&#x27;s cumulative <code>metadata.json</code> snapshots to outweigh the actual Parquet rows by 47x at just 500 commits?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Triggering DuckLake&#x27;s Wide-Table Bloat &amp; Hidden Retry Abort Cliff (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If <code>8</code> concurrent threads write to completely separate tables (<code>agent_0</code>..<code>agent_7</code>) inside one DuckLake catalog—and schema width expands from <code>10</code> to <code>320</code> columns—do commits scale cleanly in parallel, or contend on one global snapshot lock?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/bench_concurrency_width.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>wide_table_and_concurrency</code> in <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>: confirm <code>ducklake_file_column_stats</code> scales strictly <code>O(files x cols)</code> (<code>500 -&gt; 3,200 -&gt; 16,000</code> rows, <code>3.63x</code> slower commits at 320 cols) and <code>1 -&gt; 16</code> threads inflates p95 latency <strong><code>7.8x</code></strong> (<code>304.6 ms -&gt; 2,367.7 ms</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Inspect the <code>no_retry_perturbation_8_threads</code> block (<code>SET ducklake_max_retry_count = 0</code> inside <a href="../app/bench_concurrency_width.py" target="_blank" rel="noopener">../app/bench_concurrency_width.py</a>): removing DuckLake&#x27;s hidden retry loop immediately surfaces an <strong><code>80.21%</code> commit abort rate</strong> (<code>77/96</code> failed with <code>TransactionException</code>) even though all 8 threads target disjoint tables!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>What threshold of concurrent writers (<code>16</code>? <code>32</code>?) or columns (<code>100</code>? <code>320</code>?) would make you switch from DuckLake to S3 Tables?</em></li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Reproducing Athena-on-DuckDB&#x27;s Silent <code>&#x27;2026-35-16&#x27;</code> Date Bug &amp; Cost Guardrail Trap (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If you run a migrated Trino timestamp query <code>SELECT strftime(TIMESTAMP &#x27;2026-12-16 14:35:09&#x27;, &#x27;%Y-%M-%d&#x27;)</code> in DuckDB 2.0.1, does DuckDB throw an error or silently output a bogus date?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/dialect_traps.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <a href="../outputs/dialect_traps.json" target="_blank" rel="noopener">../outputs/dialect_traps.json</a>: verify <code>%Y-%M-%d</code> silently outputs <strong><code>&#x27;2026-35-16&#x27;</code></strong> (minutes instead of <code>December</code>), <code>%Y-%c-%d</code> silently outputs <strong><code>&#x27;2026-2026-12-16 14:35:09-16&#x27;</code></strong>, while <code>%i</code> and <code>%s</code> throw loud <code>InvalidInputException</code>s—and <code>AthenaToDuckDBSqlLinter</code> catches <strong><code>100.0%</code> (6/6)</strong> including ignored <code>BytesScannedCutoffPerQuery</code> and one-way Iceberg v3 upgrades.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run the broken query directly in DuckDB CLI/Python without the linter (<code>python -c &quot;import duckdb; print(duckdb.sql(\&quot;SELECT strftime(TIMESTAMP &#x27;2026-12-16 14:35:09&#x27;, &#x27;%Y-%M-%d&#x27;)\&quot;).fetchone())&quot;</code>) and verify exit code <code>0</code> with silently corrupted date <code>&#x27;2026-35-16&#x27;</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why are silent format-specifier mismatches (<code>%M</code>, <code>%c</code>) far more dangerous in production dashboards than loud errors (<code>%i</code>, <code>MERGE INTO</code>)?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Zero-ETL vs. SQL-Catalog Lakehouses: Benchmarking Aurora PG Branching + S3 Tables + Athena-on-DuckDB Against Neon + DuckLake 1.0 + R2</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>DuckLake data inlining: <code>105x</code> faster inserts, <code>923x</code> faster aggregations, <code>0</code> S3 files/batch</td><td><a href="https://ducklake.select/2026/04/02/data-inlining-in-ducklake/" target="_blank" rel="noopener">Data Inlining in DuckLake</a></td><td>Streaming benchmark section (10-row default threshold vs. PyIceberg+Polaris)</td></tr>
+<tr><td>DuckLake concurrency cliff (<code>41.6%</code> aborts at 90 threads; <code>25.4 txn/s</code> peak) &amp; wide-table bloat (<code>109.31 GB</code>; <code>15.6x</code> slowdown)</td><td><a href="https://arxiv.org/abs/2611.15975" target="_blank" rel="noopener">Towards Unified File Management for Data Lakehouse Systems (arXiv:2611.15975)</a></td><td>Evaluation: Multi-writer throughput &amp; 320-col / 10k-col metadata size tables</td></tr>
+<tr><td>CoW branch-tree read amplification (<code>5x–4,000x</code> in deep trees)</td><td><a href="https://arxiv.org/abs/2604.17180" target="_blank" rel="noopener">BranchBench: Aligning Database Branching with Agentic Demands</a></td><td>Branch-depth read vs. branch-create trade-off plots</td></tr>
+<tr><td>Aurora PG 17 Branching: <code>0-ACU</code> auto-pause (300 s), <code>~15 s</code> resume, <code>1</code>-level depth, <code>50</code> branches, <code>1h–90d</code> TTL</td><td><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/database-branching.html" target="_blank" rel="noopener">Using database branches in Amazon Aurora</a></td><td>Quotas, compute pause/resume, and TTL lifecycle sections</td></tr>
+<tr><td>Aurora Zero-ETL to S3 Tables: <code>20–25+ min</code> seeding, <code>100 MB</code> row-failure cliff, blocked blue/green switchover</td><td><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/s3tables-integration.html" target="_blank" rel="noopener">Using zero-ETL integrations with Amazon S3 Tables</a></td><td>Limitations &amp; billing sections</td></tr>
+<tr><td>S3 Tables compacts every <code>~2.9 h</code>; <code>90%</code> compaction cut (<code>$0.005/GB</code> + <code>$0.002/1k</code> objects); <code>15x</code> cheaper than Glue Optimizer</td><td><a href="https://blog.dataengineerthings.org/amazon-s3-tables-vs-the-glue-optimizer-glue-cost-me-15x-more-in-iceberg-maintenance-b27a6c52beb0" target="_blank" rel="noopener">Amazon S3 Tables vs the Glue Optimizer</a></td><td>7-day Coinbase CDC cost ledger (<code>$0.0875</code> vs. <code>$1.3222</code>) &amp; compaction cadence</td></tr>
+<tr><td>Athena-on-DuckDB: <code>$0.35/DPU-hr</code> (100 ms min), ignored <code>BytesScannedCutoffPerQuery</code>, Trino <code>%i</code> vs. DuckDB <code>%M</code> bug</td><td><a href="https://builder.aws.com/content/3N02dbbYjv5YIydmujPvZ8YVlrX/amazon-athena-is-now-powered-by-duckdb-how-it-works-how-to-enable-it-what-it-costs-and-what-breaks" target="_blank" rel="noopener">Amazon Athena Is Now Powered by DuckDB</a></td><td>Pricing math &amp; &quot;What Breaks&quot; governance/SQL dialect checklist</td></tr>
+<tr><td>Small-file API tax: <code>$115</code> storage -&gt; <code>$1,236</code> total; R2 <code>$0</code> egress doesn&#x27;t fix Class A (<code>$4.50/M</code>) &amp; Class B (<code>$0.36/M</code>)</td><td><a href="https://levelup.gitconnected.com/small-files-turn-a-115-s3-storage-bill-into-1-236-moving-to-r2-doesnt-fix-that-c3ff547885fe" target="_blank" rel="noopener">Small Files Turn a $115 S3 Storage Bill Into $1,236</a></td><td>Request-count multiplication breakdown cross-checked against <a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2 Pricing</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2611.15975" target="_blank" rel="noopener">Towards Unified File Management for Data Lakehouse Systems (arXiv:2611.15975)</a></strong> — <em>Keonwoo Oh et al. (UMD &amp; Dolby Labs)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Supplies the hardest quantitative counter-evidence against naive DuckLake hype—global snapshot serialization aborts and linear wide-table Postgres catalog bloat.</li>
+<li><strong>Exact Section to Focus On</strong>: Section 2 (DuckLake catalog bottlenecks) and Evaluation figures comparing <code>40</code>/<code>90</code> threads and <code>10</code>/<code>320</code>/<code>10,000</code> columns.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does DuckLake serialize global snapshot IDs even when concurrent writers target completely disjoint tables?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://ducklake.select/2026/04/02/data-inlining-in-ducklake/" target="_blank" rel="noopener">Data Inlining in DuckLake: Unlocking Streaming for Data Lakes</a></strong> — <em>DuckLake / DuckDB Labs</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Shows the exact opposite half of the trade-off—how inlining sub-threshold micro-batches eliminates object-storage PUT sprawl and accelerates streaming ingestion by <code>105x</code>.</li>
+<li><strong>Exact Section to Focus On</strong>: Default 10-row inlining threshold, flush lifecycle, and the PyIceberg + Polaris file-count comparison.</li>
+<li><strong>Active Reading Question</strong>: <em>What assumptions in this 23-column single-writer benchmark break first when you scale to 32 concurrent agents or 320 feature columns?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://builder.aws.com/content/3N02dbbYjv5YIydmujPvZ8YVlrX/amazon-athena-is-now-powered-by-duckdb-how-it-works-how-to-enable-it-what-it-costs-and-what-breaks" target="_blank" rel="noopener">Amazon Athena Is Now Powered by DuckDB: How It Works, How to Enable It, What It Costs, and What Breaks</a></strong> — <em>Dipnarayan Nandi / AWS Builder Center</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Best technical teardown of AWS&#x27;s December 2026 Athena-on-DuckDB preview—pricing math plus silent production failure modes.</li>
+<li><strong>Exact Section to Focus On</strong>: DPU-second billing math (<code>$0.35/DPU-hr</code>, <code>100 ms</code> min) and the five &quot;What Breaks&quot; traps (<code>BytesScannedCutoffPerQuery</code>, <code>%i</code> vs. <code>%M</code>, Lake Formation, <code>MERGE INTO</code>, Iceberg v3).</li>
+<li><strong>Active Reading Question</strong>: <em>Why does a workgroup&#x27;s <code>BytesScannedCutoffPerQuery</code> guardrail stop protecting your bill when switching from Athena v3 to Athena-on-DuckDB?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://blog.dataengineerthings.org/the-truth-about-amazon-s3-tables-in-2026-my-experiments-on-cost-compaction-and-duckdb-3d0ccb96ad92" target="_blank" rel="noopener">The Truth About Amazon S3 Tables in 2026: My Experiments on Cost, Compaction, and DuckDB</a></strong> — <em>Ravi Dubey (<a href="https://medium.com/@ravirpd.dubey" target="_blank" rel="noopener">@ravirpd.dubey</a>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Ground-truth CloudTrail &amp; AWS billing receipts proving S3 Tables&#x27; <code>~2.9 h</code> compaction interval and updated <code>50 MB</code> REST metadata ceiling.</li>
+<li><strong>Exact Section to Focus On</strong>: Compaction timing histograms and post-90%-cut compaction cost receipts.</li>
+<li><strong>Active Reading Question</strong>: <em>If S3 Tables only compacts every ~2.9 hours, what happens to Athena query latency and GET requests on a sub-minute CDC stream?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2604.17180" target="_blank" rel="noopener">BranchBench: Aligning Database Branching with Agentic Demands</a></strong> — <em>Elaine Ang et al. (Columbia University)</em> (<code>~7 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the physical law governing CoW Postgres branching across both Neon and Aurora PG 17—fast-fork engines pay <code>5x–4,000x</code> read amplification in deep branch trees.</li>
+<li><strong>Exact Section to Focus On</strong>: Figure 1 &amp; CoW depth-vs-read-latency measurements.</li>
+<li><strong>Active Reading Question</strong>: <em>Why did AWS cap Aurora PG 17 Database Branching at 1-level branch-of-branch depth?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/" target="_blank" rel="noopener">Amazon Aurora PostgreSQL Database Branching (Preview)</a></strong> — <em>AWS</em> (<code>~4 min</code>): Announcement of Dec 2026 CoW branching on PG 17+ with Serverless v2 compute and MCP server support.</li>
+<li><strong><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/database-branching.html" target="_blank" rel="noopener">Using database branches in Amazon Aurora</a></strong> — <em>AWS</em> (<code>~8 min</code>): Exact branch quotas (<code>50</code> max, <code>1</code>-level depth), <code>0-ACU</code> auto-pause after <code>300 s</code>, <code>~15 s</code> cold resume, and <code>1h–90d</code> TTL.</li>
+<li><strong><a href="https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/s3tables-integration.html" target="_blank" rel="noopener">Using zero-ETL integrations with Amazon S3 Tables (Aurora User Guide)</a></strong> — <em>AWS</em> (<code>~8 min</code>): Zero-ETL replication setup, pricing model, <code>100 MB</code> row limit, and cluster operation restrictions.</li>
+<li><strong><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/" target="_blank" rel="noopener">Amazon Athena powered by DuckDB, now available in preview</a></strong> — <em>AWS</em> (<code>~4 min</code>): DuckDB Scales distributed execution, Arrow/ADBC streaming, and Iceberg v3 overview.</li>
+<li><strong><a href="https://ducklake.select/docs/stable/" target="_blank" rel="noopener">DuckLake Documentation &amp; Reference Extension</a></strong> — <em>DuckDB Foundation</em> (<code>~10 min</code>): Catalog schema tables (<code>ducklake_snapshot</code>, <code>ducklake_data_file</code>, <code>ducklake_file_column_statistics</code>) and inlining spec.</li>
+<li><strong><a href="https://duckdb.org/2026/10/21/announcing-duckdb-200" target="_blank" rel="noopener">Announcing DuckDB 2.0.0 LTS &quot;Cinnamon Teal&quot;</a></strong> — <em>DuckDB Foundation</em> (<code>~8 min</code>): Async I/O, Quack client-server mode, shredded <code>VARIANT</code> type, and native Iceberg/DuckLake extensions.</li>
+<li><strong><a href="https://neon.tech/docs/introduction/branching" target="_blank" rel="noopener">Neon Documentation — Branching</a></strong> &amp; <strong><a href="https://neon.tech/docs/introduction/scale-to-zero" target="_blank" rel="noopener">Scale to Zero</a></strong> — <em>Neon</em> (<code>~8 min</code>): Disaggregated Pageserver/Safekeeper LSN timelines and 5-minute compute suspension mechanics.</li>
+<li><strong><a href="https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html" target="_blank" rel="noopener">Cluster quotas and database limits in Amazon Aurora DSQL</a></strong> — <em>AWS</em> (<code>~5 min</code>): Essential disambiguation reference proving Aurora DSQL (<code>3,000</code>-row / <code>10 MiB</code> / <code>5-min</code> OCC limits, no CoW branching) is distinct from Aurora PG 17 Branching.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks, Academic Papers &amp; Technical Talks</h3>
+<ul>
+<li><strong><a href="https://www.vldb.org/pvldb/vol19/p4385-dange.pdf" target="_blank" rel="noopener">Lakebase: Serverless Postgres over Open Lake Storage</a></strong> — <em>Dange et al. (PVLDB Vol. 19)</em> (<code>~15 min</code>): Architectural blueprint for Neon-lineage Postgres over cloud object storage.</li>
+<li><strong><a href="https://arxiv.org/abs/2609.14889" target="_blank" rel="noopener">Chronos: Efficient Bolt-on Branching Across Data Stores</a></strong> — <em>Zhou et al. (MIT)</em> (<code>~12 min</code>): Cross-store interval versioning unifying OLTP and OLAP branching for stateful agents.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=YQEUkFWa69o" target="_blank" rel="noopener">DuckLake - The SQL-Powered Lakehouse Format for the Rest of Us by Prof. Hannes Mühleisen</a></strong> — <em>Prof. Hannes Mühleisen</em> (<code>Video talk</code>): First-principles rationale for moving lakehouse metadata back into transactional SQL.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=Pi82g0YGklU" target="_blank" rel="noopener">AWS re:Invent 2025 - Amazon S3 Tables architecture, use cases, and best practices (STG334)</a></strong> — <em>AWS Events</em> (<code>Video talk</code>): Deep dive on S3 Tables bucket internals, Iceberg REST catalog, and automated compaction.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=7t5w7-Q139U" target="_blank" rel="noopener">Amazon Athena powered by DuckDB (preview) | re:Invent 2026 re:Cap</a></strong> — <em>Edoardo Dusi</em> (<code>Video walkthrough</code>): Dec 2026 preview walkthrough of DuckDB Scales and per-DPU Athena billing.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=a1ZEY3W7sOI" target="_blank" rel="noopener">Copy a 1,000GB+ Postgres database in 1 second (literally)</a></strong> — <em>Neon Postgres</em> (<code>Video walkthrough</code>): Visual explanation of CoW storage pointers across Pageservers.</li>
+</ul>
+<h3>Tier 3 — SDKs, Pricing Mechanics &amp; PoC Troubleshooting Docs</h3>
+<ul>
+<li><strong><a href="https://github.com/duckdb/ducklake" target="_blank" rel="noopener">duckdb/ducklake GitHub Repository</a></strong> — <em>DuckDB Foundation</em>: Extension source and configuration options (<code>DATA_INLINING_ROW_LIMIT</code>, flush thresholds).</li>
+<li><strong><a href="https://duckdb.org/docs/1.4/core_extensions/iceberg/amazon_s3_tables" target="_blank" rel="noopener">DuckDB Amazon S3 Tables Extension Documentation</a></strong> — <em>DuckDB Foundation</em>: <code>ATTACH</code> syntax and AWS SigV4 <code>credential_chain</code> configuration.</li>
+<li><strong><a href="https://py.iceberg.apache.org/api/" target="_blank" rel="noopener">PyIceberg API Documentation</a></strong> — <em>Apache Iceberg Project</em>: <code>rest-sigv4</code> and SQL catalog Python APIs for local and S3 Tables commits.</li>
+<li><strong><a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2 Pricing</a></strong> &amp; <strong><a href="https://aws.amazon.com/s3/pricing/" target="_blank" rel="noopener">Amazon S3 Pricing</a></strong> — <em>Cloudflare / AWS</em>: Official storage (<code>$0.015/GB-mo</code> R2) and Class A/B (<code>$4.50/M</code>, <code>$0.36/M</code>) vs. S3 PUT/GET request tables.</li>
+<li><strong><a href="https://aws.amazon.com/about-aws/whats-new/2025/07/amazon-s3-tables-reduce-compaction-costs/" target="_blank" rel="noopener">Amazon S3 Tables reduces compaction costs</a></strong> — <em>AWS</em>: <code>$0.005/GB</code> + <code>$0.002/1,000</code> objects compaction fee table.</li>
+<li><strong><a href="https://neon.tech/docs/introduction/plans" target="_blank" rel="noopener">Neon Documentation — Plans and Pricing</a></strong> &amp; <strong><a href="https://motherduck.com/product/pricing/" target="_blank" rel="noopener">MotherDuck Product Pricing</a></strong> — <em>Neon / MotherDuck</em>: Launch/Scale CU-hr + extra branch fees and MotherDuck <code>$250/mo</code> Business floor.</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<ul>
+<li><strong><a href="https://blog.dataengineerthings.org/amazon-s3-tables-vs-the-glue-optimizer-glue-cost-me-15x-more-in-iceberg-maintenance-b27a6c52beb0" target="_blank" rel="noopener">Amazon S3 Tables vs the Glue Optimizer: Glue Cost Me 15x More in Iceberg Maintenance</a></strong> — <em>Ravi Dubey (<a href="https://medium.com/@ravirpd.dubey" target="_blank" rel="noopener">@ravirpd.dubey</a>)</em>: Live 7-day Coinbase CDC maintenance cost comparison (<code>$0.0875</code> vs. <code>$1.3222</code>).</li>
+<li><strong><a href="https://medium.com/@kabirbakovic/ducklake-didnt-fix-iceberg-s-metadata-bottleneck-it-moved-it-into-a-single-postgres-instance-342443419c09" target="_blank" rel="noopener">DuckLake Didn&#x27;t Fix Iceberg&#x27;s Metadata Bottleneck. It Moved It Into a Single Postgres Instance</a></strong> — <em>Amina Okanovic (<a href="https://medium.com/@kabirbakovic" target="_blank" rel="noopener">@kabirbakovic</a>)</em>: Contrarian critique of centralized Postgres metadata under parallel dbt/ETL backfills.</li>
+<li><strong><a href="https://levelup.gitconnected.com/small-files-turn-a-115-s3-storage-bill-into-1-236-moving-to-r2-doesnt-fix-that-c3ff547885fe" target="_blank" rel="noopener">Small Files Turn a $115 S3 Storage Bill Into $1,236. Moving to R2 Doesn&#x27;t Fix That.</a></strong> — <em>Nazmul Hasan (<a href="https://medium.com/@nazmul_hasan" target="_blank" rel="noopener">@nazmul_hasan</a>)</em>: Quantifies why <code>$0</code>-egress object stores still explode on small-file API requests.</li>
+<li><strong><a href="https://towardsdatascience.com/duckdb-scales-vs-athena-v3-on-316-gb-of-tpc-ds-parquet-tested/" target="_blank" rel="noopener">DuckDB Scales vs. Athena v3 on 316 GB of TPC-DS Parquet, Tested</a></strong> — <em>Thomas Reid</em>: Macro 316 GB TPC-DS benchmark (<code>~24%</code> faster on 16 DPUs) providing the macro contrast to our <code>10,000</code> micro-query benchmark.</li>
+<li><strong><a href="https://levelup.gitconnected.com/building-a-data-lakehouse-with-duckdb-and-ducklake-2f59efe9fd4e" target="_blank" rel="noopener">Building a Data Lakehouse with DuckDB and DuckLake</a></strong> &amp; <strong><a href="https://levelup.gitconnected.com/running-sql-concurrently-across-three-duckdb-servers-with-quack-5f07bc3af7e2" target="_blank" rel="noopener">Running SQL Concurrently Across Three DuckDB Servers with Quack</a></strong> — <em>Thomas Reid (<a href="https://medium.com/@thomas_reid" target="_blank" rel="noopener">@thomas_reid</a>)</em>: Practical DuckLake and Quack server recipes.</li>
+<li><strong><a href="https://medium.com/@faheemraina/aws-just-rebuilt-athena-on-duckdb-heres-what-it-means-if-you-run-an-iceberg-lakehouse-dcbd7e012eae" target="_blank" rel="noopener">AWS Just Rebuilt Athena on DuckDB — Here&#x27;s What It Means If You Run an Iceberg Lakehouse</a></strong> — <em>Faheem Raina (<a href="https://medium.com/@faheemraina" target="_blank" rel="noopener">@faheemraina</a>)</em>: Strategic analysis of AWS&#x27;s DuckDB integration across Athena and Iceberg v3.</li>
+<li><strong><a href="https://medium.com/@prabhakaranjm/a-database-branch-for-every-agent-testing-schema-changes-safely-with-amazon-aurora-postgresql-e3cb9d400462" target="_blank" rel="noopener">A Database Branch for Every Agent: Testing Schema Changes Safely with Amazon Aurora PostgreSQL Branching</a></strong> — <em>Prabhakaran Jayaraman Masani (<a href="https://medium.com/@prabhakaranjm" target="_blank" rel="noopener">@prabhakaranjm</a>)</em>: Tag-based <code>${aws:userid}</code> IAM guardrails and TTL cleanup for Aurora PG 17 branches.</li>
+<li><strong><a href="https://brooker.co.za/blog/2024/12/04/inside-dsql.html" target="_blank" rel="noopener">DSQL Vignette: Transactions and Durability</a></strong> — <em>Marc Brooker (AWS)</em>: First-principles explanation of why OCC distributed SQL (DSQL) differs fundamentally from CoW Aurora PG branching.</li>
+<li><strong><a href="https://medium.com/@neuw84/iceberg-on-duckdb-end-to-end-example-with-amazon-s3-tables-5506e8537b33" target="_blank" rel="noopener">Iceberg on DuckDB: End-to-End Example with Amazon S3 Tables</a></strong> (<em>Angel Conde, <a href="https://medium.com/@neuw84" target="_blank" rel="noopener">@neuw84</a></em>), <strong><a href="https://medium.com/@shahsoumil519/mastering-upsert-operations-in-aws-s3-tables-with-duckdb-ae63e5deeeba" target="_blank" rel="noopener">Mastering Upsert Operations in AWS S3 Tables with DuckDB</a></strong> (<em>Soumil Shah, <a href="https://medium.com/@shahsoumil519" target="_blank" rel="noopener">@shahsoumil519</a></em>), <strong><a href="https://medium.com/towards-data-engineering/ducklake-deep-dive-building-and-optimizing-a-lakehouse-with-duckdb-c663d416114c" target="_blank" rel="noopener">DuckLake Deep Dive</a></strong> (<em>Sendoa Moronta, <a href="https://medium.com/@sendoamoronta" target="_blank" rel="noopener">@sendoamoronta</a></em>), <strong><a href="https://medium.com/@cdcore/neon-became-a-backend-and-the-bottleneck-for-agents-just-moved-a4144b15e7d0" target="_blank" rel="noopener">Neon Became a Backend</a></strong> (<em>Cordero Core, <a href="https://medium.com/@cdcore" target="_blank" rel="noopener">@cdcore</a></em>), <strong><a href="https://medium.com/@philmcc/neon-postgres-review-serverless-postgresql-that-actually-scales-to-zero-ee14d4e109ba" target="_blank" rel="noopener">Neon Postgres Review</a></strong> (<em>Philip McClarence, <a href="https://medium.com/@philmcc" target="_blank" rel="noopener">@philmcc</a></em>), and <strong><a href="https://motherduck.com/blog/announcing-ducklake-1-0-on-motherduck/" target="_blank" rel="noopener">Announcing DuckLake 1.0 on MotherDuck</a></strong> (<em>Alex Monahan / MotherDuck</em>).</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "ducklake-vs-s3-tables-iceberg-benchmark", "title": "DuckLake Cuts Iceberg Files 2,001x—Until 90 Writers Stall Postgres", "public_reader": true, "flashcards": [{"term": "DuckLake 1.0 (SQL-Catalog Lakehouse)", "category": "Core Domain & Protocol Terms", "intuition": "Keep bulk Parquet files on cheap S3/R2 object storage, but replace Iceberg's chain of JSON/Avro metadata files with regular tables inside PostgreSQL or SQLite.", "definition": "An open lakehouse table format specification (reference implementation in `duckdb/ducklake`) that manages ACID snapshots, schema evolution, file-level zone maps, and time travel via relational SQL transactions while storing immutable Parquet data files on object storage.", "relevance": "Serves as the open-stack lakehouse engine whose data-inlining wins and Postgres concurrency/wide-table cliffs define half of our benchmark.", "contrast": "DuckDB local `.duckdb` files (monolithic storage + metadata) or Apache Iceberg REST catalogs (which still materialize JSON/Avro manifests on object storage).", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "Data Inlining (DuckLake)", "category": "Core Domain & Protocol Terms", "intuition": "Instead of writing a tiny 5-row Parquet file to S3 on every agent event, stuff those rows directly into a catalog SQL table and flush them into one clean Parquet file later.", "definition": "A DuckLake 1.0 write optimization (default threshold `<=10` rows per commit) that stores small inserts, updates, and deletes directly inside metadata-database tables before asynchronous compaction flushes them to object-storage Parquet files.", "relevance": "Drives the `105x` insert speedup and `0` object-store PUTs on micro-batches—directly neutralizing the R2/S3 small-file API tax.", "contrast": "Apache Iceberg equality/position delete files (which still create object-storage files on every commit).", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "Copy-on-Write (CoW) Database Branching", "category": "Core Domain & Protocol Terms", "intuition": "Like `git branch` for Postgres—creating a branch only writes a tiny metadata pointer to the parent's storage pages and copies a block only when the child modifies it.", "definition": "A storage-layer virtualization mechanism (used by Neon Pageservers and Amazon Aurora PostgreSQL 17 Database Branching) that spawns isolated writable timelines referencing shared parent storage at a specific Log Sequence Number (LSN), allocating physical storage only for mutated delta pages.", "relevance": "Enables isolated per-agent or per-PR database environments without cloning terabytes, while introducing BranchBench's `5x–4,000x` read amplification in deep branch chains.", "contrast": "Logical `pg_dump`/`pg_restore` clones (O(data size) time and storage) or read replicas (read-only).", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "Amazon S3 Tables & Zero-ETL Integration", "category": "Core Domain & Protocol Terms", "intuition": "Purpose-built AWS S3 buckets that speak Apache Iceberg natively, automatically compact small files every few hours, and receive managed CDC streams straight from Aurora.", "definition": "Managed Apache Iceberg table buckets exposing an Iceberg REST endpoint with automated background compaction (`$0.005/GB` + `$0.002/1k` objects), snapshot expiration, and optional Aurora-to-S3-Tables zero-ETL CDC replication.", "relevance": "Anchors the AWS integrated stack, demonstrating `15x` lower maintenance cost than AWS Glue Optimizer alongside a `~2.9 h` compaction lag and `100 MB` zero-ETL row failure ceiling.", "contrast": "General-purpose S3 buckets with self-managed Iceberg + AWS Glue Data Catalog Optimizers.", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "Global Snapshot Serialization (Raven Cliff)", "category": "Core Domain & Protocol Terms", "intuition": "Because every commit in DuckLake must grab the next single global snapshot number in Postgres, dozens of simultaneous writers pile up at one narrow checkout lane and start aborting.", "definition": "A catalog-level optimistic/serializable concurrency bottleneck analyzed in Raven (`arXiv:2611.15975`) where concurrent commits across independent tables contend on a single monotonically increasing `ducklake_snapshot` counter, capping throughput (`25.4 txn/s` at 40 threads) and spiking aborts (`41.6%` at 90 threads).", "relevance": "Explains why DuckLake's single-writer benchmarks fail to predict high-concurrency multi-agent ingestion behavior.", "contrast": "Row-level MVCC locking inside standard OLTP Postgres tables (which isolates writes across disjoint tables).", "reach": "ai-specialist", "series_cluster": "serverless-data-lakehouses"}, {"term": "Athena-on-DuckDB DPU-Second Metering (`$0.35/DPU-hr`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Instead of paying a minimum `10 MB` data-scan toll on every tiny query, you pay strictly for the compute milliseconds DuckDB actually uses (down to a `100 ms` floor).", "definition": "Preview billing model for Amazon Athena powered by DuckDB charging `$0.35` per Data Processing Unit-hour with a `100 ms` minimum per query (`~$0.000024` for a 1-second `0.25`-DPU micro-query) and `$0` idle floor—replacing Athena Engine v3's `$5/TB` (`10 MB` minimum) scan billing.", "relevance": "Shifts the `10,000` micro-query bill down to `~$0.24`, while breaking traditional `BytesScannedCutoffPerQuery` cost guardrails.", "contrast": "Athena Engine v3 per-TB scanning or MotherDuck Business (`$250/org/mo` fixed platform floor + per-second compute).", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "Class A & Class B Object-Storage Request Amplification", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Storing 5 TB of `1 MB` Parquet fragments looks cheap (`$75–$115/mo`), until `5,000,000` PUTs, LISTs, and GETs quietly slap an extra `$1,100+` API request bill on top.", "definition": "Per-operation billing on S3 (`$0.005/1k` PUT/LIST, `$0.0004/1k` GET) and Cloudflare R2 (`$4.50/1M` Class A PUT/LIST, `$0.36/1M` Class B GET/HEAD) that scales inversely with average Parquet file size (`O(DataSize / FileSize)` per scan or compaction cycle).", "relevance": "Explains why migrating an uncompacted streaming lake from AWS S3 to `$0`-egress Cloudflare R2 still turns a `$115` storage bill into `$1,236`.", "contrast": "Network egress charges (which R2 eliminates at `$0/GB`).", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "0-ACU Auto-Pause vs. Scale-to-Zero Cold Resume", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Both Aurora PG 17 Branching and Neon drop compute billing to `$0` after 5 idle minutes—but waking Aurora takes `~15 seconds`, while waking Neon takes under a second.", "definition": "Compute suspension behavior after inactivity (`300 s` default) where Neon restores a stateless Postgres VM in `~300–800 ms` (with cold local cache warming from Pageservers/S3) versus Aurora Serverless v2 scaling from `0 ACU` to active capacity in `~15 s`.", "relevance": "Directly determines whether an AI coding agent's ephemeral test branch feels interactive or introduces a 15-second stall after every LLM reasoning pause.", "contrast": "Provisioned minimum capacity (`0.5 ACU` always-on Aurora, which eliminates cold resume at the cost of `~$43+/mo` idle floor per branch).", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "Trino `%i` vs. DuckDB `%M` Silent Date-Format Drift", "category": "Evaluation, Correctness & Governance Metrics", "intuition": "In Athena v3 (Trino), `%i` means minutes and `%M` means the full month name; in Athena-on-DuckDB, `%M` means minutes—so copied queries keep running with zero errors while silently writing garbage timestamps.", "definition": "A SQL dialect semantic mismatch between Trino `date_format()` (MySQL-derived specifiers) and DuckDB `strftime()` (POSIX/C `strptime` specifiers) that fails silently at runtime rather than raising a parser error.", "relevance": "Our PoC includes a deterministic SQL migration linter proving how easily silent analytical corruption slips past CI when migrating from Athena v3 to Athena-on-DuckDB.", "contrast": "Hard syntax errors (like unsupported `MERGE INTO` or `OPTIMIZE`), which fail loudly during testing.", "reach": "broad-swe", "series_cluster": "serverless-data-lakehouses"}, {"term": "Pre-Compaction Freshness Window (`~2.9 h` S3 Tables Gap)", "category": "Evaluation, Correctness & Governance Metrics", "intuition": "Even with cheap automated compaction, S3 Tables waits nearly three hours between sweeps—so any dashboard querying fresh CDC rows inside that window pays the uncompacted small-file scan tax.", "definition": "The elapsed interval between streaming micro-batch commits and the next managed Iceberg bin-pack compaction commit (`~2.9 hours` empirically measured via AWS CloudTrail), during which readers must open `N` raw small files and read unpruned manifest entries.", "relevance": "Quantifies the exact latency and GET-request penalty separating sub-second DuckLake inlining from managed S3 Tables compaction.", "contrast": "Zero-ETL initial snapshot seeding time (`20–25+ min` one-time bootstrap lag).", "reach": "ai-specialist", "series_cluster": "serverless-data-lakehouses"}], "defense_qa": [{"question": "Wait—Raven (`arXiv:2611.15975`) tested DuckLake 0.3 / DuckDB 1.4.4. Doesn't DuckLake 1.0 data inlining solve the 90-thread abort cliff?", "answer_html": "Data inlining eliminates object-store Parquet PUT latency for tiny batches (cutting per-commit hold time on narrow single-writer streams), which improves effective throughput at low thread counts—but it does <em>not</em> remove DuckLake&#x27;s architectural global snapshot counter (<code>ducklake_snapshot</code>) or linear <code>O(files × columns)</code> statistics table in Postgres. Our PoC directly tests DuckLake 1.0 with inlining both ON and OFF across writer-thread and column-width sweeps so readers see exact 1.0 behavior rather than relying solely on 0.3 numbers (<a href=\"https://arxiv.org/abs/2611.15975\" target=\"_blank\" rel=\"noopener\">Raven <code>arXiv:2611.15975</code></a>, <a href=\"https://ducklake.select/2026/04/02/data-inlining-in-ducklake/\" target=\"_blank\" rel=\"noopener\">DuckLake Data Inlining</a>)."}, {"question": "Why compare Aurora PostgreSQL 17 Branching + S3 Tables against Neon + DuckLake instead of using Aurora DSQL?", "answer_html": "Because Aurora DSQL does <strong>not</strong> support copy-on-write database branching—it is an active-active OCC distributed SQL engine with strict <code>3,000</code>-row / <code>10 MiB</code> / <code>5-min</code> transaction limits (<a href=\"https://docs.aws.amazon.com/aurora-dsql/latest/userguide/CHAP_quotas.html\" target=\"_blank\" rel=\"noopener\">Aurora DSQL Quotas</a>, <a href=\"https://brooker.co.za/blog/2024/12/04/inside-dsql.html\" target=\"_blank\" rel=\"noopener\">Marc Brooker</a>). Teams building per-agent isolated database forks on AWS must use <a href=\"https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/\" target=\"_blank\" rel=\"noopener\">Aurora PostgreSQL 17 Database Branching</a>, which pairs directly with Aurora Zero-ETL to S3 Tables."}, {"question": "Isn't Amazon S3 Tables compaction prohibitively expensive compared to running your own Spark/Glue compaction on standard S3?", "answer_html": "That was true at launch in late 2024/early 2025, before AWS cut S3 Tables compaction fees by <code>90%</code> in July 2025 to <code>$0.005/GB</code> + <code>$0.002/1,000</code> objects (<a href=\"https://aws.amazon.com/about-aws/whats-new/2025/07/amazon-s3-tables-reduce-compaction-costs/\" target=\"_blank\" rel=\"noopener\">AWS S3 Tables Compaction Cut</a>). Independent 7-day live CDC billing audits by <a href=\"https://blog.dataengineerthings.org/amazon-s3-tables-vs-the-glue-optimizer-glue-cost-me-15x-more-in-iceberg-maintenance-b27a6c52beb0\" target=\"_blank\" rel=\"noopener\">Ravi Dubey (<code>@ravirpd.dubey</code>)</a> proved S3 Tables is now <code>15x</code> <em>cheaper</em> than AWS Glue Optimizer (<code>$0.0875</code> vs. <code>$1.3222</code>)—the real remaining catch is its <code>~2.9 h</code> automated compaction cadence."}, {"question": "If Cloudflare R2 has `$0` egress, why did small files still blow up the monthly bill from `$115` to `$1,236`?", "answer_html": "Egress is only one line item. <a href=\"https://developers.cloudflare.com/r2/pricing/\" target=\"_blank\" rel=\"noopener\">Cloudflare R2 Pricing</a> still bills <code>$4.50</code> per million Class A operations (PUT/LIST) and <code>$0.36</code> per million Class B operations (GET/HEAD). Writing and repeatedly scanning millions of uncompacted <code>1 MB</code> Parquet fragments causes request fees to dwarf the <code>$0.015/GB-mo</code> storage fee by <code>10x+</code> (<a href=\"https://levelup.gitconnected.com/small-files-turn-a-115-s3-storage-bill-into-1-236-moving-to-r2-doesnt-fix-that-c3ff547885fe\" target=\"_blank\" rel=\"noopener\">Nazmul Hasan</a>)—and in our <code>5 TB</code> model (<code>outputs/cost_report.json</code>), compacting <code>1 MB -&gt; 128 MB</code> cuts R2 API fees <strong><code>99.48%</code></strong> (<code>$202.75/mo -&gt; $1.06/mo</code>)."}, {"question": "Your local DuckLake concurrency test used SQLite, not Postgres—doesn't SQLite's file lock exaggerate DuckLake's contention?", "answer_html": "SQLite amplifies raw lock contention sooner (<code>80.21%</code> raw aborts at 8 threads with <code>ducklake_max_retry_count = 0</code>, and <code>7.8x</code> p95 tail inflation under default retries at 16 threads), which is why we NEVER extrapolate SQLite abort rates directly to Postgres. Instead, we show both side by side: real local DuckLake <code>1.0</code> proving global-snapshot contention across completely disjoint tables (<code>agent_0</code>..<code>agent_15</code>), paired with an explicit Postgres DES curve calibrated directly to <a href=\"https://arxiv.org/abs/2611.15975\" target=\"_blank\" rel=\"noopener\">Raven (<code>arXiv:2611.15975</code>)</a>&#x27;s measured PostgreSQL checkpoints (<code>25.4 txn/s</code> at 40 threads; <code>41.6%</code> aborts at 90 threads)."}, {"question": "Why is Trino `%M` in DuckDB `strftime` worse than `%i` when migrating from Athena Engine v3 to Athena-on-DuckDB?", "answer_html": "In real <code>duckdb 2.0.1</code> (<code>outputs/dialect_traps.json</code>), <code>%i</code> and <code>%s</code> throw a loud <code>InvalidInputException</code> during testing so CI catches them immediately. By contrast, <code>%Y-%M-%d</code> and <code>%Y-%c-%d</code> exit with code <code>0</code> and silently emit corrupted values (<code>&#x27;2026-35-16&#x27;</code> and <code>&#x27;2026-2026-12-16 14:35:09-16&#x27;</code>), requiring a case-sensitive static SQL linter (<code>AthenaToDuckDBSqlLinter</code>) that distinguishes uppercase <code>%M</code> from safe lowercase <code>%m</code>."}], "readings": [{"title": "Towards Unified File Management for Data Lakehouse Systems (arXiv:2611.15975)", "url": "https://arxiv.org/abs/2611.15975", "meta": "Keonwoo Oh et al. (UMD & Dolby Labs)* (`~12 min`)"}, {"title": "Data Inlining in DuckLake: Unlocking Streaming for Data Lakes", "url": "https://ducklake.select/2026/04/02/data-inlining-in-ducklake/", "meta": "DuckLake / DuckDB Labs* (`~8 min`)"}, {"title": "Amazon Athena Is Now Powered by DuckDB: How It Works, How to Enable It, What It Costs, and What Breaks", "url": "https://builder.aws.com/content/3N02dbbYjv5YIydmujPvZ8YVlrX/amazon-athena-is-now-powered-by-duckdb-how-it-works-how-to-enable-it-what-it-costs-and-what-breaks", "meta": "Dipnarayan Nandi / AWS Builder Center* (`~10 min`)"}, {"title": "The Truth About Amazon S3 Tables in 2026: My Experiments on Cost, Compaction, and DuckDB", "url": "https://blog.dataengineerthings.org/the-truth-about-amazon-s3-tables-in-2026-my-experiments-on-cost-compaction-and-duckdb-3d0ccb96ad92", "meta": "Ravi Dubey ([@ravirpd.dubey](https://medium.com/@ravirpd.dubey))* (`~8 min`)"}, {"title": "BranchBench: Aligning Database Branching with Agentic Demands", "url": "https://arxiv.org/abs/2604.17180", "meta": "Elaine Ang et al. (Columbia University)* (`~7 min`)"}, {"title": "Amazon Aurora PostgreSQL Database Branching (Preview)", "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/aurora-postgresql-branching-preview/", "meta": "AWS* (`~4 min`): Announcement of Dec 2026 CoW branching on PG 17+ with Serverless v2 compute and MCP server support."}, {"title": "Using database branches in Amazon Aurora", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/database-branching.html", "meta": "AWS* (`~8 min`): Exact branch quotas (`50` max, `1`-level depth), `0-ACU` auto-pause after `300 s`, `~15 s` cold resume, and `1h–90d` TTL."}, {"title": "Using zero-ETL integrations with Amazon S3 Tables (Aurora User Guide)", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/s3tables-integration.html", "meta": "AWS* (`~8 min`): Zero-ETL replication setup, pricing model, `100 MB` row limit, and cluster operation restrictions."}, {"title": "Amazon Athena powered by DuckDB, now available in preview", "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb/", "meta": "AWS* (`~4 min`): DuckDB Scales distributed execution, Arrow/ADBC streaming, and Iceberg v3 overview."}, {"title": "DuckLake Documentation & Reference Extension", "url": "https://ducklake.select/docs/stable/", "meta": "DuckDB Foundation* (`~10 min`): Catalog schema tables (`ducklake_snapshot`, `ducklake_data_file`, `ducklake_file_column_statistics`) and inlining spec."}, {"title": "Announcing DuckDB 2.0.0 LTS \"Cinnamon Teal\"", "url": "https://duckdb.org/2026/10/21/announcing-duckdb-200", "meta": "DuckDB Foundation* (`~8 min`): Async I/O, Quack client-server mode, shredded `VARIANT` type, and native Iceberg/DuckLake extensions."}, {"title": "Neon Documentation — Branching", "url": "https://neon.tech/docs/introduction/branching", "meta": "& **[Scale to Zero](https://neon.tech/docs/introduction/scale-to-zero)** — *Neon* (`~8 min`): Disaggregated Pageserver/Safekeeper LSN timelines and 5-minute compute suspension mechanics."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "10,000-Query Lakehouse & Small-File API Cost Crossover Explorer", "description": "Seeded from verified 2026 SKU rates (Athena-on-DuckDB $0.35/DPU-hr 100ms min, Athena v3 $5/TB 10MB min, Cloudflare R2 $0.015/GB-mo + $4.50/M Class A + $0.36/M Class B, MotherDuck Business $250/mo + $0.60/hr Pulse, S3 Tables $0.005/GB + $0.002/1k objects). Will be wired directly to poc/outputs/cost_report.json in /article-poc.", "sliders": [{"id": "queries_k", "label": "Monthly Micro-Queries (thousands)", "min": 1, "max": 1000, "step": 1, "default": 100, "unit": "k queries/mo"}, {"id": "dataset_gb", "label": "Active Lakehouse Dataset Size", "min": 10, "max": 5000, "step": 10, "default": 500, "unit": " GB"}, {"id": "file_mb", "label": "Average Parquet File Size (Uncompacted vs. Compacted)", "min": 1, "max": 256, "step": 1, "default": 1, "unit": " MB/file"}], "series": [{"label": "DuckDB 2.0 + DuckLake Inlined on R2 (128 MB Flushed)", "color": "#10b981", "format": "usd", "expr": "dataset_gb * 0.015 + ((queries_k * 1000 * Math.max(1, (dataset_gb * 1024 / 128) * 0.01)) / 1000000) * 0.36 + ((dataset_gb * 1024 / 128) / 1000000) * 4.50"}, {"label": "Athena Powered by DuckDB ($0.35/DPU-hr, 0.25 DPU x 1 s) + S3 Tables", "color": "#38bdf8", "format": "usd", "expr": "dataset_gb * 0.0265 + dataset_gb * 0.005 + ((dataset_gb * 1024 / Math.max(1, file_mb)) / 1000) * 0.002 + (queries_k * 1000) * (0.25 * (1.0 / 3600.0) * 0.35)"}, {"label": "Athena Engine v3 ($5/TB, 10 MB Min Floor) + Standard S3", "color": "#a78bfa", "format": "usd", "expr": "dataset_gb * 0.023 + (queries_k * 1000) * ((10.0 / 1048576.0) * 5.0)"}, {"label": "MotherDuck Business ($250/mo Floor + Pulse $0.60/hr)", "color": "#f59e0b", "format": "usd", "expr": "250.0 + dataset_gb * 0.04 + (queries_k * 1000 * 0.5 / 3600.0) * 0.60"}, {"label": "Uncompacted Parquet on Cloudflare R2 (Small-File Class A/B Trap)", "color": "#ef4444", "format": "usd", "expr": "dataset_gb * 0.015 + ((dataset_gb * 1024 / Math.max(1, file_mb)) * 4 / 1000000) * 4.50 + ((queries_k * 1000 * Math.max(1, (dataset_gb * 1024 / Math.max(1, file_mb)) * 0.02)) / 1000000) * 0.36"}], "insight_expr": "'At ' + file_mb + ' MB/file across ' + dataset_gb + ' GB (' + Math.round(dataset_gb * 1024 / Math.max(1, file_mb)).toLocaleString() + ' files), uncompacted R2 scans hit <strong>' + ((queries_k * 1000 * Math.max(1, (dataset_gb * 1024 / Math.max(1, file_mb)) * 0.02)) / 1000000).toFixed(1) + 'M Class B GETs/mo</strong> — compacting to 128 MB or enabling DuckLake data inlining cuts R2 API fees by <strong>' + (file_mb < 128 ? ((1 - file_mb / 128) * 100).toFixed(1) : '0.0') + '%</strong>!'"}, {"title": "Agent Branching & DuckLake Wide-Table Catalog Bloat Simulator", "description": "Compare monthly operational branching spend (Neon Launch $0.106/CU-hr + $0.002/extra branch-hr vs. Aurora PG 17 Serverless v2 $0.12/ACU-hr) alongside DuckLake Postgres catalog bloat calibrated to Raven (arXiv:2611.15975: 109.31 GB at 100k files x 10k cols).", "sliders": [{"id": "branches", "label": "Monthly Ephemeral Agent PR Branches", "min": 10, "max": 500, "step": 10, "default": 100, "unit": " branches/mo"}, {"id": "cols", "label": "Lakehouse Table Schema Width", "min": 10, "max": 1000, "step": 10, "default": 320, "unit": " columns"}, {"id": "files_k", "label": "Active Parquet Files in DuckLake Catalog", "min": 1, "max": 200, "step": 1, "default": 100, "unit": "k files"}], "series": [{"label": "Neon Launch CoW Branches (1 CU x 0.25 hr active/branch, 300-800 ms wake)", "color": "#10b981", "format": "usd", "expr": "(branches * 0.25 * 0.106) + Math.max(0, branches - 10) * 24 * 0.002 + 5.0 * 0.35"}, {"label": "Aurora PG 17 Serverless v2 Branches (2 ACU x 0.25 hr active, ~15 s wake)", "color": "#38bdf8", "format": "usd", "expr": "(branches * 0.25 * 2.0 * 0.12) + 5.0 * 0.10"}, {"label": "DuckLake Postgres Catalog Size (GB — Raven O(files x cols) Scaling)", "color": "#f59e0b", "format": "num", "expr": "(files_k / 100.0) * (cols / 10000.0) * 109.31"}], "insight_expr": "'At ' + files_k + 'k Parquet files × ' + cols + ' columns, DuckLake Postgres file-column stats consume ~<strong>' + ((files_k / 100.0) * (cols / 10000.0) * 109.31).toFixed(2) + ' GB</strong> of catalog DB storage (scaling linearly with Raven arXiv:2611.15975) — and Aurora PG 17 caps live concurrent branches at <strong>50</strong> with a <strong>1-level</strong> depth limit!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

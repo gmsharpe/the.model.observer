@@ -1,0 +1,39 @@
+# Production Tetragon v1.8.0 Policy #3: Container Namespace Escape Prevention (V5)
+# Blocks `unshare` and `setns` syscall attempts inside autonomous coding-agent pods
+# synchronously via BPF LSM / kprobe Override(-EPERM) + Sigkill without touching host kubelet.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicyNamespaced
+metadata:
+  name: coding-agent-block-unshare-breakout
+  namespace: agent-sandboxes
+spec:
+  podSelector:
+    matchLabels:
+      app: coding-agent-sandbox
+      sandbox-tier: kernel-lsm
+  kprobes:
+    - call: "sys_unshare"
+      syscall: true
+      args:
+        - index: 0
+          type: "int"
+      selectors:
+        - matchArgs:
+            - index: 0
+              operator: "NotEqual"
+              values:
+                - "0"
+          matchActions:
+            - action: Override
+              argError: -1
+            - action: Sigkill
+    - call: "sys_setns"
+      syscall: true
+      args:
+        - index: 0
+          type: "int"
+      selectors:
+        - matchActions:
+            - action: Override
+              argError: -1
+            - action: Sigkill

@@ -1,0 +1,41 @@
+{
+  "mode": "live_smoke",
+  "scope": "single-shot preamble & pre-flight verification (not full 18-task multi-turn sweep)",
+  "captured_utc": "2026-12-16T01:44:14Z",
+  "max_budget_usd": 0.5,
+  "preflight": {
+    "local": {
+      "reachable": false,
+      "error": "[WinError 10061] No connection could be made because the target machine actively refused it"
+    },
+    "anthropic": {
+      "reachable": true,
+      "models_found": 14,
+      "frontier_model_present": true,
+      "fast_model_present": true,
+      "selected_model": "claude-sonnet-4-6"
+    },
+    "openrouter": {
+      "configured": false
+    }
+  },
+  "smoke_calls": [
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "harness_id": "freehand",
+      "input_tokens": 187,
+      "output_tokens": 10,
+      "estimated_usd": 0.000711
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "harness_id": "structured_cli",
+      "input_tokens": 10962,
+      "output_tokens": 32,
+      "estimated_usd": 0.033366
+    }
+  ],
+  "total_spend_usd": 0.034077
+}

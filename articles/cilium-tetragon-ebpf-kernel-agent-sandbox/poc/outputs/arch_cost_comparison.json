@@ -1,0 +1,182 @@
+{
+  "captured_utc": "2026-12-17T19:27:03Z",
+  "fargate_ebpf_wall_note": "AWS Fargate forbids privileged containers, CAP_BPF, /sys/kernel/debug, and DaemonSets; Tetragon v1.8 + OBI v1.0 require managed Linux 6.1+ nodes (EKS AL2023 / GKE Dataplane V2).",
+  "kubernetes_50pod_cluster_comparison": [
+    {
+      "id": "self_hosted_ebpf",
+      "architecture": "Self-Hosted EKS AL2023 + Tetragon v1.8 + OBI v1.0 + ClickHouse",
+      "ebpf_daemonset_supported": true,
+      "sync_lsm_toctou_closed": true,
+      "monthly_compute_usd": 493.48,
+      "monthly_observability_or_sidecar_tax_usd": 75.35,
+      "monthly_total_usd": 568.83,
+      "per_1k_turns_usd": 0.5688,
+      "per_100k_turns_usd": 56.88,
+      "per_1m_turns_usd": 568.83,
+      "notes": "1 shared eBPF DaemonSet/node; filtered OBI Config v2 + S3/ClickHouse storage."
+    },
+    {
+      "id": "envoy_sidecar_falco",
+      "architecture": "EKS AL2023 + Per-Pod Envoy Sidecars + Async Falco",
+      "ebpf_daemonset_supported": true,
+      "sync_lsm_toctou_closed": false,
+      "monthly_compute_usd": 493.48,
+      "monthly_observability_or_sidecar_tax_usd": 212.41,
+      "monthly_total_usd": 705.88,
+      "per_1k_turns_usd": 0.7059,
+      "per_100k_turns_usd": 70.59,
+      "per_1m_turns_usd": 705.88,
+      "notes": "Adds 12.5 GiB sidecar RAM (+1 node); async TOCTOU remains open."
+    },
+    {
+      "id": "unfiltered_datadog_saas",
+      "architecture": "EKS AL2023 + Tetragon + Unfiltered Datadog CWS/USM SaaS",
+      "ebpf_daemonset_supported": true,
+      "sync_lsm_toctou_closed": true,
+      "monthly_compute_usd": 493.48,
+      "monthly_observability_or_sidecar_tax_usd": 1848.0,
+      "monthly_total_usd": 2341.48,
+      "per_1k_turns_usd": 2.3415,
+      "per_100k_turns_usd": 234.15,
+      "per_1m_turns_usd": 2341.48,
+      "notes": "Observability bill ($1,848/mo) exceeds EKS compute ($493/mo)!"
+    },
+    {
+      "id": "aws_fargate_no_ebpf",
+      "architecture": "AWS Fargate (50 Pods, 1 vCPU/2 GiB) + External Egress Proxy",
+      "ebpf_daemonset_supported": false,
+      "sync_lsm_toctou_closed": false,
+      "monthly_compute_usd": 1875.01,
+      "monthly_observability_or_sidecar_tax_usd": 110.0,
+      "monthly_total_usd": 1985.01,
+      "per_1k_turns_usd": 1.985,
+      "per_100k_turns_usd": 198.5,
+      "per_1m_turns_usd": 1985.01,
+      "notes": "HARD WALL: Fargate forbids CAP_BPF & DaemonSets; microVM isolation only, no Tetragon/OBI."
+    }
+  ],
+  "serverless_sandbox_request_comparison": {
+    "title": "Monthly Infrastructure Cost Across Cloud Architectures",
+    "subtitle": "Workload profile: 1850 ms wall time (65 ms active CPU), 1 vCPU, 2 GB RAM, concurrency=4",
+    "headers": [
+      "Architecture / Cloud",
+      "1,000 req/mo",
+      "100,000 req/mo",
+      "1,000,000 req/mo",
+      "Billing Behavior"
+    ],
+    "rows": [
+      [
+        "Azure Container Apps (Consumption)",
+        "$0.01/mo",
+        "$1.43/mo",
+        "$14.28/mo",
+        "Scale-to-zero HTTP/SSE containers; billing pauses at 0 replicas."
+      ],
+      [
+        "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "$36.04/mo",
+        "$36.04/mo",
+        "$36.04/mo",
+        "Zero cold start, but pays 24/7 idle floor unless scaled down."
+      ],
+      [
+        "AWS Lambda (x86 / ARM64 Equivalent)",
+        "$0.02/mo",
+        "$1.56/mo",
+        "$15.62/mo",
+        "Per-ms billing; 30-min timeout (re:Invent 2026); pair with Lambda MicroVMs/Durable Functions for stateful agents."
+      ],
+      [
+        "Google Cloud Run (CPU Allocated During Request)",
+        "$0.01/mo",
+        "$1.38/mo",
+        "$13.81/mo",
+        "Scale-to-zero containers with concurrent requests per instance (L4 GPU tier adds $0.0001867/GPU-sec + 4 vCPU/16 GiB floor)."
+      ],
+      [
+        "Cloudflare Workers (Standard Paid)",
+        "$5.00/mo",
+        "$5.16/mo",
+        "$6.60/mo",
+        "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!); strict 128 MB isolate RAM cap."
+      ],
+      [
+        "Cloudflare Containers (Active CPU + Wall Memory)",
+        "$5.00/mo",
+        "$5.39/mo",
+        "$8.91/mo",
+        "~648 ms median cold start; active CPU + wall RAM billing (explicitly destroy() to avoid sleepAfter memory tail)."
+      ],
+      [
+        "Vercel Fluid Compute (Active CPU + Provisioned Memory)",
+        "$0.01/mo",
+        "$0.56/mo",
+        "$5.63/mo",
+        "Concurrent Node instances; Active CPU pauses during LLM waits, but Provisioned Memory keeps metering across SSE stalls."
+      ],
+      [
+        "Vercel Sandbox (Firecracker MicroVM)",
+        "$0.01/mo",
+        "$0.78/mo",
+        "$7.76/mo",
+        "Firecracker microVMs; Active CPU pauses on idle, but Provisioned Memory ($0.0212/GB-hr) ticks while sandbox stays alive."
+      ],
+      [
+        "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)",
+        "$0.02/mo",
+        "$2.43/mo",
+        "$24.34/mo",
+        "gVisor sandboxes w/ optional GPU adjacency; watch 3x sandbox multiplier on max(requested, actual) resource reservation."
+      ]
+    ],
+    "footnote": "Excludes one-time free-tier allowances to show true marginal scaling economics (USD/month).",
+    "raw_usd": {
+      "Azure Container Apps (Consumption)": {
+        "1000": 0.01,
+        "100000": 1.43,
+        "1000000": 14.28
+      },
+      "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+        "1000": 36.04,
+        "100000": 36.04,
+        "1000000": 36.04
+      },
+      "AWS Lambda (x86 / ARM64 Equivalent)": {
+        "1000": 0.02,
+        "100000": 1.56,
+        "1000000": 15.62
+      },
+      "Google Cloud Run (CPU Allocated During Request)": {
+        "1000": 0.01,
+        "100000": 1.38,
+        "1000000": 13.81
+      },
+      "Cloudflare Workers (Standard Paid)": {
+        "1000": 5.0,
+        "100000": 5.16,
+        "1000000": 6.6
+      },
+      "Cloudflare Containers (Active CPU + Wall Memory)": {
+        "1000": 5.0,
+        "100000": 5.39,
+        "1000000": 8.91
+      },
+      "Vercel Fluid Compute (Active CPU + Provisioned Memory)": {
+        "1000": 0.01,
+        "100000": 0.56,
+        "1000000": 5.63
+      },
+      "Vercel Sandbox (Firecracker MicroVM)": {
+        "1000": 0.01,
+        "100000": 0.78,
+        "1000000": 7.76
+      },
+      "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": {
+        "1000": 0.02,
+        "100000": 2.43,
+        "1000000": 24.34
+      }
+    }
+  }
+}

@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Deleting 0.048% of LLM Weights Rivals GRPO—With Zero Catastrophic Forgetting</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Deleting 0.048% of LLM Weights Rivals GRPO—With Zero Catastrophic Forgetting</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>gpu-kernel-and-serving-physics, llm-finops-breakeven, open-weight-post-training</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/deletion-tuning-vs-grpo-lora-benchmark/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 13</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (18)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (13)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Deleting 0.05% of Weights vs. Rank-1 GRPO vs. Cached Frontier APIs: A $12 GPU Post-Training &amp; Break-Even Benchmark</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture, Verified File Map &amp; Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>:</li>
+</ul>
+<ol>
+<li><strong>Accuracy vs. Capability Boundary</strong>: Live deterministic AST, sandboxed Python, and in-memory SQLite verification across <strong>2,240 eval rollouts</strong> (40 held-out tasks × <code>k=8</code> across 7 arm variants) + <strong>210 general anchor completions</strong> confirms:</li>
+</ol>
+<ul>
+<li><strong>Arm 3a (<code>grpo_r1</code>)</strong> lifts <code>pass@1</code> from <code>45.94% -&gt; 72.50%</code> (within <code>1.25 pp</code> of <code>grpo_r32</code>&#x27;s <code>73.75%</code>) at <strong><code>4.88 MB</code></strong> vs. <code>154.06 MB</code> (<code>31.6x</code> smaller), while plateauing near the base <code>pass@8</code> ceiling (<code>77.50% -&gt; 80.00%</code>).</li>
+<li><strong>Arm 2 (<code>sft_distill_lwr</code>, <code>r=16</code>, 10x LR)</strong> expands <code>pass@8</code> to <strong><code>90.00%</code></strong> (<code>+12.50 pp</code> over base), at the cost of <strong><code>-13.33 pp</code></strong> catastrophic forgetting (<code>anchor_accuracy_pct</code> drops <code>93.33% -&gt; 80.00%</code>).</li>
+<li><strong>Arm 4 (<code>deletion_mask_005</code>, <code>0.048%</code> deleted <code>gate_proj</code> weights)</strong> reaches <code>71.25%</code> <code>pass@1</code> with <strong><code>+0.00 pp</code></strong> forgetting (<code>28/30</code> anchors intact) and an <strong><code>8.74 MB</code></strong> zlib-packed bitmask (<code>20.92 MB</code> runtime XOR swap buffer).</li>
+</ul>
+<ol>
+<li><strong>Multi-Tenant Swap Physics</strong>: Across <strong>1,000 real tenant switches</strong>, Deletion Tuning in-place XOR/restore runs in <strong><code>0.0252 ms</code> p50</strong> (<code>0.0301 ms</code> p95) with <strong><code>0.0%</code> extra forward GEMM overhead</strong> and exact bitwise restoration (<code>true</code>), vs. <code>7.22%</code> extra GEMM overhead for Rank-1 LoRA, <code>37.54%</code> for Rank-32 LoRA, and <code>10.25 ms</code> p50 (<code>407x</code> slower) for <code>merge_and_unload()</code>.</li>
+<li><strong>Hardware Sparsity Reality Check</strong>: Zeroing <code>0.05%</code> unstructured weights gives <strong><code>0.951x</code></strong> (~0% speedup) on dense BLAS (and <code>0.996x</code> on NVIDIA L4 FP16 cuBLAS); converting to naive CSR (<code>scipy.sparse.csr_matrix</code>) runs at <strong><code>0.0734x</code></strong> (<strong><code>13.6x</code> slower</strong> on CPU; <code>20.4x</code> slower on L4 CUDA); real Tensor Core speedup requires strict 50% <code>2:4</code> semi-structured sparsity (<code>1.57x</code> on L4 cuSPARSELt).</li>
+<li><strong>Unit Economics &amp; Break-Even Cliff</strong>: Instrumented via <code>shared/poc_tools/cost_tracker.py</code> (<code>$0.00</code> local replay; <code>$7.76</code> recorded 4-arm Modal L4 + API track; <code>$8.26</code> AWS <code>g6.xlarge</code> equiv vs. <code>$776.67</code> managed OpenAI RFT). At 90% prompt-cache hit rate and <code>0.25x</code> output/input ratio, <strong>Modal L4 serverless</strong> crosses below cached Claude (<code>$3.80/M</code>) at <strong><code>12.5M tok/mo</code></strong> and below cached OpenAI <code>o4-mini</code> (<code>$1.26/M</code>) at <strong><code>42.4M tok/mo</code></strong>; <strong>24/7 AWS <code>g6.xlarge</code></strong> crosses at <strong><code>166.5M</code></strong> (Claude) and <strong><code>502.8M tok/mo</code></strong> (<code>o4-mini</code>).</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [poc/data/*.jsonl &amp; replay_telemetry_bundle.json]
+        │
+        ├──▶ [verifier.py] Live AST/SQLite/JSON grading (2,240 eval + 210 anchor) ──▶ [benchmark_results.json]
+        ├──▶ [train_sft_lwr.py | train_grpo_rlvr.py | train_deletion_mask.py] Local NumPy ablations ──┘
+        ├──▶ [bench_swap_and_sparsity.py] 1,000-switch swap + BLAS/CSR/2:4 GEMM ──▶ [swap_latency_results.json, sparsity_kernel_bench.json]
+        └──▶ [breakeven_model.py + shared/poc_tools/cost_tracker.py] ──▶ [cost_report.json, assets/tables/arch_cost_comparison.json]</code></pre></div>
+<ul>
+<li><strong>Verified PoC File Map (<code>../</code>)</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Verified Path</th><th>Role &amp; Responsibility</th></tr></thead>
+<tbody>
+<tr><td><a href="../data/structured_reasoning_train.jsonl" target="_blank" rel="noopener">../data/structured_reasoning_train.jsonl</a></td><td>80 verifiable symbolic-logic, Python expression, SQLite, and JSON extraction tasks.</td></tr>
+<tr><td><a href="../data/structured_reasoning_eval.jsonl" target="_blank" rel="noopener">../data/structured_reasoning_eval.jsonl</a></td><td>40 held-out eval tasks graded across <code>k=8</code> completions (<code>320</code> rollouts/arm).</td></tr>
+<tr><td><a href="../data/forgetting_anchor_eval.jsonl" target="_blank" rel="noopener">../data/forgetting_anchor_eval.jsonl</a></td><td>30 frozen general-capability anchor prompts measuring catastrophic forgetting (<code>Δ_forgetting</code>).</td></tr>
+<tr><td><a href="../data/teacher_trajectories.jsonl" target="_blank" rel="noopener">../data/teacher_trajectories.jsonl</a></td><td>80 verified frontier teacher reasoning trajectories (100% pass <code>verifier.py</code>).</td></tr>
+<tr><td><a href="../data/replay_telemetry_bundle.json" target="_blank" rel="noopener">../data/replay_telemetry_bundle.json</a></td><td>7 arms × 320 real candidate completions + 30 anchor completions + NVIDIA L4 CC 8.9 CUDA reference.</td></tr>
+<tr><td><a href="../app/verifier.py" target="_blank" rel="noopener">../app/verifier.py</a></td><td>AST sandbox, in-memory <code>sqlite3</code> grader, unbiased <code>pass@k</code>, GRPO length-cap reward &amp; anchor grader.</td></tr>
+<tr><td><a href="../app/train_sft_lwr.py" target="_blank" rel="noopener">../app/train_sft_lwr.py</a></td><td>Arm 2: Local NumPy 10x-LR vs. 1x-LR LoRA SFT ablation + Qwen2.5-7B safetensors footprint geometry.</td></tr>
+<tr><td><a href="../app/train_grpo_rlvr.py" target="_blank" rel="noopener">../app/train_grpo_rlvr.py</a></td><td>Arms 3a/3b: Local NumPy Rank-1 vs. Rank-32 GRPO + length-bias reward-hacking &amp; sub-1B collapse checks.</td></tr>
+<tr><td><a href="../app/train_deletion_mask.py" target="_blank" rel="noopener">../app/train_deletion_mask.py</a></td><td>Arm 4: Annealed sigmoid <code>&lt;0.05%</code> <code>gate_proj</code> mask optimization, bitwise invariance check &amp; zlib packing.</td></tr>
+<tr><td><a href="../app/bench_swap_and_sparsity.py" target="_blank" rel="noopener">../app/bench_swap_and_sparsity.py</a></td><td>1,000-switch tenant swap benchmark + Arm 5 Dense vs. <code>0.05%</code> Zeroed vs. CSR vs. <code>2:4</code> GEMM bench.</td></tr>
+<tr><td><a href="../app/breakeven_model.py" target="_blank" rel="noopener">../app/breakeven_model.py</a></td><td><code>CostTracker</code> integration, monthly TCO crossover (<code>100K</code> -&gt; <code>1B</code>), sensitivity sweeps &amp; cloud gateway table.</td></tr>
+<tr><td><a href="../app/run_benchmark.py" target="_blank" rel="noopener">../app/run_benchmark.py</a></td><td>Unified CLI (<code>--mode replay</code> at <code>$0.00</code>, <code>--stage</code>, <code>--dry-run</code>, optional <code>--mode live-smoke</code> <code>&lt;$0.50</code> cap).</td></tr>
+<tr><td><a href="../app/test_benchmark.py" target="_blank" rel="noopener">../app/test_benchmark.py</a></td><td>13 deterministic <code>pytest</code> tests verifying every arm, failure cliff, sandbox rule, and cost invariant.</td></tr>
+<tr><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a></td><td>Ephemeral AWS <code>g6.xlarge</code> (1x L4 24GB), zero NAT Gateways, local <code>.tfstate</code>, validated offline (<code>exit 0</code>).</td></tr>
+</tbody>
+</table></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Disables global <code>pytest11</code> plugin discovery on Windows (cuts pytest startup from <code>15s+</code> down to <code>1.22s</code>).</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Prevents HashiCorp outbound update checks and interactive prompts during offline Terraform validation.</li>
+<li><code>poc/app/requirements.txt</code> vs. <code>poc/app/requirements-gpu.txt</code>: Separates Windows-native <code>$0.00</code> CPU replay (<code>numpy</code>, <code>scipy</code>, <code>pandas</code>, <code>pydantic</code>, <code>pytest</code>) from Linux-only pinned GPU packages (<code>unsloth</code>, <code>trl</code>, <code>vllm</code>) so Windows readers never hit <code>vLLM</code> wheel build errors.</li>
+<li><code>.env.example</code> &amp; <code>terraform.tfvars.example</code>: Safe committed templates with zero secrets; local <code>.env</code> and <code>terraform.tfvars</code> are gitignored and never created during <code>$0.00</code> replay.</li>
+</ul>
+<ul>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  pip install -r app/requirements.txt
+
+  # 30-second sanity check: fixture integrity + all 13 deterministic pytest invariants
+  python app/run_benchmark.py --mode replay --dry-run
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  python -m pytest app -q</code></pre></div>
+<ul>
+<li><strong>Expected Output</strong>: <code>[DRY-RUN OK] Verified 5 fixtures (40 eval, 30 anchor) at $0.00.</code> followed by <code>13 passed in ~1.2s</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmark.py --mode replay</code></pre></div>
+<ul>
+<li><strong>Step 2 — Exact Output JSON Keys to Inspect</strong>:</li>
+</ul>
+<ol>
+<li><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a>:</li>
+</ol>
+<ul>
+<li><code>arms.&lt;arm&gt;.pass_at_1_pct</code> &amp; <code>pass_at_8_pct</code>: Confirms <code>grpo_r1</code> (<code>72.50% / 80.00%</code>) tracks <code>grpo_r32</code> (<code>73.75% / 80.00%</code>) while <code>sft_distill_lwr</code> expands <code>pass@8</code> to <code>90.00%</code>.</li>
+<li><code>arms.&lt;arm&gt;.forgetting_delta_pp</code>: Confirms Deletion Tuning (<code>+0.00 pp</code>) beats <code>grpo_r1</code> (<code>-3.33 pp</code>), <code>grpo_r32</code> (<code>-6.66 pp</code>), and <code>sft_distill_lwr</code> (<code>-13.33 pp</code>).</li>
+<li><code>local_training_verifications.grpo_rlvr.local_numpy_verification</code>: Inspect <code>grpo_r32_guarded.mean_completion_tokens</code> (<code>78.5</code>) vs. <code>grpo_r32_unguarded_length_hack.mean_completion_tokens</code> (<code>149.7</code>, <code>+90.7%</code> bloat).</li>
+<li><code>local_training_verifications.deletion_mask_005.local_numpy_verification</code>: Inspect <code>harmful_weights_recovered</code> (<code>&quot;31/31&quot;</code>), <code>task_mse_reduction_pct</code> (<code>99.93%</code>), <code>post_deletion_anchor_mse</code> (<code>0.0</code>), and <code>surviving_weights_bitwise_identical</code> (<code>true</code>).</li>
+</ul>
+<ol>
+<li><a href="../outputs/swap_latency_results.json" target="_blank" rel="noopener">../outputs/swap_latency_results.json</a>:</li>
+</ol>
+<ul>
+<li><code>deletion_bitwise_restored_after_1000_switches</code> (<code>true</code>), <code>mechanisms.deletion_bitmask_inplace_xor.local_swap_ms.p50_ms</code> (<code>0.0252 ms</code>), <code>per_step_extra_gemm_p50_ms</code> (<code>0.0 ms</code> vs. <code>0.0342 ms</code> Rank-1 / <code>0.1777 ms</code> Rank-32), and <code>mechanisms.full_merge_and_unload.local_swap_ms.p50_ms</code> (<code>10.25 ms</code>).</li>
+</ul>
+<ol>
+<li><a href="../outputs/sparsity_kernel_bench.json" target="_blank" rel="noopener">../outputs/sparsity_kernel_bench.json</a>:</li>
+</ol>
+<ul>
+<li><code>local_cpu_variants.unstructured_005_dense.speedup_vs_dense</code> (<code>0.951x</code>), <code>unstructured_005_csr.speedup_vs_dense</code> (<code>0.0734x</code>, <code>13.6x</code> slower), and <code>l4_cuda_reference.variants.semi_structured_2_4_cusparselt.speedup_vs_dense</code> (<code>1.566x</code>).</li>
+</ul>
+<ol>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> &amp; <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a>:</li>
+</ol>
+<ul>
+<li><code>poc_budget_comparison</code> (<code>$0.00</code> local replay, <code>$7.76</code> Modal L4 4-arm track, <code>$8.26</code> AWS <code>g6.xlarge</code> equiv, <code>$776.67</code> managed OpenAI RFT).</li>
+<li><code>headline_breakeven_tokens_per_month</code> (<code>12.49M</code> Modal L4 vs. Claude; <code>42.41M</code> Modal L4 vs. <code>o4-mini</code>; <code>166.55M</code> / <code>502.84M</code> for 24/7 AWS <code>g6.xlarge</code>).</li>
+<li><code>sensitivity_sweep</code>: 9-point grid over cache hit rates (<code>0.20, 0.60, 0.90</code>) × output/input ratios (<code>0.25, 1.0, 3.0</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — AST Sandbox, In-Memory SQLite Grader &amp; GRPO Reward Guardrail</strong> (<a href="../app/verifier.py" target="_blank" rel="noopener">../app/verifier.py</a>):</li>
+<li>Lines <code>62–100</code>: <code>safe_eval_python_expr</code> walks the AST against an explicit node allowlist (blocking <code>__import__</code> and attribute traversal) and <code>verify_sqlite_query</code> runs read-only <code>SELECT</code> queries against ephemeral in-memory SQLite tables.</li>
+<li>Lines <code>171–215</code>: <code>unbiased_pass_at_k</code> (<code>1 - comb(n - c, k) / comb(n, k)</code>) and <code>score_grpo_completion</code>, which applies <code>max_completion_tokens</code> overflow and 4-gram repetition penalties to kill length-bias reward hacking.</li>
+<li><strong>Stop 2 — LoRA Without Regret &amp; Exact Qwen2.5-7B Footprint Math</strong> (<a href="../app/train_sft_lwr.py" target="_blank" rel="noopener">../app/train_sft_lwr.py</a>):</li>
+<li>Lines <code>33–57</code>: <code>compute_qwen25_7b_lora_footprint</code> computes exact BF16 safetensors bytes across all 28 layers × 7 projections (<code>4.88 MB</code> at <code>r=1</code>, <code>77.06 MB</code> at <code>r=16</code>, <code>154.06 MB</code> at <code>r=32</code>).</li>
+<li>Lines <code>90–145</code>: <code>run_local_sft_lwr_experiment</code> verifies <code>10x</code> LR (<code>82.99%</code> loss drop) vs. legacy <code>1x</code> LR (<code>8.32%</code> drop).</li>
+<li><strong>Stop 3 — Critic-Free GRPO Rank-1 vs. Rank-32 &amp; Debugging Log</strong> (<a href="../app/train_grpo_rlvr.py" target="_blank" rel="noopener">../app/train_grpo_rlvr.py</a>):</li>
+<li>Lines <code>29–35</code>: <code>compute_group_advantages</code> detects zero-variance group collapse (<code>std(r) == 0</code>).</li>
+<li>Lines <code>99–148</code>: <strong>Real the companion engineering notes Debugging Story</strong> — Fixed two subtle bugs: (a) fixing <code>alpha=2.0</code> across ranks silently divided Rank-32&#x27;s learning rate by <code>32x</code> until corrected to <code>alpha = 2 * rank</code>, and (b) logging metrics <em>after</em> <code>if collapsed: continue</code> caused <code>NaN</code>s once converged groups hit 100% agreement (<code>std(r) == 0</code>).</li>
+<li><strong>Stop 4 — Annealed Binary Deletion Mask &amp; Bitwise Invariance</strong> (<a href="../app/train_deletion_mask.py" target="_blank" rel="noopener">../app/train_deletion_mask.py</a>):</li>
+<li>Lines <code>31–55</code>: <code>pack_deletion_mask</code> packs real masks via <code>np.packbits</code> + <code>zlib</code> (<code>8.74 MB</code> scaled to Qwen2.5-7B) and builds <code>uint32</code> + <code>float16</code> restore buffers (<code>20.92 MB</code>).</li>
+<li>Lines <code>143–175</code>: Anneals <code>tau: 1.0 -&gt; 0.05</code>, hardens top-k <code>&lt;0.05%</code> mask logits, and asserts <code>np.array_equal(w_gate[binary_mask], w_deleted[binary_mask])</code>.</li>
+<li><strong>Stop 5 — 1,000-Switch Swap, Arm 5 Sparsity &amp; Break-Even Engine</strong> (<a href="../app/bench_swap_and_sparsity.py" target="_blank" rel="noopener">../app/bench_swap_and_sparsity.py</a>, <a href="../app/breakeven_model.py" target="_blank" rel="noopener">../app/breakeven_model.py</a>):</li>
+<li><code>bench_swap_and_sparsity.py</code> Lines <code>81–150</code>: Times 1,000 real in-place XOR/restore switches, Rank-1/Rank-32 copy + extra <code>x @ A @ B</code> matmul, and <code>merge_and_unload()</code>.</li>
+<li><code>bench_swap_and_sparsity.py</code> Lines <code>230–285</code>: Runs live NumPy dense BLAS vs. <code>0.05%</code> zeroed dense vs. <code>scipy.sparse.csr_matrix</code> + strict <code>2:4</code> checkerboard block verification (<code>np.all(zeros_per_4 == 2)</code>).</li>
+<li><code>breakeven_model.py</code> Lines <code>165–220</code>: Instruments all 7 PoC cost events into <code>CostTracker</code> and calls <code>CostTracker.compare_cloud_hosting(...)</code> to emit <code>assets/tables/arch_cost_comparison.json</code>.</li>
+<li><strong>Stop 6 — Ephemeral AWS <code>g6.xlarge</code> Terraform</strong> (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>):</li>
+<li>Lines <code>57–185</code>: Zero-NAT default public subnet + strict <code>/32</code> SSH SG + <code>aws_s3_bucket.force_destroy = true</code> + optional <code>aws_ecr_repository.force_delete = true</code> + <code>g6.xlarge</code> with <code>delete_on_termination = true</code> and <code>IMDSv2</code> required.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Live Track Guardrails &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating Visuals From PoC Telemetry (Unlocked in <code>/article-assets</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Verified Output -&gt; Generator -&gt; Rendered Visual Lineage Map (All 18 Visuals in <code>./assets/</code>)</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>:---</th><th>:---</th><th>:---</th><th>:---</th></tr></thead>
+<tbody>
+<tr><td><code>benchmark_results.json</code>, <code>swap_latency_results.json</code>, <code>sparsity_kernel_bench.json</code>, <code>cost_report.json</code></td><td><code>render_hero_cover_png()</code></td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">./assets/diagrams/hero_cover.png</a> (<code>16:9</code>, 453 KB, zero AI art)</td><td>Opening Hero Cover</td></tr>
+<tr><td><code>benchmark_results.json</code>, <code>swap_latency_results.json</code>, <code>sparsity_kernel_bench.json</code>, <code>cost_report.json</code></td><td><code>build_blueprint_specs()</code> -&gt; <code>render_blueprint.py</code></td><td><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">./assets/diagrams/poc_setup_overview.png</a> (4-stage blueprint)</td><td>Opening PoC Setup &amp; Cost to Duplicate</td></tr>
+<tr><td><code>benchmark_results.json</code>, <code>swap_latency_results.json</code></td><td><code>render_scenario_graphics()</code> (Scenario 01)</td><td><a href="./assets/diagrams/scenario_capability_vs_forgetting.png" target="_blank" rel="noopener">./assets/diagrams/scenario_capability_vs_forgetting.png</a></td><td>SFT vs. GRPO vs. Deletion Regimes</td></tr>
+<tr><td>Live <code>python app/run_benchmark.py</code> (<code>outputs/benchmark_results.json</code>)</td><td><code>render_live_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_deletion_benchmark_stdout.png" target="_blank" rel="noopener">./assets/screenshots/poc_deletion_benchmark_stdout.png</a> (121 KB live stdout)</td><td>Results First (<code>Figure 5</code>)</td></tr>
+<tr><td><code>swap_latency_results.json</code>, <code>sparsity_kernel_bench.json</code></td><td><code>render_scenario_graphics()</code> (Scenario 02)</td><td><a href="./assets/diagrams/scenario_swap_and_sparsity_physics.png" target="_blank" rel="noopener">./assets/diagrams/scenario_swap_and_sparsity_physics.png</a></td><td>Multi-Tenant Swap &amp; CUDA Sparsity Myth</td></tr>
+<tr><td>Live <code>python app/bench_swap_and_sparsity.py</code> (<code>outputs/swap_latency_results.json</code>)</td><td><code>render_live_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_swap_and_sparsity_bench.png" target="_blank" rel="noopener">./assets/screenshots/poc_swap_and_sparsity_bench.png</a> (176 KB live stdout)</td><td>Multi-Tenant Swap Physics (<code>Figure 9</code>)</td></tr>
+<tr><td><code>cost_report.json</code> (<code>monthly_tco_curves</code>, <code>sensitivity_sweep</code>)</td><td><code>render_scenario_graphics()</code> (Scenario 03)</td><td><a href="./assets/diagrams/scenario_breakeven_regimes.png" target="_blank" rel="noopener">./assets/diagrams/scenario_breakeven_regimes.png</a></td><td>Monthly Break-Even Zones &amp; FinOps Traps</td></tr>
+<tr><td><code>benchmark_results.json</code>, <code>swap_latency_results.json</code>, <code>sparsity_kernel_bench.json</code>, <code>cost_report.json</code></td><td><code>build_animation_spec()</code> -&gt; <code>render_animation.py</code></td><td><a href="./assets/animations/bitmask_deletion_vs_lora.gif" target="_blank" rel="noopener">./assets/animations/bitmask_deletion_vs_lora.gif</a> (462 KB <code>manim_dark</code> GIF #1)</td><td>Visual -&gt; Math -&gt; Code Triad (<code>Figure 6</code>)</td></tr>
+<tr><td><code>cost_report.json</code> (<code>sensitivity_sweep</code>, <code>blended_rates_default_90pct_cache_025_out_in</code>)</td><td><code>build_breakeven_animation_spec()</code> -&gt; <code>render_animation.py</code></td><td><a href="./assets/animations/prompt_cache_breakeven_shift.gif" target="_blank" rel="noopener">./assets/animations/prompt_cache_breakeven_shift.gif</a> (386 KB <code>editorial_light</code> GIF #2)</td><td>The Monthly Token Break-Even Cliff (<code>Figure 13</code>)</td></tr>
+<tr><td>Live <code>python app/breakeven_model.py &amp;&amp; pytest app/test_benchmark.py -v</code> (<code>outputs/cost_report.json</code>)</td><td><code>render_live_screenshots()</code> -&gt; <code>render_terminal_screenshot.py</code></td><td><a href="./assets/screenshots/poc_breakeven_and_pytest.png" target="_blank" rel="noopener">./assets/screenshots/poc_breakeven_and_pytest.png</a> (244 KB live stdout)</td><td>The Monthly Token Break-Even Cliff (<code>Figure 14</code>)</td></tr>
+<tr><td><code>benchmark_results.json</code>, <code>cost_report.json</code></td><td><code>build_equation_spec()</code> -&gt; <code>render_equation.py</code></td><td><a href="./assets/equations/posttraining_breakeven_eq.png" target="_blank" rel="noopener">./assets/equations/posttraining_breakeven_eq.png</a> (Computer Modern card)</td><td>Deletion Mask &amp; Monthly Break-Even Math</td></tr>
+<tr><td><code>benchmark_results.json</code> (<code>arms.*</code>)</td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code></td><td><a href="./assets/charts/pass_rate_and_forgetting.png" target="_blank" rel="noopener">./assets/charts/pass_rate_and_forgetting.png</a> (7-config grouped bar)</td><td>Experimental Results (<code>pass@1</code>/<code>pass@8</code> &amp; Anchors)</td></tr>
+<tr><td><code>sparsity_kernel_bench.json</code> (<code>local_cpu_variants</code>, <code>l4_cuda_reference</code>)</td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code></td><td><a href="./assets/charts/sparsity_cuda_myth.png" target="_blank" rel="noopener">./assets/charts/sparsity_cuda_myth.png</a> (CPU vs. L4 speedup chart)</td><td>Busting the Dense-CUDA Sparsity Speedup Myth</td></tr>
+<tr><td><code>cost_report.json</code> (<code>monthly_tco_curves</code>, <code>headline_breakeven_tokens_per_month</code>)</td><td><code>build_chart_specs()</code> -&gt; <code>render_chart.py</code></td><td><a href="./assets/charts/breakeven_crossover.png" target="_blank" rel="noopener">./assets/charts/breakeven_crossover.png</a> (<code>1M-100M</code> TCO line chart)</td><td>Monthly Token Break-Even Crossover</td></tr>
+<tr><td><code>benchmark_results.json</code>, <code>swap_latency_results.json</code></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">./assets/tables/benchmark_summary.png</a> (7-config Retina 2x table)</td><td>Full Empirical Benchmark Summary</td></tr>
+<tr><td><code>cost_report.json</code> (<code>cost_by_stage_usd</code>, <code>monthly_tco_curves</code>)</td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">./assets/tables/cost_breakdown.png</a> (<code>$0.00</code>/<code>$7.76</code> receipts + <code>1M-1B</code> TCO)</td><td>Unit Economics &amp; PoC Cost Breakdown</td></tr>
+<tr><td><a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.png</a> (5-cloud gateway table)</td><td>Cross-Cloud Orchestration &amp; Verifier FinOps</td></tr>
+<tr><td><code>benchmark_results.json</code>, <code>swap_latency_results.json</code>, <code>sparsity_kernel_bench.json</code>, <code>cost_report.json</code></td><td><code>build_table_specs()</code> -&gt; <code>render_table.py</code></td><td><a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">./assets/tables/when_not_to_use_matrix.png</a> (Decision matrix)</td><td>Practitioner Decision Matrix &amp; When Not to Use</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>PoC Code Seams &amp; Visuals Mapped to the companion article (18 Visuals)</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>the companion article Section</th><th>Embedded Visuals</th><th>Exact PoC Code Seam (<code>../app/</code>)</th></tr></thead>
+<tbody>
+<tr><td>Opening Hook &amp; Basic Setup / TL;DR</td><td>Hero Cover (<code>hero_cover.png</code>), Figure 1 (<code>poc_setup_overview.png</code>)</td><td><a href="../RUNNING.md" target="_blank" rel="noopener">../RUNNING.md</a> &amp; <a href="../app/requirements.txt" target="_blank" rel="noopener">../app/requirements.txt</a></td></tr>
+<tr><td>Results First: Sharpening, Expansion &amp; Forgetting</td><td>Figure 2 (<code>benchmark_summary.png</code>), Figure 3 (<code>pass_rate_and_forgetting.png</code>), Figure 4 (<code>scenario_capability_vs_forgetting.png</code>), Figure 5 (<code>poc_deletion_benchmark_stdout.png</code>)</td><td><a href="../app/verifier.py" target="_blank" rel="noopener">../app/verifier.py</a> (<code>L134-L219</code>, <code>L271-L352</code>)</td></tr>
+<tr><td>Inside the Mask: Visual, Math &amp; Code Triad</td><td>Figure 6 (<code>bitmask_deletion_vs_lora.gif</code>), Figure 7 (<code>posttraining_breakeven_eq.png</code>)</td><td><a href="../app/train_deletion_mask.py" target="_blank" rel="noopener">../app/train_deletion_mask.py</a> (<code>L151-L177</code> — 27 lines verbatim)</td></tr>
+<tr><td>Multi-Tenant Swap Physics &amp; Dense-CUDA Sparsity Myth</td><td>Figure 8 (<code>scenario_swap_and_sparsity_physics.png</code>), Figure 9 (<code>poc_swap_and_sparsity_bench.png</code>), Figure 10 (<code>sparsity_cuda_myth.png</code>)</td><td><a href="../app/bench_swap_and_sparsity.py" target="_blank" rel="noopener">../app/bench_swap_and_sparsity.py</a> (<code>L98-L122</code> — 25 lines verbatim)</td></tr>
+<tr><td>What Actually Broke: 4 Debugging Scars</td><td>— (paired with the companion engineering notes receipts)</td><td><a href="../app/train_grpo_rlvr.py" target="_blank" rel="noopener">../app/train_grpo_rlvr.py</a> (<code>L128-L143</code> — 16 lines verbatim)</td></tr>
+<tr><td>Monthly Token Break-Even Cliff</td><td>Figure 11 (<code>breakeven_crossover.png</code>), Figure 12 (<code>scenario_breakeven_regimes.png</code>), Figure 13 (<code>prompt_cache_breakeven_shift.gif</code>), Figure 14 (<code>poc_breakeven_and_pytest.png</code>), Figure 15 (<code>cost_breakdown.png</code>), Figure 16 (<code>arch_cost_comparison.png</code>)</td><td><a href="../app/breakeven_model.py" target="_blank" rel="noopener">../app/breakeven_model.py</a> (<code>L138-L160</code> — 23 lines verbatim)</td></tr>
+<tr><td>When Simpler Wins &amp; <code>$0.00</code> Teardown</td><td>Figure 17 (<code>when_not_to_use_matrix.png</code>)</td><td><a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a> (<code>L57-L185</code>)</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Optional Live API / Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+<li><strong>Live API Smoke (<code>&lt;$0.50</code> cap)</strong>: <code>--mode live-smoke</code> runs a free <code>models.list()</code> pre-flight before spending a cent and refuses any cap above <code>$0.50</code>.</li>
+<li><strong>Offline Terraform Check (<code>$0.00</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">    powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article deletion-tuning-vs-grpo-lora-benchmark -Provider aws -Action validate-offline</code></pre></div>
+<ul>
+<li><strong>Live Cloud Destroy &amp; Zero-Orphan Audit (<code>$0.00</code> Ongoing)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">    powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article deletion-tuning-vs-grpo-lora-benchmark -Provider aws -Action destroy
+    aws resourcegroupstaggingapi get-resources --tag-filters Key=article,Values=deletion-tuning-vs-grpo-lora-benchmark</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/bitmask_deletion_vs_lora.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/bitmask_deletion_vs_lora.gif" alt="bitmask_deletion_vs_lora.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>bitmask_deletion_vs_lora.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/prompt_cache_breakeven_shift.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/prompt_cache_breakeven_shift.gif" alt="prompt_cache_breakeven_shift.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>prompt_cache_breakeven_shift.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/posttraining_breakeven_eq.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/posttraining_breakeven_eq.png" alt="posttraining_breakeven_eq.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>posttraining_breakeven_eq.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_breakeven_regimes.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_breakeven_regimes.png" alt="scenario_breakeven_regimes.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_breakeven_regimes.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_capability_vs_forgetting.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_capability_vs_forgetting.png" alt="scenario_capability_vs_forgetting.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_capability_vs_forgetting.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_swap_and_sparsity_physics.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_swap_and_sparsity_physics.png" alt="scenario_swap_and_sparsity_physics.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_swap_and_sparsity_physics.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/breakeven_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/breakeven_crossover.png" alt="breakeven_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>breakeven_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/pass_rate_and_forgetting.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/pass_rate_and_forgetting.png" alt="pass_rate_and_forgetting.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pass_rate_and_forgetting.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/sparsity_cuda_myth.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/sparsity_cuda_myth.png" alt="sparsity_cuda_myth.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sparsity_cuda_myth.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/when_not_to_use_matrix.png" alt="when_not_to_use_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>when_not_to_use_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_breakeven_and_pytest.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_breakeven_and_pytest.png" alt="poc_breakeven_and_pytest.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_breakeven_and_pytest.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_deletion_benchmark_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_deletion_benchmark_stdout.png" alt="poc_deletion_benchmark_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_deletion_benchmark_stdout.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_swap_and_sparsity_bench.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_swap_and_sparsity_bench.png" alt="poc_swap_and_sparsity_bench.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_swap_and_sparsity_bench.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Deleting 0.05% of Weights vs. Rank-1 GRPO vs. Cached Frontier APIs: A $12 GPU Post-Training &amp; Break-Even Benchmark</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Prompt-Cache Unit Economics] ──▶ [2. Distillation vs. RLVR Boundary] ──▶ [3. LoRA Without Regret &amp; Rank-1 RL]
+                                                                                     │
+                                                                                     ▼
+[6. Monthly TCO Break-Even Cliff] ◀── [5. Dense CUDA vs. 2:4 Sparsity] ◀── [4. Deletion Tuning Bitmasks &amp; Swaps]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source File</th><th>Measured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Deterministic AST/SQLite Verifier &amp; <code>pass@1</code>/<code>pass@8</code></td><td><a href="../app/verifier.py" target="_blank" rel="noopener">../app/verifier.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>arms.*</code>)</td></tr>
+<tr><td>All-Linear 10x-LR SFT Distillation (<code>r=16</code>, <code>77.06 MB</code>)</td><td><a href="../app/train_sft_lwr.py" target="_blank" rel="noopener">../app/train_sft_lwr.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>local_training_verifications.sft_lwr</code>)</td></tr>
+<tr><td>Rank-1 vs. Rank-32 GRPO &amp; Length-Bias Guardrail</td><td><a href="../app/train_grpo_rlvr.py" target="_blank" rel="noopener">../app/train_grpo_rlvr.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>local_training_verifications.grpo_rlvr</code>)</td></tr>
+<tr><td><code>&lt;0.05%</code> Annealed Binary Deletion Mask (<code>8.74 MB</code>)</td><td><a href="../app/train_deletion_mask.py" target="_blank" rel="noopener">../app/train_deletion_mask.py</a></td><td><a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> (<code>local_training_verifications.deletion_mask_005</code>)</td></tr>
+<tr><td>1,000-Switch Swap &amp; Arm 5 BLAS/CSR/2:4 Sparsity</td><td><a href="../app/bench_swap_and_sparsity.py" target="_blank" rel="noopener">../app/bench_swap_and_sparsity.py</a></td><td><a href="../outputs/swap_latency_results.json" target="_blank" rel="noopener">../outputs/swap_latency_results.json</a>, <a href="../outputs/sparsity_kernel_bench.json" target="_blank" rel="noopener">../outputs/sparsity_kernel_bench.json</a></td></tr>
+<tr><td>Prompt-Cache &amp; Cloud GPU Break-Even Model (<code>CostTracker</code>)</td><td><a href="../app/breakeven_model.py" target="_blank" rel="noopener">../app/breakeven_model.py</a></td><td><a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a>, <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Prompt-Cached Frontier Economics vs. Self-Hosted Post-Training</h2>
+<ul>
+<li><code>reach: broad-swe</code> | <code>series_cluster: llm-finops-breakeven</code> | <code>draft_section: The Monthly Token Break-Even Cliff</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>When your prompt shares an identical static prefix (system rules, JSON schemas, few-shot examples <code>&gt;=1,024</code> tokens), Anthropic Claude (<code>cache_control</code>) and OpenAI (<code>prompt_caching</code>) reuse precomputed attention KV tensors across requests instead of repeating prefill matmuls.</li>
+<li>Claude bills <code>1.25x</code> on the initial 5-minute TTL cache write and <strong><code>0.10x</code> (90% off)</strong> on cache reads; OpenAI <code>o4-mini</code> drops input reads from <code>$1.10/M</code> to <code>$0.28/M</code> (<strong><code>0.25x</code></strong>). Output tokens (<code>$15.00/M</code> Claude / <code>$4.40/M</code> <code>o4-mini</code>) are <strong>never</strong> cached.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/cost_report.json</code>)</h3>
+<ul>
+<li><strong>Blended Rate at 90% Cache Hit &amp; <code>0.25x</code> Output/Input</strong>: Claude Sonnet drops to <strong><code>$3.799/M</code></strong> total tokens and OpenAI <code>o4-mini</code> drops to <strong><code>$1.258/M</code></strong> total tokens, vs. <strong><code>$0.197/M</code></strong> variable GPU compute on Modal Serverless L4 (<code>$0.74/hr</code> + 15% cold-start buffer).</li>
+<li><strong>Exact Break-Even Crossover (with <code>$45/mo</code> retrain/eval ops amortization)</strong>:</li>
+<li><strong>Modal L4 Serverless</strong>: beats Claude at <strong><code>12.49M tok/mo</code></strong>, beats <code>o4-mini</code> at <strong><code>42.41M tok/mo</code></strong>.</li>
+<li><strong>AWS <code>g6.xlarge</code> 24/7 (<code>$587.65/mo</code> + <code>$45/mo</code>)</strong>: beats Claude at <strong><code>166.55M tok/mo</code></strong>, beats <code>o4-mini</code> at <strong><code>502.84M tok/mo</code></strong>.</li>
+<li><strong>Together Dedicated H100 (<code>$2.99–$5.49/hr</code>)</strong>: requires <strong><code>586M–3.22B tok/mo</code></strong>!</li>
+<li><strong>Biggest Surprise</strong>: Output/input ratio (<code>0.25x -&gt; 3.0x</code>) shifts break-even <strong><code>&gt;3x</code></strong> downward (<code>12.49M -&gt; 3.98M</code> vs. Claude; <code>42.41M -&gt; 13.97M</code> vs. <code>o4-mini</code>) because output tokens are uncached—an even stronger lever than cache-prefix busting (<code>90% -&gt; 20%</code> hit shifts Claude break-even <code>12.49M -&gt; 8.58M</code>).</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/charts/breakeven_crossover.png" target="_blank" rel="noopener">breakeven_crossover.png</a>, <a href="./assets/diagrams/scenario_breakeven_regimes.png" target="_blank" rel="noopener">scenario_breakeven_regimes.png</a>, <a href="./assets/equations/posttraining_breakeven_eq.png" target="_blank" rel="noopener">posttraining_breakeven_eq.png</a>, <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">cost_breakdown.png</a>, and <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">arch_cost_comparison.png</a>.</li>
+</ul>
+<h3>3. Common Misconceptions &amp; Trade-Offs</h3>
+<ul>
+<li><em>&quot;Fine-tuning a 7B model immediately cuts bills by 90%.&quot;</em> False below ~12M–42M tok/mo once <code>0.10x–0.25x</code> prompt caching and GPU idle floors are modeled.</li>
+<li><em>&quot;Prompt caching works automatically regardless of prompt assembly.&quot;</em> Placing a dynamic timestamp before static schemas kills prefix matching and charges <code>1.25x</code> writes with <code>0%</code> reads.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Prompt caching slashes static input-token costs by 75%–90%, pushing Modal L4 break-even to 12.5M tok/mo vs. Claude and 42.4M tok/mo vs. o4-mini (and 503M tok/mo for an always-on AWS g6.xlarge). Only sustained volume, data residency, or heavy uncached output-token CoT workloads (3x out/in) flip the math quickly toward self-hosting.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Capability Expansion (<code>pass@8</code> Distillation) vs. Probability Sharpening (<code>pass@1</code> GRPO RLVR)</h2>
+<ul>
+<li><code>reach: ai-specialist</code> | <code>series_cluster: open-weight-post-training</code> | <code>draft_section: Results First</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>GRPO RLVR</strong> samples <code>G=8</code> completions per prompt, grades each via deterministic AST/SQLite/JSON checks (<code>verifier.py</code>), and computes critic-free group-relative advantages <code>A_i = (r_i - mean(r)) / (std(r) + 1e-8)</code>. It concentrates mass onto latent winning paths already reachable by the base student (<code>pass@1</code> surges while <code>pass@8</code> plateaus near the base ceiling).</li>
+<li><strong>Teacher SFT Distillation</strong> injects external frontier reasoning trajectories (<code>teacher_trajectories.jsonl</code>), directly expanding the <code>pass@8</code> support boundary into harder multi-step patterns.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/benchmark_results.json</code>)</h3>
+<ul>
+<li><strong>Arm 0 (<code>base_student</code>)</strong>: <code>45.94%</code> <code>pass@1</code>, <code>77.50%</code> <code>pass@8</code>, <code>93.33%</code> anchor (<code>28/30</code>).</li>
+<li><strong>Arm 2 (<code>sft_distill_lwr</code>)</strong>: <strong><code>75.00%</code> <code>pass@1</code></strong>, <strong><code>90.00%</code> <code>pass@8</code></strong> (<code>+12.50 pp</code> capability expansion!), at <strong><code>-13.33 pp</code></strong> catastrophic forgetting (<code>24/30</code> anchors — over-formatting general prose into JSON!).</li>
+<li><strong>Arm 3a (<code>grpo_r1</code>) &amp; Arm 3b (<code>grpo_r32</code>)</strong>: <strong><code>72.50%</code> / <code>73.75%</code> <code>pass@1</code></strong> (<code>+26.6–27.8 pp</code> sharpening!), <strong><code>80.00%</code> <code>pass@8</code></strong> (only <code>+2.5 pp</code> above base, validating Yue et al. <code>arXiv:2504.13837</code>), and much lower forgetting (<code>-3.33 pp</code> / <code>-6.66 pp</code>).</li>
+<li><strong>Length-Bias Reward Hacking Measured</strong>: In <code>train_grpo_rlvr.py</code>, disabling the length-cap/repetition guardrail inflated <code>grpo_r32</code> mean completion tokens by <strong><code>+90.7%</code></strong> (<code>78.5 -&gt; 149.7</code> tokens, <code>99.97%</code> verbose policy collapse).</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/charts/pass_rate_and_forgetting.png" target="_blank" rel="noopener">pass_rate_and_forgetting.png</a>, <a href="./assets/diagrams/scenario_capability_vs_forgetting.png" target="_blank" rel="noopener">scenario_capability_vs_forgetting.png</a>, and <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">benchmark_summary.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>GRPO RLVR sharpens <code>pass@1</code> from 45.94% to 72.50%–73.75% by spotlighting latent paths while plateauing near the 77.50%–80.00% <code>pass@8</code> ceiling; teacher SFT distillation pushes <code>pass@8</code> to 90.00% but suffers -13.33 pp catastrophic forgetting. Without a length-cap guardrail, GRPO inflates completion tokens +90.7% via length-bias reward hacking.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: LoRA Without Regret &amp; Why Rank-1 Suffices for GRPO</h2>
+<ul>
+<li><code>reach: ai-specialist</code> | <code>series_cluster: open-weight-post-training</code> | <code>draft_section: Results First &amp; What Actually Broke</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Applying LoRA across <strong>all 7 linear projections per layer</strong> (<code>q/k/v/o/gate/up/down_proj</code>) at <strong>10x full-FT learning rate</strong> (with <code>alpha = 2 * r</code> so <code>alpha/r</code> stays constant!) closes the gap with full fine-tuning. Because RLVR delivers ~1 bit of scalar pass/fail information per episode, <strong>Rank-1 (<code>r=1</code>)</strong> suffices for GRPO whereas dense SFT distillation requires <code>r=16+</code>.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>train_sft_lwr.py</code> &amp; <code>train_grpo_rlvr.py</code>)</h3>
+<ul>
+<li><strong>10x LR Verification</strong>: In <code>train_sft_lwr.py</code>, <code>10x</code> LR with <code>batch_size=16</code> reduced loss by <strong><code>82.99%</code></strong> (<code>1.1903 -&gt; 0.2025</code>), whereas legacy <code>1x</code> LR dropped only <strong><code>8.32%</code></strong> (<code>1.1903 -&gt; 1.0912</code>).</li>
+<li><strong>Exact Qwen2.5-7B Footprint</strong>: All-linear <code>r=1</code> is <strong><code>4.88 MB</code></strong> (<code>2.52M</code> params, <code>0.033%</code> of backbone), <code>r=16</code> is <strong><code>77.06 MB</code></strong>, and <code>r=32</code> is <strong><code>154.06 MB</code></strong> (<code>31.6x</code> larger than <code>r=1</code> for just <code>+1.25 pp</code> <code>pass@1</code>!).</li>
+<li><strong>Real Build-Journal Bug</strong>: Hardcoding <code>alpha=2.0</code> across ranks silently divided <code>r=32</code>&#x27;s effective step size by <code>32x</code> (<code>2.0 -&gt; 0.0625</code>), freezing Rank-32 until corrected to <code>alpha = 2 * rank</code>.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/animations/bitmask_deletion_vs_lora.gif" target="_blank" rel="noopener">bitmask_deletion_vs_lora.gif</a> and <a href="./assets/tables/when_not_to_use_matrix.png" target="_blank" rel="noopener">when_not_to_use_matrix.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>All-linear LoRA at 10x LR matches full fine-tuning while Rank-1 GRPO achieves 72.50% pass@1 (within 1.25 pp of Rank-32) in just 4.88 MB instead of 154.06 MB. Always scale <code>alpha = 2 * r</code> when sweeping ranks so higher ranks do not silently suffer a 32x learning-rate collapse.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Deletion Tuning (<code>&lt;0.05%</code> Binary Masks) vs. Additive LoRA &amp; Forgetting</h2>
+<ul>
+<li><code>reach: ai-specialist</code> | <code>series_cluster: open-weight-post-training</code> | <code>draft_section: Inside the Mask</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Deletion Tuning</strong> (<code>arXiv:2611.10866</code>) freezes <code>W_gate</code> and optimizes continuous mask logits <code>m</code> via an annealed sigmoid <code>W_eff = W_gate * sigmoid(m / tau)</code> (<code>tau: 1.0 -&gt; 0.05</code>), hardening to binary <code>{0, 1}</code> with <code>&lt;0.05%</code> zeroed weights. Because <code>&gt;99.95%</code> of pretrained weights remain <strong>bitwise identical</strong>, out-of-domain anchor accuracy stays intact.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>train_deletion_mask.py</code> &amp; <code>benchmark_results.json</code>)</h3>
+<ul>
+<li><strong>Zero Forgetting</strong>: <code>deletion_mask_005</code> (<code>0.048%</code> of 7.62B params = <code>3,655,496</code> <code>gate_proj</code> weights deleted; <code>99.952%</code> untouched) achieved <strong><code>71.25%</code> <code>pass@1</code></strong> (<code>80.00%</code> <code>pass@8</code>) with <strong><code>+0.00 pp</code> forgetting</strong> (<code>28/30</code> anchors intact).</li>
+<li><strong>Real Packed Disk &amp; Runtime Footprint</strong>: <code>np.packbits</code> + <code>zlib</code> compressed the Qwen2.5-7B mask to <strong><code>8.74 MB</code></strong> (<code>6.84 MB</code> sparse delta-zlib), with a <strong><code>20.92 MB</code></strong> runtime <code>uint32 + float16</code> XOR restore buffer.</li>
+<li><strong>Local NumPy Verification</strong>: Recovered <strong><code>31/31</code></strong> injected interfering weights (<code>0.0473%</code>), cutting task MSE by <strong><code>99.93%</code></strong> with <strong><code>0.0</code></strong> anchor MSE drift and <code>surviving_weights_bitwise_identical = true</code>.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener">hero_cover.png</a>, <a href="./assets/animations/bitmask_deletion_vs_lora.gif" target="_blank" rel="noopener">bitmask_deletion_vs_lora.gif</a>, and <a href="./assets/equations/posttraining_breakeven_eq.png" target="_blank" rel="noopener">posttraining_breakeven_eq.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Deletion Tuning prunes 0.048% of MLP <code>gate_proj</code> weights via an annealed binary mask while leaving 99.952% of base weights bitwise identical, delivering 71.25% pass@1 with +0.00 pp forgetting in an 8.74 MB zlib-packed bitmask.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 5: Busting the Dense-CUDA Unstructured-Sparsity Speedup Myth</h2>
+<ul>
+<li><code>reach: broad-swe</code> | <code>series_cluster: gpu-kernel-and-serving-physics</code> | <code>draft_section: Multi-Tenant Swap Physics and Busting the Dense-CUDA Sparsity Myth</code></li>
+</ul>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Scattered <code>&lt;0.05%</code> zeros inside a dense matrix execute the <strong>exact same cuBLAS/BLAS FLOPs and memory bandwidth</strong> as non-zero weights. NVIDIA Sparse Tensor Cores (<code>cuSPARSELt</code>, CC <code>&gt;=8.0</code>) strictly require <strong>50% <code>2:4</code> semi-structured sparsity</strong> (exactly 2 zeros per 4 contiguous elements). Naive CSR sparse formats blow up index memory and destroy cache locality at <code>99.95%</code> density.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>../outputs/sparsity_kernel_bench.json</code>)</h3>
+<ul>
+<li><strong>Local CPU BLAS vs. CSR (<code>[256, 1024] @ [1024, 4096]</code>)</strong>:</li>
+<li>Dense FP32 BLAS: <code>11.093 ms</code> (<code>193.59 GFLOPS</code>, <code>1.000x</code>).</li>
+<li><code>0.05%</code> Unstructured Zeroed Dense: <code>11.664 ms</code> (<code>0.951x</code> — <strong>~0% speedup</strong>).</li>
+<li>Naive <code>scipy.sparse.csr_matrix</code> (<code>4,192,207</code> non-zeros + <code>16.0 MB</code> index arrays): <strong><code>151.041 ms</code> (<code>0.0734x</code> — <code>13.6x</code> slower!)</strong>.</li>
+<li><strong>NVIDIA L4 (Ada CC 8.9, <code>[2048, 3584] @ [3584, 18944]</code> FP16 Reference)</strong>:</li>
+<li>Dense cuBLAS: <code>2.38 ms</code> (<code>116.8 TFLOPS</code>, <code>1.000x</code>).</li>
+<li><code>0.05%</code> Unstructured Zeroed Dense: <code>2.39 ms</code> (<code>116.3 TFLOPS</code>, <strong><code>0.996x</code></strong>).</li>
+<li>Unstructured CSR: <code>48.60 ms</code> (<code>5.7 TFLOPS</code>, <strong><code>0.049x</code> — <code>20.4x</code> slower</strong>).</li>
+<li><code>2:4</code> Semi-Structured <code>cuSPARSELt</code>: <strong><code>1.52 ms</code> (<code>182.9 TFLOPS</code>, <code>1.566x</code> speedup)</strong>.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/charts/sparsity_cuda_myth.png" target="_blank" rel="noopener">sparsity_cuda_myth.png</a> and <a href="./assets/diagrams/scenario_swap_and_sparsity_physics.png" target="_blank" rel="noopener">scenario_swap_and_sparsity_physics.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Zeroing 0.05% of random weights gives ~0% dense GEMM speedup (0.951x CPU / 0.996x L4 GPU) and naive CSR runs 13.6x–20.4x slower because 99.95% of entries are still non-zero. True Tensor Core speedup (1.57x on L4) demands rigid 50% 2:4 semi-structured blocks.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 6: Multi-Tenant Serving Physics &amp; Ephemeral <code>$0</code> Cloud Hygiene</h2>
+<ul>
+<li><code>reach: broad-swe</code> | <code>series_cluster: gpu-kernel-and-serving-physics</code> | <code>draft_section: Multi-Tenant Swap Physics &amp; When Simpler Wins</code></li>
+</ul>
+<h3>1. Theory vs. Measured PoC Reality (<code>../outputs/swap_latency_results.json</code> &amp; <code>../infra/aws/main.tf</code>)</h3>
+<ul>
+<li><strong>1,000-Switch Multi-Tenant Swap (<code>512 x 2048</code> slice + 28-layer Qwen2.5-7B projection)</strong>:</li>
+<li><strong>Deletion Tuning In-Place XOR/Restore</strong>: <code>0.0252 ms</code> p50 / <code>0.0301 ms</code> p95 (<code>0.139 ms</code> L4 HBM est), <strong><code>0.0%</code> extra forward GEMM overhead</strong>, <code>bitwise_restored = true</code> after 1,000 switches. Best for homogeneous tenant micro-batches.</li>
+<li><strong>Multi-LoRA Rank-1 (<code>4.88 MB</code>)</strong>: <code>0.0010 ms</code> pointer copy, <strong><code>+7.22%</code> extra forward GEMM overhead</strong> (<code>0.305 ms</code> PCIe load). Best when mixed tenants share a single GPU batch via vLLM Punica/SGMV kernels.</li>
+<li><strong>Multi-LoRA Rank-32 (<code>154.06 MB</code>)</strong>: <code>0.0114 ms</code> copy, <strong><code>+37.54%</code> extra forward GEMM overhead</strong> (<code>9.63 ms</code> PCIe load).</li>
+<li><strong>Full <code>merge_and_unload()</code></strong>: <strong><code>10.25 ms</code> p50</strong> (<code>107.8 ms</code> projected on 28-layer L4 — <strong><code>407x</code> slower</strong> locally; unusable for per-request tenant switching).</li>
+<li><strong>Ephemeral AWS <code>g6.xlarge</code> Hygiene</strong>: <code>poc/infra/aws/main.tf</code> passed <code>poc-infra.ps1 -Action validate-offline</code> (<code>terraform fmt</code> exit <code>0</code>, <code>terraform validate</code> OK) with zero NAT Gateways (saving <code>$32.85/mo</code>), <code>gp3</code> <code>delete_on_termination = true</code>, <code>aws_s3_bucket.force_destroy = true</code>, optional <code>aws_ecr_repository.force_delete = true</code>, and mandatory <code>project</code>/<code>article</code>/<code>ephemeral</code> tags.</li>
+<li><strong>Rendered Visuals</strong>: <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">poc_setup_overview.png</a> and <a href="./assets/diagrams/scenario_swap_and_sparsity_physics.png" target="_blank" rel="noopener">scenario_swap_and_sparsity_physics.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Deletion Tuning swaps tenants in 0.025 ms with 0% extra forward GEMM tax (ideal for tenant-grouped micro-batches), whereas Rank-1 Multi-LoRA (4.88 MB, +7.2% GEMM tax) shines on mixed-tenant vLLM batches—and <code>merge_and_unload()</code> is 407x too slow for dynamic multi-tenancy.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Deleting 0.05% of Weights vs. Rank-1 GRPO vs. Cached Frontier APIs: A $12 GPU Post-Training &amp; Break-Even Benchmark</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Deletion Tuning Mask Density &amp; Size</strong></td><td><code>0.048%</code> zeroed (<code>3.66M</code> gate weights; <code>8.74 MB</code> zlib bitmask / <code>20.92 MB</code> swap buffer)</td><td>Zeroing <code>&lt;0.05%</code> of Qwen2.5-7B <code>gate_proj</code> weights yields <code>71.25%</code> <code>pass@1</code> and <strong><code>+0.00 pp</code> forgetting</strong> (<code>99.952%</code> weights bitwise intact).</td></tr>
+<tr><td><strong>Rank-1 vs. Rank-32 GRPO Footprint</strong></td><td><code>4.88 MB</code> (<code>r=1</code>, <code>72.50%</code> <code>pass@1</code>) vs. <code>154.06 MB</code> (<code>r=32</code>, <code>73.75%</code> <code>pass@1</code>)</td><td>Rank-1 captures <code>98.3%</code> of Rank-32&#x27;s GRPO accuracy in <strong><code>31.6x</code> fewer bytes</strong> and <code>3.6 GB</code> less training VRAM.</td></tr>
+<tr><td><strong>SFT Distillation Ceiling vs. Forgetting</strong></td><td><code>90.00%</code> <code>pass@8</code> (<code>+12.50 pp</code> over base) vs. <strong><code>-13.33 pp</code> anchor forgetting</strong></td><td>All-linear 10x-LR SFT (<code>77.06 MB</code>) expands <code>pass@8</code> beyond RLVR (<code>80.00%</code>), but over-formats general prose into JSON.</td></tr>
+<tr><td><strong>Dense vs. Unstructured Zeroing vs. CSR</strong></td><td><code>0.951x</code> CPU / <code>0.996x</code> L4 GPU (<code>~0%</code> gain); CSR = <strong><code>0.073x</code> CPU / <code>0.049x</code> GPU</strong> (<code>13.6x–20.4x</code> slower!)</td><td>Random <code>0.05%</code> zeros give zero GEMM speedup; naive CSR is catastrophic; real speedup needs <code>2:4</code> 50% sparsity (<code>1.57x</code> on L4).</td></tr>
+<tr><td><strong>1,000-Switch Multi-Tenant Swap</strong></td><td>Bitmask XOR: <code>0.0252 ms</code> p50 (<code>0%</code> extra GEMM) vs. LoRA r=1 <code>+7.22%</code> / r=32 <code>+37.54%</code> vs. Merge <code>10.25 ms</code></td><td>In-place bitmask XOR is <code>407x</code> faster than <code>merge_and_unload()</code> and avoids unmerged LoRA per-token matmul tax.</td></tr>
+<tr><td><strong>PoC End-to-End Spend (<code>&lt;$12</code> Cap)</strong></td><td><code>$0.00</code> local replay / <strong><code>$7.76</code> Modal L4</strong> / <code>$8.26</code> AWS <code>g6.xlarge</code> (vs. <code>$776.67</code> OpenAI RFT)</td><td>All 4 open-weight post-training arms (<code>7.77</code> L4 GPU-hrs) plus cached API evals stay comfortably under <code>$12</code>.</td></tr>
+<tr><td><strong>Monthly Token Break-Even Cliff (<code>90%</code> cache, <code>0.25x</code> out/in)</strong></td><td>Modal L4: <strong><code>12.5M</code></strong> (Claude) / <strong><code>42.4M</code></strong> (<code>o4-mini</code>); AWS 24/7: <strong><code>166.5M</code></strong> / <strong><code>502.8M</code></strong></td><td>Modern <code>0.10x</code>/<code>0.25x</code> prompt caching beats self-hosting below tens of millions of monthly tokens; H100 needs <code>586M–3.22B tok/mo</code>.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th></tr></thead>
+<tbody>
+<tr><td><strong>Unstructured Bitmask Sparsity (<code>0.048%</code>) vs. <code>2:4</code> Semi-Structured Sparsity (<code>50%</code>)</strong></td><td>Deletion Tuning zeroes arbitrary indices in MLP <code>gate_proj</code> (<code>0.996x</code> L4 speed); <code>2:4</code> enforces exactly 2 zeros per 4 contiguous elements for NVIDIA Sparse Tensor Cores (<code>1.566x</code> L4 speed).</td><td>Teams budget for &quot;free inference speedup&quot; from weight deletion, only to discover dense cuBLAS GEMMs run identically—or <code>20.4x</code> slower if converted to CSR.</td></tr>
+<tr><td><strong>RLVR (<code>GRPO</code>) vs. Teacher Distillation (<code>SFT</code> / <code>GKD</code>)</strong></td><td>RLVR sharpens latent base trajectories (<code>pass@1</code> <code>45.94% -&gt; 72.50%</code>, <code>pass@8</code> stalls at <code>80.00%</code>); distillation injects external knowledge (<code>pass@8</code> jumps to <code>90.00%</code>).</td><td>Running pure GRPO on a weak student with <code>0%</code> latent <code>pass@8</code> hits zero-variance collapse (<code>std(r) == 0</code>, zero gradient).</td></tr>
+<tr><td><strong>Weight-Space Loop Repair vs. Skill Injection</strong></td><td>Agentic WSP (<code>0.016%</code> edits on <code>Qwen3.5-0.8B</code>) breaks degenerative repetition loops; it does not inject new mathematical reasoning into non-looping backbones.</td><td>Expecting gradient-free weight edits to teach domain APIs or dense facts leads to 350k-token prompt blowups and silent regressions.</td></tr>
+<tr><td><strong>Unmerged Multi-LoRA vs. Packed Binary Deletion Mask</strong></td><td>Unmerged LoRA executes an extra <code>x -&gt; A -&gt; B</code> matmul per layer (<code>+7.22%</code> r=1 / <code>+37.54%</code> r=32) with native mixed-tenant batching; Deletion XOR flips indices in-place (<code>0%</code> extra GEMM) for homogeneous micro-batches.</td><td>Choosing bitmasks for fragmented single-request mixed-tenant traffic forces serialized micro-batches; choosing Rank-32 LoRA bloats VRAM <code>32x</code> vs. Rank-1.</td></tr>
+<tr><td><strong>Fixed <code>alpha</code> vs. Rank-Scaled <code>alpha = 2 * r</code></strong></td><td>LoRA scales updates by <code>alpha / r</code>. Keeping <code>alpha=2</code> fixed while raising <code>r=1 -&gt; r=32</code> cuts effective learning rate <code>32x</code>.</td><td>Higher-rank GRPO ablations silently fail to converge (the companion engineering notes Entry 2), leading to false conclusions about rank capacity.</td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/deletion-tuning-vs-grpo-lora-benchmark/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Verifiable Reward Grader &amp; <code>pass@1</code> vs. <code>pass@8</code> Capability Ceiling Replay (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: Before running, predict which arm achieves the highest <code>pass@8</code> expansion, whether <strong>Rank-1 GRPO</strong> stays within 2 percentage points of <strong>Rank-32 GRPO</strong>, and which arm suffers the worst catastrophic forgetting (<code>Δ_forgetting</code>) on plain-English anchor prompts.</li>
+<li><strong>Verified Command (From Companion Repo Root)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   python app/run_benchmark.py --mode replay --stage eval</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Trace the AST sandbox (<code>safe_eval_python_expr</code>), live in-memory SQLite grader (<code>verify_sqlite_query</code>), and unbiased combinatorial <code>pass@k</code> estimator in <a href="../app/verifier.py" target="_blank" rel="noopener">../app/verifier.py</a>.</li>
+<li>Open <a href="../outputs/benchmark_results.json" target="_blank" rel="noopener">../outputs/benchmark_results.json</a> and verify:</li>
+<li><code>grpo_r1</code>: <code>72.50%</code> <code>pass@1</code> / <code>80.00%</code> <code>pass@8</code> (<code>4.88 MB</code>, <code>-3.33 pp</code> forgetting) vs. <code>grpo_r32</code>: <code>73.75%</code> / <code>80.00%</code> (<code>154.06 MB</code>, <code>-6.66 pp</code>).</li>
+<li><code>sft_distill_lwr</code>: <code>75.00%</code> <code>pass@1</code> / <code>90.00%</code> <code>pass@8</code> (<code>+12.50 pp</code> ceiling lift, but <code>-13.33 pp</code> forgetting).</li>
+<li><code>deletion_mask_005</code>: <code>71.25%</code> <code>pass@1</code> / <code>80.00%</code> <code>pass@8</code> (<code>8.74 MB</code>, <strong><code>+0.00 pp</code></strong> forgetting).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Would you pay <code>31.6x</code> more adapter storage (<code>154.06 MB</code> vs. <code>4.88 MB</code>) for Rank-32&#x27;s <code>+1.25 pp</code> <code>pass@1</code> edge, or combine SFT distillation + Deletion Tuning?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Multi-Tenant Adapter Swap Latency &amp; Busting the Dense-CUDA Sparsity Myth (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: If you zero out <code>0.05%</code> of scattered entries in a <code>[1024, 4096]</code> MLP <code>gate_proj</code> weight tensor, what speedup factor do you expect on dense BLAS (<code>1.00x</code>, <code>1.05x</code>, or <code>1.50x</code>)—and how much <em>slower</em> will converting that <code>0.05%</code>-sparse matrix to <code>scipy.sparse.csr_matrix</code> run?</li>
+<li><strong>Verified Command (From Companion Repo Root)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/bench_swap_and_sparsity.py --mode replay --switches 1000</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/sparsity_kernel_bench.json" target="_blank" rel="noopener">../outputs/sparsity_kernel_bench.json</a>: verify <code>unstructured_005_dense.speedup_vs_dense</code> (<code>~0.95x–1.01x</code> CPU; <code>0.996x</code> L4 GPU), <code>unstructured_005_csr.speedup_vs_dense</code> (<code>~0.073x</code> CPU = <code>13.6x</code> slower; <code>0.049x</code> L4 GPU = <code>20.4x</code> slower!), and <code>semi_structured_2_4_cusparselt</code> (<code>1.566x</code> on L4).</li>
+<li>Open <a href="../outputs/swap_latency_results.json" target="_blank" rel="noopener">../outputs/swap_latency_results.json</a>: verify <code>deletion_bitwise_restored_after_1000_switches: true</code>, Bitmask XOR <code>0.0252 ms</code> p50 (<code>0%</code> extra GEMM), Rank-1 LoRA <code>+7.22%</code> extra GEMM, Rank-32 LoRA <code>+37.54%</code> extra GEMM, and <code>merge_and_unload()</code> <code>10.25 ms</code> p50 (<code>407x</code> slower).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Given that Deletion XOR adds <code>0%</code> forward GEMM tax on homogeneous micro-batches while Rank-1 LoRA supports mixed-tenant vLLM batching for <code>+7.22%</code>, which tenant-routing topology matches your workload?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Monthly Token Break-Even Sensitivity Sweep (<code>100K</code> -&gt; <code>1B</code> Tokens/Month) (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: Between (a) busting your prompt cache from <code>90%</code> down to <code>20%</code> hit rate and (b) letting Chain-of-Thought output-to-input ratio climb from <code>0.25x</code> to <code>3.0x</code>, which lever drags the Modal L4 break-even cliff down further?</li>
+<li><strong>Verified Command (From Companion Repo Root)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/breakeven_model.py --cache-hit-rates 0.20,0.60,0.90 --monthly-tokens 100000,1000000,10000000,25000000,50000000,100000000,500000000,1000000000</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <a href="../outputs/cost_report.json" target="_blank" rel="noopener">../outputs/cost_report.json</a> and inspect <code>headline_breakeven_tokens_per_month</code> (<code>12.49M</code> Modal L4 vs. Claude; <code>42.41M</code> Modal L4 vs. <code>o4-mini</code>; <code>166.55M</code> / <code>502.84M</code> for 24/7 AWS <code>g6.xlarge</code>).</li>
+<li>Inspect <code>sensitivity_sweep</code>: verify that <code>0.25x -&gt; 3.0x</code> output/input ratio slashes Modal L4 vs. <code>o4-mini</code> break-even <strong><code>&gt;3x</code></strong> (<code>42.41M -&gt; 13.97M</code>), far more violently than <code>90% -&gt; 20%</code> cache bust (<code>42.41M -&gt; 31.00M</code>), because output tokens are never cached!</li>
+<li>Inspect <a href="./assets/tables/arch_cost_comparison.json" target="_blank" rel="noopener">./assets/tables/arch_cost_comparison.json</a> for the cross-cloud stateless verifier gateway costs (<code>CostTracker.compare_cloud_hosting</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>At what monthly token tier would your team switch from cached OpenAI <code>o4-mini</code> to Modal serverless L4—and would you ever justify a 24/7 dedicated H100 below 500M tokens/month?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Reproducing GRPO Length-Bias Reward Hacking &amp; Offline AWS Terraform Guardrails (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: If you remove the length-cap and 4-gram repetition penalties from <code>score_grpo_completion</code>, how much will mean completion tokens inflate on identical tasks? And can you validate the AWS <code>g6.xlarge</code> Terraform stack with zero AWS credentials?</li>
+<li><strong>Verified Commands (From Companion Repo Root)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/train_grpo_rlvr.py
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   python -m pytest app -q
+   powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-infra.ps1 -Article deletion-tuning-vs-grpo-lora-benchmark -Provider aws -Action validate-offline</code></pre></div>
+<ol>
+<li><strong>What to Inspect</strong>:</li>
+</ol>
+<ul>
+<li>Compare <code>grpo_r32_guarded.mean_completion_tokens</code> (<code>78.5</code>) vs. <code>grpo_r32_unguarded_length_hack.mean_completion_tokens</code> (<code>149.7</code>, <code>+90.7%</code> bloat) and <code>sub1b_zero_reward_collapse_detected: true</code>.</li>
+<li>Confirm <code>13 passed</code> in pytest and <code>terraform fmt: clean (exit 0)</code> + <code>Success! The configuration is valid.</code> in <code>poc/infra/aws/main.tf</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>How did fixing <code>alpha = 2 * r</code> and logging metrics above the <code>std(r) == 0</code> guard change your intuition for debugging live TRL <code>GRPOTrainer</code> runs?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Deleting 0.05% of Weights vs. Rank-1 GRPO vs. Cached Frontier APIs: A $12 GPU Post-Training &amp; Break-Even Benchmark</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;0.05%</code> binary MLP <code>gate_proj</code> masks match full FT with ~8.4–30 MB artifacts &amp; low forgetting</td><td><a href="https://arxiv.org/abs/2611.10866" target="_blank" rel="noopener">The Surprising Effectiveness of Deleting Weights in LLM Post-Training (arXiv:2611.10866)</a></td><td>Abstract, Method (Annealed Sigmoid Mask), &amp; Continual Forgetting Tables</td></tr>
+<tr><td>All-linear LoRA at 10x LR matches full FT; Rank-1 LoRA suffices for RL/GRPO (~1 bit/ep)</td><td><a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener">LoRA Without Regret — Thinking Machines Lab</a></td><td>Layer Placement, Learning Rate Scaling, &amp; RL Rank-1 Ablations</td></tr>
+<tr><td>RLVR sharpens <code>pass@1</code> without expanding base <code>pass@k</code> ceiling; distillation expands boundary</td><td><a href="https://arxiv.org/abs/2504.13837" target="_blank" rel="noopener">Does RL Really Incentivize Reasoning Beyond the Base Model? (arXiv:2504.13837)</a></td><td>Large-Sample <code>pass@k</code> Curves (Base vs. RLVR vs. Distilled)</td></tr>
+<tr><td>Claude prompt caching cuts cached input reads to <code>0.10x</code> (breaks even on request #2, 5-min TTL)</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Claude Prompt Caching Documentation</a></td><td>Pricing Multipliers (<code>1.25x</code> write, <code>0.10x</code> read) &amp; Breakpoints</td></tr>
+<tr><td>OpenAI <code>o4-mini</code> costs <code>$1.10/M</code> in, <code>~$0.28/M</code> cached (<code>0.25x</code>), <code>$4.40/M</code> out; RFT is <code>$100/hr</code></td><td><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener">OpenAI API Pricing</a> &amp; <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener">OpenAI Prompt Caching Guide</a></td><td><code>o4-mini</code> Token Pricing, <code>&gt;=1,024</code> Prefix Threshold, &amp; RFT Hourly Rate</td></tr>
+<tr><td>Unstructured <code>&lt;0.05%</code> zeroing gives ~0% CUDA speedup; Tensor Cores need <code>2:4</code> semi-structured sparsity</td><td><a href="https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html" target="_blank" rel="noopener">PyTorch Semi-Structured (2:4) Sparsity Tutorial</a></td><td><code>to_sparse_semi_structured</code> &amp; <code>cuSPARSELt</code>/<code>CUTLASS</code> Constraints</td></tr>
+<tr><td>Agentic WSP edits mostly fix reasoning loops (Gemma 3 270M negative control)</td><td><a href="https://blog.patel96.live/posts/0x04-weight-space-programming-on-qwen3-5-0-8b-loop-repair-not-new-math-skill/" target="_blank" rel="noopener">0x04 Weight-Space Programming on Qwen3.5-0.8B: Loop Repair — Raj D. Patel</a></td><td>Negative Control Comparison (Qwen3.5-0.8B vs. Gemma 3 270M)</td></tr>
+<tr><td>Ephemeral single-L4 GPUs bill <code>$0.74/hr</code> (Modal) / <code>~$0.805/hr</code> (AWS <code>g6.xlarge</code>) vs. <code>$2.99–$5.49/hr</code> H100</td><td><a href="https://modal.com/pricing" target="_blank" rel="noopener">Modal Pricing</a>, <a href="https://aws.amazon.com/ec2/instance-types/g6/" target="_blank" rel="noopener">AWS EC2 G6 Instances</a>, <a href="https://www.together.ai/pricing" target="_blank" rel="noopener">Together AI Pricing</a></td><td>Per-Second Serverless L4 vs. EC2 G6 vs. Dedicated H100 Rates</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://thinkingmachines.ai/blog/lora/" target="_blank" rel="noopener">LoRA Without Regret</a></strong> — <em>John Schulman &amp; Thinking Machines Lab</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Rewrites the practical playbook for SFT vs. RL LoRA—explaining why all-linear layers + 10x LR beat attention-only LoRA and why Rank-1 (<code>r=1</code>) suffices for GRPO.</li>
+<li><strong>Exact Section to Focus On</strong>: Compute efficiency (~67% FLOPs), SFT batch-size <code>&lt;=32</code> sensitivity, and the ~1 bit/episode RL rank derivation.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does SFT trajectory distillation saturate a Rank-1 adapter while GRPO RLVR does not?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2611.10866" target="_blank" rel="noopener">The Surprising Effectiveness of Deleting Weights in LLM Post-Training (arXiv:2611.10866)</a></strong> — <em>Jack Lu et al. (NYU / Univ. of Calgary)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary NeurIPS 2026 foundation for Arm 4—showing how annealed binary masks zeroing <code>&lt;0.05%</code> of MLP <code>gate_proj</code> weights match full FT with minimal forgetting.</li>
+<li><strong>Exact Section to Focus On</strong>: Annealed sigmoid schedule, target-layer ablations (<code>gate_proj</code> vs. attention), and sub-1B failure modes.</li>
+<li><strong>Active Reading Question</strong>: <em>Why do untouched pretrained weights yield dramatically lower catastrophic forgetting than additive LoRA updates?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2504.13837" target="_blank" rel="noopener">Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model? (arXiv:2504.13837)</a></strong> — <em>Yang Yue et al.</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Grounds our <code>pass@1</code> vs. <code>pass@8</code> evaluation metric—proving RLVR sharpens existing trajectories while distillation expands the capability ceiling.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>pass@k</code> crossover curves comparing base, RLVR, and distilled checkpoints.</li>
+<li><strong>Active Reading Question</strong>: <em>When should a team run SFT distillation before GRPO instead of jumping straight into pure RLVR?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html" target="_blank" rel="noopener">PyTorch Semi-Structured (2:4) Sparsity Tutorial</a></strong> — <em>PyTorch Official Docs</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Gives the exact hardware contract (<code>cuSPARSELt</code>/<code>CUTLASS</code>, CC <code>&gt;=8.0</code>, 2 zeros per 4 elements) that explains why <code>&lt;0.05%</code> unstructured deletion does not speed up dense CUDA GEMMs.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>to_sparse_semi_structured</code> constraints and dense vs. 2:4 throughput caveats.</li>
+<li><strong>Active Reading Question</strong>: <em>Why is an unstructured <code>0.05%</code> sparse matrix actually slower if converted to CSR format than left dense?</em></li>
+</ul>
+<hr/>
+<h2>3-Tier Technology Learning Map (Official Docs · Peer Medium Articles · YouTube Videos)</h2>
+<h3>Tier 1 — Official Documentation &amp; Cloud Pricing Specifications</h3>
+<ul>
+<li><strong><a href="https://docs.unsloth.ai/basics/reinforcement-learning-rl-guide" target="_blank" rel="noopener">Unsloth Reinforcement Learning (RL) Guide</a></strong> — <em>Unsloth AI</em>: Official QLoRA + TRL <code>GRPOTrainer</code> guide, FP8/VRAM optimizations, and <code>vllm</code> standby/Linux constraints.</li>
+<li><strong><a href="https://huggingface.co/docs/trl/grpo_trainer" target="_blank" rel="noopener">TRL GRPO Trainer Documentation</a></strong> — <em>Hugging Face TRL</em>: <code>GRPOTrainer</code> and <code>GRPOConfig</code> API reference for critic-free group advantage estimation and <code>num_generations</code> tuning.</li>
+<li><strong><a href="https://huggingface.co/docs/trl/gkd_trainer" target="_blank" rel="noopener">TRL GKD Trainer Documentation</a></strong> — <em>Hugging Face TRL</em>: On-policy Generalized Knowledge Distillation (<code>GKDTrainer</code>) reference and shared-tokenizer requirements.</li>
+<li><strong><a href="https://huggingface.co/docs/peft/main/en/conceptual_guides/lora" target="_blank" rel="noopener">PEFT Conceptual Guide: LoRA</a></strong> — <em>Hugging Face PEFT</em>: Adapter composition, unmerged <code>BA</code> matmul overhead, and <code>merge_and_unload()</code> semantics.</li>
+<li><strong><a href="https://docs.vllm.ai/en/v0.25.1/features/lora/" target="_blank" rel="noopener">vLLM LoRA Adapters Documentation</a></strong> — <em>vLLM Project</em>: Official Multi-LoRA serving guide (<code>--enable-lora</code>, <code>--max-loras</code>, CPU-to-GPU adapter caching, dynamic load/unload).</li>
+<li><strong><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Claude Prompt Caching Documentation</a></strong> &amp; <strong><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Anthropic Claude API Pricing</a></strong> — <em>Anthropic</em>: <code>cache_control</code> breakpoints, <code>1.25x</code> write / <code>0.10x</code> read multipliers, and base model pricing.</li>
+<li><strong><a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener">OpenAI API Guide: Prompt Caching</a></strong> &amp; <strong><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener">OpenAI API Pricing</a></strong> — <em>OpenAI</em>: Automatic <code>&gt;=1,024</code>-token prefix caching, <code>o4-mini</code> cached rates (<code>0.25x</code>), and <code>$100/hr</code> RFT pricing.</li>
+<li><strong><a href="https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html" target="_blank" rel="noopener">PyTorch Semi-Structured (2:4) Sparsity Tutorial</a></strong> &amp; <strong><a href="https://docs.pytorch.org/docs/stable/sparse.html" target="_blank" rel="noopener">PyTorch <code>torch.sparse</code> Documentation</a></strong> — <em>PyTorch</em>: Sparse tensor storage layouts vs. NVIDIA 2:4 Sparse Tensor Core GEMM acceleration.</li>
+<li><strong><a href="https://modal.com/pricing" target="_blank" rel="noopener">Modal Pricing</a></strong>, <strong><a href="https://aws.amazon.com/ec2/instance-types/g6/" target="_blank" rel="noopener">Amazon EC2 G6 Instances (NVIDIA L4 GPUs)</a></strong>, &amp; <strong><a href="https://www.together.ai/pricing" target="_blank" rel="noopener">Together AI Pricing</a></strong> — <em>Cloud GPU Reference</em>: Per-second serverless L4 (<code>$0.74/hr</code>), on-demand AWS <code>g6.xlarge</code> (<code>~$0.805/hr</code>), and dedicated H100 (<code>$2.99–$5.49/hr</code>) unit economics.</li>
+</ul>
+<h3>Tier 2 — Peer Medium Practitioner Articles (Verified <code>@handle</code> Network)</h3>
+<ul>
+<li><strong><a href="https://medium.com/mlworks/deletion-tuning-the-surprising-effectiveness-of-deleting-weights-in-llm-post-training-ece41b1cd699" target="_blank" rel="noopener">Deletion Tuning — The Surprising Effectiveness of Deleting Weights in LLM Post-Training</a></strong> — <em>Mayur Jain (<a href="https://medium.com/@mayur-ds" target="_blank" rel="noopener"><code>@mayur-ds</code></a>)</em>: Conceptual breakdown of annealed sigmoid masks over MLP gate projections and catastrophic forgetting mitigation.</li>
+<li><strong><a href="https://medium.com/mitb-for-all/how-to-train-your-llm-to-reason-like-deepseek-grpo-reinforcement-learning-using-unsloth-a0e28f3cb292" target="_blank" rel="noopener">How to train your LLM to reason like DeepSeek: GRPO reinforcement learning using Unsloth!</a></strong> — <em>Titus Lim (<a href="https://medium.com/@tituslhy" target="_blank" rel="noopener"><code>@tituslhy</code></a>)</em>: Modular Unsloth + TRL GRPO reward functions and <code>&lt;=1B</code> vs. <code>7B–14B</code> stability observations.</li>
+<li><strong><a href="https://medium.com/@anand.panchal/stop-overpaying-for-llms-a-leaders-guide-to-model-distillation-324200871d34" target="_blank" rel="noopener">Stop Overpaying for LLMs: A Leader&#x27;s Guide to Model Distillation</a></strong> — <em>Anand Panchal (<a href="https://medium.com/@anand.panchal" target="_blank" rel="noopener"><code>@anand.panchal</code></a>)</em>: Enterprise unit-economics framing for teacher-student distillation that we benchmark against cached frontier APIs.</li>
+<li><strong><a href="https://medium.com/@visrow/weight-space-programming-deep-dive-tutorial-live-demo-039ca7f2230a" target="_blank" rel="noopener">Weight Space Programming — Deep Dive Tutorial : Live Demo</a></strong> — <em>Vishal Mysore (<a href="https://medium.com/@visrow" target="_blank" rel="noopener"><code>@visrow</code></a>)</em>: Interactive WebGPU browser weight inspection and editing demo.</li>
+<li><strong><a href="https://medium.com/towards-ai/demystifying-dpkd-how-preference-knowledge-distillation-boosts-small-ai-models-4bdf34969239" target="_blank" rel="noopener">Demystifying DPKD: How Preference Knowledge Distillation Boosts Small AI Models</a></strong> — <em>Aniket Sanyal (<a href="https://medium.com/@aniket-sanyal" target="_blank" rel="noopener"><code>@aniket-sanyal</code></a>)</em>: Preference-pair knowledge distillation mechanics for small students.</li>
+<li><strong><a href="https://medium.com/@LearnWithNK/fine-tuning-vs-rag-vs-prompting-choosing-the-right-approach-fadce344ed7a" target="_blank" rel="noopener">Fine-Tuning vs. RAG vs. Prompting: Choosing the Right Approach</a></strong> — <em>Nadeem Khan (<a href="https://medium.com/@LearnWithNK" target="_blank" rel="noopener"><code>@LearnWithNK</code></a>)</em>: Decision matrix for choosing prompting before jumping to QLoRA fine-tuning.</li>
+<li><strong><a href="https://medium.com/@BenjaminMarie/lightweight-inference-with-large-language-models-using-qlora-613fc345e691" target="_blank" rel="noopener">Lightweight Inference with Large Language Models Using QLoRA</a></strong> — <em>Benjamin Marie (<a href="https://medium.com/@BenjaminMarie" target="_blank" rel="noopener"><code>@BenjaminMarie</code></a>)</em>: Foundational 4-bit NF4 QLoRA VRAM mechanics on single GPUs.</li>
+<li><strong><a href="https://levelup.gitconnected.com/rome-vs-memit-the-evolution-of-mass-editing-transformer-memory-e3e4af2ca206" target="_blank" rel="noopener">ROME vs. MEMIT: The Evolution of Mass-Editing Transformer Memory</a></strong> — <em>Mohit Sewak, Ph.D. (<a href="https://medium.com/@mohitsewak" target="_blank" rel="noopener"><code>@mohitsewak</code></a>)</em>, <strong><a href="https://medium.com/ordinary-ai/brain-surgery-for-llms-a-practical-guide-to-rank-1-model-editing-d9185e4f2e09" target="_blank" rel="noopener">Brain Surgery for LLMs: A Practical Guide to Rank-1 Model Editing</a></strong> — <em>Susan Apfel (<a href="https://medium.com/@susanapfel" target="_blank" rel="noopener"><code>@susanapfel</code></a>)</em>, and <strong><a href="https://medium.com/@izzetcansorna/knowledge-editing-changing-a-fact-inside-a-models-weights-with-rome-and-memit-a1cbfcceb0b4" target="_blank" rel="noopener">Knowledge Editing: Changing a Fact Inside a Model&#x27;s Weights With ROME and MEMIT</a></strong> — <em>Izzet Can Sorna (<a href="https://medium.com/@izzetcansorna" target="_blank" rel="noopener"><code>@izzetcansorna</code></a>)</em>: Classical FFN weight-editing lineage.</li>
+</ul>
+<h3>Tier 3 — Secondary YouTube Technical Talks &amp; Walkthroughs</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=wbaMtpAb-1Y" target="_blank" rel="noopener">The Surprising Effectiveness of Deleting Weights in LLM Post-Training</a></strong> — <em>YouTube Technical Explainer</em>: Visual walkthrough of <code>&lt;0.05%</code> binary gate-mask Deletion Tuning (<code>arXiv:2611.10866</code>) and catastrophic forgetting resistance.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=Lt7KrFMcCis" target="_blank" rel="noopener">How to Fine-tune LLMs with Unsloth: Complete Guide</a></strong> — <em>Wout Vossen (pookie)</em>: End-to-end practitioner guide covering SFT, LoRA/QLoRA, Unsloth GRPO reasoning training, and GGUF export.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=fUoVp7dcCqc" target="_blank" rel="noopener">Add Reasoning to your models through Unsloth GRPO Finetuning &amp; Deploy to Ollama &amp; Open WebUI</a></strong> — <em>APC Mastery Path</em>: Step-by-step Unsloth GRPO implementation with custom Python reward verifiers and adapter merging.</li>
+<li><strong>[Optimizing Models: Finetuning, Distillation, LoRA, and QLoRA[Lecture]](https://www.youtube.com/watch?v=UXa6Uf8TluU)</strong> — <em>Prof. Jordan Boyd-Graber (University of Maryland)</em>: University lecture connecting fine-tuning, teacher-student distillation, LoRA, and 4-bit QLoRA.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=WBqjB4UMXXE" target="_blank" rel="noopener">vLLM Serving Tutorial: High-Performance LLM Inference with Paged Attention and LoRA</a></strong> — <em>Ready Tensor</em>: Technical walkthrough of vLLM PagedAttention memory management and Multi-LoRA serving mechanics.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=dmRxC4w_pWY" target="_blank" rel="noopener">Weight-space programming</a></strong> &amp; <strong><a href="https://www.youtube.com/watch?v=wnJ0eKBwKWk" target="_blank" rel="noopener">Weight-Space Programming Doesn&#x27;t Need Transformers</a></strong> — <em>YouTube Technical Explainers</em>: Visual explainers on MIT CSAIL&#x27;s WSP paradigm and POSTECH&#x27;s sparse associative-memory tables.</li>
+</ul>
+<h3>Tier 4 — Foundational Academic Papers, Reference Repos &amp; Critical Counter-Evidence</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2601.20802" target="_blank" rel="noopener">Reinforcement Learning via Self-Distillation (SDPO, arXiv:2601.20802)</a></strong> — <em>Jonas Hübotter et al.</em>: Solves sparse binary RLVR credit assignment via dense token-level on-policy self-distillation.</li>
+<li><strong><a href="https://arxiv.org/abs/2504.21233" target="_blank" rel="noopener">Phi-4-Mini-Reasoning (arXiv:2504.21233)</a></strong> — <em>Microsoft Phi Team</em>: Multi-stage distillation-then-RLVR recipe enabling a 3.8B student to beat larger distilled baselines.</li>
+<li><strong><a href="https://arxiv.org/abs/2306.13649" target="_blank" rel="noopener">On-Policy Distillation of Language Models (GKD, arXiv:2306.13649)</a></strong> — <em>Rishabh Agarwal et al. (Google DeepMind)</em> &amp; <strong><a href="https://arxiv.org/abs/2305.02301" target="_blank" rel="noopener">Distilling Step-by-Step! (arXiv:2305.02301)</a></strong> — <em>Cheng-Yu Hsieh et al.</em>: Core rationale and on-policy distillation foundations.</li>
+<li><strong><a href="https://rikiyat.github.io/blog/weight-space-programming/" target="_blank" rel="noopener">Sparks of Weight-Space Programming</a></strong> — <em>MIT CSAIL</em>, <strong><a href="https://arxiv.org/abs/2611.18553" target="_blank" rel="noopener">WeightBench (arXiv:2611.18553)</a></strong>, <strong><a href="https://arxiv.org/html/2611.22055v1" target="_blank" rel="noopener">Weight-Space Programming Doesn&#x27;t Need Transformers (arXiv:2611.22055)</a></strong>, &amp; <strong><a href="https://www.snowflake.com/en/developers/blog/editing-neural-network-weights-with-an-llm/" target="_blank" rel="noopener">Snowflake Cortex Weight Repair Blog</a></strong>: Key WSP benchmarks and 350k-token context-cost reality checks.</li>
+<li><strong>Core Reference Repositories</strong>: <a href="https://github.com/agentic-learning-ai-lab/deleting-weights" target="_blank" rel="noopener">agentic-learning-ai-lab/deleting-weights</a>, <a href="https://github.com/unslothai/unsloth" target="_blank" rel="noopener">unslothai/unsloth</a>, <a href="https://github.com/huggingface/open-r1" target="_blank" rel="noopener">huggingface/open-r1</a>, <a href="https://github.com/zjunlp/EasyEdit" target="_blank" rel="noopener">zjunlp/EasyEdit</a>, and <a href="https://github.com/effl-lab/Weight-Space-Programming" target="_blank" rel="noopener">effl-lab/Weight-Space-Programming</a>.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "deletion-tuning-vs-grpo-lora-benchmark", "title": "Deleting 0.048% of LLM Weights Rivals GRPO—With Zero Catastrophic Forgetting", "public_reader": true, "flashcards": [{"term": "Deletion Tuning (Bitmask Weight Deletion)", "category": "Core Domain & Post-Training Terms", "intuition": "Post-training an LLM strictly by turning off fewer than 1 in 2,000 existing weights instead of changing weight values or adding new adapter matrices.", "definition": "Method introduced in `arXiv:2611.10866` (NeurIPS 2026) that optimizes continuous mask logits `m` passed through an annealed sigmoid `sigmoid(m / tau)` converging to a binary mask `{0, 1}` over Transformer MLP `gate_proj` matrices (`W_eff = W * mask`), zeroing `<0.05%` of pretrained parameters.", "relevance": "Arm 4 (`deletion_mask_005`, `0.048%` deleted) hit `71.25%` `pass@1` with `+0.00 pp` forgetting, `8.74 MB` zlib-packed bitmask, and `0.0252 ms` p50 local XOR swap with `0%` extra forward GEMM overhead.", "contrast": "Unstructured magnitude pruning for inference speedups (which requires 50% structured `2:4` sparsity to accelerate CUDA Tensor Cores).", "reach": "", "series_cluster": ""}, {"term": "Weight-Space Programming (WSP)", "category": "Core Domain & Post-Training Terms", "intuition": "Letting a frontier coding agent inspect, debug, and surgically patch raw neural network weight tensors like source code—without running gradient descent.", "definition": "Gradient-free paradigm introduced by MIT CSAIL (Nov 2026) and benchmarked by WeightBench (`arXiv:2611.18553`) where an LLM reads weight statistics/activations, diagnoses failure circuits (e.g., repetitive token loops), and emits targeted tensor diffs or sparse associative lookup tables (`arXiv:2611.22055`).", "relevance": "Frames the conceptual lineage behind Deletion Tuning and provides the critical negative-control warning (*loop repair != skill injection*) and raw-weight prompt cost reality check.", "contrast": "Gradient-based Deletion Tuning (which still uses backpropagation through annealed sigmoid masks during training).", "reach": "", "series_cluster": ""}, {"term": "GRPO (Group Relative Policy Optimization) & RLVR", "category": "Core Domain & Post-Training Terms", "intuition": "Critic-free reinforcement learning that samples a group of answers per prompt, scores them with deterministic unit tests or verifiers, and nudges the model toward above-average answers.", "definition": "Policy-gradient algorithm implemented in Hugging Face TRL (`GRPOTrainer`) that replaces PPO's separate value/critic network with group-normalized relative advantages `A_i = (r_i - mean(r)) / (std(r) + 1e-8)` across `G=8` sampled rollouts, paired with deterministic Reinforcement Learning with Verifiable Rewards (RLVR).", "relevance": "Arms 3a/3b proved `r=1` (`72.50%` `pass@1`, `4.88 MB`) tracks `r=32` (`73.75%` `pass@1`, `154.06 MB`) within `1.25 pp`, while catching both zero-variance group collapse (`std(r) == 0`) and `+90.7%` unguarded length-bias bloat.", "contrast": "RLHF / PPO (which requires a memory-heavy learned critic model and subjective neural reward model).", "reach": "", "series_cluster": ""}, {"term": "LoRA Without Regret (All-Linear / Rank-1 Recipe)", "category": "Core Domain & Post-Training Terms", "intuition": "A set of empirical LoRA defaults that close the gap with full fine-tuning: adapt every linear/MLP layer (not just attention `q`/`v`), crank the learning rate ~10x higher, scale `alpha = 2 * r`, and use tiny Rank-1 adapters for RL.", "definition": "Thinking Machines Lab's Sept 2025 scaling study proving LoRA matches full fine-tuning at ~67% compute FLOPs when applied to all linear/MLP/MoE layers at ~10x full-FT learning rates, with effective batch size `<=32` for SFT and `r=1` sufficient for low-information-density (~1 bit/episode) RL/GRPO.", "relevance": "Verified locally in `train_sft_lwr.py` (`82.99%` loss drop at 10x LR vs. `8.32%` at 1x LR) and in Arms 3a/3b (`r=1` `4.88 MB` vs. `r=32` `154.06 MB`).", "contrast": "Legacy 2023 QLoRA tutorials that only adapt `q_proj` and `v_proj` at conservative learning rates.", "reach": "", "series_cluster": ""}, {"term": "Teacher-to-Student Trajectory Distillation & GKD (On-Policy Distillation)", "category": "Core Domain & Post-Training Terms", "intuition": "Teaching a fast, cheap small model by training it on step-by-step reasoning traces from a frontier model (off-policy SFT) or by having a teacher score the student's own live mistakes (on-policy GKD).", "definition": "Knowledge transfer via supervised fine-tuning on verified teacher Chain-of-Thought rationales (`arXiv:2305.02301`) or Generalized Knowledge Distillation (`arXiv:2306.13649` / TRL `GKDTrainer`), which minimizes Generalized Jensen-Shannon Divergence on student-generated sequences to eliminate train-inference exposure bias.", "relevance": "Arm 2 (`sft_distill_lwr`) was the ONLY open-weight arm to push `pass@8` to `90.00%` (`+12.50 pp` above base), proving distillation expands capability while RLVR sharpens `pass@1`.", "contrast": "Pure RLVR (which never injects external teacher knowledge) or preference-only DPO.", "reach": "", "series_cluster": ""}, {"term": "2:4 Semi-Structured Sparsity vs. Unstructured Sparsity", "category": "Core Domain & Post-Training Terms", "intuition": "GPUs only skip multiplying by zero if zeros show up in a rigid hardware checkerboard (2 zeros out of every 4 numbers); scattered random zeros still force the GPU to do full dense math.", "definition": "NVIDIA Ampere/Ada/Hopper Sparse Tensor Core layout (`Compute Capability >= 8.0`, exposed via `torch.sparse.to_sparse_semi_structured` backed by `cuSPARSELt`/`CUTLASS`) enforcing 50% block-aligned zeros for up to `2x` GEMM throughput (`1.566x` on L4), contrasted with arbitrary unstructured zero masks (`0.048%` in Deletion Tuning).", "relevance": "Arm 5 (`sparsity_kernel_bench.json`) proved `0.05%` unstructured zeroing yields `0.951x` CPU / `0.996x` L4 GPU (~0% gain) and naive CSR runs `13.6x–20.4x` slower.", "contrast": "Disk compression (`np.packbits` + `zlib`), where `<0.05%` unstructured masks *do* shrink serialized adapter storage to `8.74 MB`.", "reach": "", "series_cluster": ""}, {"term": "Prompt Caching (0.10x Claude / 0.25x OpenAI Reads)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Saving the KV-cache of your static system prompt, tool schemas, and few-shot examples on the API provider's GPU so repeat requests pay 75%–90% less for input tokens.", "definition": "Byte-for-byte prefix KV-cache reuse across API calls—explicitly marked via `cache_control` on Anthropic Claude (`1.25x` 5-min TTL write, `0.10x` standard read) or automatically triggered at `>=1,024` tokens on OpenAI (`$0.28/M` cached vs. `$1.10/M` base on `o4-mini`).", "relevance": "Drops blended Claude cost to `$3.799/M` and `o4-mini` to `$1.258/M` at 90% cache hit & `0.25x` out/in, pushing Modal L4 break-even up to `12.5M–42.4M tok/mo`.", "contrast": "Semantic response caching (which caches entire answers by embedding similarity rather than Transformer KV prefixes).", "reach": "", "series_cluster": ""}, {"term": "Multi-LoRA Serving & Adapter Hot-Swap Latency", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Hosting one shared base LLM in GPU memory while dynamically switching lightweight per-tenant adapters on the fly so hundreds of customers share one GPU.", "definition": "Serving architecture (e.g., vLLM `--enable-lora` with `--max-loras` and Punica/SGMV kernels) that routes batched requests through tenant-specific LoRA matrices (`BA`)—or, for Deletion Tuning, applies/reverts sparse binary gate masks in-place (`0.0252 ms` p50 locally / `0.139 ms` L4 HBM) with `0%` extra matmul overhead.", "relevance": "Quantifies the exact multi-tenant trade-off in `swap_latency_results.json`: `+7.22%` Rank-1 / `+37.54%` Rank-32 forward GEMM tax vs. `0%` Deletion XOR tax vs. `10.25 ms` (`407x` slower) `merge_and_unload()`.", "contrast": "Offline `merge_and_unload()`, which eliminates extra matmuls at the cost of dedicating an entire model replica to one tenant.", "reach": "", "series_cluster": ""}, {"term": "Ephemeral Serverless GPU vs. Dedicated GPU Break-Even Cliff", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "The exact monthly token volume where paying per-second for your own GPU (plus upfront training/ops cost) finally beats paying per-token to a cached frontier API.", "definition": "Total Cost of Ownership (TCO) crossover `N_breakeven = (C_ops + C_fixed_gpu) / (c_api_cached - c_self_hosted_tok)` comparing variable per-token frontier API spend against serverless scale-to-zero GPUs (Modal L4 `$0.74/hr`), AWS `g6.xlarge` (`$0.805/hr`), and 24/7 dedicated H100 endpoints (`$2.99–$5.49/hr`).", "relevance": "Powers `poc/outputs/cost_report.json` (`12.5M–42.4M tok/mo` serverless L4 vs. `166.5M–502.8M tok/mo` 24/7 AWS `g6.xlarge` vs. `586M–3.22B tok/mo` dedicated H100).", "contrast": "Naive per-token GPU throughput math that assumes 100% 24/7 GPU utilization and ignores idle burn, cold starts, and retraining ops.", "reach": "", "series_cluster": ""}, {"term": "Zero-NAT Ephemeral Terraform Hygiene (`force_delete` vs. `force_destroy`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Designing throwaway cloud PoCs so they spin up without hidden `$33/mo` NAT Gateways and tear down cleanly to exact `$0.00` without orphaned buckets or volumes.", "definition": "IaC pattern using local gitignored `.tfstate`, public subnets with strict `/32` security groups, `delete_on_termination = true` gp3 volumes, `aws_s3_bucket.force_destroy = true`, and `aws_ecr_repository.force_delete = true`, validated offline via `poc-infra.ps1 -Action validate-offline`.", "relevance": "Prevents an idle AWS Managed NAT Gateway (`~$32.85/mo` = `4.2x` our entire 4-arm GPU training bill!) or lingering `g6.xlarge` instance from wiping out PoC savings.", "contrast": "Production multi-AZ VPC architectures with private subnets and managed NAT Gateways.", "reach": "", "series_cluster": ""}, {"term": "`pass@1` vs. `pass@k` Capability Ceiling", "category": "Evaluation & Statistical Metrics", "intuition": "`pass@1` measures whether the model gets the answer right on its first try; `pass@8` measures whether the right answer exists anywhere in its top 8 attempts.", "definition": "Unbiased combinatorial estimator `1 - C(n - c, k) / C(n, k)` implemented in `verifier.py` over `n=8` independent stochastic completions (`c` passing deterministic AST/SQLite/JSON tests).", "relevance": "Directly distinguishes probability sharpening (`grpo_r1`: `pass@1` `45.94% -> 72.50%`, `pass@8` `77.50% -> 80.00%`) from genuine knowledge expansion (`sft_distill_lwr`: `pass@8` -> `90.00%`).", "contrast": "Single-sample greedy accuracy (`temperature=0`), which hides whether a model has latent capability that RLVR can unlock.", "reach": "", "series_cluster": ""}, {"term": "Catastrophic Forgetting (`Δ_forgetting`)", "category": "Evaluation & Statistical Metrics", "intuition": "How much general intelligence and instruction-following skill a model loses on unrelated tasks after you fine-tune it on a narrow domain.", "definition": "Signed accuracy delta `acc_post - acc_base` measured on 30 frozen general-capability anchor prompts (`poc/data/forgetting_anchor_eval.jsonl`) before and after post-training adaptation.", "relevance": "Core empirical differentiator proving Deletion Tuning (`+0.00 pp`) preserves base generality far better than `grpo_r1` (`-3.33 pp`), `grpo_r32` (`-6.66 pp`), and `sft_distill_lwr` (`-13.33 pp`).", "contrast": "Overfitting on the target validation split (a model can improve on target eval while silently collapsing on general anchor tasks).", "reach": "", "series_cluster": ""}, {"term": "Length-Bias Reward Hacking & Zero-Variance Group Collapse", "category": "Evaluation & Statistical Metrics", "intuition": "Two opposite GRPO training cliffs: either the model pads answers with verbose loops to farm partial format credit, or all 8 rollouts score identically (`std(r) == 0`) so gradients vanish.", "definition": "Policy collapse during group-relative RL optimization where unpenalized format credit correlates with completion length (`+90.7%` token bloat in `train_grpo_rlvr.py`), or homogeneous rollout rewards (`0/8` sub-1B failure or `8/8` saturated prompts) produce zero normalized advantage (`std(r) == 0`).", "relevance": "Verified directly in `verifier.py` (`score_grpo_completion`) and `train_grpo_rlvr.py` (`compute_group_advantages`), plus documented as a real `NaN`-telemetry bug fix in the companion engineering notes.", "contrast": "Genuine multi-step Chain-of-Thought scaling (where extra tokens correlate monotonically with deterministic unit-test pass rates).", "reach": "", "series_cluster": ""}], "defense_qa": [{"question": "Wait—why didn't you combine 2:4 pruning WITH Deletion Tuning to get both low forgetting AND 1.57x faster inference?", "answer_html": "<code>2:4</code> semi-structured sparsity forces <strong>50%</strong> of weights to zero (<code>1,000x</code> more destructive than Deletion Tuning&#x27;s <code>0.048%</code>), destroying pretrained representations and forcing heavy recovery fine-tuning that erases Deletion Tuning&#x27;s <code>+0.00 pp</code> forgetting advantage. Our <code>sparsity_kernel_bench.json</code> isolates both regimes so readers see the exact trade-off: <code>0.996x</code> (no base GEMM speedup, zero forgetting) vs. <code>1.566x</code> (50% destructive 2:4)."}, {"question": "Isn't comparing a 7B open-weight model against Claude Sonnet or OpenAI `o4-mini` apples-to-oranges when frontier APIs hit 90%–93.75% `pass@1`?", "answer_html": "That gap (<code>90%–93.75%</code> frontier vs. <code>71.25%–75.00%</code> adapted 7B) is the exact operational decision boundary our benchmark surfaces. If your workflow needs <code>&gt;90%</code> first-shot accuracy or runs below <code>12.5M–42.4M tok/mo</code>, cached frontier APIs win on <em>both</em> quality and cost; if <code>72%–75%</code> <code>pass@1</code> (or <code>90%</code> <code>pass@8</code> with a cheap verifier retry loop!) meets your SLA above <code>42M+ tok/mo</code> or under strict data residency, self-hosted L4 economics take over cleanly."}, {"question": "Your Modal L4 break-even of 12.5M–42.4M tok/mo includes `$45/mo` of ops amortization—what if a solo engineer ignores ops overhead and only counts the `$7.76` one-time training bill?", "answer_html": "Even if you set monthly ops to <code>$8/mo</code> (just 1 monthly GPU rerun with zero human time), Modal L4 crosses cached Claude at <code>~2.2M tok/mo</code> and cached <code>o4-mini</code> at <code>~7.5M tok/mo</code>—still proving that low-volume prototypes (<code>&lt;1M tok/mo</code>) and always-on 24/7 GPUs (<code>$588/mo</code> AWS <code>g6.xlarge</code> -&gt; <code>503M tok/mo</code> vs. <code>o4-mini</code>, <code>$2,183+/mo</code> H100 -&gt; <code>1.77B tok/mo</code>) lose badly to modern <code>0.10x–0.25x</code> prompt caching."}, {"question": "If Deletion Tuning mutates the shared base weight tensor in-place, how do you serve two different tenants inside the exact same GPU forward batch?", "answer_html": "You can&#x27;t share a single mutated weight matrix across two different tenants in one naive dense GEMM without either (a) tenant-grouped micro-batching (batching requests per tenant and paying <code>0.139 ms</code> L4 HBM XOR swap between micro-batches with <code>0%</code> extra GEMM tax) or (b) writing a custom fused masked-GEMM kernel. For highly fragmented per-request mixed-tenant traffic, vLLM Multi-LoRA Rank-1 (<code>4.88 MB</code>, <code>+7.22%</code> GEMM tax) remains the cleaner systems choice."}], "readings": [{"title": "LoRA Without Regret", "url": "https://thinkingmachines.ai/blog/lora/", "meta": "John Schulman & Thinking Machines Lab* (`~12 min`)"}, {"title": "The Surprising Effectiveness of Deleting Weights in LLM Post-Training (arXiv:2611.10866)", "url": "https://arxiv.org/abs/2611.10866", "meta": "Jack Lu et al. (NYU / Univ. of Calgary)* (`~15 min`)"}, {"title": "Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model? (arXiv:2504.13837)", "url": "https://arxiv.org/abs/2504.13837", "meta": "Yang Yue et al.* (`~10 min`)"}, {"title": "PyTorch Semi-Structured (2:4) Sparsity Tutorial", "url": "https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html", "meta": "PyTorch Official Docs* (`~8 min`)"}, {"title": "Unsloth Reinforcement Learning (RL) Guide", "url": "https://docs.unsloth.ai/basics/reinforcement-learning-rl-guide", "meta": "Unsloth AI*: Official QLoRA + TRL `GRPOTrainer` guide, FP8/VRAM optimizations, and `vllm` standby/Linux constraints."}, {"title": "TRL GRPO Trainer Documentation", "url": "https://huggingface.co/docs/trl/grpo_trainer", "meta": "Hugging Face TRL*: `GRPOTrainer` and `GRPOConfig` API reference for critic-free group advantage estimation and `num_generations` tuning."}, {"title": "TRL GKD Trainer Documentation", "url": "https://huggingface.co/docs/trl/gkd_trainer", "meta": "Hugging Face TRL*: On-policy Generalized Knowledge Distillation (`GKDTrainer`) reference and shared-tokenizer requirements."}, {"title": "PEFT Conceptual Guide: LoRA", "url": "https://huggingface.co/docs/peft/main/en/conceptual_guides/lora", "meta": "Hugging Face PEFT*: Adapter composition, unmerged `BA` matmul overhead, and `merge_and_unload()` semantics."}, {"title": "vLLM LoRA Adapters Documentation", "url": "https://docs.vllm.ai/en/v0.25.1/features/lora/", "meta": "vLLM Project*: Official Multi-LoRA serving guide (`--enable-lora`, `--max-loras`, CPU-to-GPU adapter caching, dynamic load/unload)."}, {"title": "Anthropic Claude Prompt Caching Documentation", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "meta": "& **[Anthropic Claude API Pricing](https://platform.claude.com/docs/en/about-claude/pricing)** — *Anthropic*: `cache_control` breakpoints, `1.25x` write / `0.10x` read multipliers, and base model pricing."}, {"title": "OpenAI API Guide: Prompt Caching", "url": "https://developers.openai.com/api/docs/guides/prompt-caching", "meta": "& **[OpenAI API Pricing](https://openai.com/api/pricing/)** — *OpenAI*: Automatic `>=1,024`-token prefix caching, `o4-mini` cached rates (`0.25x`), and `$100/hr` RFT pricing."}, {"title": "PyTorch Semi-Structured (2:4) Sparsity Tutorial", "url": "https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html", "meta": "& **[PyTorch `torch.sparse` Documentation](https://docs.pytorch.org/docs/stable/sparse.html)** — *PyTorch*: Sparse tensor storage layouts vs. NVIDIA 2:4 Sparse Tensor Core GEMM acceleration."}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "Monthly Token Break-Even Explorer: Cached Frontier APIs vs. Serverless L4 vs. Always-On AWS g6.xlarge", "description": "Wired directly to the exact pricing and throughput equations from `poc/app/breakeven_model.py` and `poc/outputs/cost_report.json`. Drag monthly token volume, prompt-cache hit rate, and output/input CoT ratio to locate the exact crossover cliff.", "sliders": [{"id": "m_tokens", "label": "Monthly Total Tokens (Millions)", "min": 1, "max": 250, "step": 1, "default": 45, "unit": "M tok/mo"}, {"id": "cache_hit", "label": "Static Prefix Cache Hit Rate", "min": 0.0, "max": 0.95, "step": 0.05, "default": 0.9, "unit": ""}, {"id": "out_ratio", "label": "Output / Input Token Ratio (CoT Verbosity)", "min": 0.15, "max": 3.0, "step": 0.05, "default": 0.25, "unit": "x"}, {"id": "ops_floor", "label": "Monthly Retrain & Eval Ops Amortization", "min": 8, "max": 250, "step": 2, "default": 45, "unit": " USD/mo"}], "series": [{"label": "Claude Sonnet (0.10x Cached Read / $15 Out)", "color": "#f59e0b", "format": "usd", "expr": "m_tokens * ((1 / (1 + out_ratio)) * (0.85 * (cache_hit * 0.30 + (1 - cache_hit) * 3.75) + 0.15 * 3.00) + (out_ratio / (1 + out_ratio)) * 15.00)"}, {"label": "OpenAI o4-mini (0.25x Cached Read / $4.40 Out)", "color": "#38bdf8", "format": "usd", "expr": "m_tokens * ((1 / (1 + out_ratio)) * (0.85 * (cache_hit * 0.28 + (1 - cache_hit) * 1.10) + 0.15 * 1.10) + (out_ratio / (1 + out_ratio)) * 4.40)"}, {"label": "Modal Serverless L4 ($0.74/hr + Ops Floor)", "color": "#10b981", "format": "usd", "expr": "ops_floor + m_tokens * 0.197"}, {"label": "AWS g6.xlarge 24/7 ($587.65/mo + Ops Floor)", "color": "#a78bfa", "format": "usd", "expr": "587.65 + ops_floor"}], "insight_expr": "(function(){ const cRate = (1/(1+out_ratio))*(0.85*(cache_hit*0.30+(1-cache_hit)*3.75)+0.15*3.00) + (out_ratio/(1+out_ratio))*15.00; const oRate = (1/(1+out_ratio))*(0.85*(cache_hit*0.28+(1-cache_hit)*1.10)+0.15*1.10) + (out_ratio/(1+out_ratio))*4.40; const beClaude = ops_floor / Math.max(0.01, cRate - 0.197); const beO4 = ops_floor / Math.max(0.01, oRate - 0.197); const beAwsO4 = (587.65 + ops_floor) / Math.max(0.01, oRate); return '<strong>Measured Crossover:</strong> Modal L4 beats Claude above <strong>' + beClaude.toFixed(1) + 'M tok/mo</strong> and beats OpenAI o4-mini above <strong>' + beO4.toFixed(1) + 'M tok/mo</strong>. Always-on AWS g6.xlarge requires <strong>' + beAwsO4.toFixed(0) + 'M tok/mo</strong> to beat cached o4-mini (Blended rates: Claude $' + cRate.toFixed(2) + '/M, o4-mini $' + oRate.toFixed(2) + '/M).'; })()"}, {"title": "Multi-Tenant Adapter Storage & Per-Token GEMM Overhead Explorer (Qwen2.5-7B)", "description": "Wired to exact Qwen2.5-7B adapter geometry (`train_sft_lwr.py`, `train_deletion_mask.py`) and measured swap/forward overhead (`poc/outputs/swap_latency_results.json`). Compare total storage & per-step compute tax across enterprise tenant counts.", "sliders": [{"id": "tenants", "label": "Enterprise Tenants Hosted on 1x L4 GPU", "min": 5, "max": 500, "step": 5, "default": 100, "unit": " tenants"}], "series": [{"label": "GRPO Rank-1 All-Linear LoRA (4.88 MB/tenant) — Total GB", "color": "#10b981", "format": "num", "expr": "(tenants * 4.88) / 1024"}, {"label": "Deletion Tuning <0.05% Zlib Bitmask (8.74 MB/tenant) — Total GB", "color": "#38bdf8", "format": "num", "expr": "(tenants * 8.74) / 1024"}, {"label": "SFT All-Linear LoRA r=16 (77.06 MB/tenant) — Total GB", "color": "#f59e0b", "format": "num", "expr": "(tenants * 77.06) / 1024"}, {"label": "GRPO Rank-32 All-Linear LoRA (154.06 MB/tenant) — Total GB", "color": "#ef4444", "format": "num", "expr": "(tenants * 154.06) / 1024"}], "insight_expr": "'At <strong>' + tenants + ' tenants</strong>, Rank-1 GRPO uses <strong>' + ((tenants*4.88)/1024).toFixed(2) + ' GB</strong> (+7.22% forward GEMM tax, mixed-tenant vLLM batching) and Deletion Tuning uses <strong>' + ((tenants*8.74)/1024).toFixed(2) + ' GB</strong> (0.0% forward GEMM tax, 0.139 ms L4 HBM XOR swap)—versus <strong>' + ((tenants*154.06)/1024).toFixed(2) + ' GB</strong> (+37.54% GEMM tax) for Rank-32 LoRA!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+{
+  "slug": "pinterest-microsoft-walmart-finops-audit",
+  "duplication_cost_usd": 0.0,
+  "pillar1_pinterest_pools": {
+    "org_engineers": 50,
+    "window_days_simulated": 84,
+    "v1_personal_buckets": {
+      "escalations": 400,
+      "actual_spend_usd": 10414.32,
+      "stranded_unused_reservation_usd": 7585.68
+    },
+    "v2_shared_pool_rolling_28d": {
+      "escalations": 19,
+      "actual_spend_usd": 14591.47,
+      "escalation_reduction_pct": 95.2
+    },
+    "inflight_concurrency_overrun": [
+      {
+        "parallel_inflight_calls": 1,
+        "remaining_cap_usd": 4.5,
+        "post_response_spend_usd": 1.85,
+        "post_response_overrun_usd": 0.0,
+        "post_response_overrun_pct": 0.0,
+        "preflight_breaker_spend_usd": 1.85,
+        "preflight_overrun_usd": 0.0
+      },
+      {
+        "parallel_inflight_calls": 5,
+        "remaining_cap_usd": 4.5,
+        "post_response_spend_usd": 9.25,
+        "post_response_overrun_usd": 4.75,
+        "post_response_overrun_pct": 105.6,
+        "preflight_breaker_spend_usd": 3.7,
+        "preflight_overrun_usd": 0.0
+      },
+      {
+        "parallel_inflight_calls": 10,
+        "remaining_cap_usd": 4.5,
+        "post_response_spend_usd": 18.5,
+        "post_response_overrun_usd": 14.0,
+        "post_response_overrun_pct": 311.1,
+        "preflight_breaker_spend_usd": 3.7,
+        "preflight_overrun_usd": 0.0
+      },
+      {
+        "parallel_inflight_calls": 20,
+        "remaining_cap_usd": 4.5,
+        "post_response_spend_usd": 37.0,
+        "post_response_overrun_usd": 32.5,
+        "post_response_overrun_pct": 722.2,
+        "preflight_breaker_spend_usd": 3.7,
+        "preflight_overrun_usd": 0.0
+      }
+    ]
+  },
+  "pillar2_microsoft_portfolio": {
+    "prefix_cache_sweep": [
+      {
+        "shared_prefix_cache_pct": 0,
+        "single_large_uncached_usd": 17.1,
+        "single_large_cached_usd": 17.1,
+        "msft_portfolio_routed_usd": 7.806,
+        "portfolio_savings_vs_uncached_pct": 54.4,
+        "portfolio_savings_vs_cached_pct": 54.4
+      },
+      {
+        "shared_prefix_cache_pct": 30,
+        "single_large_uncached_usd": 17.1,
+        "single_large_cached_usd": 13.333,
+        "msft_portfolio_routed_usd": 7.161,
+        "portfolio_savings_vs_uncached_pct": 58.1,
+        "portfolio_savings_vs_cached_pct": 46.3
+      },
+      {
+        "shared_prefix_cache_pct": 50,
+        "single_large_uncached_usd": 17.1,
+        "single_large_cached_usd": 10.822,
+        "msft_portfolio_routed_usd": 6.732,
+        "portfolio_savings_vs_uncached_pct": 60.6,
+        "portfolio_savings_vs_cached_pct": 37.8
+      },
+      {
+        "shared_prefix_cache_pct": 70,
+        "single_large_uncached_usd": 17.1,
+        "single_large_cached_usd": 8.312,
+        "msft_portfolio_routed_usd": 6.302,
+        "portfolio_savings_vs_uncached_pct": 63.1,
+        "portfolio_savings_vs_cached_pct": 24.2
+      },
+      {
+        "shared_prefix_cache_pct": 80,
+        "single_large_uncached_usd": 17.1,
+        "single_large_cached_usd": 7.056,
+        "msft_portfolio_routed_usd": 6.087,
+        "portfolio_savings_vs_uncached_pct": 64.4,
+        "portfolio_savings_vs_cached_pct": 13.7
+      },
+      {
+        "shared_prefix_cache_pct": 85,
+        "single_large_uncached_usd": 17.1,
+        "single_large_cached_usd": 6.428,
+        "msft_portfolio_routed_usd": 5.98,
+        "portfolio_savings_vs_uncached_pct": 65.0,
+        "portfolio_savings_vs_cached_pct": 7.0
+      }
+    ],
+    "defect_escape_breakeven": {
+      "at_70pct_cache_reuse_saving_per_task_usd": 2.01,
+      "single_escaped_bug_cost_usd": 26.2,
+      "breakeven_defect_escape_delta_pct": 7.67
+    }
+  },
+  "pillar3_walmart_bigquery": {
+    "warehouse_tables_simulated": 200,
+    "static_reference_tables_actively_read": 28,
+    "truly_abandoned_tables": 52,
+    "walmart_cleanup_script_total_drops": 80,
+    "walmart_cleanup_script_false_positive_drops": 28,
+    "walmart_cleanup_false_positive_pct": 35.0,
+    "patched_cleanup_script_total_drops": 52,
+    "patched_cleanup_false_positive_drops": 0,
+    "physical_billing_matrix_100tb": [
+      {
+        "compression_ratio": 2.0,
+        "daily_churn_pct": 0,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 2000.0,
+        "true_bq_physical_with_tt_fs_usd": 2000.0,
+        "walmart_recommendation": "LOGICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 2.0,
+        "daily_churn_pct": 15,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 2000.0,
+        "true_bq_physical_with_tt_fs_usd": 6200.0,
+        "walmart_recommendation": "LOGICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 2.0,
+        "daily_churn_pct": 35,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 2000.0,
+        "true_bq_physical_with_tt_fs_usd": 11800.0,
+        "walmart_recommendation": "LOGICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 2.0,
+        "daily_churn_pct": 50,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 2000.0,
+        "true_bq_physical_with_tt_fs_usd": 16000.0,
+        "walmart_recommendation": "LOGICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 4.0,
+        "daily_churn_pct": 0,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 1000.0,
+        "true_bq_physical_with_tt_fs_usd": 1000.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "PHYSICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 4.0,
+        "daily_churn_pct": 15,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 1000.0,
+        "true_bq_physical_with_tt_fs_usd": 3100.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      },
+      {
+        "compression_ratio": 4.0,
+        "daily_churn_pct": 35,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 1000.0,
+        "true_bq_physical_with_tt_fs_usd": 5900.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      },
+      {
+        "compression_ratio": 4.0,
+        "daily_churn_pct": 50,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 1000.0,
+        "true_bq_physical_with_tt_fs_usd": 8000.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      },
+      {
+        "compression_ratio": 6.0,
+        "daily_churn_pct": 0,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 666.67,
+        "true_bq_physical_with_tt_fs_usd": 666.67,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "PHYSICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 6.0,
+        "daily_churn_pct": 15,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 666.67,
+        "true_bq_physical_with_tt_fs_usd": 2066.67,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      },
+      {
+        "compression_ratio": 6.0,
+        "daily_churn_pct": 35,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 666.67,
+        "true_bq_physical_with_tt_fs_usd": 3933.33,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      },
+      {
+        "compression_ratio": 6.0,
+        "daily_churn_pct": 50,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 666.67,
+        "true_bq_physical_with_tt_fs_usd": 5333.33,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      },
+      {
+        "compression_ratio": 10.0,
+        "daily_churn_pct": 0,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 400.0,
+        "true_bq_physical_with_tt_fs_usd": 400.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "PHYSICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 10.0,
+        "daily_churn_pct": 15,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 400.0,
+        "true_bq_physical_with_tt_fs_usd": 1240.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "PHYSICAL",
+        "formula_misclassified": false
+      },
+      {
+        "compression_ratio": 10.0,
+        "daily_churn_pct": 35,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 400.0,
+        "true_bq_physical_with_tt_fs_usd": 2360.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      },
+      {
+        "compression_ratio": 10.0,
+        "daily_churn_pct": 50,
+        "logical_monthly_usd": 2000.0,
+        "walmart_formula_physical_usd": 400.0,
+        "true_bq_physical_with_tt_fs_usd": 3200.0,
+        "walmart_recommendation": "PHYSICAL",
+        "true_recommendation": "LOGICAL",
+        "formula_misclassified": true
+      }
+    ],
+    "physical_formula_misclassified_scenarios": 8
+  }
+}

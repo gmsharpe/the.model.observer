@@ -1,0 +1,63 @@
+# Kubernetes Gateway API Inference Extension (GAIE) v1 — InferencePool + HTTPRoute
+# Target: GKE Standard (--gateway-api=standard) or Envoy Gateway with GAIE v1.0+ CRDs
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: inference-gateway
+  namespace: llm-serving
+  labels:
+    project: medium-poc
+    article: kubernetes-inferencepool-llmd-vs-round-robin
+    ephemeral: "true"
+spec:
+  gatewayClassName: gke-l7-regional-external-managed
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+---
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: vllm-agent-pool-v1
+  namespace: llm-serving
+  labels:
+    project: medium-poc
+    article: kubernetes-inferencepool-llmd-vs-round-robin
+    ephemeral: "true"
+spec:
+  targetPorts:
+    - number: 8000
+  selector:
+    matchLabels:
+      app: vllm-l4-worker
+      model: qwen25-14b-instruct
+  endpointPickerRef:
+    name: llmd-epp-service
+    port:
+      number: 9002
+    failureMode: FailClose
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: agent-chat-completions-route
+  namespace: llm-serving
+  labels:
+    project: medium-poc
+    article: kubernetes-inferencepool-llmd-vs-round-robin
+    ephemeral: "true"
+spec:
+  parentRefs:
+    - name: inference-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /v1/chat/completions
+      backendRefs:
+        - group: inference.networking.k8s.io
+          kind: InferencePool
+          name: vllm-agent-pool-v1
+      timeouts:
+        request: 300s

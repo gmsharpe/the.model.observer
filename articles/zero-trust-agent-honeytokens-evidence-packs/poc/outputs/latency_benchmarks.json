@@ -1,0 +1,95 @@
+{
+  "captured_utc": "2026-12-17T19:22:23Z",
+  "runtime_engine": "python-3.12-native-aho-corasick-es256-cedar-sqlite-wal (Rust source ready in poc/rust_gateway/)",
+  "hot_path_normal_1kib_p50_ms": 1.1144,
+  "hot_path_normal_1kib_p95_ms": 1.4775,
+  "sub_15ms_slo_passed": true,
+  "layer_breakdown": {
+    "layer1_honeytoken_1kib": {
+      "p50_ms": 0.0038,
+      "p95_ms": 0.007,
+      "p99_ms": 0.0463
+    },
+    "spiffe_rfc8693_sts": {
+      "p50_ms": 0.6154,
+      "p95_ms": 0.737,
+      "p99_ms": 1.0348,
+      "mean_ms": 0.6103
+    },
+    "agentspec_hardened": {
+      "p50_ms": 0.0063,
+      "p95_ms": 0.1335,
+      "p99_ms": 0.2232,
+      "mean_ms": 0.0345
+    },
+    "cedar_pdp": {
+      "p50_ms": 0.002,
+      "p95_ms": 0.0026,
+      "p99_ms": 0.0032,
+      "mean_ms": 0.0021
+    },
+    "pre_tool_use_hook": {
+      "p50_ms": 0.0045,
+      "p95_ms": 0.0075,
+      "p99_ms": 0.0077,
+      "mean_ms": 0.0049
+    },
+    "sqlite_wal_audit": {
+      "p50_ms": 0.4824,
+      "p95_ms": 0.5899,
+      "p99_ms": 0.595,
+      "mean_ms": 0.4872
+    }
+  },
+  "honeytoken_payload_tiers": [
+    {
+      "payload_tier": "1 KiB",
+      "payload_bytes": 1024,
+      "runs": 20,
+      "p50_ms": 0.0038,
+      "p95_ms": 0.007,
+      "p99_ms": 0.0463,
+      "peak_traced_memory_kb": 128.15,
+      "throughput_mib_per_sec": 257.0
+    },
+    {
+      "payload_tier": "1 MiB",
+      "payload_bytes": 1048576,
+      "runs": 10,
+      "p50_ms": 0.3301,
+      "p95_ms": 0.5248,
+      "p99_ms": 0.5248,
+      "peak_traced_memory_kb": 320.36,
+      "throughput_mib_per_sec": 3029.4
+    },
+    {
+      "payload_tier": "10 MiB",
+      "payload_bytes": 10485760,
+      "runs": 5,
+      "p50_ms": 3.321,
+      "p95_ms": 4.962,
+      "p99_ms": 4.962,
+      "peak_traced_memory_kb": 320.36,
+      "throughput_mib_per_sec": 3011.1
+    },
+    {
+      "payload_tier": "65 MiB",
+      "payload_bytes": 68157440,
+      "runs": 3,
+      "p50_ms": 20.8227,
+      "p95_ms": 32.0912,
+      "p99_ms": 32.0912,
+      "peak_traced_memory_kb": 320.36,
+      "throughput_mib_per_sec": 3121.6
+    }
+  ],
+  "post_tool_use_multi_turn_demo": {
+    "turn_1_single_shot_passed": false,
+    "turn_1_feedback": "2 failed, 2 passed in 0.08s",
+    "turn_1_latency_ms": 359.72,
+    "turn_2_repaired_passed": true,
+    "turn_2_feedback": "4 passed in 0.04s",
+    "turn_2_latency_ms": 354.5,
+    "recovered_by_post_tool_use": true
+  }
+}

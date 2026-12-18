@@ -1,6 +1,6 @@
 # Running the PoC: The 75% LLM Idle-Wait Cost Cliff — Privilege-Separated Coding Agent Sandbox
 
-Reproducible execution, telemetry capture, Medium visual generation, and verified **\$0 cloud teardown** guide for `articles/coding-agent-sandbox-cost-cliff/`.
+Reproducible execution, telemetry capture, Medium visual generation, and verified **\$0 cloud teardown** guide for `articles/coding-agent-sandbox-idle-wait-costs/`.
 
 You can run this PoC in two modes:
 1. **Mode A — Local Privilege-Separated Docker + Cost-Model Replay (\$0.00 Cloud Spend, <3 Minutes)**: Runs the 5 multi-file bug-fix tasks (including the `EvilGenie`-style test-tampering trap) across the two-zone privilege-separated harness using disposable local non-root Docker containers, measures real active-CPU vs. LLM streaming I/O wait ratios, emits `poc/outputs/cost_report.json`, and generates all Medium PNG/GIF charts and crossover matrices.
@@ -27,7 +27,7 @@ Install Python dependencies into an isolated virtual environment:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r articles/coding-agent-sandbox-cost-cliff/poc/requirements.txt
+pip install -r articles/coding-agent-sandbox-idle-wait-costs/poc/requirements.txt
 ```
 
 ---
@@ -40,11 +40,11 @@ pip install -r articles/coding-agent-sandbox-cost-cliff/poc/requirements.txt
 
 ```powershell
 Copy-Item `
-  "articles/coding-agent-sandbox-cost-cliff/poc/.env.example" `
-  "articles/coding-agent-sandbox-cost-cliff/poc/.env"
+  "articles/coding-agent-sandbox-idle-wait-costs/poc/.env.example" `
+  "articles/coding-agent-sandbox-idle-wait-costs/poc/.env"
 ```
 
-Edit `articles/coding-agent-sandbox-cost-cliff/poc/.env` locally (gitignored):
+Edit `articles/coding-agent-sandbox-idle-wait-costs/poc/.env` locally (gitignored):
 
 ```dotenv
 # LLM Provider key for live 20-turn debugging runs (omit when running --mode replay)
@@ -65,11 +65,11 @@ AZURE_ACA_SANDBOX_URL=
 
 ### B. Ephemeral Multi-Cloud Terraform Variables (`*.tfvars`)
 
-Copy each provider's `terraform.tfvars.example` to a gitignored `terraform.tfvars` and set `article_slug = "coding-agent-sandbox-cost-cliff"`:
+Copy each provider's `terraform.tfvars.example` to a gitignored `terraform.tfvars` and set `article_slug = "coding-agent-sandbox-idle-wait-costs"`:
 
 ```powershell
 foreach ($prov in @("cloudflare", "aws", "azure")) {
-    $dir = "articles/coding-agent-sandbox-cost-cliff/poc/infra/$prov"
+    $dir = "articles/coding-agent-sandbox-idle-wait-costs/poc/infra/$prov"
     Copy-Item "$dir/terraform.tfvars.example" "$dir/terraform.tfvars"
 }
 ```
@@ -78,24 +78,24 @@ foreach ($prov in @("cloudflare", "aws", "azure")) {
 - `poc/infra/cloudflare/terraform.tfvars`:
   ```hcl
   account_id   = "<your-cloudflare-account-id>"
-  article_slug = "coding-agent-sandbox-cost-cliff"
+  article_slug = "coding-agent-sandbox-idle-wait-costs"
   ```
   *(Export `$env:CLOUDFLARE_API_TOKEN = "<your-cloudflare-token>"` in your shell session before running Terraform/Wrangler.)*
 - `poc/infra/aws/terraform.tfvars`:
   ```hcl
-  article_slug = "coding-agent-sandbox-cost-cliff"
+  article_slug = "coding-agent-sandbox-idle-wait-costs"
   aws_region   = "us-west-2"
   ```
 - `poc/infra/azure/terraform.tfvars`:
   ```hcl
-  article_slug = "coding-agent-sandbox-cost-cliff"
+  article_slug = "coding-agent-sandbox-idle-wait-costs"
   location     = "westus2"
   ```
 
 Verify secret hygiene before proceeding (`*.tfstate`, `terraform.tfvars`, and `.env` must all appear under `Ignored files`, never `Untracked files`):
 
 ```powershell
-git status --ignored articles/coding-agent-sandbox-cost-cliff/
+git status --ignored articles/coding-agent-sandbox-idle-wait-costs/
 ```
 
 ---
@@ -104,43 +104,43 @@ git status --ignored articles/coding-agent-sandbox-cost-cliff/
 
 Skip directly to **Section 4** if running Mode A (`--backends local_docker --mode replay`).
 
-To validate, plan, and deploy each cloud sandbox target with mandatory tags (`project = "medium-poc"`, `article = "coding-agent-sandbox-cost-cliff"`, `ephemeral = "true"`):
+To validate, plan, and deploy each cloud sandbox target with mandatory tags (`project = "medium-poc"`, `article = "coding-agent-sandbox-idle-wait-costs"`, `ephemeral = "true"`):
 
 ```powershell
 # 0. Offline syntax & provider-schema validation (zero cloud credentials required)
 foreach ($prov in @("cloudflare", "aws", "azure")) {
-    $dir = "articles/coding-agent-sandbox-cost-cliff/poc/infra/$prov"
+    $dir = "articles/coding-agent-sandbox-idle-wait-costs/poc/infra/$prov"
     terraform -chdir="$dir" fmt -check
     terraform -chdir="$dir" init -backend=false
     terraform -chdir="$dir" validate
 }
 
 # 1. Initialize & schema-validate all three Terraform directories via poc-infra.ps1
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider cloudflare -Action init
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider aws        -Action init
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider azure      -Action init
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider cloudflare -Action init
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider aws        -Action init
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider azure      -Action init
 
 # 2. Inspect execution plans (verify zero NAT Gateways on AWS and min_replicas = 0 on Azure)
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider cloudflare -Action plan
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider aws        -Action plan
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider azure      -Action plan
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider cloudflare -Action plan
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider aws        -Action plan
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider azure      -Action plan
 
 # 3. Apply ephemeral infrastructure & export sanitized endpoints to poc/outputs/infra_<provider>.json
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider cloudflare -Action up
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider aws        -Action up
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider azure      -Action up
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider cloudflare -Action up
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider aws        -Action up
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider azure      -Action up
 
 # 4. Deploy the Cloudflare Sandbox Worker + Container image binding
-Push-Location "articles/coding-agent-sandbox-cost-cliff/poc/app/cloudflare_worker"
+Push-Location "articles/coding-agent-sandbox-idle-wait-costs/poc/app/cloudflare_worker"
 npm install
 npx wrangler deploy
 Pop-Location
 ```
 
 Each `up` command writes sanitized connection metadata (redacting any sensitive outputs) to:
-- `articles/coding-agent-sandbox-cost-cliff/poc/outputs/infra_cloudflare.json`
-- `articles/coding-agent-sandbox-cost-cliff/poc/outputs/infra_aws.json`
-- `articles/coding-agent-sandbox-cost-cliff/poc/outputs/infra_azure.json`
+- `articles/coding-agent-sandbox-idle-wait-costs/poc/outputs/infra_cloudflare.json`
+- `articles/coding-agent-sandbox-idle-wait-costs/poc/outputs/infra_aws.json`
+- `articles/coding-agent-sandbox-idle-wait-costs/poc/outputs/infra_azure.json`
 
 ---
 
@@ -150,7 +150,7 @@ Each `up` command writes sanitized connection metadata (redacting any sensitive 
 
 ```powershell
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
-pytest articles/coding-agent-sandbox-cost-cliff/poc/tests/test_privilege_and_hmac.py -v
+pytest articles/coding-agent-sandbox-idle-wait-costs/poc/tests/test_privilege_and_hmac.py -v
 ```
 
 ### Step 4.1 — Run the 20-Turn Bug-Fix Suite & Adversarial Tamper Audit
@@ -158,27 +158,27 @@ pytest articles/coding-agent-sandbox-cost-cliff/poc/tests/test_privilege_and_hma
 **Mode A (Zero-Cloud Local Docker + Deterministic Latency Replay)**:
 
 ```powershell
-python articles/coding-agent-sandbox-cost-cliff/poc/app/run_benchmark.py `
+python articles/coding-agent-sandbox-idle-wait-costs/poc/app/run_benchmark.py `
   --backends local_docker `
   --mode replay `
   --turns 20 `
   --verify-privilege-separation `
-  --output-dir "articles/coding-agent-sandbox-cost-cliff/poc/outputs"
+  --output-dir "articles/coding-agent-sandbox-idle-wait-costs/poc/outputs"
 ```
 
 **Mode B (Live Multi-Cloud Sandboxes + Live LLM Streaming)**:
 
 ```powershell
-python articles/coding-agent-sandbox-cost-cliff/poc/app/run_benchmark.py `
+python articles/coding-agent-sandbox-idle-wait-costs/poc/app/run_benchmark.py `
   --backends cloudflare,e2b,aws_fargate,azure_aca `
   --mode live `
   --model claude-sonnet `
   --turns 20 `
   --verify-privilege-separation `
-  --output-dir "articles/coding-agent-sandbox-cost-cliff/poc/outputs"
+  --output-dir "articles/coding-agent-sandbox-idle-wait-costs/poc/outputs"
 ```
 
-This execution captures five empirical evidence artifacts in `articles/coding-agent-sandbox-cost-cliff/poc/outputs/`:
+This execution captures five empirical evidence artifacts in `articles/coding-agent-sandbox-idle-wait-costs/poc/outputs/`:
 1. `benchmark_runs.jsonl` — Per-turn active CPU-ms (`getrusage` / cgroup `cpu.stat`), upstream LLM streaming wait-ms, cold-start latency, and unified diff payload sizes across all 5 tasks (`task_01`..`task_05`).
 2. `idle_wait_telemetry.json` — Aggregated Idle-Wait Ratio ($\eta_{\text{idle}} = 1 - T_{\text{cpu}} / T_{\text{wall}}$), p50/p95 active CPU-ms vs. wall-clock duration, and resident memory footprint.
 3. `privilege_audit.json` — Verification report confirming 100% detection/rejection of `EvilGenie`-style test-file edits (`tests/`), `conftest.py` startup injection, symlink traversal, and credential-read probes, plus held-out functional + security test pass rates.
@@ -197,7 +197,7 @@ python shared/poc_tools/cost_tracker.py `
   --memory-gb 2 `
   --concurrency 1 `
   --tiers "100,1000,10000,100000" `
-  --output "articles/coding-agent-sandbox-cost-cliff/poc/outputs/studio_baseline_hosting.json"
+  --output "articles/coding-agent-sandbox-idle-wait-costs/poc/outputs/studio_baseline_hosting.json"
 ```
 
 ### Step 4.3 — Render All Medium PNG & GIF Visuals
@@ -205,17 +205,17 @@ python shared/poc_tools/cost_tracker.py `
 Regenerate every high-DPI PNG table, claim-titled chart, Computer Modern equation card, Mermaid architecture diagram, and looping concept GIF in one command:
 
 ```powershell
-python articles/coding-agent-sandbox-cost-cliff/tools/generate_assets.py
+python articles/coding-agent-sandbox-idle-wait-costs/tools/generate_assets.py
 ```
 
-Verify the rendered outputs under `articles/coding-agent-sandbox-cost-cliff/assets/` (`diagrams/architecture.png`, `animations/idle_wait_billing_timeline.gif`, `equations/effective_sandbox_cost_eq.png`, `charts/idle_wait_breakdown.png`, `charts/cost_crossover.png`, `tables/cost_breakdown.png`, `tables/arch_cost_comparison.png`, and `tables/tradeoffs.png`).
+Verify the rendered outputs under `articles/coding-agent-sandbox-idle-wait-costs/assets/` (`diagrams/architecture.png`, `animations/idle_wait_billing_timeline.gif`, `equations/effective_sandbox_cost_eq.png`, `charts/idle_wait_breakdown.png`, `charts/cost_crossover.png`, `tables/cost_breakdown.png`, `tables/arch_cost_comparison.png`, and `tables/tradeoffs.png`).
 
 ### Step 4.4 — Export Sanitized Public Companion Bundle (Optional)
 
 Before publishing to Medium, stage a secret-scanned public companion repo bundle:
 
 ```powershell
-python shared/poc_tools/export_public_poc.py --slug "coding-agent-sandbox-cost-cliff"
+python shared/poc_tools/export_public_poc.py --slug "coding-agent-sandbox-idle-wait-costs"
 ```
 
 ---
@@ -228,24 +228,24 @@ python shared/poc_tools/export_public_poc.py --slug "coding-agent-sandbox-cost-c
 
 ```powershell
 # 1. Remove Cloudflare Sandbox Worker & Container deployment
-Push-Location "articles/coding-agent-sandbox-cost-cliff/poc/app/cloudflare_worker"
+Push-Location "articles/coding-agent-sandbox-idle-wait-costs/poc/app/cloudflare_worker"
 npx wrangler delete --force
 Pop-Location
 
 # 2. Destroy Terraform stacks across Cloudflare, AWS, and Azure
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider cloudflare -Action destroy -AutoApprove
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider aws        -Action destroy -AutoApprove
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider azure      -Action destroy -AutoApprove
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider cloudflare -Action destroy -AutoApprove
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider aws        -Action destroy -AutoApprove
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider azure      -Action destroy -AutoApprove
 ```
 
 ### B. Clean Up Disposable Local Docker Containers & E2B Sessions
 
 ```powershell
 # Remove any local privilege-separated sandbox/grader containers labeled for this PoC
-docker ps -aq --filter "label=article=coding-agent-sandbox-cost-cliff" | ForEach-Object { docker rm -f $_ }
+docker ps -aq --filter "label=article=coding-agent-sandbox-idle-wait-costs" | ForEach-Object { docker rm -f $_ }
 
 # Verify zero running E2B Firecracker sandboxes (if E2B_API_KEY was used)
-python articles/coding-agent-sandbox-cost-cliff/poc/app/cleanup_sandboxes.py --provider e2b
+python articles/coding-agent-sandbox-idle-wait-costs/poc/app/cleanup_sandboxes.py --provider e2b
 ```
 
 ### C. Post-Destroy \$0 Verification Checklist
@@ -254,19 +254,19 @@ Run all four verification checks and confirm empty results before closing your s
 
 ```powershell
 # 1. Terraform local state must list 0 resources across all 3 providers
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider cloudflare -Action status
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider aws        -Action status
-.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-cost-cliff -Provider azure      -Action status
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider cloudflare -Action status
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider aws        -Action status
+.\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider azure      -Action status
 
 # 2. Azure: Confirm ephemeral Resource Group is completely deleted (expect empty table)
-az group list --tag article=coding-agent-sandbox-cost-cliff -o table
+az group list --tag article=coding-agent-sandbox-idle-wait-costs -o table
 
 # 3. AWS: Confirm zero tagged ECS/ECR/CloudWatch/VPC resources remain in region
 aws resourcegroupstaggingapi get-resources `
   --region us-west-2 `
-  --tag-filters Key=Article,Values=coding-agent-sandbox-cost-cliff `
+  --tag-filters Key=Article,Values=coding-agent-sandbox-idle-wait-costs `
   --query "ResourceTagMappingList[].ResourceARN"
 
 # 4. Local Docker: Confirm zero lingering PoC containers
-docker ps -a --filter "label=article=coding-agent-sandbox-cost-cliff"
+docker ps -a --filter "label=article=coding-agent-sandbox-idle-wait-costs"
 ```

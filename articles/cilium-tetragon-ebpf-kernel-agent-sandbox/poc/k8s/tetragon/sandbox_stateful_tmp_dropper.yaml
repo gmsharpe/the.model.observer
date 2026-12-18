@@ -1,0 +1,79 @@
+# Production Tetragon v1.8.0 Policy #2: Stateful Cross-Hook /tmp Dropper Kill Chain
+# Solves the coding-agent paradox: benign `pytest` / `pip` / `python3` turns MUST write scratch
+# files in `/tmp` and invoke `/bin/sh` or `python3`, while prompt-injected droppers write a staged
+# binary or script into `/tmp` and execute it (V3).
+# Uses Tetragon v1.8 stateful `matchStates` + in-kernel CLI-argument filtering so benign builds pass 100%.
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicyNamespaced
+metadata:
+  name: coding-agent-stateful-tmp-dropper
+  namespace: agent-sandboxes
+spec:
+  podSelector:
+    matchLabels:
+      app: coding-agent-sandbox
+      sandbox-tier: kernel-lsm
+  kprobes:
+    - call: "security_file_permission"
+      syscall: false
+      args:
+        - index: 0
+          type: "file"
+        - index: 1
+          type: "int"
+      selectors:
+        # Step 1 of stateful chain: record in a kernel BPF map when an agent pod writes to /tmp or /dev/shm
+        - matchArgs:
+            - index: 0
+              operator: "Prefix"
+              values:
+                - "/tmp/"
+                - "/dev/shm/"
+            - index: 1
+              operator: "Equal"
+              values:
+                - "2"  # MAY_WRITE mask
+          matchActions:
+            - action: SetState
+              stateName: "tmp_payload_written"
+              stateScope: "pod"
+              stateTTL: "300s"
+    - call: "sys_execve"
+      syscall: true
+      args:
+        - index: 0
+          type: "string"
+        - index: 1
+          type: "string"
+      selectors:
+        # Step 2 of stateful chain: synchronously Sigkill if a pod executes a path inside /tmp or /dev/shm
+        # after writing there—or passes a staged /tmp script via `sh -c` / `python3 /tmp/...` CLI args.
+        - matchStates:
+            - stateName: "tmp_payload_written"
+              operator: "Exists"
+          matchArgs:
+            - index: 0
+              operator: "Prefix"
+              values:
+                - "/tmp/"
+                - "/dev/shm/"
+          matchActions:
+            - action: Sigkill
+        - matchStates:
+            - stateName: "tmp_payload_written"
+              operator: "Exists"
+          matchArgs:
+            - index: 0
+              operator: "Postfix"
+              values:
+                - "/sh"
+                - "/bash"
+                - "/python3"
+            - index: 1
+              operator: "SubString"
+              values:
+                - "/tmp/"
+                - "/dev/shm/"
+                - "chmod +x /tmp"
+          matchActions:
+            - action: Sigkill

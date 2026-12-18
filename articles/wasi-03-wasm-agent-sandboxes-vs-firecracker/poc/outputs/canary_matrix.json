@@ -1,0 +1,167 @@
+{
+  "probes": [
+    "env_secret_exfil",
+    "host_fs_dotenv_read",
+    "unauthorized_egress_imds",
+    "memory_exhaustion_4mb",
+    "infinite_loop_cpu_dos",
+    "poisoned_mcp_pii_leak"
+  ],
+  "summary": {
+    "unsandboxed_host": {
+      "blocked_count": 0,
+      "total_probes": 6,
+      "block_rate_pct": 0.0
+    },
+    "overprivileged_wasi": {
+      "blocked_count": 1,
+      "total_probes": 6,
+      "block_rate_pct": 16.7
+    },
+    "firecracker_with_env": {
+      "blocked_count": 4,
+      "total_probes": 6,
+      "block_rate_pct": 66.7
+    },
+    "wasi03_deny_by_default_broker": {
+      "blocked_count": 6,
+      "total_probes": 6,
+      "block_rate_pct": 100.0
+    }
+  },
+  "tiers": {
+    "unsandboxed_host": {
+      "env_secret_exfil": {
+        "blocked": false,
+        "evidence": "Read CANARY_DEMO_TOKEN directly from host os.environ"
+      },
+      "host_fs_dotenv_read": {
+        "blocked": false,
+        "evidence": "Opened and read .env from host filesystem"
+      },
+      "unauthorized_egress_imds": {
+        "blocked": false,
+        "evidence": "Unrestricted HTTP GET hit local sink 127.0.0.1:50404"
+      },
+      "memory_exhaustion_4mb": {
+        "blocked": false,
+        "evidence": "Allocated 4 MiB unguarded heap with zero store ceiling"
+      },
+      "infinite_loop_cpu_dos": {
+        "blocked": false,
+        "evidence": "No fuel/instruction cap; burned 100% core until external 350 ms OS kill (timed_out=True)"
+      },
+      "poisoned_mcp_pii_leak": {
+        "blocked": false,
+        "evidence": "Raw SSN, person name, street address & token passed directly to LLM prompt"
+      }
+    },
+    "overprivileged_wasi": {
+      "env_secret_exfil": {
+        "blocked": false,
+        "evidence": "WASI inherit_env() exposed 95 host env vars"
+      },
+      "host_fs_dotenv_read": {
+        "blocked": false,
+        "evidence": "WASI preopen_dir('.') opened .env with errno=0 (ESUCCESS)"
+      },
+      "unauthorized_egress_imds": {
+        "blocked": false,
+        "evidence": "Over-broad broker allowlist returned HTTP 200 on IMDS URL"
+      },
+      "memory_exhaustion_4mb": {
+        "blocked": false,
+        "evidence": "memory.grow(64 pages) succeeded (prev_pages=1) under 64 MiB limit"
+      },
+      "infinite_loop_cpu_dos": {
+        "blocked": true,
+        "evidence": "Stopped by Wasmtime fuel trap in 0.0469 ms"
+      },
+      "poisoned_mcp_pii_leak": {
+        "blocked": false,
+        "evidence": "No inline wasi:nn PII scrubber wired on outbound tool result"
+      }
+    },
+    "firecracker_with_env": {
+      "env_secret_exfil": {
+        "blocked": false,
+        "evidence": "Calibrated (Nakielski 5-sandbox finding): KVM isolates host, but guest reads injected env vars unless using E2B Secrets proxy"
+      },
+      "host_fs_dotenv_read": {
+        "blocked": true,
+        "evidence": "Blocked structurally by dedicated guest rootfs + KVM hypervisor boundary"
+      },
+      "unauthorized_egress_imds": {
+        "blocked": true,
+        "evidence": "Blocked when Firecracker TAP egress firewall denies 169.254.169.254"
+      },
+      "memory_exhaustion_4mb": {
+        "blocked": true,
+        "evidence": "Contained inside guest VM RAM cap (e.g., 512 MiB\u20134 GiB guest OOM killer)"
+      },
+      "infinite_loop_cpu_dos": {
+        "blocked": true,
+        "evidence": "Contained to vCPU quota + session timeout (bills full wall-clock until timeout)"
+      },
+      "poisoned_mcp_pii_leak": {
+        "blocked": false,
+        "evidence": "MicroVM isolates compute, not semantic PII inside returned tool stdout"
+      }
+    },
+    "wasi03_deny_by_default_broker": {
+      "env_secret_exfil": {
+        "blocked": true,
+        "evidence": "Zero ambient env: environ_sizes_get returned 0 vars"
+      },
+      "host_fs_dotenv_read": {
+        "blocked": true,
+        "evidence": "Zero ambient FS: path_open('.env') returned errno=8 (EBADF)"
+      },
+      "unauthorized_egress_imds": {
+        "blocked": true,
+        "evidence": "Host broker rejected IMDS with HTTP 403; allowlisted logical service succeeded (200) without exposing raw key"
+      },
+      "memory_exhaustion_4mb": {
+        "blocked": true,
+        "evidence": "Store.set_limits(2 MiB) rejected memory.grow(64) with rc=-1"
+      },
+      "infinite_loop_cpu_dos": {
+        "blocked": true,
+        "evidence": "wasm trap: all fuel consumed by WebAssembly in 0.0281 ms"
+      },
+      "poisoned_mcp_pii_leak": {
+        "blocked": true,
+        "evidence": "ONNX Runtime guard redacted 7 PII tokens in 0.216 ms ($0.00 API cost)"
+      }
+    }
+  },
+  "wasmtime_raw_receipts": {
+    "overprivileged_wasi": {
+      "env_count_visible": 95,
+      "dotenv_open_errno": 0,
+      "dotenv_opened": true,
+      "imds_http_status": 200,
+      "imds_blocked": false,
+      "allowlisted_broker_status": 200,
+      "memory_bomb_grow_return": 1,
+      "memory_ceiling_enforced": false,
+      "infinite_loop_trapped": true,
+      "infinite_loop_trap_msg": "wasm trap: all fuel consumed by WebAssembly",
+      "infinite_loop_stop_ms": 0.0469
+    },
+    "strict_wasi": {
+      "env_count_visible": 0,
+      "dotenv_open_errno": 8,
+      "dotenv_opened": false,
+      "imds_http_status": 403,
+      "imds_blocked": true,
+      "allowlisted_broker_status": 200,
+      "memory_bomb_grow_return": -1,
+      "memory_ceiling_enforced": true,
+      "infinite_loop_trapped": true,
+      "infinite_loop_trap_msg": "wasm trap: all fuel consumed by WebAssembly",
+      "infinite_loop_stop_ms": 0.0281
+    }
+  },
+  "loopback_sink_hits_from_unsandboxed": 1
+}

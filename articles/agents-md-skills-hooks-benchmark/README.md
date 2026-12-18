@@ -1,4 +1,4 @@
-# Vibe Coding Beat a 610-Line AGENTS.md—Until We Added Skills and Hooks
+# Your 610-Line CLAUDE.md Is Hurting Accuracy—and Costing 28.5% More
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 
