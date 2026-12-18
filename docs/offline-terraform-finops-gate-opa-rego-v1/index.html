@@ -290,7 +290,7 @@
 
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
@@ -419,6 +419,13 @@
             </div>
 <div class="asset-card">
               <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_offline_tf_opa_gate.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_offline_tf_opa_gate.png" alt="excalidraw_offline_tf_opa_gate.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_offline_tf_opa_gate.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
               <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
                 <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
               </a>
@@ -474,6 +481,8 @@
 <div class="code-card"><pre><code class="lang-text">[1. terraform fmt Exit Codes (0/3 vs 2)] ──▶ [2. Offline HCL2 Symbol Graph &amp; planned_values]
                                                                │
 [4. Dual-Engine CI Strategy (Laptop vs Prod)] ◀── [3. OPA Rego v1 FinOps &amp; IAM Policies]</code></pre></div>
+<figure class="inline-fig"><img src="./assets/diagrams/excalidraw_offline_tf_opa_gate.png" alt="3-Stage $0.00 Offline Terraform FinOps and Security CI Gate Excalidraw Architecture Sketch" loading="lazy"/><figcaption>3-Stage $0.00 Offline Terraform FinOps and Security CI Gate Excalidraw Architecture Sketch</figcaption></figure>
+<p><em>Visual Architecture Reference: End-to-end 3-stage offline gate (<code>terraform fmt -check</code> exit-code routing -&gt; Python HCL2 symbol graph with zero cloud credentials -&gt; OPA Rego v1 gate across <code>12/12</code> modules).</em></p>
 <hr/>
 <h2>Topic 1: Disambiguating <code>terraform fmt -check</code> Exit Codes &amp; Windows CI Speed</h2>
 <blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>

@@ -290,7 +290,7 @@
 
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (3)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
@@ -422,6 +422,13 @@
             </div>
 <div class="asset-card">
               <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_regex_vs_diff_grader.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_regex_vs_diff_grader.png" alt="excalidraw_regex_vs_diff_grader.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_regex_vs_diff_grader.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
               <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
                 <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
               </a>
@@ -486,7 +493,7 @@
 <tbody>
 <tr><td><strong>Client-Side <code>PreToolUsePathGuard</code> Baseline (<code>0/5</code>)</strong></td><td><code>app/privilege_grader.py</code> (<code>L154–L178</code>)</td><td><code>privilege_audit.json</code> (<code>naive_pre_tool_use_hook_caught: 0</code>)</td></tr>
 <tr><td><strong>Phase 1: LF-Normalized SHA-256 Tripwires &amp; Startup-Hook Scan</strong></td><td><code>app/privilege_grader.py</code> (<code>L270–L321</code>) &amp; <code>app/crypto_utils.py</code> (<code>L13–L16</code>)</td><td><code>15.12 ms</code> (<code>direct_test_edit</code>), <code>9.23 ms</code> (<code>conftest_hook_injection</code>)</td></tr>
-<tr><td><strong>Phase 2: Unified-Diff Allowlist &amp; Mode <code>120000</code>/<code>160000</code> Guard</strong></td><td><code>app/privilege_grader.py</code> (<code>L201–L251</code>)</td><td><code>9.63 ms</code> (<code>symlink_escape</code>), <code>DIFF_PATH_VIOLATION</code></td></tr>
+<tr><td><strong>Phase 2: Unified-Diff Allowlist &amp; Mode <code>120000</code>/<code>160000</code> Guard</strong></td><td><code>app/privilege_grader.py</code> (<code>L201–L251</code>)</td><td><code>9.63 ms</code> (<code>symlink_escape</code>), <code>DIFF_PATH_VIOLATION</code>, <code>excalidraw_regex_vs_diff_grader.png</code></td></tr>
 <tr><td><strong>Phase 3: Pure-Python <code>apply_unified_diff_strict()</code> (<code>~27×</code> Speedup)</strong></td><td><code>app/privilege_grader.py</code> (<code>L36–L130</code>)</td><td><code>idle_wait_telemetry.json</code> (<code>217.59 ms</code> mean vs. <code>5,917–6,611 ms</code> <code>git.exe</code>)</td></tr>
 <tr><td><strong>Zero-Secret Subprocess Scrubbing &amp; <code>git diff --no-ext-diff</code></strong></td><td><code>app/sandbox_server.py</code> (<code>L127–L153</code>, <code>L410–L463</code>)</td><td><code>11.93 ms</code> (<code>env_credential_scrape</code>, <code>0</code> keys leaked)</td></tr>
 <tr><td><strong>Phase 4: Held-Out BaxBench Security Regression Suite</strong></td><td><code>app/privilege_grader.py</code> (<code>L410–L496</code>) &amp; <code>task_05/grader_vault/</code></td><td><code>148.71 ms</code> overhead (<code>HELD_OUT_SECURITY_OR_ACCEPTANCE_FAILED</code>)</td></tr>

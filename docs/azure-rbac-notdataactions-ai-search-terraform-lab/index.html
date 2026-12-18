@@ -290,7 +290,7 @@
 
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (5)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
@@ -428,6 +428,13 @@
             </div>
 <div class="asset-card">
               <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_azure_rbac_gates.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_azure_rbac_gates.png" alt="excalidraw_azure_rbac_gates.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_azure_rbac_gates.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
               <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
                 <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
               </a>
@@ -477,7 +484,7 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence</th></tr></thead>
 <tbody>
-<tr><td>Offline Entra JWT (<code>401</code>) + ARM RBAC <code>DataActions - NotDataActions</code> (<code>403</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/governance_shootout.py" target="_blank" rel="noopener">governance_shootout.py</a> (<code>L74-L132</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener">audit_results.json</a> (<code>threat_suite.raw_rbac_receipts</code>)</td></tr>
+<tr><td>Offline Entra JWT (<code>401</code>) + ARM RBAC <code>DataActions - NotDataActions</code> (<code>403</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/governance_shootout.py" target="_blank" rel="noopener">governance_shootout.py</a> (<code>L74-L132</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener">audit_results.json</a> (<code>threat_suite.raw_rbac_receipts</code>) &amp; <a href="./assets/diagrams/excalidraw_azure_rbac_gates.png" target="_blank" rel="noopener">excalidraw_azure_rbac_gates.png</a></td></tr>
 <tr><td>Built-in <code>Data Contributor</code> (<code>S2</code>/<code>S3</code> <code>200 OK</code>) vs. Custom <code>NotDataActions</code> (<code>403</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/governance_shootout.py" target="_blank" rel="noopener">governance_shootout.py</a> (<code>L144-L199</code>)</td><td>Live stdout via <code>python app/governance_shootout.py --trace-rbac</code></td></tr>
 <tr><td>15-Line Custom Read-Only Azure RBAC Role (<code>azurerm_role_definition</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/infra/azure/rbac_custom_role.tf" target="_blank" rel="noopener">rbac_custom_role.tf</a> (<code>L1-L28</code>)</td><td>Offline <code>terraform -chdir=infra/azure validate</code> (<code>Success!</code>)</td></tr>
 <tr><td>Break-It-On-Purpose Perturbation Sensor (<code>403 -&gt; 200 OK</code>)</td><td><a href="../../netflix-vs-microsoft-agent-governance-audit/poc/app/test_governance_shootout.py" target="_blank" rel="noopener">test_governance_shootout.py</a> (<code>L8-L17</code>)</td><td>Live <code>pytest</code> <code>2 passed</code> -&gt; <code>1 failed</code> on removing <code>not_data_actions</code></td></tr>

@@ -290,7 +290,7 @@
 
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
@@ -412,6 +412,13 @@
             </div>
 <div class="asset-card">
               <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_dev_vs_40way_oom.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_dev_vs_40way_oom.png" alt="excalidraw_dev_vs_40way_oom.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_dev_vs_40way_oom.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
               <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
                 <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
               </a>
@@ -494,6 +501,10 @@
 <ul>
 <li>On seed <code>20261215</code> (200 mixed streams in 5 waves of 40 under <code>64.0 MB</code> RAM), <code>on_host_per_stream</code> shed <code>7</code> oversized (<code>&gt;32 MB</code>) clips, yet Waves 3, 4, and 5 stacked to <code>105.8</code>, <code>74.7</code>, and <code>118.7 MB</code>—triggering <strong><code>47</code> OOMs</strong> and cutting completeness to <strong><code>68.5%</code></strong>.</li>
 </ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/diagrams/excalidraw_dev_vs_40way_oom.png</code> (3-panel Dev vs. 40-Way Burst vs. Shared 85% Byte Budget hand-drawn sketch) and <code>./assets/animations/async_wave_oom_vs_budget.gif</code>.</li>
+</ul>
 <details>
 <summary><strong>Feynman 30-Second Self-Check</strong></summary>
 <ul>
@@ -515,6 +526,10 @@
 <ul>
 <li>Under the exact same 200-stream workload and <code>64.0 MB</code> wall, <code>off_host_shared_budget</code> held peak RAM at <strong><code>53.7 MB</code></strong>, logged <strong><code>0</code> OOMs</strong>, offloaded <strong><code>16</code></strong> oversized bodies via URI content parts, and preserved <strong><code>95.5%</code></strong> completeness (<code>191/200</code>).</li>
 </ul>
+<h3>4. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/diagrams/excalidraw_dev_vs_40way_oom.png</code> (Panel 3: <code>54.4 MB</code> gate + <code>&gt;10 MB -&gt; S3 URI offload</code> split) and <code>./assets/diagrams/poc_setup_overview.png</code>.</li>
+</ul>
 <details>
 <summary><strong>Feynman 30-Second Self-Check</strong></summary>
 <ul>
@@ -531,6 +546,10 @@
 <h3>2. Theory vs. Measured PoC Reality</h3>
 <ul>
 <li>Keep the <strong>process-wide byte budget pattern</strong> everywhere (it&#x27;s ~15 lines of code and <code>$0</code> extra infra), but only pay the <strong><code>$366.43/mo</code></strong> off-host HA cluster floor once you either cross <strong><code>~1M</code> monthly requests</strong> (where <code>$424.25/mo</code> beats <code>$500/mo</code> managed SaaS, expanding to <code>-80%</code> at <code>10M</code> req/mo) or must capture <strong><code>&gt;10 MB</code> multimodal payloads</strong> without truncating them.</li>
+</ul>
+<h3>3. Visual Mental Models</h3>
+<ul>
+<li>See <code>./assets/diagrams/excalidraw_dev_vs_40way_oom.png</code> (Panel 1: <code>256 MB</code> False Green dev-box illusion), <code>./assets/screenshots/poc_ram_perturbation_diff.png</code>, and <code>./assets/tables/burst_capture_comparison.png</code>.</li>
 </ul>
 <details>
 <summary><strong>Feynman 30-Second Self-Check</strong></summary>
@@ -654,7 +673,7 @@
 <h2>Official Documentation &amp; Specifications</h2>
 <ul>
 <li><a href="https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter" target="_blank" rel="noopener">Envoy External Processing (<code>ext_proc</code>) HTTP Filter Documentation</a> — Envoy Proxy: Canonical reference for bidirectional gRPC stream processing, body-streaming modes, and fail-open behavior.</li>
-<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions for Generative AI Systems</a> — OpenTelemetry: Official specification covering structured GenAI events and external <code>URI</code> content parts for oversized multimodal payloads.</li>
+<li><a href="https://github.com/open-telemetry/semantic-conventions-genai" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions for Generative AI Systems</a> — OpenTelemetry: Official specification covering structured GenAI events and external <code>URI</code> content parts for oversized multimodal payloads.</li>
 </ul></div>
     </section>
   </main>
