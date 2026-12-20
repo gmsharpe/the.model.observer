@@ -1,0 +1,416 @@
+{
+  "corpus_stats": {
+    "total_docs": 4000,
+    "train_docs": 3000,
+    "test_docs": 1000,
+    "positive_rate_balanced": 0.4973,
+    "cascade_thresholds": [
+      0.38,
+      0.62
+    ],
+    "cascade_llm_escalation_rate": 0.175
+  },
+  "balanced_50_50_eval": {
+    "TF-IDF + Calibrated Linear (CPU)": {
+      "precision": 0.8978,
+      "recall": 0.8833,
+      "f1": 0.8905,
+      "pr_auc": 0.9746,
+      "roc_auc": 0.9736,
+      "specificity": 0.9006,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 0.81,
+        "p95_ms": 1.077
+      }
+    },
+    "CPU Distilled Student (TF-IDF + Structure)": {
+      "precision": 0.9028,
+      "recall": 0.8974,
+      "f1": 0.9001,
+      "pr_auc": 0.9727,
+      "roc_auc": 0.9704,
+      "specificity": 0.9046,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 0.957,
+        "p95_ms": 1.231
+      }
+    },
+    "Glass-Box EBM Proxy Teacher (Metadata)": {
+      "precision": 0.9329,
+      "recall": 0.9235,
+      "f1": 0.9282,
+      "pr_auc": 0.9876,
+      "roc_auc": 0.987,
+      "specificity": 0.9344,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 0.094,
+        "p95_ms": 0.156
+      }
+    },
+    "Compact Encoder Student (66M DistilBERT Proxy)": {
+      "precision": 0.8934,
+      "recall": 0.8934,
+      "f1": 0.8934,
+      "pr_auc": 0.9727,
+      "roc_auc": 0.9713,
+      "specificity": 0.8946,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 1.539,
+        "p95_ms": 1.919,
+        "distilbert_onnx_cpu_p95_ms": 14.5,
+        "distilbert_t4_gpu_p95_ms": 3.2
+      }
+    },
+    "Prompted LLM \u2014 Mixtral 8x7b Profile (Medium Fig 5)": {
+      "precision": 0.9357,
+      "recall": 0.9658,
+      "f1": 0.9505,
+      "pr_auc": 0.9879,
+      "roc_auc": 0.9872,
+      "specificity": 0.9344,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 620.0,
+        "p95_ms": 1420.0
+      }
+    },
+    "Prompted LLM \u2014 Claude Haiku Profile (Medium Fig 5)": {
+      "precision": 0.9676,
+      "recall": 0.3602,
+      "f1": 0.5249,
+      "pr_auc": 0.9391,
+      "roc_auc": 0.9363,
+      "specificity": 0.9881,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 480.0,
+        "p95_ms": 1050.0
+      }
+    },
+    "Prompted LLM \u2014 Zero-Shot Frontier Profile (MSFT Table 2)": {
+      "precision": 0.7162,
+      "recall": 0.7565,
+      "f1": 0.7358,
+      "pr_auc": 0.9024,
+      "roc_auc": 0.8917,
+      "specificity": 0.7038,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 1150.0,
+        "p95_ms": 2650.0
+      }
+    },
+    "Confidence-Cascaded Hybrid Router (CPU -> LLM)": {
+      "precision": 0.9633,
+      "recall": 0.9497,
+      "f1": 0.9564,
+      "pr_auc": 0.9901,
+      "roc_auc": 0.9894,
+      "specificity": 0.9642,
+      "threshold": 0.5,
+      "latency": {
+        "p50_ms": 0.957,
+        "p95_ms": 249.73,
+        "llm_escalation_rate": 0.175
+      }
+    }
+  },
+  "base_rate_skew_eval": {
+    "production_prevalence": 0.02,
+    "stream_size": 1000,
+    "analytical_bayes_95_95_at_2pct_ppv": 0.2794,
+    "analytical_bayes_95_95_false_positive_share": 0.7206,
+    "models_at_default_050_threshold": {
+      "TF-IDF + Calibrated Linear (CPU)": {
+        "ppv_at_2pct": 0.1416,
+        "recall_at_2pct": 0.8,
+        "true_positives_per_1k": 16,
+        "false_positives_per_1k": 97,
+        "false_positive_share": 0.8584
+      },
+      "CPU Distilled Student (TF-IDF + Structure)": {
+        "ppv_at_2pct": 0.1731,
+        "recall_at_2pct": 0.9,
+        "true_positives_per_1k": 18,
+        "false_positives_per_1k": 86,
+        "false_positive_share": 0.8269
+      },
+      "Glass-Box EBM Proxy Teacher (Metadata)": {
+        "ppv_at_2pct": 0.2,
+        "recall_at_2pct": 0.75,
+        "true_positives_per_1k": 15,
+        "false_positives_per_1k": 60,
+        "false_positive_share": 0.8
+      },
+      "Compact Encoder Student (66M DistilBERT Proxy)": {
+        "ppv_at_2pct": 0.1478,
+        "recall_at_2pct": 0.85,
+        "true_positives_per_1k": 17,
+        "false_positives_per_1k": 98,
+        "false_positive_share": 0.8522
+      },
+      "Prompted LLM \u2014 Mixtral 8x7b Profile (Medium Fig 5)": {
+        "ppv_at_2pct": 0.2603,
+        "recall_at_2pct": 0.95,
+        "true_positives_per_1k": 19,
+        "false_positives_per_1k": 54,
+        "false_positive_share": 0.7397
+      },
+      "Prompted LLM \u2014 Claude Haiku Profile (Medium Fig 5)": {
+        "ppv_at_2pct": 0.3793,
+        "recall_at_2pct": 0.55,
+        "true_positives_per_1k": 11,
+        "false_positives_per_1k": 18,
+        "false_positive_share": 0.6207
+      },
+      "Prompted LLM \u2014 Zero-Shot Frontier Profile (MSFT Table 2)": {
+        "ppv_at_2pct": 0.0513,
+        "recall_at_2pct": 0.8,
+        "true_positives_per_1k": 16,
+        "false_positives_per_1k": 296,
+        "false_positive_share": 0.9487
+      },
+      "Confidence-Cascaded Hybrid Router (CPU -> LLM)": {
+        "ppv_at_2pct": 0.339,
+        "recall_at_2pct": 1.0,
+        "true_positives_per_1k": 20,
+        "false_positives_per_1k": 39,
+        "false_positive_share": 0.661
+      }
+    },
+    "calibrated_threshold_sweep": {
+      "CPU Distilled Student (TF-IDF + Structure)": [
+        {
+          "threshold": 0.5,
+          "ppv": 0.1731,
+          "recall": 0.9,
+          "tp_per_1k": 18,
+          "fp_per_1k": 86
+        },
+        {
+          "threshold": 0.65,
+          "ppv": 0.3824,
+          "recall": 0.65,
+          "tp_per_1k": 13,
+          "fp_per_1k": 21
+        },
+        {
+          "threshold": 0.78,
+          "ppv": 1.0,
+          "recall": 0.6,
+          "tp_per_1k": 12,
+          "fp_per_1k": 0
+        },
+        {
+          "threshold": 0.86,
+          "ppv": 1.0,
+          "recall": 0.3,
+          "tp_per_1k": 6,
+          "fp_per_1k": 0
+        },
+        {
+          "threshold": 0.92,
+          "ppv": 0.0,
+          "recall": 0.0,
+          "tp_per_1k": 0,
+          "fp_per_1k": 0
+        }
+      ],
+      "Confidence-Cascaded Hybrid Router (CPU -> LLM)": [
+        {
+          "threshold": 0.5,
+          "ppv": 0.339,
+          "recall": 1.0,
+          "tp_per_1k": 20,
+          "fp_per_1k": 39
+        },
+        {
+          "threshold": 0.65,
+          "ppv": 0.3958,
+          "recall": 0.95,
+          "tp_per_1k": 19,
+          "fp_per_1k": 29
+        },
+        {
+          "threshold": 0.78,
+          "ppv": 0.9375,
+          "recall": 0.75,
+          "tp_per_1k": 15,
+          "fp_per_1k": 1
+        },
+        {
+          "threshold": 0.86,
+          "ppv": 1.0,
+          "recall": 0.45,
+          "tp_per_1k": 9,
+          "fp_per_1k": 0
+        },
+        {
+          "threshold": 0.92,
+          "ppv": 1.0,
+          "recall": 0.1,
+          "tp_per_1k": 2,
+          "fp_per_1k": 0
+        }
+      ]
+    }
+  },
+  "active_sampling_sensitivity": {
+    "annotation_budget": 800,
+    "teacher_boundary_noise_rate": 0.1653,
+    "disagreement_800_clean": {
+      "cpu_student": {
+        "precision": 0.9138,
+        "recall": 0.8954,
+        "f1": 0.9045,
+        "pr_auc": 0.9718,
+        "roc_auc": 0.9694,
+        "specificity": 0.9165,
+        "threshold": 0.5
+      },
+      "encoder_student": {
+        "precision": 0.911,
+        "recall": 0.8853,
+        "f1": 0.898,
+        "pr_auc": 0.9778,
+        "roc_auc": 0.9768,
+        "specificity": 0.9145,
+        "threshold": 0.5
+      }
+    },
+    "disagreement_800_noisy_16_5pct": {
+      "cpu_student": {
+        "precision": 0.9028,
+        "recall": 0.8974,
+        "f1": 0.9001,
+        "pr_auc": 0.9727,
+        "roc_auc": 0.9704,
+        "specificity": 0.9046,
+        "threshold": 0.5
+      },
+      "encoder_student": {
+        "precision": 0.8934,
+        "recall": 0.8934,
+        "f1": 0.8934,
+        "pr_auc": 0.9727,
+        "roc_auc": 0.9713,
+        "specificity": 0.8946,
+        "threshold": 0.5
+      }
+    },
+    "random_800_noisy_16_5pct": {
+      "cpu_student": {
+        "precision": 0.8847,
+        "recall": 0.8491,
+        "f1": 0.8665,
+        "pr_auc": 0.9566,
+        "roc_auc": 0.9532,
+        "specificity": 0.8907,
+        "threshold": 0.5
+      },
+      "encoder_student": {
+        "precision": 0.8933,
+        "recall": 0.9095,
+        "f1": 0.9013,
+        "pr_auc": 0.9665,
+        "roc_auc": 0.9655,
+        "specificity": 0.8926,
+        "threshold": 0.5
+      }
+    },
+    "cpu_student_f1_lift_disagreement_vs_random": 0.0336,
+    "cpu_student_pr_auc_lift_disagreement_vs_random": 0.0161,
+    "encoder_student_f1_lift_disagreement_vs_random": -0.0079,
+    "encoder_student_pr_auc_lift_disagreement_vs_random": 0.0062
+  },
+  "adversarial_spam_drift": {
+    "epochs": [
+      {
+        "epoch": 0,
+        "novel_spam_tokens": [
+          "airdrop_claim",
+          "wallet_sync",
+          "zero_risk_yield"
+        ],
+        "frozen_rubric_f1": 1.0,
+        "frozen_rubric_recall": 1.0,
+        "daily_cpu_retrain_f1": 1.0,
+        "daily_cpu_retrain_recall": 1.0,
+        "cpu_retrain_ms": 19.99
+      },
+      {
+        "epoch": 1,
+        "novel_spam_tokens": [
+          "vip_mirror_link",
+          "slot_jackpot_v2",
+          "bet_fast_99"
+        ],
+        "frozen_rubric_f1": 1.0,
+        "frozen_rubric_recall": 1.0,
+        "daily_cpu_retrain_f1": 1.0,
+        "daily_cpu_retrain_recall": 1.0,
+        "cpu_retrain_ms": 20.94
+      },
+      {
+        "epoch": 2,
+        "novel_spam_tokens": [
+          "seo_parasite_hub",
+          "rank_overnight",
+          "guest_post_farm"
+        ],
+        "frozen_rubric_f1": 1.0,
+        "frozen_rubric_recall": 1.0,
+        "daily_cpu_retrain_f1": 1.0,
+        "daily_cpu_retrain_recall": 1.0,
+        "cpu_retrain_ms": 23.42
+      },
+      {
+        "epoch": 3,
+        "novel_spam_tokens": [
+          "telegram_signal_pro",
+          "alpha_pump_bot",
+          "insider_mint"
+        ],
+        "frozen_rubric_f1": 0.995,
+        "frozen_rubric_recall": 0.99,
+        "daily_cpu_retrain_f1": 1.0,
+        "daily_cpu_retrain_recall": 1.0,
+        "cpu_retrain_ms": 27.11
+      },
+      {
+        "epoch": 4,
+        "novel_spam_tokens": [
+          "cloned_invoice_pdf",
+          "urgent_wire_verify",
+          "payroll_portal_x"
+        ],
+        "frozen_rubric_f1": 0.9848,
+        "frozen_rubric_recall": 0.97,
+        "daily_cpu_retrain_f1": 1.0,
+        "daily_cpu_retrain_recall": 1.0,
+        "cpu_retrain_ms": 29.63
+      },
+      {
+        "epoch": 5,
+        "novel_spam_tokens": [
+          "stealth_affiliate_q6",
+          "redirect_cloaker",
+          "burn_domain_77"
+        ],
+        "frozen_rubric_f1": 0.2906,
+        "frozen_rubric_recall": 0.17,
+        "daily_cpu_retrain_f1": 1.0,
+        "daily_cpu_retrain_recall": 1.0,
+        "cpu_retrain_ms": 32.14
+      }
+    ],
+    "epoch_0_frozen_f1": 1.0,
+    "epoch_5_frozen_f1": 0.2906,
+    "epoch_5_daily_retrain_f1": 1.0,
+    "mean_cpu_retrain_ms": 25.54
+  }
+}

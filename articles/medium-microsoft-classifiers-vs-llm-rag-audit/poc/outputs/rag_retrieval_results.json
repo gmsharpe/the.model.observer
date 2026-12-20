@@ -1,0 +1,119 @@
+{
+  "corpus_summary": {
+    "total_chunks": 2000,
+    "broad_queries": 40,
+    "niche_queries": 20,
+    "hard_quality_threshold": 0.6,
+    "soft_fusion_alpha": 0.55,
+    "mean_chunk_tokens": 329.4
+  },
+  "strategies": [
+    {
+      "strategy": "BM25 Lexical (k=5)",
+      "context_top_k": 5,
+      "ndcg_at_5": 0.7539,
+      "ndcg_at_5_broad": 0.6386,
+      "ndcg_at_5_niche": 0.9845,
+      "quality_weighted_precision_at_5": 0.4775,
+      "quality_weighted_precision_broad": 0.5246,
+      "niche_zero_coverage_rate": 0.0,
+      "niche_zero_coverage_count": "0/20",
+      "mean_context_tokens_burned": 1481,
+      "p95_latency_ms": 1.57,
+      "usd_per_1k_queries": 0.0
+    },
+    {
+      "strategy": "BM25 Lexical (k=10)",
+      "context_top_k": 10,
+      "ndcg_at_5": 0.7539,
+      "ndcg_at_5_broad": 0.6386,
+      "ndcg_at_5_niche": 0.9845,
+      "quality_weighted_precision_at_5": 0.4775,
+      "quality_weighted_precision_broad": 0.5246,
+      "niche_zero_coverage_rate": 0.0,
+      "niche_zero_coverage_count": "0/20",
+      "mean_context_tokens_burned": 2966,
+      "p95_latency_ms": 1.51,
+      "usd_per_1k_queries": 0.0
+    },
+    {
+      "strategy": "Hybrid BM25+Dense RRF (k=10)",
+      "context_top_k": 10,
+      "ndcg_at_5": 0.7011,
+      "ndcg_at_5_broad": 0.6225,
+      "ndcg_at_5_niche": 0.8585,
+      "quality_weighted_precision_at_5": 0.4655,
+      "quality_weighted_precision_broad": 0.5261,
+      "niche_zero_coverage_rate": 0.0,
+      "niche_zero_coverage_count": "0/20",
+      "mean_context_tokens_burned": 2958,
+      "p95_latency_ms": 3.6,
+      "usd_per_1k_queries": 0.0
+    },
+    {
+      "strategy": "Hard Binary Quality Filter (BM25 k=5)",
+      "context_top_k": 5,
+      "ndcg_at_5": 0.4597,
+      "ndcg_at_5_broad": 0.6896,
+      "ndcg_at_5_niche": 0.0,
+      "quality_weighted_precision_at_5": 0.3702,
+      "quality_weighted_precision_broad": 0.5553,
+      "niche_zero_coverage_rate": 1.0,
+      "niche_zero_coverage_count": "20/20",
+      "mean_context_tokens_burned": 1023,
+      "p95_latency_ms": 1.62,
+      "usd_per_1k_queries": 0.0
+    },
+    {
+      "strategy": "Hard Binary Quality Filter (Hybrid RRF k=10)",
+      "context_top_k": 10,
+      "ndcg_at_5": 0.4803,
+      "ndcg_at_5_broad": 0.7205,
+      "ndcg_at_5_niche": 0.0,
+      "quality_weighted_precision_at_5": 0.385,
+      "quality_weighted_precision_broad": 0.5775,
+      "niche_zero_coverage_rate": 1.0,
+      "niche_zero_coverage_count": "20/20",
+      "mean_context_tokens_burned": 3117,
+      "p95_latency_ms": 3.59,
+      "usd_per_1k_queries": 0.0
+    },
+    {
+      "strategy": "Soft Quality-Aware Fusion (Hybrid RRF k=10)",
+      "context_top_k": 10,
+      "ndcg_at_5": 0.7375,
+      "ndcg_at_5_broad": 0.6725,
+      "ndcg_at_5_niche": 0.8675,
+      "quality_weighted_precision_at_5": 0.4898,
+      "quality_weighted_precision_broad": 0.5621,
+      "niche_zero_coverage_rate": 0.0,
+      "niche_zero_coverage_count": "0/20",
+      "mean_context_tokens_burned": 2969,
+      "p95_latency_ms": 3.58,
+      "usd_per_1k_queries": 0.0
+    },
+    {
+      "strategy": "LLM-as-Reranker (Top-20 -> Top-5)",
+      "context_top_k": 5,
+      "ndcg_at_5": 0.8795,
+      "ndcg_at_5_broad": 0.8193,
+      "ndcg_at_5_niche": 1.0,
+      "quality_weighted_precision_at_5": 0.5548,
+      "quality_weighted_precision_broad": 0.6406,
+      "niche_zero_coverage_rate": 0.0,
+      "niche_zero_coverage_count": "0/20",
+      "mean_context_tokens_burned": 1559,
+      "p95_latency_ms": 943.67,
+      "usd_per_1k_queries": 5.991
+    }
+  ],
+  "key_findings": {
+    "hard_filter_broad_bm25_ndcg_lift": 0.051,
+    "hard_filter_broad_hybrid_ndcg_lift": 0.098,
+    "hard_filter_niche_zero_coverage_rate": 1.0,
+    "soft_fusion_niche_zero_coverage_rate": 0.0,
+    "soft_fusion_overall_ndcg_at_5": 0.7375,
+    "hard_filter_overall_ndcg_at_5": 0.4803,
+    "llm_reranker_usd_per_1k_queries": 5.991
+  }
+}

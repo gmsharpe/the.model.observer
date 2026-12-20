@@ -1,0 +1,25 @@
+{
+  "scenario": "90 P1/P2 Kubernetes JobManager alerts in <3 minutes (1 underlying root cause)",
+  "total_alerts": 90,
+  "window_seconds": 180,
+  "unclustered_parallel_fanout": {
+    "llm_passes_spawned": 52,
+    "unique_root_causes_found": 1,
+    "storm_duplication_multiplier": 52.0,
+    "total_input_tokens": 2948400,
+    "total_output_tokens": 81120,
+    "total_storm_cost_usd": 8.629
+  },
+  "drain3_otel_storm_gate": {
+    "llm_passes_spawned": 1,
+    "instant_template_cached_links": 89,
+    "unique_root_causes_found": 1,
+    "total_input_tokens": 15300,
+    "total_output_tokens": 1260,
+    "total_storm_cost_usd": 0.0301,
+    "dedup_reduction_pct": 98.89
+  },
+  "token_savings_pct": 99.48,
+  "cost_savings_pct": 99.65,
+  "cost_reduction_factor_x": 286.7
+}

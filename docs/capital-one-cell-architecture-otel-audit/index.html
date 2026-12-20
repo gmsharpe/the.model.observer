@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — 16 EKS Cells + Central OTel Overpay 12x at 50 RPS—and Re-Break Isolation</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: 16 EKS Cells + Central OTel Overpay 12x at 50 RPS—and Re-Break Isolation</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>big-tech-finops-audits, ebpf-otel-observability</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/capital-one-cell-architecture-otel-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 7</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (17)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (7)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Cell Architecture + Central OTel — Auditing Capital One&#x27;s Blast-Radius Playbook</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Independently replicates and FinOps-normalizes Capital One Tech&#x27;s December 7 &amp; 8, 2026 engineering posts (<code>@capitalonetech</code>) across 6 traffic tiers (<code>10</code> to <code>25,000</code> RPS) and 4 fault scenarios:</li>
+</ul>
+<ol>
+<li><strong>Multi-Cell Fixed Floors vs. Shuffle Sharding</strong>: <code>4 Regional Cells</code> (<code>$1,260.30/mo</code> floor) and <code>16 Regional Cells</code> (<code>$4,786.20/mo</code> floor) strictly bound botched cluster upgrades to <code>25.0%</code> and <code>6.25%</code>, but overpay <strong><code>4.41x</code></strong> and <strong><code>12.36x</code></strong> at <code>50 RPS</code>. Single-cluster <strong>Shuffle Sharding</strong> (<code>C(16, 2) = 120</code> shards) cuts poison-pill blast radius to <strong><code>0.83%</code></strong> for <code>+$25/mo</code>.</li>
+<li><strong>Zonal Slot Pinning vs. Gang Fragmentation</strong>: Single-AZ Kueue/Karpenter pinning eliminates <code>$320/mo</code> (<code>1k RPS</code>) to <code>$8,000/mo</code> (<code>25k RPS</code>) of cross-AZ shuffle fees, but splitting <code>192</code> GPUs into <code>4</code> cells spikes atomic Ray gang p99 queue wait from <code>0.0s</code> to <strong><code>750.0s</code></strong> (<code>16</code> cells force <strong><code>82.0%</code></strong> stranded idle capacity at mid-scale).</li>
+<li><strong>Centralized 2-Tier OTel Cross-AZ &amp; Shared-Fate Cliff</strong>: Volume-billed <strong>Grafana Cloud Pro</strong> hits tail-sampling payback at <strong><code>90 RPS</code> (<code>93.3 GB/day</code>)</strong>, while host-bundled <strong>Datadog APM Pro</strong> requires <strong><code>780 RPS</code> (<code>808.7 GB/day</code>)</strong>—an <strong>8.7x divergence</strong>. Above <strong><code>800 RPS</code></strong> (<code>4</code> cells), <strong>Cell-Local Tail Sampling</strong> beats Centralized 2-Tier OTel (<code>-$16,802/mo</code> at <code>25k RPS</code>) AND avoids the <strong><code>74.0%</code></strong> healthy-cell telemetry drop triggered during a <code>5x</code> error storm.</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Deterministic Workload &amp; Fault Fixtures (seed=42)]
+        │
+        ├──▶ [poc/app/cell_sim.py: 1/4/16 Cells + Shuffle Sharding + Ray/Spark Slot Contention]
+        │
+        └──▶ [poc/app/otel_sim.py: Edge OTTL vs. Cell-Local Tail vs. Central 2-Tier OTel Gateway]
+                    │
+                    ▼
+        [poc/app/run_audit.py + shared/poc_tools/cost_tracker.py]
+                    │
+                    ▼
+        [poc/outputs/{audit_results, cell_fault_results, otel_finops_results, cost_report}.json]
+                    │
+                    ▼</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ol>
+<li><strong>Zero Paid APIs or Cloud Credentials</strong>: All three simulation modules in <code>poc/app/</code> run on Python 3.11+ stdlib only (<code>$0.00</code>).</li>
+<li><strong>Optional Dev/Test Dependencies</strong>: <code>pytest</code> (invariant checks), <code>matplotlib</code> + <code>pillow</code> (asset generation), and <code>terraform &gt;= 1.6</code> (offline HCL validation of <code>poc/infra/aws/main.tf</code>).</li>
+<li><strong>30-Second Sanity Check</strong> (from <code>poc/</code>):</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-bash">   PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v tests/test_audit.py</code></pre></div>
+<p>Expected output: <strong><code>7 passed in ~0.17s</code></strong>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading <code>poc/outputs/</code></span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Run the primary audit and both Break-It-On-Purpose perturbations from <code>poc/</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-bash"># Baseline steady-state replay (writes 4 JSON receipts to poc/outputs/)
+python app/run_audit.py
+
+# Perturbation A: 5x multi-cell error storm (triggers 74.0% healthy-cell drop in Central 2-Tier OTel)
+python app/run_audit.py --perturbation error-storm-5x --no-write
+
+# Perturbation B: Unpinned multi-AZ Spark/Ray shuffle (triggers $320/mo cross-AZ tax at 1,000 RPS)
+python app/run_audit.py --perturbation unpinned-shuffle --no-write</code></pre></div>
+<p><strong>Which JSON keys confirm each hypothesis</strong>:</p>
+<ul>
+<li><code>poc/outputs/audit_results.json</code> -&gt; <code>headline.overpay_4cell_central_at_50_rps</code> (<code>4.41</code>), <code>headline.overpay_16cell_central_at_50_rps</code> (<code>12.36</code>), <code>headline.grafana_tail_sampling_payback_rps</code> (<code>90</code>), <code>headline.datadog_tail_sampling_payback_rps</code> (<code>780</code>), <code>headline.central_gateway_5x_storm_healthy_drop_pct</code> (<code>74.0</code>).</li>
+<li><code>poc/outputs/cell_fault_results.json</code> -&gt; <code>topologies.shuffle_sharded_multi_az.fault_scenarios.poison_pill_noisy_neighbor.pct_tenants_impacted</code> (<code>0.83</code>), <code>topologies.cells_4_regional.fault_scenarios.ray_vs_spark_contention.ray_gang_p99_queue_delay_sec</code> (<code>750.0</code>).</li>
+<li><code>poc/outputs/otel_finops_results.json</code> -&gt; <code>payback_crossovers.per_cell_local_tail_beats_central_4cell_rps</code> (<code>800</code>), <code>rps_sweep[5].topologies.centralized_2tier_gateway.cross_az_transfer_usd</code> (<code>15552.0</code>).</li>
+<li><code>poc/outputs/cost_report.json</code> -&gt; <code>total_api_cost_usd</code> (<code>0.0</code>).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ol>
+<li><strong>Stop 1 — Fixed Per-Cell Infrastructure Floor</strong> (<code>poc/app/cell_sim.py</code>, lines <code>91–120</code>): <code>compute_fixed_infrastructure_floor()</code> totals <code>$73.00</code> EKS + <code>$98.55</code> 3-AZ NAT + <code>$16.43</code> ALB + <code>$105.85</code> system nodes = <code>$293.83/cell/mo</code> plus <code>$85.00/mo</code> placement layer for multi-cell fleets.</li>
+<li><strong>Stop 2 — Combinatorial Shuffle Sharding vs. Hard Cells</strong> (<code>poc/app/cell_sim.py</code>, lines <code>123–175</code>): <code>simulate_poison_pill_blast_radius()</code> uses <code>itertools.combinations(range(16), 2)</code> (<code>120</code> shards) so only tenants colliding on <em>both</em> pools lose service (<code>0.83%</code>), while single-pool overlaps (<code>280/1,200</code>) fail over cleanly.</li>
+<li><strong>Stop 3 — Atomic Ray Gang vs. Incremental Spark Discrete-Event Simulator</strong> (<code>poc/app/cell_sim.py</code>, lines <code>222–335</code>): <code>simulate_gang_vs_incremental_contention()</code> models <code>360</code> scheduling ticks showing how <code>12</code> zonal slots (<code>4</code> cells) starve atomic 4–16 GPU Ray jobs (<code>750.0s</code> p99 wait) while <code>48</code> zonal slots (<code>16</code> cells) trigger <code>82.0%</code> mid-scale stranding.</li>
+</ol>
+<ul>
+<li><em>Debugging Scar (the companion engineering notes Entry 1)</em>: Reusing that mid-scale <code>82.0%</code> stranding factor linearly at <code>25,000 RPS</code> initially inflated hyperscale compute by <code>+$27K/mo</code>; adding <code>scale_decay</code> fixed the compute physics and revealed that <code>$28.6K/mo</code> of centralized OTel cross-AZ/sidecar tax still keeps <code>16-cell + Central OTel</code> at <code>1.40x</code>.</li>
+</ul>
+<ol>
+<li><strong>Stop 4 — Two-Tier OTel Cross-AZ Tax, Datadog Normalization &amp; 5x Storm Collapse</strong> (<code>poc/app/otel_sim.py</code>, lines <code>166–375</code>): <code>simulate_error_storm_shared_fate()</code> models the shared <code>1.30x</code> capacity <code>memory_limiter</code> dropping <code>74.0%</code> of healthy-cell spans during a <code>5x</code> burst, while <code>price_datadog_apm_pro()</code> vs. <code>price_grafana_cloud_pro()</code> exposes the <code>8.7x</code> payback split (<code>90 RPS</code> vs. <code>780 RPS</code>).</li>
+</ol>
+<ul>
+<li><em>Debugging Scar (the companion engineering notes Entry 2)</em>: Initially indexing <code>15%</code> of unfiltered Datadog spans vs. <code>3.5%</code> tail-sampled spans falsely shrank Datadog payback to <code>150 RPS</code>; normalizing both to identical <code>3.5%</code> indexed retention revealed the true <code>780 RPS</code> host-bundle cliff.</li>
+</ul>
+<ol>
+<li><strong>Stop 5 — Thin-Wrapper Colab Replay Notebook</strong> (<code>poc/explore.ipynb</code>): Imports directly from <code>app/</code> with zero duplicated logic, verified top-to-bottom via <code>notebook_tools.py audit --require-executed</code>.</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Every visual in <code>assets/</code> regenerates deterministically in one command from <code>poc/outputs/*.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Rendered Asset (<code>assets/</code>)</th><th>Source Receipt / Live Command</th><th>Renderer</th><th>Exact Section &amp; Figure in the companion article</th></tr></thead>
+<tbody>
+<tr><td><code>assets/diagrams/poc_setup_overview.png</code></td><td><code>poc/outputs/audit_results.json</code></td><td><code>render_blueprint.py</code></td><td>Opening (<code>Figure 1</code>, above Basic Setup)</td></tr>
+<tr><td><code>assets/tables/claim_vs_reality.png</code></td><td><code>research/claim_matrix.json</code> + <code>audit_results.json</code></td><td><code>render_table.py</code></td><td>Section 1 (<code>Figure 2</code> — 4-Claim Audit Matrix)</td></tr>
+<tr><td><code>assets/screenshots/audit_baseline_stdout.png</code></td><td>Live <code>python app/run_audit.py --no-write</code></td><td><code>render_terminal_screenshot.py</code></td><td>Section 1 (<code>Figure 3</code> — Live <code>$0.00</code> Audit Receipt)</td></tr>
+<tr><td><code>assets/charts/blast_radius_vs_cost.png</code></td><td><code>poc/outputs/cell_fault_results.json</code></td><td><code>render_chart.py</code></td><td>Section 2 (<code>Figure 4</code> — Blast Radius vs. Fixed Floors)</td></tr>
+<tr><td><code>assets/equations/cell_and_otel_floor.png</code></td><td>Analytical cost equation (<code>cell_sim.py</code> / <code>otel_sim.py</code>)</td><td><code>render_equation.py</code></td><td>Section 2 (<code>Figure 5</code> — Unified TCO Equation)</td></tr>
+<tr><td><code>assets/diagrams/sketchnote_shared_fate_gateway.png</code></td><td><code>poc/outputs/otel_finops_results.json</code></td><td><code>render_sketchnote.py</code></td><td>Section 3 (<code>Figure 6</code> — Shared-Fate Sketchnote)</td></tr>
+<tr><td><code>assets/animations/error_storm_shared_fate.gif</code></td><td><code>poc/outputs/otel_finops_results.json</code></td><td><code>render_animation.py</code> (<code>slate_blueprint</code>)</td><td>Section 3 (<code>Figure 7</code> — GIF #1: 5x Storm Collapse)</td></tr>
+<tr><td><code>assets/screenshots/audit_storm_perturbation.png</code></td><td>Live <code>python app/run_audit.py --perturbation error-storm-5x --no-write</code></td><td><code>render_terminal_screenshot.py</code></td><td>Section 3 (<code>Figure 8</code> — Storm Perturbation Receipt)</td></tr>
+<tr><td><code>assets/diagrams/excalidraw_cell_vs_central_otel.png</code></td><td><code>poc/outputs/otel_finops_results.json</code></td><td><code>render_excalidraw.py</code></td><td>Section 4 (<code>Figure 9</code> — Cell-Local vs. Central OTel)</td></tr>
+<tr><td><code>assets/charts/otel_backend_divergence.png</code></td><td><code>poc/outputs/otel_finops_results.json</code></td><td><code>render_chart.py</code></td><td>Section 4 (<code>Figure 10</code> — Grafana vs. Datadog Payback)</td></tr>
+<tr><td><code>assets/charts/finops_crossover.png</code></td><td><code>poc/outputs/audit_results.json</code></td><td><code>render_chart.py</code></td><td>Section 5 (<code>Figure 11</code> — Combined Overpay Curve)</td></tr>
+<tr><td><code>assets/animations/finops_cost_race.gif</code></td><td><code>poc/outputs/audit_results.json</code></td><td><code>render_animation.py</code> (<code>editorial_light</code>)</td><td>Section 5 (<code>Figure 12</code> — GIF #2: Cost Driver Race)</td></tr>
+<tr><td><code>assets/tables/cost_breakdown.png</code></td><td><code>poc/outputs/audit_results.json</code> + <code>cost_report.json</code></td><td><code>render_table.py</code></td><td>Section 5 (<code>Figure 13</code> — 6-Tier Unit Economics Table)</td></tr>
+<tr><td><code>assets/screenshots/pytest_verification.png</code></td><td>Live <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v tests/test_audit.py</code></td><td><code>render_terminal_screenshot.py</code></td><td>Section 5 (<code>Figure 14</code> — Pytest Verification Gate)</td></tr>
+</tbody>
+</table></div>
+<h3>PoC Code Seam -&gt; the companion article Map</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Code Seam</th><th>Source File &amp; Exact Lines</th><th>Language &amp; Length</th><th>Exact Section in the companion article</th></tr></thead>
+<tbody>
+<tr><td><code>compute_fixed_infrastructure_floor()</code></td><td><code>poc/app/cell_sim.py</code> (<code>L89–L120</code>)</td><td><code>python</code> (<code>32</code> lines)</td><td>Section 2 (Fixed Per-Cell AWS Floor)</td></tr>
+<tr><td><code>simulate_error_storm_shared_fate()</code></td><td><code>poc/app/otel_sim.py</code> (<code>L206–L241</code>)</td><td><code>python</code> (<code>36</code> lines)</td><td>Section 3 (<code>74.0%</code> vs <code>0.0%</code> Storm Collapse)</td></tr>
+<tr><td><code>price_datadog_apm_pro()</code></td><td><code>poc/app/otel_sim.py</code> (<code>L166–L203</code>)</td><td><code>python</code> (<code>38</code> lines)</td><td>Section 4 (<code>8.7x</code> Grafana vs. Datadog Divergence)</td></tr>
+<tr><td>Cell/OTel Tagging Variables &amp; <code>default_tags</code></td><td><code>poc/infra/aws/main.tf</code> (<code>L28–L63</code>)</td><td><code>hcl</code> (<code>36</code> lines)</td><td>Section 5 (<code>$0.00</code> Offline Terraform Baseline)</td></tr>
+<tr><td><code>$0.00</code> Replay, Perturbations, <code>pytest</code> &amp; <code>terraform validate</code></td><td><code>poc/RUNNING.md</code> (Sections 3–4)</td><td><code>bash</code> (<code>11</code> lines)</td><td>Section 5 (Reproducibility &amp; Verification Gate)</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Offline Terraform Baseline Validation (<code>$0.00</code> live spend, zero orphans)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  ./shared/infra_templates/poc-infra.ps1 -Article &quot;capital-one-cell-architecture-otel-audit&quot; -Provider aws -Action validate-offline</code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/error_storm_shared_fate.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/error_storm_shared_fate.gif" alt="error_storm_shared_fate.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>error_storm_shared_fate.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/finops_cost_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/finops_cost_race.gif" alt="finops_cost_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>finops_cost_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/cell_and_otel_floor.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/cell_and_otel_floor.png" alt="cell_and_otel_floor.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cell_and_otel_floor.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_cell_vs_central_otel.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_cell_vs_central_otel.png" alt="excalidraw_cell_vs_central_otel.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_cell_vs_central_otel.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_ray_spark_slot_starvation.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_ray_spark_slot_starvation.png" alt="scenario_ray_spark_slot_starvation.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_ray_spark_slot_starvation.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_unbundled_scale_postures.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_unbundled_scale_postures.png" alt="scenario_unbundled_scale_postures.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_unbundled_scale_postures.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_shared_fate_gateway.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_shared_fate_gateway.png" alt="sketchnote_shared_fate_gateway.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_shared_fate_gateway.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/blast_radius_vs_cost.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/blast_radius_vs_cost.png" alt="blast_radius_vs_cost.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>blast_radius_vs_cost.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/finops_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/finops_crossover.png" alt="finops_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>finops_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/otel_backend_divergence.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/otel_backend_divergence.png" alt="otel_backend_divergence.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>otel_backend_divergence.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/claim_vs_reality.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/claim_vs_reality.png" alt="claim_vs_reality.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>claim_vs_reality.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/audit_baseline_stdout.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/audit_baseline_stdout.png" alt="audit_baseline_stdout.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>audit_baseline_stdout.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/audit_storm_perturbation.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/audit_storm_perturbation.png" alt="audit_storm_perturbation.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>audit_storm_perturbation.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/pytest_verification.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/pytest_verification.png" alt="pytest_verification.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pytest_verification.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Cell Architecture + Central OTel — Auditing Capital One&#x27;s Blast-Radius Playbook</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Multi-AZ Cells &amp; Single-AZ Zonal Slots] ──▶ [2. Shuffle Sharding &amp; Gang-Scheduling Contention]
+                        │                                                 │
+                        ▼                                                 ▼
+[3. Two-Tier Centralized OTel Tail Sampling] ──▶ [4. Combined FinOps Crossover &amp; Shared-Fate Audit]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Function</th><th>Measured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Per-cell EKS/NAT/ALB fixed floor &amp; cross-AZ shuffle tax</td><td><a href="../app/cell_sim.py" target="_blank" rel="noopener"><code>../app/cell_sim.py</code></a> (<code>compute_fixed_infrastructure_floor</code>, <code>compute_monthly_compute_economics</code>)</td><td><a href="../outputs/cell_fault_results.json" target="_blank" rel="noopener"><code>../outputs/cell_fault_results.json</code></a></td></tr>
+<tr><td>Combinatorial shuffle sharding <code>C(16, 2) = 120</code> vs. <code>1/N</code> cells</td><td><a href="../app/cell_sim.py" target="_blank" rel="noopener"><code>../app/cell_sim.py</code></a> (<code>simulate_poison_pill_blast_radius</code>, <code>simulate_botched_upgrade_blast_radius</code>)</td><td><a href="../outputs/cell_fault_results.json" target="_blank" rel="noopener"><code>../outputs/cell_fault_results.json</code></a></td></tr>
+<tr><td>Atomic Ray gang jobs vs. incremental Spark pod starvation</td><td><a href="../app/cell_sim.py" target="_blank" rel="noopener"><code>../app/cell_sim.py</code></a> (<code>simulate_gang_vs_incremental_contention</code>)</td><td><a href="../outputs/cell_fault_results.json" target="_blank" rel="noopener"><code>../outputs/cell_fault_results.json</code></a></td></tr>
+<tr><td>Two-tier OTel gateway cross-AZ tax, Grafana vs. Datadog &amp; 5x storm</td><td><a href="../app/otel_sim.py" target="_blank" rel="noopener"><code>../app/otel_sim.py</code></a> (<code>evaluate_otel_topology_at_rps</code>, <code>simulate_error_storm_shared_fate</code>)</td><td><a href="../outputs/otel_finops_results.json" target="_blank" rel="noopener"><code>../outputs/otel_finops_results.json</code></a></td></tr>
+<tr><td>Combined overpay matrix, perturbations &amp; <code>$0.00</code> CostTracker</td><td><a href="../app/run_audit.py" target="_blank" rel="noopener"><code>../app/run_audit.py</code></a> &amp; <a href="../infra/aws/main.tf" target="_blank" rel="noopener"><code>../infra/aws/main.tf</code></a></td><td><a href="../outputs/audit_results.json" target="_blank" rel="noopener"><code>../outputs/audit_results.json</code></a> &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener"><code>../outputs/cost_report.json</code></a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Regional Multi-AZ Cells vs. Single-AZ Zonal Slots &amp; Shuffle Sharding</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: big-tech-finops-audits</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Capital One&#x27;s Dec 7 post splits multi-tenant <strong>Ray</strong> and <strong>Spark</strong> compute into <code>N</code> regional multi-AZ EKS cells, then pins correlated jobs into single-AZ Kueue/Karpenter <strong>zonal slots</strong> inside each cell so all-reduce gradient sync and terabyte Spark shuffles avoid AWS&#x27;s <code>$0.02/GB</code> cross-AZ transfer fee.</li>
+<li>A separate persisted placement control plane chooses <code>(cell, slot)</code> and steps out of the data path so running jobs survive control-plane hiccups.</li>
+<li><strong>Visual Anchors</strong>: See <code>./assets/diagrams/poc_setup_overview.png</code> and <code>./assets/charts/blast_radius_vs_cost.png</code>.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>seed=42</code>, <code>1,200</code> Tenants, <code>192</code> GPUs)</h3>
+<ul>
+<li><strong>What Holds Cleanly</strong>: Single-AZ zonal pinning eliminates <strong><code>$320/mo</code></strong> in cross-AZ shuffle tax at <code>1,000 RPS</code> (<strong><code>$8,000/mo</code></strong> at <code>25,000 RPS</code>). Physical multi-cell isolation strictly bounds botched Kubernetes/Karpenter/Kueue upgrades to <strong><code>25.0%</code></strong> (<code>4</code> cells) and <strong><code>6.25%</code></strong> (<code>16</code> cells) vs. <code>100.0%</code> on a single cluster.</li>
+<li><strong>Where the Overhead Cliff Bites</strong>: Each regional cell carries a <strong><code>$293.83/mo</code></strong> fixed floor (<code>$73</code> EKS + <code>$98.55</code> 3-AZ NAT + <code>$16.43</code> ALB + <code>$105.85</code> system nodes) -&gt; <strong><code>$1,260.30/mo</code></strong> for <code>4</code> cells and <strong><code>$4,786.20/mo</code></strong> for <code>16</code> cells (including <code>$85/mo</code> placement layer). Splitting <code>192</code> GPUs across <code>12</code> zonal slots (<code>4</code> cells) spikes atomic Ray gang-job p99 wait from <strong><code>0.0s</code></strong> to <strong><code>750.0s</code></strong> (<code>4</code> jobs starved); splitting across <code>48</code> zonal slots (<code>16</code> cells) forces <code>768</code> provisioned GPU units (<strong><code>82.0%</code></strong> stranded idle capacity at mid-scale).</li>
+<li><strong>The Shuffle-Sharding Shortcut</strong>: On a single multi-AZ cluster (<code>$318.83/mo</code> floor, just <code>+$25/mo</code>), combinatorial shuffle sharding (<code>k=2</code> of <code>M=16</code> pools -&gt; <code>C(16, 2) = 120</code> shards) cuts poison-pill noisy-neighbor blast radius to <strong><code>0.83%</code></strong> (<code>10/1,200</code> tenants; <code>280</code> fail over cleanly)—<strong>30x tighter than 4 cells</strong> without paying for extra EKS clusters.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Single-AZ zonal slots inside multi-AZ clusters eliminate <code>$0.02/GB</code> Spark/Ray cross-AZ shuffle fees at every scale, and intra-cluster shuffle sharding already slashes noisy-neighbor blast radius to <code>0.83%</code> for <code>+$25/mo</code>. Physical <code>4</code>–<code>16</code> EKS cells only earn their <code>$1.26K–$4.79K/mo</code> fixed floor and zonal fragmentation tax once <strong>cluster-upgrade blast radius</strong> (where shuffle sharding still hits <code>100%</code>) outweighs a <code>3x–12x</code> low-scale compute overhead.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Centralized Two-Tier OpenTelemetry Gateways, Cross-AZ Tax &amp; Shared-Fate Collapse</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ebpf-otel-observability</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Capital One&#x27;s Dec 8 post keeps host/sidecar collectors for local enrichment while centralizing batching, <strong>tail sampling</strong>, PII redaction, and routing at a centralized OTel gateway collector tier.</li>
+<li>Because <code>tailsamplingprocessor</code> is stateful (holding all spans of a trace in RAM for <code>decision_wait = 10s</code>), scaling it requires <strong>two tiers</strong>: Tier-1 stateless <code>loadbalancing</code> exporters (<code>c7g.xlarge</code>) consistent-hashing <code>traceID</code> across AZ/VPC boundaries into Tier-2 stateful <code>r7g.xlarge</code> collectors.</li>
+<li><strong>Visual Anchors</strong>: See <code>./assets/diagrams/sketchnote_shared_fate_gateway.png</code>, <code>./assets/diagrams/excalidraw_cell_vs_central_otel.png</code>, <code>./assets/animations/error_storm_shared_fate.gif</code>, and <code>./assets/charts/otel_backend_divergence.png</code>.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality (<code>10 -&gt; 25,000</code> RPS)</h3>
+<ul>
+<li><strong>Cross-AZ Telemetry Tax</strong>: Shipping <code>100%</code> of raw spans (<code>12 spans/req × 1 KB</code>) into the centralized gateway triggers <code>$0.02/GB</code> AWS cross-AZ transfer: <strong><code>$622.08/mo</code></strong> at <code>1,000 RPS</code>, <strong><code>$3,110.40/mo</code></strong> at <code>5,000 RPS</code>, and <strong><code>$15,552.00/mo</code></strong> at <code>25,000 RPS</code> (plus <code>$5,937/mo</code> sidecar tax and <code>$7,102/mo</code> collector/NLB compute = <code>$28,592/mo</code> total gateway infra!).</li>
+<li><strong>8.7x Backend Payback Divergence</strong>: At apples-to-apples <code>3.5%</code> indexed span retention, centralized tail sampling beats unfiltered direct OTLP at <strong><code>90 RPS</code> (<code>93.3 GB/day</code>)</strong> on volume-billed <strong>Grafana Cloud Pro</strong>, yet requires <strong><code>780 RPS</code> (<code>808.7 GB/day</code>)</strong> on host-bundled <strong>Datadog APM Pro</strong> (<code>150 GB/host</code> included).</li>
+<li><strong>The Shared-Fate Contradiction &amp; 800 RPS Cliff</strong>: Above <strong><code>800 RPS</code></strong> (<code>4</code> cells), <strong>Cell-Local Tail Sampling</strong> beats Centralized 2-Tier OTel on cost (<code>-$16,802/mo</code> at <code>25,000 RPS</code>) AND eliminates shared-fate telemetry collapse: during a <code>5x</code> error storm, the centralized gateway&#x27;s <code>memory_limiter</code> drops <strong><code>74.0%</code></strong> of healthy-cell spans (<code>35.0%</code> even on a single-cell <code>5x</code> storm) vs. <strong><code>0.0%</code></strong> healthy-cell drops for cell-local tailing.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Funneling <code>N</code> isolated compute cells into one centralized two-tier OTel gateway ships <code>100%</code> of raw spans across <code>$0.02/GB</code> AZ boundaries and re-introduces shared fate: a <code>5x</code> error storm saturates the central ring and drops <code>74%</code> of telemetry from healthy cells. Keep edge head-sampled OTTL below <code>90 RPS</code> (Grafana) / <code>780 RPS</code> (Datadog), and switch to <strong>cell-local tail sampling</strong> above <code>800 RPS</code> so observability preserves the cell isolation you paid for.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Cell Architecture + Central OTel — Auditing Capital One&#x27;s Blast-Radius Playbook</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing (<code> Measured in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Verified PoC Measurement (<code>seed=42</code>)</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS Cross-AZ Private Transfer</strong></td><td><code>$0.02 / GB</code> (<code>$0.01</code> out + <code>$0.01</code> in)</td><td>Every GB of unpinned Spark shuffle or raw OTel spans crossing AZ boundaries costs two cents (<code>$15,552/mo</code> for Central OTel at <code>25k RPS</code>); intra-AZ is <code>$0.00/GB</code>.</td></tr>
+<tr><td><strong>Per-Cell Fixed Infrastructure Floor</strong></td><td><strong><code>$293.83 / cell / mo</code></strong> (<code>$1,260.30</code> for 4 cells; <code>$4,786.20</code> for 16 cells + <code>$85</code> placement)</td><td>Fixed monthly floor per regional EKS cell (<code>$73</code> EKS + <code>$98.55</code> 3-AZ NAT + <code>$16.43</code> ALB + <code>$105.85</code> system nodes) before workload compute.</td></tr>
+<tr><td><strong>Shuffle-Sharded Noisy-Neighbor Blast Radius</strong></td><td><strong><code>0.83%</code></strong> (<code>10/1,200</code> tenants; <code>C(16, 2) = 120</code> shards) for <strong><code>+$25/mo</code></strong></td><td>Single multi-AZ cluster with combinatorial shard routing beats 4 cells (<code>25.0%</code>) by 30x and 16 cells (<code>6.25%</code>) by 7.5x on poison-pill containment.</td></tr>
+<tr><td><strong>Multi-Cell Upgrade Blast Radius</strong></td><td><strong><code>25.0%</code></strong> (4 cells) / <strong><code>6.25%</code></strong> (16 cells) vs. <code>100.0%</code> (1 cluster)</td><td>Botched Kubernetes/Karpenter/Kueue control-plane upgrades still hit 100% of a shuffle-sharded cluster—this is where physical cells earn their floor.</td></tr>
+<tr><td><strong>Ray Gang vs. Spark Starvation Cliff</strong></td><td><strong><code>0.0s</code></strong> (1 cluster) -&gt; <strong><code>750.0s</code> p99</strong> (4 cells, 4 jobs starved) / <strong><code>82.0%</code></strong> stranded idle (16 cells)</td><td>Splitting a <code>192</code>-GPU fleet across <code>12</code>–<code>48</code> single-AZ zonal slots fragments contiguous capacity for atomic 4–16 GPU Ray jobs.</td></tr>
+<tr><td><strong>Combined Overpay Cliff (at <code>50 RPS</code>)</strong></td><td><strong><code>4.41x</code></strong> (<code>4-Cell + Central OTel</code>) / <strong><code>12.36x</code></strong> (<code>16-Cell + Central OTel</code>)</td><td>Low-scale fixed floors swamp workload compute; compresses &gt; 8x to <code>1.23x</code> / <code>1.40x</code> at <code>25,000 RPS</code> (<code>1.09x</code> for <code>4-Cell + Cell-Local Tail</code>).</td></tr>
+<tr><td><strong>Grafana vs. Datadog Tail-Sampling Payback</strong></td><td><strong><code>90 RPS</code></strong> (<code>93.3 GB/day</code>) on Grafana Cloud Pro vs. <strong><code>780 RPS</code></strong> (<code>808.7 GB/day</code>) on Datadog APM Pro</td><td>Volume-billed Grafana rewards centralized tail sampling <strong>8.7x earlier</strong> than host-bundled Datadog (<code>150 GB/host</code> included) at equal <code>3.5%</code> indexed spans.</td></tr>
+<tr><td><strong>Cell-Local vs. Central OTel Crossover</strong></td><td><strong><code>800 RPS</code></strong> (4 cells, Grafana) &amp; <strong><code>74.0%</code> vs. <code>0.0%</code></strong> healthy-cell storm drop</td><td>Above <code>800 RPS</code>, cell-local tail sampling is both cheaper (<code>-$16,802/mo</code> at <code>25k RPS</code>) and eliminates centralized shared-fate telemetry drops under a <code>5x</code> error storm.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Cell-Based Architecture vs. Multi-AZ High Availability</strong></td><td>Multi-AZ protects against <em>infrastructure</em> failure (a dark data center) inside one shared control/workload pool; Cells partition <em>workloads and control planes</em> into <code>N</code> isolated stacks so bad deploys hit only <code>1/N</code>.</td><td>Deploying multi-AZ alone still lets one botched Karpenter/Kueue upgrade stall 100% of users; deploying <code>16</code> cells at <code>50 RPS</code> overpays <code>12.36x</code>.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Capital One Zonal &quot;Slot&quot; vs. Ray/Spark Execution Slot</strong></td><td>A Ray/Spark execution slot is a single CPU core/task slice inside a worker process; Capital One&#x27;s cell <strong>slot</strong> is a single-AZ Kubernetes node pool (CPU + GPU tiers) managed by Kueue and Karpenter inside a multi-AZ EKS cell.</td><td>Pinning jobs inside one zonal slot eliminates <code>$320/mo</code> (<code>1k RPS</code>) to <code>$8,000/mo</code> (<code>25k RPS</code>) in cross-AZ shuffle tax, while keeping the enclosing cell multi-AZ.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Cell Partitioning vs. Shuffle Sharding</strong></td><td>Hard cells partition tenants into disjoint clusters (<code>1/N</code> blast radius); shuffle sharding assigns each tenant <code>k=2</code> worker pools out of <code>M=16</code> (<code>C(16, 2) = 120</code> shards) inside one cluster.</td><td>Teams build expensive multi-cluster footprints to stop noisy neighbors when shuffle sharding cuts poison-pill impact to <code>0.83%</code> for <code>+$25/mo</code>—only control-plane upgrades require physical cells.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Head Sampling vs. Tail Sampling (OTel)</strong></td><td>Head sampling decides keep/drop at span birth (stateless, <code>$0</code> cross-AZ hop, misses <code>95%</code> of rare errors at <code>5%</code> rate); tail sampling buffers all spans of a trace in RAM for <code>decision_wait</code> (<code>10s</code>) to keep <code>100%</code> of errors.</td><td>Putting <code>tailsamplingprocessor</code> behind a round-robin LB splits traces across collectors; fixing it requires a two-tier <code>loadbalancing</code> gateway + <code>$0.02/GB</code> cross-AZ span hops.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Per-Pod Sidecar Collector vs. Node DaemonSet / Central Gateway</strong></td><td>Sidecars attach one collector container per pod (<code>+$9.50/host/mo</code> RAM/CPU duplication); DaemonSets run one collector per node; Gateways centralize cross-service processing in a shared collector tier.</td><td>Keeping sidecars alongside a central gateway compounds <code>$5,937/mo</code> sidecar tax (<code>25k RPS</code>) with <code>$15,552/mo</code> cross-AZ transfer and <code>74.0%</code> shared-fate storm drops.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/capital-one-cell-architecture-otel-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Baseline Audit Replay &amp; Overpay Cliff Inspection (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At <code>50 RPS</code> (<code>50</code> tenants), how many times more expensive do you expect <code>16 Regional Cells + Centralized 2-Tier OTel</code> to be compared to <code>Single Multi-AZ + Edge OTTL</code>?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-bash">   python app/run_audit.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/audit_results.json</code> (<code>headline</code> and <code>combined_rps_matrix</code>) and trace <code>compute_fixed_infrastructure_floor()</code> in <code>../app/cell_sim.py</code>.</li>
+<li>Observe the exact overpay curve: <code>4 Regional Cells + Central OTel</code> overpays <strong><code>4.41x</code></strong> at <code>50 RPS</code> (<code>$3,581.77</code> vs. <code>$812.08</code>), while <code>16 Regional Cells + Central OTel</code> overpays <strong><code>12.36x</code></strong> (<code>$10,040.89</code>)—compressing to <strong><code>1.23x</code></strong> and <strong><code>1.40x</code></strong> by <code>25,000 RPS</code>.</li>
+<li>Compare poison-pill blast radius: <code>Shuffle-Sharded Multi-AZ</code> (<code>C(16, 2) = 120</code> shards) hits <strong><code>0.83%</code></strong> impacted tenants for <code>+$25/mo</code>, vs. <code>25.0%</code> for <code>4 Regional Cells</code> (<code>$1,260.30/mo</code> floor).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob — Unpinned Cross-AZ Shuffle)</strong>:</p>
+<ul>
+<li>Run <code>python app/run_audit.py --perturbation unpinned-shuffle --no-write</code> to turn off Capital One&#x27;s single-AZ Kueue/Karpenter zonal slot pinning.</li>
+<li>Watch <code>monthly_cross_az_shuffle_at_1000_rps_usd</code> jump from <strong><code>$0.00/mo</code></strong> to <strong><code>$320.00/mo</code></strong> (<code>$8,000/mo</code> at <code>25,000 RPS</code>), proving why single-AZ zonal pinning is the single highest-ROI piece of Capital One&#x27;s Dec 7 post.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which surprised you more: the <code>12.36x</code> fixed-floor penalty of 16 cells at <code>50 RPS</code>, or how much noisy-neighbor isolation shuffle sharding captures (<code>0.83%</code>) for <code>+$25/mo</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Shared-Fate Collapse Inside Centralized 2-Tier OTel (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If you isolate compute into <code>4</code> independent EKS cells, but funnel all 4 cells into one centralized two-tier <code>loadbalancing</code> + <code>tailsamplingprocessor</code> OTel gateway, what percentage of spans from the <strong>3 healthy cells</strong> get dropped during a <code>5x</code> error storm?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-bash">   python app/run_audit.py --perturbation error-storm-5x --no-write</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>simulate_error_storm_shared_fate()</code> in <code>../app/otel_sim.py</code> and <code>../outputs/otel_finops_results.json</code>.</li>
+<li>Compare <code>central_gateway_active_healthy_cell_drop_pct</code> (<strong><code>74.0%</code></strong> drop across healthy cells on a <code>5x</code> burst, and <strong><code>35.0%</code></strong> even when only 1 of 4 cells storms at <code>5x</code>) against <code>local_tail_5x_storm_healthy_drop_pct</code> (<strong><code>0.0%</code></strong> for <code>Cell-Local Tail Sampling</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob — Crossing the 800 RPS Local-vs-Central Cliff)</strong>:</p>
+<ul>
+<li>Open <code>../explore.ipynb</code> (Cell 6) and sweep <code>CUSTOM_RPS_LIST = [50, 250, 800, 1000, 5000, 25000]</code> with <code>CELL_COUNT = 4</code>.</li>
+<li>Watch <strong>Cell-Local Tail Sampling</strong> cross below <strong>Centralized 2-Tier OTel</strong> at <strong><code>800 RPS</code></strong> and save <strong><code>$16,802/mo</code></strong> at <code>25,000 RPS</code> because centralized routing pays <code>$15,552/mo</code> in AWS <code>$0.02/GB</code> cross-AZ transfer on 100% of raw spans.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Does a centralized OTel gateway silently undo the blast-radius isolation you paid multi-cell EKS fees to buy?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Backend Pricing Asymmetry &amp; Offline Terraform Hygiene (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Will centralized tail sampling pay back its collector + cross-AZ floor earlier on <strong>Grafana Cloud Pro</strong> (volume-billed) or <strong>Datadog APM Pro</strong> (host-bundled <code>150 GB/host</code>)—and by what multiple?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-bash">   PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v tests/test_audit.py
+   CHECKPOINT_DISABLE=1 TF_IN_AUTOMATION=1 terraform -chdir=infra/aws validate</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Check <code>payback_crossovers</code> in <code>../outputs/otel_finops_results.json</code> and <code>price_datadog_apm_pro()</code> in <code>../app/otel_sim.py</code>.</li>
+<li>Verify the <strong>8.7x divergence</strong>: Grafana Cloud Pro pays back at <strong><code>90 RPS</code> (<code>93.3 GB/day</code>)</strong>, while Datadog APM Pro requires <strong><code>780 RPS</code> (<code>808.7 GB/day</code>)</strong> once indexed span retention is normalized apples-to-apples (<code>3.5%</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob — Hidden Benchmark Bias)</strong>:</p>
+<ul>
+<li>Temporarily inspect <code>indexed_fraction_dd</code> in <code>../app/otel_sim.py</code>: notice how letting unfiltered Datadog index <code>15%</code> instead of <code>3.5%</code> falsely collapses Datadog&#x27;s payback from <code>780 RPS</code> down to <code>150 RPS</code> (documented in <code>../the companion engineering notes Entry 2)—a live demonstration of Cordero Core&#x27;s (</code>@cdcore`) benchmark-assumption rule.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>If your team uses Datadog APM at <code>300 RPS</code>, would building a centralized 2-tier OTel tail-sampling cluster save money—or inflate your cloud bill?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Cell Architecture + Central OTel: Auditing Capital One&#x27;s Blast-Radius Playbook</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Multi-AZ EKS cells + single-AZ Kueue/Karpenter zonal slots for Ray &amp; Spark</td><td><a href="https://medium.com/capital-one-tech/cell-architecture-for-distributed-compute-79ef14a94a33" target="_blank" rel="noopener">Cell architecture for distributed compute — Capital One Tech</a></td><td><em>&quot;What is a cell?&quot;</em>, <em>&quot;The placement challenge of long-running jobs&quot;</em>, and <em>&quot;Why blast radius isolation matters&quot;</em></td></tr>
+<tr><td>Host/sidecar collectors + centralized OTel Gateway tier for tail sampling &amp; PII scrubbing</td><td><a href="https://medium.com/capital-one-tech/centralized-observability-with-opentelemetry-e2ac6ad5a998" target="_blank" rel="noopener">Centralized observability with OpenTelemetry — Capital One Tech</a></td><td><em>&quot;Standardize the collector layer to prevent long-term overhead&quot;</em> and <em>&quot;Cost-efficient telemetry processing&quot;</em></td></tr>
+<tr><td>Canonical cell isolation rules (<code>1/N</code> blast radius, thin router, zero cross-cell calls)</td><td><a href="https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/welcome.html" target="_blank" rel="noopener">Reducing the Scope of Impact with Cell-Based Architecture — AWS Well-Architected</a></td><td>Cell boundaries, fixed max cell sizing, and control-plane vs. data-plane split</td></tr>
+<tr><td>Combinatorial noisy-neighbor isolation <code>C(n, k)</code> without multiplying clusters</td><td><a href="https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/" target="_blank" rel="noopener">Workload Isolation Using Shuffle-Sharding — Amazon Builders&#x27; Library</a></td><td>Combinatorial overlap math for poison-pill containment</td></tr>
+<tr><td>Two-tier OTel tail-sampling requirement (<code>loadbalancing</code> + stateful <code>tail_sampling</code>)</td><td><a href="https://opentelemetry.io/docs/collector/deploy/gateway/" target="_blank" rel="noopener">OpenTelemetry Collector Gateway Deployment Docs</a> &amp; <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/tailsamplingprocessor/README.md" target="_blank" rel="noopener">Tail Sampling Processor README</a></td><td><code>decision_wait</code>, <code>num_traces</code>, and trace-ID affinity requirements</td></tr>
+<tr><td>Empirical <code>+0.5–1.5</code> CPU core &amp; output-volume cost of <code>tailsamplingprocessor</code></td><td><a href="https://medium.com/@meth_36197/the-cost-of-tail-sampling-in-opentelemetry-collector-3dd45a44aeb5" target="_blank" rel="noopener">The Cost of Tail Sampling in OpenTelemetry Collector — Kalman Meth</a></td><td>Baseline vs. tail-sampling CPU, memory, and serialized output volume tests</td></tr>
+<tr><td>AWS fixed cell floors &amp; cross-AZ transfer rates (<code>$73/mo</code> EKS, <code>$0.02/GB</code> cross-AZ, <code>$0.045/GB</code> NAT)</td><td><a href="https://aws.amazon.com/eks/pricing/" target="_blank" rel="noopener">AWS EKS Pricing</a>, <a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">AWS EC2 Pricing</a>, <a href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener">AWS VPC Pricing</a></td><td>US East (<code>us-east-1</code>) cluster-hour, cross-AZ private transfer, and NAT Gateway rates</td></tr>
+<tr><td>Volume-based vs. host-based observability billing asymmetry</td><td><a href="https://grafana.com/pricing/" target="_blank" rel="noopener">Grafana Cloud Pricing</a> &amp; <a href="https://www.datadoghq.com/pricing/" target="_blank" rel="noopener">Datadog Pricing</a></td><td><code>$0.05/GB</code> processed + <code>$0.40/GB</code> written vs. <code>$31/host/mo</code> + <code>$0.10/GB</code> ingest overage</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://medium.com/capital-one-tech/cell-architecture-for-distributed-compute-79ef14a94a33" target="_blank" rel="noopener">Cell architecture for distributed compute</a></strong> — <em>Jason Cacciatore / Capital One Tech (<code>@capitalonetech</code>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary audit target #1; explains why correlated Ray/Spark workloads break stateless HTTP cell playbooks and require single-AZ zonal slots inside multi-AZ EKS clusters.</li>
+<li><strong>Exact Section to Focus On</strong>: <em>&quot;The placement challenge of long-running jobs&quot;</em> (atomic Ray gang scheduling vs. incremental Spark pod admission).</li>
+<li><strong>Active Reading Question</strong>: <em>What happens to idle capacity and gang-job starvation when you split one 128-node zonal pool into 16 separate 8-node cells?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/capital-one-tech/centralized-observability-with-opentelemetry-e2ac6ad5a998" target="_blank" rel="noopener">Centralized observability with OpenTelemetry</a></strong> — <em>Jyostna Seelam / Capital One Tech (<code>@capitalonetech</code>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary audit target #2; outlines Capital One&#x27;s centralized OTel gateway collector strategy for tail sampling, PII redaction, and backend portability.</li>
+<li><strong>Exact Section to Focus On</strong>: <em>&quot;Standardize the collector layer to prevent long-term overhead&quot;</em> (keeping host/sidecar collectors plus a central gateway).</li>
+<li><strong>Active Reading Question</strong>: <em>If 16 isolated compute cells ship 100% of unsampled spans into one centralized tail-sampling gateway tier, how much does cross-AZ transfer cost—and what fails during a fleetwide error storm?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://opentelemetry.io/docs/collector/deploy/gateway/" target="_blank" rel="noopener">OpenTelemetry Collector Deployment Pattern: Gateway</a></strong> — <em>OpenTelemetry</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Official specification candidly documenting Gateway Collector trade-offs: extra network hops, sizing complexity, and single-point-of-failure/cascading risk.</li>
+<li><strong>Exact Section to Focus On</strong>: <em>Tradeoffs</em> and <em>Scalability</em> sections.</li>
+<li><strong>Active Reading Question</strong>: <em>Why can&#x27;t a standard round-robin Kubernetes Service sit directly in front of <code>tailsamplingprocessor</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/@meth_36197/the-cost-of-tail-sampling-in-opentelemetry-collector-3dd45a44aeb5" target="_blank" rel="noopener">The Cost of Tail Sampling in OpenTelemetry Collector</a></strong> — <em>Kalman Meth (<code>@meth_36197</code>)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Hands-on collector benchmark showing that tail sampling adds <code>+0.5</code> to <code>+1.5</code> CPU cores and can increase output bytes unless drop rules are aggressive.</li>
+<li><strong>Exact Section to Focus On</strong>: CPU/memory scaling tables and output-volume comparison.</li>
+<li><strong>Active Reading Question</strong>: <em>At what daily trace volume does paying for stateful tail-sampling compute become cheaper than letting Grafana Cloud or Datadog ingest 5% head-sampled traces?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/" target="_blank" rel="noopener">Workload Isolation Using Shuffle-Sharding</a></strong> — <em>Colm MacCárthaigh / Amazon Builders&#x27; Library</em> (<code>~9 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Proves how combinatorial shard assignment <code>C(n, k)</code> isolates noisy neighbors without multiplying fixed cluster control planes.</li>
+<li><strong>Exact Section to Focus On</strong>: Combinatorial overlap math and single-tenant poison-pill containment diagrams.</li>
+<li><strong>Active Reading Question</strong>: <em>Which Capital One failure modes does shuffle sharding contain for <code>$0</code> extra EKS control planes—and which failure modes genuinely still require full cell clusters?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/welcome.html" target="_blank" rel="noopener">Reducing the Scope of Impact with Cell-Based Architecture</a></strong> — <em>AWS Well-Architected</em> (<code>~20 min</code>): Canonical cell architecture rules, thin router patterns, and fixed cell-capacity scaling.</li>
+<li><strong><a href="https://opentelemetry.io/docs/concepts/sampling/" target="_blank" rel="noopener">OpenTelemetry Concepts: Sampling</a></strong> — <em>OpenTelemetry</em> (<code>~10 min</code>): Contrasts SDK-level head sampling against collector-tier tail sampling.</li>
+<li><strong><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/tailsamplingprocessor/README.md" target="_blank" rel="noopener">Tail Sampling Processor README</a></strong> — <em>OpenTelemetry Collector Contrib</em> (<code>~10 min</code>): Exact configuration knobs (<code>decision_wait</code>, <code>num_traces</code>, <code>expected_new_traces_per_sec</code>) driving gateway RAM sizing.</li>
+<li><strong><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/loadbalancingexporter/README.md" target="_blank" rel="noopener">Load Balancing Exporter README</a></strong> — <em>OpenTelemetry Collector Contrib</em> (<code>~8 min</code>): Consistent <code>traceID</code> routing from Tier-1 stateless collectors to Tier-2 stateful tail samplers.</li>
+<li><strong><a href="https://kueue.sigs.k8s.io/docs/overview/" target="_blank" rel="noopener">Kueue Official Documentation</a></strong> &amp; <strong><a href="https://karpenter.sh/docs/" target="_blank" rel="noopener">Karpenter Official Documentation</a></strong> (<code>~15 min</code>): Scheduling primitives powering Capital One&#x27;s single-AZ zonal slots.</li>
+</ul>
+<h3>Tier 2 — Cloud &amp; Observability Pricing Mechanics</h3>
+<ul>
+<li><strong><a href="https://aws.amazon.com/eks/pricing/" target="_blank" rel="noopener">Amazon EKS Pricing</a></strong>: <code>$0.10/hr</code> (<code>$73.00/mo</code>) per cluster control plane.</li>
+<li><strong><a href="https://aws.amazon.com/ec2/pricing/on-demand/" target="_blank" rel="noopener">Amazon EC2 On-Demand Pricing &amp; Data Transfer</a></strong>: <code>$0.02/GB</code> cross-AZ private transfer (<code>$0.01</code> out + <code>$0.01</code> in), <code>$0.00/GB</code> intra-AZ, <code>$0.09/GB</code> internet egress, and Graviton <code>c7g</code>/<code>r7g</code> collector node rates.</li>
+<li><strong><a href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener">Amazon VPC Pricing</a></strong> &amp; <strong><a href="https://aws.amazon.com/elasticloadbalancing/pricing/" target="_blank" rel="noopener">Elastic Load Balancing Pricing</a></strong>: NAT Gateway (<code>$0.045/hr</code> + <code>$0.045/GB</code>) and ALB/NLB (<code>$0.0225/hr</code> + LCU/NLCU) per-cell fixed floors.</li>
+<li><strong><a href="https://grafana.com/pricing/" target="_blank" rel="noopener">Grafana Cloud Pricing</a></strong> &amp; <strong><a href="https://www.datadoghq.com/pricing/" target="_blank" rel="noopener">Datadog Pricing</a></strong>: Volume-billed vs. host-bundled APM tracing rates used in our FinOps normalization.</li>
+</ul>
+<h3>Tier 3 — Verified Technical Video Talks</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=l4PeclHKl7I" target="_blank" rel="noopener">Why, How to, and Issues: Tail-Based Sampling in the OpenTelemetry Collector</a></strong> — <em>Reese Lee / CNCF</em> (<code>~35 min</code>): Memory sizing, trace-ID affinity, and collector OOM pitfalls in production.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=S6z2gd666qg" target="_blank" rel="noopener">OpenTelemetry Gateways: Enforce, Transform, Route</a></strong> — <em>Juraci Paixão Kröhling &amp; Natalie Ujuk / CNCF</em> (<code>~35 min</code>): Designing centralized OTel gateways for compliance scrubbing and multi-backend routing.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=GO0ulYLxy_8" target="_blank" rel="noopener">Managing Observability Data at the Edge with the OpenTelemetry Collector and OTTL</a></strong> — <em>Evan Bradley / CNCF</em> (<code>~30 min</code>): Edge-side OTTL filtering to cut telemetry volume before crossing paid AZ/vendor boundaries.</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<ul>
+<li><strong><a href="https://medium.com/@aman.kohli1/beyond-head-based-sampling-building-scalable-tail-based-sampling-with-opentelemetry-605eeb8a76a2" target="_blank" rel="noopener">Beyond Head-Based Sampling: Building Scalable Tail-Based Sampling with OpenTelemetry</a></strong> — <em>Aman Kohli (<code>@aman.kohli1</code>)</em> (<code>~10 min</code>): Concrete <code>200 MB/s</code> span math and two-tier gateway architecture.</li>
+<li><strong><a href="https://medium.com/the-dev-stack/why-senior-devops-teams-are-killing-kubernetes-sidecars-for-ebpf-32a7620dbef6" target="_blank" rel="noopener">Why Senior DevOps Teams Are Killing Kubernetes Sidecars for eBPF</a></strong> — <em>Sopheaktra Yorn (<code>@yornsopheaktra</code>)</em> (<code>~7 min</code>): Sidecar CPU/RAM duplication and OOM coupling tax vs. node-level collection.</li>
+<li><strong><a href="https://horovits.medium.com/opentelemetry-blueprints-a-practical-guide-to-taming-otel-complexity-in-kubernetes-and-traditional-67db96d7e512" target="_blank" rel="noopener">OpenTelemetry Blueprints</a></strong> &amp; <strong><a href="https://horovits.medium.com/operating-opentelemetry-at-scale-with-opamp-737b6af8222b" target="_blank" rel="noopener">Operating OpenTelemetry at Scale with OpAMP</a></strong> — <em>Dotan Horovits (<code>@horovits</code>)</em> (<code>~12 min</code>): Platform-vs-app governance boundaries and fleetwide collector management.</li>
+<li><strong><a href="https://medium.com/@luram.archanjo/from-a-single-point-of-failure-to-a-cell-based-architecture-how-we-scaled-mercado-env%C3%ADos-stock-ac57ea5011b5" target="_blank" rel="noopener">From a single point of failure to a cell-based architecture: How we scaled Mercado Envíos&#x27; stock system</a></strong> — <em>Luram Archanjo (<code>@luram.archanjo</code>)</em> (<code>~10 min</code>): Real-world LATAM production migration proving when cell boundaries actually pay off.</li>
+<li><strong><a href="https://medium.com/@cdcore/the-three-choices-hiding-inside-every-ai-benchmark-score-a4765c76f8d0" target="_blank" rel="noopener">The Three Choices Hiding Inside Every AI Benchmark Score</a></strong> — <em>Cordero Core (<code>@cdcore</code>)</em> (<code>~8 min</code>): Methodological discipline for surfacing unstated benchmark assumptions.</li>
+<li>Canonical Capital One Tech pages: <a href="https://www.capitalone.com/tech/cloud/cell-architecture-for-distributed-compute/" target="_blank" rel="noopener">Cell architecture for distributed compute</a> and <a href="https://www.capitalone.com/tech/software-engineering/centralized-observability-with-opentelemetry/" target="_blank" rel="noopener">Centralized observability with OpenTelemetry</a>, plus <a href="https://medium.com/@capitalonetech" target="_blank" rel="noopener">Capital One Tech (<code>@capitalonetech</code>)</a>.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "capital-one-cell-architecture-otel-audit", "title": "16 EKS Cells + Central OTel Overpay 12x at 50 RPS—and Re-Break Isolation", "public_reader": true, "flashcards": [{"term": "Cell (Deployment Stamp)", "category": "Core Domain & Architecture Terms", "intuition": "A watertight compartment in a ship's hull—one complete, self-contained copy of your stack serving only a fixed slice of tenants.", "definition": "An independent fault-isolation unit (in Capital One's Dec 7 design, a regional multi-AZ EKS cluster with its own Karpenter/Kueue control loops and IP space) capped at a fixed maximum capacity and free of synchronous cross-cell data dependencies.", "relevance": "Core independent variable (`1` vs. `4` vs. `16` cells) trading `1/N` upgrade blast-radius containment (`25%` / `6.25%`) against a `$293.83/cell/mo` fixed floor and zonal slot fragmentation.", "contrast": "Availability Zone (physical failure domain) or Kubernetes Namespace (soft logical boundary sharing one API server, etcd, and Karpenter/Kueue controller).", "reach": "broad-swe", "series_cluster": "big-tech-finops-audits"}, {"term": "Gang Scheduling (Atomic Admission) vs. Incremental Scheduling", "category": "Core Domain & Architecture Terms", "intuition": "Seating a wedding party of 16 only when all 16 chairs are open together (Ray/Kueue), while solo diners grab any open chair immediately (Spark/Karpenter).", "definition": "All-or-nothing scheduling enforced by Kubernetes Kueue `ClusterQueues` so tightly coupled distributed training workers start simultaneously without deadlocking partial GPU allocations, contrasted with pod-by-pod reactive provisioning.", "relevance": "Measured in `app/cell_sim.py` (`simulate_gang_vs_incremental_contention`): splitting `192` GPUs into `4` cells spikes Ray gang p99 queue wait from `0.0s` to `750.0s`, while `16` cells force `82.0%` stranded idle headroom at mid-scale.", "contrast": "Horizontal Pod Autoscaling (independent stateless web replicas).", "reach": "ai-specialist", "series_cluster": "big-tech-finops-audits"}, {"term": "Two-Tier OpenTelemetry Gateway (`loadbalancing` + `tailsamplingprocessor`)", "category": "Core Domain & Architecture Terms", "intuition": "A mailroom sorter (Tier 1) that sends every letter from the same customer to the exact same desk (Tier 2), where a clerk waits 10 seconds to read the full folder before deciding whether to archive or shred it.", "definition": "A stateless routing tier running `loadbalancingexporter` (consistent hashing on `traceID`) forwarding 100% of raw spans to a stateful sampling tier running `tailsamplingprocessor` with an in-memory trace cache sized by `decision_wait * traces_per_sec`.", "relevance": "Exposes the hidden compute, cross-AZ transfer (`$3,110/mo` at `5k RPS`, `$15,552/mo` at `25k RPS`), and `74.0%` healthy-cell drop collapse during a `5x` error storm.", "contrast": "A single stateless collector proxy doing head sampling or OTTL edge filtering.", "reach": "broad-swe", "series_cluster": "ebpf-otel-observability"}, {"term": "OTTL (OpenTelemetry Transformation Language)", "category": "Core Domain & Architecture Terms", "intuition": "Lightweight SQL-like filter/scrubbing rules run directly at the node edge before telemetry leaves your Availability Zone.", "definition": "Expression grammar inside the OTel Collector (`transform` / `filter` processors) for dropping noisy spans/health checks (`20%` drop in our model) and redacting PII locally without stateful cross-span buffering.", "relevance": "Powers our `$0` central-gateway baseline (`Edge Head-Sampled OTTL`), proving how much noise reduction happens intra-AZ before paying for a centralized collector ring.", "contrast": "Stateful tail-based sampling across multi-service traces.", "reach": "broad-swe", "series_cluster": "ebpf-otel-observability"}, {"term": "Cross-AZ Data Transfer Tax (`$0.02/GB`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "An invisible tollbooth charging one cent to exit AZ-A and another cent to enter AZ-B on private VPC traffic.", "definition": "AWS EC2 regional inter-AZ private IP data transfer fee (`$0.01/GB` egress + `$0.01/GB` ingress). Intra-AZ private traffic is `$0.00/GB`.", "relevance": "Drives both Capital One's Dec 7 single-AZ zonal slot win (`$0` vs. `$320/mo` at `1k RPS`) *and* the `$15,552/mo` (`25k RPS`) cost leak when Dec 8 centralized OTel gateways pull raw spans across AZs.", "contrast": "Internet egress (`$0.09/GB`) or NAT Gateway processing (`$0.045/GB`).", "reach": "broad-swe", "series_cluster": "big-tech-finops-audits"}, {"term": "Stranded Capacity / Bin-Packing Fragmentation", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Having 16 separate parking lots each with 2 empty spaces when a bus needs 8 contiguous spaces—you have 32 empty spaces total, yet the bus still can't park.", "definition": "Unusable spare compute headroom created when a single pooled cluster is partitioned into `N` isolated cell clusters (and further split across `3` single-AZ zonal slots per cell), raising effective cost per delivered GPU/CPU-hour.", "relevance": "Quantifies the hidden utilization penalty (`21.83%` at 4 cells, `82.0%` at 16 cells under a `192`-GPU mid-scale budget) that decays only once each cell reaches dense hyperscale node counts.", "contrast": "Planned N+1 AZ failover buffer.", "reach": "broad-swe", "series_cluster": "big-tech-finops-audits"}, {"term": "Blast Radius (`% Tenants Impacted`)", "category": "Evaluation & Reliability Metrics", "intuition": "The fraction of customers who feel an outage when one component fails.", "definition": "Proportion of active tenants experiencing SLA violation or job stall under an injected fault (`100%` unpartitioned, `1/N` in hard cells, `1/C(M, k) = 0.83%` full outage under `k=2, M=16` shuffle sharding).", "relevance": "X/Y trade-off in `blast_radius_vs_cost.png` pairing reliability containment directly against monthly FinOps cost.", "contrast": "Mean Time to Recovery (MTTR), which measures duration rather than scope of impact.", "reach": "broad-swe", "series_cluster": "big-tech-finops-audits"}], "defense_qa": [], "readings": [{"title": "Cell architecture for distributed compute", "url": "https://medium.com/capital-one-tech/cell-architecture-for-distributed-compute-79ef14a94a33", "meta": "Jason Cacciatore / Capital One Tech (`@capitalonetech`)* (`~8 min`)"}, {"title": "Centralized observability with OpenTelemetry", "url": "https://medium.com/capital-one-tech/centralized-observability-with-opentelemetry-e2ac6ad5a998", "meta": "Jyostna Seelam / Capital One Tech (`@capitalonetech`)* (`~8 min`)"}, {"title": "OpenTelemetry Collector Deployment Pattern: Gateway", "url": "https://opentelemetry.io/docs/collector/deploy/gateway/", "meta": "OpenTelemetry* (`~10 min`)"}, {"title": "The Cost of Tail Sampling in OpenTelemetry Collector", "url": "https://medium.com/@meth_36197/the-cost-of-tail-sampling-in-opentelemetry-collector-3dd45a44aeb5", "meta": "Kalman Meth (`@meth_36197`)* (`~10 min`)"}, {"title": "Workload Isolation Using Shuffle-Sharding", "url": "https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/", "meta": "Colm MacCárthaigh / Amazon Builders' Library* (`~9 min`)"}, {"title": "Reducing the Scope of Impact with Cell-Based Architecture", "url": "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/welcome.html", "meta": "AWS Well-Architected* (`~20 min`): Canonical cell architecture rules, thin router patterns, and fixed cell-capacity scaling."}, {"title": "OpenTelemetry Concepts: Sampling", "url": "https://opentelemetry.io/docs/concepts/sampling/", "meta": "OpenTelemetry* (`~10 min`): Contrasts SDK-level head sampling against collector-tier tail sampling."}, {"title": "Tail Sampling Processor README", "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/tailsamplingprocessor/README.md", "meta": "OpenTelemetry Collector Contrib* (`~10 min`): Exact configuration knobs (`decision_wait`, `num_traces`, `expected_new_traces_per_sec`) driving gateway RAM sizing."}, {"title": "Load Balancing Exporter README", "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/exporter/loadbalancingexporter/README.md", "meta": "OpenTelemetry Collector Contrib* (`~8 min`): Consistent `traceID` routing from Tier-1 stateless collectors to Tier-2 stateful tail samplers."}, {"title": "Kueue Official Documentation", "url": "https://kueue.sigs.k8s.io/docs/overview/", "meta": "& **[Karpenter Official Documentation](https://karpenter.sh/docs/)** (`~15 min`): Scheduling primitives powering Capital One's single-AZ zonal slots."}, {"title": "Amazon EKS Pricing", "url": "https://aws.amazon.com/eks/pricing/", "meta": ": `$0.10/hr` (`$73.00/mo`) per cluster control plane."}, {"title": "Amazon EC2 On-Demand Pricing & Data Transfer", "url": "https://aws.amazon.com/ec2/pricing/on-demand/", "meta": ": `$0.02/GB` cross-AZ private transfer (`$0.01` out + `$0.01` in), `$0.00/GB` intra-AZ, `$0.09/GB` internet egress, and Graviton `c7g`/`r7g` collector node rates."}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Combined Cell Compute + OpenTelemetry Monthly TCO Explorer (Grafana Cloud Pro)", "description": "Drag RPS and regional cell count to compare Single Multi-AZ + Edge OTTL against Multi-Cell + Cell-Local Tail Sampling and Multi-Cell + Centralized 2-Tier OTel using our exact 2026 AWS US East + Grafana Cloud Pro formulas.", "sliders": [{"id": "rps", "label": "Regional Throughput", "min": 10, "max": 25000, "step": 50, "default": 250, "unit": " RPS"}, {"id": "cells", "label": "Regional EKS Cells (N)", "min": 2, "max": 16, "step": 2, "default": 4, "unit": " cells"}], "series": [{"label": "Single Multi-AZ + Edge OTTL (Baseline)", "color": "#10b981", "format": "usd", "expr": "(Math.max(3, Math.ceil(rps / 40)) * 156.22) + 293.83 + (Math.max(3, Math.ceil(rps / 40)) * 0.054 * 156.22) + 19 + Math.max(0, (rps * 31.104 * 0.04) - 50) * 0.45"}, {"label": "N Regional Cells + Cell-Local Tail", "color": "#38bdf8", "format": "usd", "expr": "(Math.max(3, Math.ceil(rps / 40)) * 156.22) + (cells * 293.83 + 85) + (Math.max(0, cells * 1.5 - Math.max(3, Math.ceil(rps / 40)) * 0.08) * 156.22) + (cells * Math.max(2, Math.ceil((rps * 12 / cells) / 25000)) * 156.22) + (cells * 16.43) + (rps * 31.104 * (1 / 3) * 0.02) + 19 + Math.max(0, (rps * 31.104 * 0.035) - 50) * 0.45"}, {"label": "N Regional Cells + Central 2-Tier OTel", "color": "#f43f5e", "format": "usd", "expr": "(Math.max(3, Math.ceil(rps / 40)) * 156.22) + (cells * 293.83 + 85) + (Math.max(0, cells * 1.5 - Math.max(3, Math.ceil(rps / 40)) * 0.08) * 156.22) + (Math.max(3, Math.ceil((rps * 12) / 60000)) * 105.85) + (Math.max(3, Math.ceil((rps * 12) / 25000)) * 156.22) + (Math.max(3, Math.ceil(rps / 40)) * 9.5) + 32.86 + (rps * 31.104 * 0.026) + 19 + Math.max(0, (rps * 31.104 * 0.035) - 50) * 0.45"}], "insight_expr": "'At ' + rps + ' RPS with ' + cells + ' cells, centralized 2-tier OTel pays $' + Math.round(rps * 31.104 * 0.02).toLocaleString() + '/mo in AWS cross-AZ transfer alone; Cell-Local Tail beats Centralized above ~800 RPS (4 cells) with 0% healthy-cell storm drops.'"}, {"title": "Observability Backend Payback Cliff: Grafana Cloud Pro vs. Datadog APM Pro", "description": "Compare monthly telemetry spend (gateway + cross-AZ + backend) to see why volume-billed Grafana Cloud Pro pays back tail sampling at 90 RPS while host-bundled Datadog APM Pro takes 780 RPS (8.7x higher traffic).", "sliders": [{"id": "rps", "label": "Regional Throughput", "min": 10, "max": 3000, "step": 10, "default": 300, "unit": " RPS"}, {"id": "spans_per_req", "label": "Spans per Request (1 KB/span)", "min": 4, "max": 24, "step": 2, "default": 12, "unit": " spans"}], "series": [{"label": "Unfiltered Direct OTLP (Grafana Cloud)", "color": "#f59e0b", "format": "usd", "expr": "19 + Math.max(0, (rps * spans_per_req * 2.592 * 0.80) - 50) * 0.45"}, {"label": "Central 2-Tier OTel (Grafana Cloud)", "color": "#10b981", "format": "usd", "expr": "(Math.max(3, Math.ceil((rps * spans_per_req) / 60000)) * 105.85) + (Math.max(3, Math.ceil((rps * spans_per_req) / 25000)) * 156.22) + (Math.max(3, Math.ceil(rps / 40)) * 9.5) + 32.86 + (rps * spans_per_req * 2.592 * 0.026) + 19 + Math.max(0, (rps * spans_per_req * 2.592 * 0.035) - 50) * 0.45"}, {"label": "Unfiltered Direct OTLP (Datadog APM)", "color": "#a78bfa", "format": "usd", "expr": "(Math.max(3, Math.ceil(rps / 40)) * 46) + Math.max(0, (rps * spans_per_req * 2.592 * 0.80) - Math.max(3, Math.ceil(rps / 40)) * 150) * 0.10 + Math.max(0, (rps * spans_per_req * 2.592 * 0.035) - Math.max(3, Math.ceil(rps / 40)) * 1.0) * 1.70"}, {"label": "Central 2-Tier OTel (Datadog APM)", "color": "#38bdf8", "format": "usd", "expr": "(Math.max(3, Math.ceil((rps * spans_per_req) / 60000)) * 105.85) + (Math.max(3, Math.ceil((rps * spans_per_req) / 25000)) * 156.22) + (Math.max(3, Math.ceil(rps / 40)) * 9.5) + 32.86 + (rps * spans_per_req * 2.592 * 0.026) + (Math.max(3, Math.ceil(rps / 40)) * 46) + Math.max(0, (rps * spans_per_req * 2.592 * 0.035) - Math.max(3, Math.ceil(rps / 40)) * 150) * 0.10 + Math.max(0, (rps * spans_per_req * 2.592 * 0.035) - Math.max(3, Math.ceil(rps / 40)) * 1.0) * 1.70"}], "insight_expr": "'Raw telemetry = ' + Math.round(rps * spans_per_req * 0.0864).toLocaleString() + ' GB/day. Volume-billed Grafana Cloud rewards tail sampling ~8.7x earlier than host-bundled Datadog APM (150 GB/host included).'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

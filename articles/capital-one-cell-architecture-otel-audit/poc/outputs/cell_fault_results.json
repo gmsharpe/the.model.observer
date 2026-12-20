@@ -1,0 +1,227 @@
+{
+  "seed": 42,
+  "tenant_count": 1200,
+  "unpinned_shuffle_perturbation": false,
+  "topologies": {
+    "single_multi_az": {
+      "label": "Single Multi-AZ Cluster",
+      "cell_count": 1,
+      "shuffle_sharded": false,
+      "fixed_infrastructure_floor": {
+        "eks_control_plane_usd": 73.0,
+        "nat_gateways_3az_usd": 98.55,
+        "ingress_lb_usd": 16.43,
+        "system_nodes_usd": 105.85,
+        "placement_layer_usd": 0.0,
+        "monthly_fixed_floor_usd": 293.83
+      },
+      "fault_scenarios": {
+        "poison_pill_noisy_neighbor": {
+          "tenants_evaluated": 1200,
+          "logical_shards": 1,
+          "fully_impacted_tenants": 1200,
+          "graceful_failover_tenants": 0,
+          "pct_tenants_impacted": 100.0
+        },
+        "botched_k8s_karpenter_upgrade": {
+          "tenants_evaluated": 1200,
+          "impacted_tenants": 1200,
+          "pct_tenants_impacted": 100.0
+        },
+        "single_az_brownout": {
+          "az_count": 3,
+          "pct_active_jobs_interrupted": 33.33,
+          "failover_reschedule_p99_sec": 42.0,
+          "surviving_az_capacity_retained_pct": 66.67
+        },
+        "ray_vs_spark_contention": {
+          "fleet_gpu_budget": 192,
+          "provisioned_fleet_units": 192,
+          "zonal_slots_total": 3,
+          "units_per_zonal_slot": 64,
+          "ray_jobs_admitted": 167,
+          "ray_jobs_starved_at_end": 0,
+          "spark_pods_admitted": 972,
+          "ray_gang_p50_queue_delay_sec": 0.0,
+          "ray_gang_p99_queue_delay_sec": 0.0,
+          "stranded_idle_capacity_pct": 20.18
+        }
+      },
+      "reference_1000_rps_economics": {
+        "active_nodes": 25,
+        "active_compute_usd": 3905.5,
+        "monthly_fixed_floor_usd": 293.83,
+        "stranded_headroom_usd": 210.82,
+        "monthly_shuffle_gb": 24000.0,
+        "monthly_cross_az_shuffle_usd": 0.0,
+        "total_monthly_compute_usd": 4410.15
+      },
+      "naive_unpinned_shuffle_cost_at_1000_rps_usd": 320.0
+    },
+    "shuffle_sharded_multi_az": {
+      "label": "Shuffle-Sharded Multi-AZ",
+      "cell_count": 1,
+      "shuffle_sharded": true,
+      "fixed_infrastructure_floor": {
+        "eks_control_plane_usd": 73.0,
+        "nat_gateways_3az_usd": 98.55,
+        "ingress_lb_usd": 16.43,
+        "system_nodes_usd": 105.85,
+        "placement_layer_usd": 25.0,
+        "monthly_fixed_floor_usd": 318.83
+      },
+      "fault_scenarios": {
+        "poison_pill_noisy_neighbor": {
+          "tenants_evaluated": 1200,
+          "logical_shards": 120,
+          "fully_impacted_tenants": 10,
+          "graceful_failover_tenants": 280,
+          "pct_tenants_impacted": 0.83
+        },
+        "botched_k8s_karpenter_upgrade": {
+          "tenants_evaluated": 1200,
+          "impacted_tenants": 1200,
+          "pct_tenants_impacted": 100.0
+        },
+        "single_az_brownout": {
+          "az_count": 3,
+          "pct_active_jobs_interrupted": 33.33,
+          "failover_reschedule_p99_sec": 48.0,
+          "surviving_az_capacity_retained_pct": 66.67
+        },
+        "ray_vs_spark_contention": {
+          "fleet_gpu_budget": 192,
+          "provisioned_fleet_units": 192,
+          "zonal_slots_total": 3,
+          "units_per_zonal_slot": 64,
+          "ray_jobs_admitted": 163,
+          "ray_jobs_starved_at_end": 0,
+          "spark_pods_admitted": 972,
+          "ray_gang_p50_queue_delay_sec": 0.0,
+          "ray_gang_p99_queue_delay_sec": 0.0,
+          "stranded_idle_capacity_pct": 20.3
+        }
+      },
+      "reference_1000_rps_economics": {
+        "active_nodes": 25,
+        "active_compute_usd": 3905.5,
+        "monthly_fixed_floor_usd": 318.83,
+        "stranded_headroom_usd": 212.08,
+        "monthly_shuffle_gb": 24000.0,
+        "monthly_cross_az_shuffle_usd": 0.0,
+        "total_monthly_compute_usd": 4436.41
+      },
+      "naive_unpinned_shuffle_cost_at_1000_rps_usd": 320.0
+    },
+    "cells_4_regional": {
+      "label": "4 Regional Cells",
+      "cell_count": 4,
+      "shuffle_sharded": false,
+      "fixed_infrastructure_floor": {
+        "eks_control_plane_usd": 292.0,
+        "nat_gateways_3az_usd": 394.2,
+        "ingress_lb_usd": 65.7,
+        "system_nodes_usd": 423.4,
+        "placement_layer_usd": 85.0,
+        "monthly_fixed_floor_usd": 1260.3
+      },
+      "fault_scenarios": {
+        "poison_pill_noisy_neighbor": {
+          "tenants_evaluated": 1200,
+          "logical_shards": 4,
+          "fully_impacted_tenants": 300,
+          "graceful_failover_tenants": 0,
+          "pct_tenants_impacted": 25.0
+        },
+        "botched_k8s_karpenter_upgrade": {
+          "tenants_evaluated": 1200,
+          "impacted_tenants": 300,
+          "pct_tenants_impacted": 25.0
+        },
+        "single_az_brownout": {
+          "az_count": 3,
+          "pct_active_jobs_interrupted": 33.33,
+          "failover_reschedule_p99_sec": 61.0,
+          "surviving_az_capacity_retained_pct": 66.67
+        },
+        "ray_vs_spark_contention": {
+          "fleet_gpu_budget": 192,
+          "provisioned_fleet_units": 192,
+          "zonal_slots_total": 12,
+          "units_per_zonal_slot": 16,
+          "ray_jobs_admitted": 149,
+          "ray_jobs_starved_at_end": 4,
+          "spark_pods_admitted": 961,
+          "ray_gang_p50_queue_delay_sec": 0.0,
+          "ray_gang_p99_queue_delay_sec": 750.0,
+          "stranded_idle_capacity_pct": 21.83
+        }
+      },
+      "reference_1000_rps_economics": {
+        "active_nodes": 25,
+        "active_compute_usd": 3905.5,
+        "monthly_fixed_floor_usd": 1260.3,
+        "stranded_headroom_usd": 991.49,
+        "monthly_shuffle_gb": 24000.0,
+        "monthly_cross_az_shuffle_usd": 0.0,
+        "total_monthly_compute_usd": 6157.29
+      },
+      "naive_unpinned_shuffle_cost_at_1000_rps_usd": 320.0
+    },
+    "cells_16_regional": {
+      "label": "16 Regional Cells",
+      "cell_count": 16,
+      "shuffle_sharded": false,
+      "fixed_infrastructure_floor": {
+        "eks_control_plane_usd": 1168.0,
+        "nat_gateways_3az_usd": 1576.8,
+        "ingress_lb_usd": 262.8,
+        "system_nodes_usd": 1693.6,
+        "placement_layer_usd": 85.0,
+        "monthly_fixed_floor_usd": 4786.2
+      },
+      "fault_scenarios": {
+        "poison_pill_noisy_neighbor": {
+          "tenants_evaluated": 1200,
+          "logical_shards": 16,
+          "fully_impacted_tenants": 75,
+          "graceful_failover_tenants": 0,
+          "pct_tenants_impacted": 6.25
+        },
+        "botched_k8s_karpenter_upgrade": {
+          "tenants_evaluated": 1200,
+          "impacted_tenants": 75,
+          "pct_tenants_impacted": 6.25
+        },
+        "single_az_brownout": {
+          "az_count": 3,
+          "pct_active_jobs_interrupted": 33.33,
+          "failover_reschedule_p99_sec": 80.0,
+          "surviving_az_capacity_retained_pct": 66.67
+        },
+        "ray_vs_spark_contention": {
+          "fleet_gpu_budget": 192,
+          "provisioned_fleet_units": 768,
+          "zonal_slots_total": 48,
+          "units_per_zonal_slot": 16,
+          "ray_jobs_admitted": 170,
+          "ray_jobs_starved_at_end": 0,
+          "spark_pods_admitted": 960,
+          "ray_gang_p50_queue_delay_sec": 0.0,
+          "ray_gang_p99_queue_delay_sec": 40.0,
+          "stranded_idle_capacity_pct": 82.0
+        }
+      },
+      "reference_1000_rps_economics": {
+        "active_nodes": 25,
+        "active_compute_usd": 3905.5,
+        "monthly_fixed_floor_usd": 4786.2,
+        "stranded_headroom_usd": 4813.92,
+        "monthly_shuffle_gb": 24000.0,
+        "monthly_cross_az_shuffle_usd": 0.0,
+        "total_monthly_compute_usd": 13505.62
+      },
+      "naive_unpinned_shuffle_cost_at_1000_rps_usd": 320.0
+    }
+  }
+}

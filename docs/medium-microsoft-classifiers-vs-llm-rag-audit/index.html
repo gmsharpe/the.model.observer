@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Classical Classifiers Beat LLMs 277x—Where Medium &amp; Microsoft Break</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Classical Classifiers Beat LLMs 277x—Where Medium &amp; Microsoft Break</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>ai-finops-classifiers-rag</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/medium-microsoft-classifiers-vs-llm-rag-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 8</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (16)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (8)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Classical Classifiers Beat LLMs 277x—Where Medium &amp; Microsoft Break</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Audited Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Independently audits Medium Engineering&#x27;s (<code>@rmontaud</code>, Aug 19, 2026) Snowflake Cortex LLM classification framework alongside Microsoft&#x27;s (Shay Ben-Elazar &amp; Rob Mauceri, Aug 18, 2026) EBM -&gt; DistilBERT quality-aware RAG retrieval layer in a <code>$0.00</code> deterministic local Python harness (<code>seed=42</code>)—measuring exact accuracy, base-rate precision collapse, tail latency (<code>p50/p95 ms</code>), RAG coverage/<code>NDCG@5</code>, adversarial spam drift recovery, and normalized monthly USD from <code>10K</code> to <code>100M</code> monthly documents.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Deterministic Synthetic Corpora — app/corpus_generator.py]
+    ├── Dataset A: 4,000 docs (clean, noisy, policy-edge + 4 metadata signals + 6-epoch spam drift)
+    └── Dataset B: 2,000 RAG chunks + 60 queries (40 broad + 20 sparse enterprise runbooks)
+          │
+          ▼
+  [4 Local Python Audit Modules — poc/app/]
+    ├── 1. classifier_benchmark.py (5 classifier configs, 50/50 vs 2% PPV, 800-doc active sampling, spam drift)
+    ├── 2. finops_model.py         (10K–100M docs × 300/1500/4000 tok via CostTracker + Confidence Cascade)
+    ├── 3. rag_benchmark.py        (BM25 vs Hybrid RRF vs Hard Filter vs Soft Fusion vs LLM Reranker)
+    └── 4. run_audit.py            (Single CLI entrypoint + 3 Break-It-On-Purpose --perturbation proofs)
+          │
+          ▼
+  [JSON Telemetry Receipts — poc/outputs/]
+    ├── audit_results.json
+    ├── rag_retrieval_results.json
+    └── cost_report.json
+          │
+          ▼</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Dependency Exists</strong>:</li>
+<li><code>numpy</code> (<code>&gt;=1.26</code>) — Deterministic PRNG (<code>default_rng(42)</code>), stratified resampling to <code>2%</code> production base rates, and Bayes PPV math.</li>
+<li><code>scipy</code> (<code>&gt;=1.11</code>) — Sparse horizontal concatenation (<code>hstack</code>) fusing TF-IDF n-grams with 4 raw-text structural cues.</li>
+<li><code>scikit-learn</code> (<code>&gt;=1.4</code>) — <code>TfidfVectorizer</code>, <code>CalibratedClassifierCV(method=&quot;sigmoid&quot;)</code>, <code>LogisticRegression</code>, <code>GradientBoostingClassifier(max_depth=1)</code> (depth-1 additive EBM proxy avoiding Windows 11 <code>loky</code>/<code>wmic</code> tracebacks), <code>TruncatedSVD</code>, and regularized <code>MLPClassifier</code>.</li>
+<li><code>pytest</code> (<code>&gt;=8.0</code>) + <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> — Fast Windows test runner verifying all 6 mathematical invariants with zero third-party plugin startup drag.</li>
+<li><strong>30-Second Sanity Check (From <code>poc/</code> Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  python -c &quot;import numpy, scipy, sklearn; print(&#x27;OK:&#x27;, sklearn.__version__)&quot;
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest -v</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Full Replay Command</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_audit.py</code></pre></div>
+<ul>
+<li><strong>What Each JSON Receipt Confirms</strong>:</li>
+</ul>
+<ol>
+<li><code>../outputs/audit_results.json</code>:</li>
+</ol>
+<ul>
+<li><code>balanced_50_50_eval</code>: <code>Glass-Box EBM Proxy Teacher</code> (<code>0.9282</code> F1 / <code>0.9876</code> PR-AUC) -&gt; <code>CPU Distilled Student (TF-IDF + Structure)</code> (<code>0.9001</code> F1 / <code>0.9727</code> PR-AUC at <code>1.23 ms</code> p95) -&gt; <code>Compact Encoder Student</code> (<code>0.8934</code> F1) -&gt; <code>Zero-Shot Frontier LLM Profile</code> (<code>0.7358</code> F1); <code>Confidence-Cascaded Hybrid Router</code> (<code>0.9564</code> F1, <code>17.5%</code> escalation).</li>
+<li><code>base_rate_skew_eval</code>: <code>95%/95%</code> collapses to <code>27.94%</code> analytical (<code>26.03%</code> empirical, <code>54 FP</code> vs. <code>19 TP</code> per <code>1K</code> docs) at <code>2%</code> prevalence; calibrated threshold <code>0.78</code> restores <code>93.75%</code> PPV (<code>1 FP / 1K</code>).</li>
+<li><code>active_sampling_sensitivity</code>: Under <code>16.53%</code> boundary noise, <code>800</code> disagreement-guided labels beat <code>800</code> random labels on <code>PR-AUC</code> for both students (<code>+0.0161</code> CPU, <code>+0.0062</code> encoder) and <code>+0.0336</code> F1 on CPU.</li>
+<li><code>adversarial_spam_drift</code>: Frozen rubric collapses <code>1.0000 -&gt; 0.2906</code> F1 by Epoch 5; daily CPU retrain holds <code>1.0000</code> F1 in <code>25.54 ms</code>.</li>
+</ul>
+<ol>
+<li><code>../outputs/rag_retrieval_results.json</code>:</li>
+</ol>
+<ul>
+<li><code>Hard Binary Quality Filter (Hybrid RRF k=10)</code>: Lifts broad queries (<code>+0.098</code>) but triggers <code>100.0%</code> (<code>20/20</code>) niche zero-coverage collapse (<code>0.4803</code> overall <code>NDCG@5</code>).</li>
+<li><code>Soft Quality-Aware Fusion (Hybrid RRF k=10)</code>: Keeps <code>0.0%</code> (<code>0/20</code>) niche zero-coverage, achieves <code>0.7375</code> overall <code>NDCG@5</code> (<code>3.58 ms</code> p95, <code>$0.00 / 1K</code> queries vs. <code>$5.99 / 1K</code> and <code>943.7 ms</code> p95 for LLM reranker).</li>
+</ul>
+<ol>
+<li><code>../outputs/cost_report.json</code>:</li>
+</ol>
+<ul>
+<li><code>poc_local_run_cost_usd: 0.0</code>.</li>
+<li><code>10M</code> monthly <code>1,500</code>-token docs: CPU TF-IDF (<code>$32.35/mo</code>), T4 GPU DistilBERT (<code>$383.98/mo</code>), Hybrid Cascade (<code>$2,615.35/mo</code>), Snowflake Mixtral Full + XS Warehouse (<code>$8,955.11/mo</code> = <code>276.8x</code> CPU), Cached Haiku (<code>$14,760/mo</code> = <code>456.3x</code>, <code>81.3%</code> uncached body), Frontier LLM (<code>$55,350/mo</code> = <code>1,711.0x</code> CPU / <code>144.1x</code> T4).</li>
+<li>Exact break-even crossovers (<code>1,500</code> tok): CPU beats Snowflake above <code>36,125</code> docs/mo; T4 GPU beats Snowflake above <code>428,784</code> docs/mo.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ol>
+<li><strong>Seam 1 — Raw-Text Structural Heuristics &amp; Disagreement Signals</strong> (<a href="../app/corpus_generator.py" target="_blank" rel="noopener"><code>corpus_generator.py</code></a>, <code>L120-L280</code>): Extracts 4 metadata-free text cues (<code>citation_density</code>, <code>heading_flag</code>, <code>length_norm</code>, <code>hype_punct_ratio</code>) plus off-diagonal proxy scores (<code>wiki_proxy</code>, <code>fineweb_proxy</code>). <em>Build Journal Entry 2</em>: Unshuffled spam-drift epochs initially leaked all spam rows into the training slice and yielded <code>0.0</code> F1 until <code>rng.permutation</code> was added (<code>L367-L369</code>).</li>
+<li><strong>Seam 2 — Bayes PPV Collapse, Depth-1 Additive EBM Proxy &amp; Active Sampling</strong> (<a href="../app/classifier_benchmark.py" target="_blank" rel="noopener"><code>classifier_benchmark.py</code></a>, <code>L46-L490</code>): <em>Build Journal Entry 1</em>: Swapped <code>HistGradientBoostingClassifier</code> for <code>GradientBoostingClassifier(max_depth=1)</code> to eliminate Windows 11 <code>loky</code>/<code>wmic</code> stderr tracebacks. <em>Build Journal Entry 3</em>: Pretrained <code>TruncatedSVD(48)</code> once on all 3,000 unlabeled docs and regularized <code>MLPClassifier(alpha=8.0)</code> so <code>16.53%</code> noisy boundary labels did not trigger early-stopping collapse.</li>
+<li><strong>Seam 3 — Soft Quality-Aware Fusion vs. Hard Binary Cutoff</strong> (<a href="../app/rag_benchmark.py" target="_blank" rel="noopener"><code>rag_benchmark.py</code></a>, <code>L185-L230</code>): <em>Build Journal Entry 4</em>: Weighting lexical BM25 at <code>0.60</code> inside RRF preserved exact rare enterprise runbook identifiers (<code>sap_idoc</code>, <code>x12_837p</code>), allowing <code>0.55 * RRF_norm + 0.45 * P_quality</code> to hold <code>0%</code> zero-coverage while beating Hard Filtering by <code>+0.257</code> <code>NDCG@5</code>.</li>
+<li><strong>Seam 4 — Dual-Metered Snowflake &amp; Cached-Rubric FinOps Equations</strong> (<a href="../app/finops_model.py" target="_blank" rel="noopener"><code>finops_model.py</code></a>, <code>L65-L185</code>): Models Snowflake AI Credits + XS warehouse hours alongside Anthropic <code>0.10x</code> static-rubric caching (proving why uncached body tokens still drive <code>81.3%</code> of the bill at <code>1,500</code> tokens).</li>
+<li><strong>Seam 5 — Thin Colab Exploration Wrapper</strong> (<a href="../explore.ipynb" target="_blank" rel="noopener"><code>explore.ipynb</code></a>): Imports directly from <code>app.*</code> with zero duplicated logic (<code>notebook_tools.py audit --require-executed</code> passed with <code>0</code> issues).</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Regenerate all 15 visuals in one command from workspace root:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Rendered Visual (<code>./assets/</code>)</th><th>Generator / Renderer</th><th>Source Telemetry (<code>../outputs/</code> or Live CLI)</th><th>Exact Section &amp; Code Seam in the companion article</th></tr></thead>
+<tbody>
+<tr><td><code>diagrams/poc_setup_overview.png</code></td><td><code>render_blueprint.py</code></td><td>4-experiment harness schema</td><td>Figure 1 — Opening Blueprint &amp; <code>Basic Setup, Core Libraries &amp; What It Costs to Duplicate</code></td></tr>
+<tr><td><code>tables/claim_vs_reality.png</code></td><td><code>render_table.py</code></td><td><code>research/claim_matrix.json</code> + all 3 receipts</td><td>Figure 2 — <code>Published Claims vs. Measured Reality Across Both Playbooks</code></td></tr>
+<tr><td><code>screenshots/poc_audit_summary.png</code></td><td><code>render_terminal_screenshot.py</code></td><td>Live <code>python app/run_audit.py</code> stdout</td><td>Figure 3 — <code>Published Claims vs. Measured Reality</code> (paired with Seam #1 Bash CLI from <code>RUNNING.md</code>)</td></tr>
+<tr><td><code>equations/base_rate_ppv.png</code></td><td><code>render_equation.py</code></td><td>Bayes analytical PPV (<code>27.94%</code>)</td><td>Figure 4 — <code>Fault Lines #1 &amp; #2: The 50/50 Eval Base-Rate Trap and 6-Epoch Spam Drift</code></td></tr>
+<tr><td><code>diagrams/sketchnote_base_rate_trap.png</code></td><td><code>render_sketchnote.py</code> (<code>&lt;=25</code> words)</td><td><code>base_rate_skew_eval</code></td><td>Figure 5 — <code>Fault Lines #1 &amp; #2</code> (Myth vs. Reality Mental Model)</td></tr>
+<tr><td><code>screenshots/poc_perturbation_base_rate.png</code></td><td><code>render_terminal_screenshot.py</code></td><td>Live <code>python app/run_audit.py --perturbation base-rate-2pct</code> (exit 2)</td><td>Figure 6 — <code>Fault Lines #1 &amp; #2</code> (paired with Seam #2 <code>compute_bayes_ppv</code> + threshold sweep from <code>app/classifier_benchmark.py</code>)</td></tr>
+<tr><td><code>animations/finops_cost_cliff_race.gif</code></td><td><code>render_animation.py</code> (<code>editorial_light</code>, <code>362 KB</code>)</td><td><code>cost_report.json</code> (<code>100K -&gt; 1M -&gt; 10M</code>)</td><td>Figure 9 — <code>Fault Line #3</code> (Animated Cost Cliff Race)</td></tr>
+<tr><td><code>tables/cost_breakdown.png</code></td><td><code>render_table.py</code></td><td><code>cost_report.json</code> (<code>10K</code>–<code>100M</code> table)</td><td>Figure 10 — <code>Fault Line #3</code> (paired with Seam #3 <code>compute_monthly_architecture_costs</code> from <code>app/finops_model.py</code>)</td></tr>
+<tr><td><code>animations/cascade_and_soft_rag_flow.gif</code></td><td><code>render_animation.py</code> (<code>slate_blueprint</code>, <code>653 KB</code>)</td><td><code>audit_results.json</code> + <code>rag_retrieval_results.json</code></td><td>Figure 12 — <code>Fault Line #5: Quality-Aware RAG</code> (4-Stage End-to-End Flow, spaced 2 sections after GIF #1)</td></tr>
+<tr><td><code>charts/rag_hard_vs_soft_filter.png</code></td><td><code>render_chart.py</code> (<code>grouped_bar</code>)</td><td><code>rag_retrieval_results.json</code></td><td>Figure 13 — <code>Fault Line #5</code> (paired with Seam #5 <code>_sel_hard_filter_hybrid_k10</code> vs. <code>_sel_soft_quality_fusion_k10</code> from <code>app/rag_benchmark.py</code>)</td></tr>
+<tr><td><code>screenshots/poc_pytest_verification.png</code></td><td><code>render_terminal_screenshot.py</code></td><td>Live <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v</code></td><td>Figure 14 — <code>What Actually Broke During Replication (and Honest Scope Caveats)</code></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Zero-Cloud-Spend Guarantee</strong>: <code>cloud_providers: []</code> — <code>$0.00</code> API and <code>$0.00</code> cloud spend, zero teardown needed.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/cascade_and_soft_rag_flow.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/cascade_and_soft_rag_flow.gif" alt="cascade_and_soft_rag_flow.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cascade_and_soft_rag_flow.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/finops_cost_cliff_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/finops_cost_cliff_race.gif" alt="finops_cost_cliff_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>finops_cost_cliff_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/base_rate_ppv.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/base_rate_ppv.png" alt="base_rate_ppv.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>base_rate_ppv.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_cascade_router.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_cascade_router.png" alt="scenario_cascade_router.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_cascade_router.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_base_rate_trap.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_base_rate_trap.png" alt="sketchnote_base_rate_trap.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_base_rate_trap.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/base_rate_and_drift.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/base_rate_and_drift.png" alt="base_rate_and_drift.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>base_rate_and_drift.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/distillation_cpu_floor.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/distillation_cpu_floor.png" alt="distillation_cpu_floor.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>distillation_cpu_floor.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/finops_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/finops_crossover.png" alt="finops_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>finops_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/rag_hard_vs_soft_filter.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/rag_hard_vs_soft_filter.png" alt="rag_hard_vs_soft_filter.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>rag_hard_vs_soft_filter.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/claim_vs_reality.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/claim_vs_reality.png" alt="claim_vs_reality.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>claim_vs_reality.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_audit_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_audit_summary.png" alt="poc_audit_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_audit_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_perturbation_base_rate.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_perturbation_base_rate.png" alt="poc_perturbation_base_rate.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_perturbation_base_rate.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_verification.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_verification.png" alt="poc_pytest_verification.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_verification.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Classical Classifiers Beat LLMs 277x—Where Medium &amp; Microsoft Break</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Text Classification Economics &amp; 10K-100M Volume Cliffs]
+        │
+        ▼
+[2. Base-Rate Skew &amp; Calibrated Thresholds (50/50 vs. 2% PPV)]
+        │
+        ▼
+[3. Teacher-Student Distillation (LLM -&gt; EBM -&gt; CPU TF-IDF / 66M Encoder)]
+        │
+        ▼
+[4. Quality-Aware RAG: Hard Filter Coverage Collapse vs. Soft Fusion]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Exact Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Multi-regime 4,000-doc corpus, 4 metadata signals &amp; 6-epoch spam drift</td><td><a href="../app/corpus_generator.py" target="_blank" rel="noopener"><code>corpus_generator.py</code></a> (<code>L148-L371</code>)</td><td><code>../outputs/audit_results.json</code> (<code>corpus_stats</code>, <code>adversarial_spam_drift</code>)</td></tr>
+<tr><td>2,000-chunk / 60-query RAG corpus (40 broad + 20 sparse enterprise queries)</td><td><a href="../app/corpus_generator.py" target="_blank" rel="noopener"><code>corpus_generator.py</code></a> (<code>L374-L499</code>)</td><td><code>../outputs/rag_retrieval_results.json</code> (<code>corpus_summary</code>)</td></tr>
+<tr><td>5-setup classifier shootout, Bayes <code>2%</code> PPV &amp; <code>800</code>-doc active sampling</td><td><a href="../app/classifier_benchmark.py" target="_blank" rel="noopener"><code>classifier_benchmark.py</code></a> (<code>L46-L635</code>)</td><td><code>../outputs/audit_results.json</code> (<code>balanced_50_50_eval</code>, <code>base_rate_skew_eval</code>, <code>active_sampling_sensitivity</code>)</td></tr>
+<tr><td><code>10K</code>–<code>100M</code> FinOps crossover (<code>CostTracker</code>) &amp; Confidence-Cascaded Router</td><td><a href="../app/finops_model.py" target="_blank" rel="noopener"><code>finops_model.py</code></a> (<code>L65-L275</code>)</td><td><code>../outputs/cost_report.json</code> (<code>monthly_cost_matrix_usd</code>, <code>crossover_thresholds</code>)</td></tr>
+<tr><td>Hard Binary Quality Filter vs. Soft Quality-Aware Fusion vs. LLM Reranker</td><td><a href="../app/rag_benchmark.py" target="_blank" rel="noopener"><code>rag_benchmark.py</code></a> (<code>L103-L280</code>)</td><td><code>../outputs/rag_retrieval_results.json</code> (<code>strategies</code>, <code>key_findings</code>)</td></tr>
+<tr><td>CLI entrypoint &amp; Break-It-On-Purpose <code>--perturbation</code> receipts</td><td><a href="../app/run_audit.py" target="_blank" rel="noopener"><code>run_audit.py</code></a> (<code>L42-L212</code>)</td><td>Live stdout + exit code <code>2</code> proofs</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: The Three-Axis Text Classification Decision Rule (Medium Engineering Audit)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops-classifiers-rag</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>A prompted LLM classifier sends <code>(rubric_prompt_tokens + document_tokens)</code> on every item and autoregressively decodes a JSON score + explanation (<code>{&quot;score&quot;: 0..100, &quot;reason&quot;: &quot;...&quot;}</code>).</li>
+<li>A classical <code>TF-IDF + Calibrated Linear</code> classifier hashes or vectorizes unigrams/bigrams into a sparse matrix and computes a single dot product (<code>O(nnz)</code> floating-point ops) in <code>~1.0 ms</code> p95 on a single CPU core with zero per-token API cost.</li>
+<li>Medium Engineering&#x27;s (<code>@rmontaud</code>) production split proves the decision is governed by <strong>three orthogonal axes</strong>: (1) <strong>scoring volume</strong>, (2) <strong>label-drift velocity</strong>, and (3) <strong>organic label availability</strong>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Dropping document body tokens from the cost estimate is harmless.&quot;</em> — Medium&#x27;s Figure 7 crossed out <code>Size of Content</code> because truncated inputs were smaller than the guideline prompt. At <code>1,500–4,000</code> tokens, uncached document body tokens consume <code>81.3%–92%+</code> of a Cached Haiku bill and cause Medium&#x27;s simplified formula to understate Snowflake Mixtral + warehouse spend by <strong><code>4.52x</code></strong> (<code>1,500</code> tok) to <strong><code>10.08x</code></strong> (<code>4,000</code> tok).</li>
+<li><em>&quot;Smaller LLMs like Claude Haiku are always safe drop-ins for classification.&quot;</em> — Medium&#x27;s Figure 5 showed Claude Haiku hit <code>97%</code> precision but collapsed to <code>35%</code> recall on NSFW nuance.</li>
+</ul>
+<h3>3. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Measured FinOps Crossover (<code>1,500</code>-token docs, <code>../outputs/cost_report.json</code>)</strong>:</li>
+<li><code>CPU TF-IDF + Calibrated Linear</code> (<code>$32.35/mo</code> always-warm 1-vCPU Fargate) overtakes <strong>Snowflake Cortex Mixtral</strong> above <strong><code>36,125</code> docs/mo</strong>, <strong>Cached Haiku</strong> above <strong><code>21,918</code> docs/mo</strong>, and <strong>Frontier LLM</strong> above <strong><code>5,845</code> docs/mo</strong>.</li>
+<li>At <strong><code>10M</code> docs/mo (<code>1,500</code> tok)</strong>: CPU TF-IDF costs <strong><code>$32.35/mo</code></strong> vs. <strong><code>$383.98/mo</code></strong> (T4 GPU DistilBERT), <strong><code>$2,615.35/mo</code></strong> (Confidence-Cascaded Hybrid escalating <code>17.5%</code>), <strong><code>$8,955.11/mo</code></strong> (Snowflake Mixtral Full + XS Warehouse = <strong><code>276.8x</code></strong> CPU), <strong><code>$14,760.00/mo</code></strong> (Cached Haiku = <strong><code>456.3x</code></strong>), and <strong><code>$55,350.00/mo</code></strong> (Frontier LLM = <strong><code>1,711.0x</code></strong> CPU / <strong><code>144.1x</code></strong> T4 GPU).</li>
+<li><strong>Measured Adversarial Spam Drift (<code>../outputs/audit_results.json</code>)</strong>: Across 6 epochs of novel spam obfuscation, a frozen rubric collapsed from <strong><code>1.0000</code> F1 -&gt; <code>0.2906</code> F1</strong>, whereas daily CPU <code>TF-IDF + LogisticRegression</code> retrained in <strong><code>25.54 ms</code></strong> mean time and held <strong><code>1.0000</code> F1</strong>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Prompted LLMs trade ongoing per-token spend to skip upfront dataset creation, which works only on low-volume, slow-drift tasks like pre-filtered NSFW checks (<code>&lt;36K</code>–<code>100K</code> docs/mo). Once volume reaches millions of documents or adversaries mutate daily, a <code>1 ms</code> CPU classifier or <code>$384/mo</code> T4 GPU encoder beats LLMs by <code>144x</code>–<code>1,711x</code> on cost and retrains in <code>25 ms</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Balanced Evaluation vs. Production Base-Rate Precision Collapse</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops-classifiers-rag</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>When rare classes (NSFW, fraud, toxic chunks) represent only <code>1%–5%</code> of traffic, teams oversample positives to build a <code>50/50</code> human evaluation set (as Medium did).</li>
+<li>On a <code>50/50</code> split, <code>95%</code> sensitivity and <code>95%</code> specificity report <code>95%</code> precision. Deployed onto a <code>2%</code> prevalence production stream (<code>20</code> positives + <code>980</code> negatives per <code>1,000</code> docs), <code>19</code> true positives are overwhelmed by <code>49</code> false positives -&gt; <strong><code>27.94%</code> analytical PPV</strong> (<code>72.06%</code> false-positive blocks!).</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <code>../outputs/audit_results.json</code> (<code>base_rate_skew_eval</code>), the Mixtral 8x7b profile (<code>95%</code> balanced F1) dropped to <strong><code>26.03%</code> empirical PPV</strong> (<code>54</code> false positives vs. <code>19</code> true positives per <code>1,000</code> docs = <strong><code>73.97%</code> false-positive blocks</strong>) when deployed at <code>2%</code> prevalence with threshold <code>0.50</code>.</li>
+<li>Sweeping the calibrated probability threshold of our <code>Confidence-Cascaded Hybrid Router</code> from <code>0.50</code> to <strong><code>0.78</code></strong> restored <strong><code>93.75%</code> PPV</strong> (<code>15 TP</code> vs. <code>1 FP</code> per <code>1,000</code> docs) at <code>75%</code> recall—confirming why Medium&#x27;s continuous <code>0–100</code> score design and scikit-learn&#x27;s <code>CalibratedClassifierCV</code> are non-negotiable.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>A 95% accurate classifier tested on a 50/50 split still misclassifies 5% of the huge negative majority in production, causing false positives to outnumber true positives 2.5-to-1 at 2% prevalence (<code>27.9%</code> PPV). Always output calibrated continuous probabilities and tune operating thresholds against true production base rates.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: LLM-Once Teacher-Student Distillation (Microsoft EBM -&gt; DistilBERT -&gt; CPU Floor)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: ai-finops-classifiers-rag</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Microsoft spent frontier LLM labeling budget <strong>once</strong> offline on <strong>800 off-diagonal disagreement cases</strong> (<code>83.47%</code> human audit agreement = <code>16.53%</code> boundary noise), trained a glass-box InterpretML EBM teacher on 4 metadata sub-scores (<code>94%</code> F1, <code>99%</code> ROC-AUC), and distilled its predictions into a text-only 66M DistilBERT student (<code>84%</code> F1) that beat Zero-Shot GPT-5.5 (<code>74%</code> F1).</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <code>../outputs/audit_results.json</code>, our depth-1 additive EBM proxy teacher hit <strong><code>0.9282</code> F1 / <code>0.9876</code> PR-AUC</strong> (<code>0.9870</code> ROC-AUC).</li>
+<li>Distilling from <code>800</code> disagreement-guided labels (with <code>16.53%</code> boundary noise):</li>
+<li><strong>Missing CPU Tier Validated</strong>: <code>CPU Distilled Student (TF-IDF + 4 raw-text structural cues)</code> reached <strong><code>0.9001</code> F1 / <code>0.9727</code> PR-AUC</strong> at <strong><code>1.23 ms</code> p95 CPU latency</strong> (<code>$32.35/mo</code>), matching <code>Compact Encoder Student (SVD+MLP)</code> (<code>0.8934</code> F1 / <code>0.9727</code> PR-AUC) and beating Zero-Shot Frontier LLM (<code>0.7358</code> F1) by <strong><code>+16.4</code> F1 points</strong> at <strong><code>11.9x</code> lower cost</strong> than a T4 GPU.</li>
+<li><strong>Active Sampling vs. Random (<code>800</code> budget, <code>16.53%</code> noise)</strong>: Disagreement-guided sampling beat random labeling on <code>PR-AUC</code> for <em>both</em> students (<code>+0.0161</code> on CPU student, <code>+0.0062</code> on encoder proxy) and boosted CPU student F1 by <strong><code>+0.0336</code></strong> (<code>0.8665 -&gt; 0.9001</code>).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Spend frontier LLM tokens once on 800 high-disagreement boundary examples and distill them through an interpretable metadata teacher into a lightweight local text student. Test a <code>$32/mo</code> CPU <code>TF-IDF + structural heuristics</code> student before provisioning GPU transformers—it frequently closes most of the gap at <code>1.2 ms</code> p95 latency.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Quality-Aware RAG — Hard Filter Coverage Collapse vs. Soft Score Fusion</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops-classifiers-rag</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Topical relevance (BM25 or cosine similarity) fails when on-topic chunks are outdated, fragmented, or polarity-inverted (<code>@roanmonteiro</code>: <code>&quot;Legal&quot;</code> vs. <code>&quot;Illegal&quot;</code> = <code>0.989</code>).</li>
+<li>Microsoft&#x27;s ingestion-time quality classifier adds <code>$0</code> per query, but hard binary exclusion (<code>P_quality &gt;= 0.60</code>) collapses to zero coverage on sparse enterprise runbooks. <strong>Soft Quality-Aware Fusion</strong> (<code>0.55 * RRF_norm + 0.45 * P_quality</code> over top-20 relevance candidates) demotes noisy distractors on broad topics without ever dropping a niche query&#x27;s sole relevant documents.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <code>../outputs/rag_retrieval_results.json</code> (<code>2,000</code> chunks, <code>40</code> broad + <code>20</code> niche enterprise queries):</li>
+<li><strong>Hard Binary Quality Filter (Hybrid RRF <code>k=10</code>)</strong>: Lifted broad-query <code>NDCG@5</code> (<code>0.6225 -&gt; 0.7205</code>, <code>+0.098</code>), but suffered <strong><code>100.0%</code> (<code>20/20</code>) niche zero-coverage collapse</strong>, pulling overall <code>NDCG@5</code> down to <strong><code>0.4803</code></strong>.</li>
+<li><strong>Soft Quality-Aware Fusion (Hybrid RRF <code>k=10</code>)</strong>: Preserved <strong><code>0.0%</code> (<code>0/20</code>) niche zero-coverage</strong>, delivered <strong><code>0.7375</code> overall <code>NDCG@5</code></strong> (<code>+0.2572</code> over Hard Filter), ran in <strong><code>3.58 ms</code> p95</strong>, and cost <strong><code>$0.00 / 1,000 queries</code></strong>—compared to <strong><code>$5.99 / 1,000 queries</code></strong> and <strong><code>943.7 ms</code> p95</strong> for listwise LLM reranking.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Pre-computing document quality at index time and blending it via soft rank fusion upgrades RAG grounding quality in <code>&lt;4 ms</code> for <code>$0</code> per query. Soft fusion strictly beats hard binary filtering in production because it suppresses low-quality distractors on broad topics without starving sparse enterprise queries of their only matching chunks.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: When Classical Classifiers Beat Frontier LLMs 50x—Auditing Medium &amp; Microsoft</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Published Anchor &amp; Measured PoC Value</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>Medium Engineering NSFW Eval (Mixtral 8x7b vs. Claude Haiku)</td><td><code>95% P / 95% R</code> vs. <code>97% P / 35% R</code> (50/50 split)</td><td>Cheap small LLMs can suffer catastrophic recall collapse (<code>35%</code>) on nuanced policy boundaries even with high precision.</td></tr>
+<tr><td>Medium Simplified Cost Formula Underestimation (1,500-tok docs)</td><td><code>4.52x</code> underestimate (<code>$198.00</code> vs. <code>$895.51/mo</code> at <code>1M</code> docs)</td><td>Crossing out <code>Size of Content</code>, output tokens, and Snowflake XS warehouse compute understates long-form monthly bills by <code>4.5x</code>–<code>10.1x</code>.</td></tr>
+<tr><td>Bayes Base-Rate Precision at <code>2%</code> Real Prevalence</td><td><code>27.94%</code> analytical PPV (<code>26.03%</code> PoC empirical; <code>54 FP</code> vs. <code>19 TP</code> / <code>1K</code> docs)</td><td>A <code>95% / 95%</code> model on a <code>50/50</code> split triggers <code>&gt;72%</code> false-positive blocks at <code>2%</code> prevalence until thresholds are probability-calibrated (<code>0.78</code> -&gt; <code>93.75%</code> PPV).</td></tr>
+<tr><td>Microsoft EBM Teacher -&gt; Text Students vs. Zero-Shot LLM</td><td>Published: <code>94% -&gt; 84%</code> vs. <code>74%</code> F1 · PoC: <code>92.8%</code> (EBM proxy) -&gt; <code>90.0%</code> (CPU TF-IDF+Struct) / <code>89.3%</code> (Encoder proxy) vs. <code>73.6%</code> (Zero-Shot LLM)</td><td>Task-specific supervision from <code>800</code> disagreement-guided labels lets sub-millisecond CPU and <code>66M</code> encoder students crush zero-shot frontier LLMs by <code>+16</code> F1 points.</td></tr>
+<tr><td>Active Sampling Lift (<code>800</code> Disagreement vs. Random, <code>16.5%</code> Noise)</td><td>CPU Student: <code>+0.0336</code> F1 / <code>+0.0161</code> PR-AUC · Encoder Proxy: <code>+0.0062</code> PR-AUC</td><td>Focusing a fixed <code>800</code>-doc LLM labeling budget on off-diagonal boundary disagreements beats random labeling on ranking quality even under <code>16.5%</code> teacher error.</td></tr>
+<tr><td>Hard Binary RAG Filter vs. Soft Quality-Aware Fusion (<code>2K</code> chunks)</td><td>Hard Filter: <code>100%</code> (<code>20/20</code>) niche zero-coverage, <code>0.4803</code> NDCG@5 · Soft Fusion: <code>0.0%</code> (<code>0/20</code>), <code>0.7375</code> NDCG@5 (<code>3.56 ms</code> p95, <code>$0.00/1K</code> queries)</td><td>Hard binary filtering starves sparse enterprise queries; blending <code>0.55 * RRF_norm + 0.45 * P_quality</code> preserves <code>100%</code> coverage at zero per-query LLM cost (vs. <code>$5.99/1K</code> queries for LLM reranking).</td></tr>
+<tr><td><code>10M</code> Monthly Docs (<code>1,500</code> tok) FinOps Multipliers</td><td>CPU TF-IDF <code>$32.35/mo</code> · DistilBERT T4 GPU <code>$383.98/mo</code> · Hybrid Cascade <code>$2,615/mo</code> · Snowflake Mixtral <code>$8,955/mo</code> (<code>276.8x</code>) · Cached Haiku <code>$14,760/mo</code> (<code>456.3x</code>) · Frontier LLM <code>$55,350/mo</code> (<code>1,711x</code> CPU / <code>144.1x</code> T4)</td><td>Above <code>36,125</code> docs/mo (CPU vs. Snowflake) or <code>428,784</code> docs/mo (T4 GPU vs. Snowflake), classical and distilled classifiers beat LLMs by <code>50x</code>–<code>1,700x</code>.</td></tr>
+<tr><td>Adversarial Spam Drift (<code>6</code> Epochs)</td><td>Frozen rubric: <code>1.00 -&gt; 0.2906</code> F1 · Daily CPU retrain: <code>1.00</code> F1 in <code>25.54 ms</code> mean retrain time</td><td>Retraining a CPU <code>TF-IDF + LogisticRegression</code> model daily takes <code>~25 ms</code> and neutralizes novel spam mutations that break frozen LLM rubrics.</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Topical Relevance vs. Source Quality</strong></td><td>Relevance measures query-to-chunk lexical/vector overlap (BM25/cosine); quality measures factual density, structure, maturity, and low controversy.</td><td>High-relevance chunks can still be outdated, fragmented, or polarity-inverted (<code>&quot;Legal&quot;</code> vs. <code>&quot;Illegal&quot;</code> = <code>0.989</code> cosine)—causing LLMs to faithfully summarize garbage.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Hard Binary Filtering vs. Soft Quality-Aware Fusion</strong></td><td>Hard filtering excludes chunks below a quality cutoff (<code>P_quality &gt;= 0.60</code>); soft fusion blends <code>0.55 * RRF_norm + 0.45 * P_quality</code> across top-20 relevance candidates.</td><td>Hard filtering triggered <code>100%</code> (<code>20/20</code>) zero-coverage collapse on niche enterprise runbooks in our PoC; soft fusion kept <code>0%</code> zero-coverage and won overall <code>NDCG@5</code> (<code>0.7375</code> vs. <code>0.4803</code>).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Balanced Eval Precision vs. Production Base-Rate PPV</strong></td><td>Balanced <code>50/50</code> eval weights false positives and true positives equally; real moderation/spam traffic has <code>1%–5%</code> positive prevalence.</td><td>Shipping a <code>50/50</code> threshold straight to <code>2%</code> prevalence collapses <code>95%</code> precision to <code>27.94%</code> PPV (<code>72.1%</code> false-positive blocks).</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Glass-Box Teacher (EBM) vs. Distilled Text Student (DistilBERT / TF-IDF)</strong></td><td>The teacher uses rich offline metadata (revision history, talk-page controversy) with exact additive attributions; the student predicts quality from raw text alone.</td><td>Deploying the teacher directly fails on enterprise PDFs lacking revision metadata; skipping a CPU <code>TF-IDF + Structure</code> student leaves <code>11.9x</code> serving savings on the table vs. a T4 GPU.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>Rubric Prompt Caching (<code>0.10x</code>) vs. Full-Document Caching</strong></td><td>Anthropic <code>0.10x</code> prompt caching discounts only the repeated static rubric prefix (<code>450</code> tokens); unique document bodies (<code>1,500–4,000</code> tokens) are billed at <code>1.0x</code> input every row.</td><td>Assuming prompt caching solves LLM classification cost ignores that <code>81.3%</code> of a <code>1,500</code>-token Cached Haiku bill comes from uncached document body tokens.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/medium-microsoft-classifiers-vs-llm-rag-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Full <code>$0.00</code> Baseline Replay &amp; FinOps Multiplier Audit (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running <code>app/run_audit.py</code>, how many times cheaper do you expect a 1-vCPU Fargate <code>TF-IDF + Calibrated Linear</code> container (<code>$32.35/mo</code>) to be than Snowflake Cortex Mixtral 8x7b at <code>10M</code> monthly 1,500-token documents—and how close does a CPU distilled student get to a 66M encoder proxy?</em></li>
+<li><strong>Run From <code>poc/</code> Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/cost_report.json</code> (<code>headline_multipliers_1500_tokens</code>): Snowflake Mixtral Full + XS Warehouse (<code>$8,955.11/mo</code>) is <strong><code>276.8x</code></strong> costlier than CPU TF-IDF (<code>$32.35/mo</code>); Frontier LLM (<code>$55,350/mo</code>) is <strong><code>1,711.0x</code></strong> costlier than CPU TF-IDF and <strong><code>144.1x</code></strong> costlier than a dedicated T4 GPU running 66M DistilBERT (<code>$383.98/mo</code>).</li>
+<li>Trace <code>compute_monthly_architecture_costs()</code> in <code>../app/finops_model.py</code> (<code>L65-L148</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Edit <code>YOUR_DOC_TOKENS</code> from <code>300</code> to <code>4000</code> in <code>../explore.ipynb</code> (Cell 3) or call <code>compute_monthly_architecture_costs(1_000_000, 4000)</code> to watch Medium&#x27;s simplified prompt-only formula (<code>$198/mo</code>) underestimate actual Snowflake Mixtral + warehouse spend (<code>$1,995.51/mo</code>) by <strong><code>10.1x</code></strong>—and see why Anthropic <code>0.10x</code> prompt caching still leaves <strong><code>81.3%</code>–<code>92%+</code></strong> of the bill uncached in the document body.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which crossover volume (<code>36K</code> docs/mo for CPU vs. Snowflake Mixtral, or <code>429K</code> docs/mo for a full T4 GPU) landed lower than you expected?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: The 50/50 Eval Base-Rate Collapse (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If Mixtral 8x7b achieves <code>95%</code> precision and <code>95%</code> recall on a balanced <code>50/50</code> NSFW eval split (Medium Engineering Fig 5), what fraction of flagged stories are false positives when deployed onto a real <code>2%</code> prevalence production feed?</em></li>
+<li><strong>Run From <code>poc/</code> Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation base-rate-2pct</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Confirm exit code <code>2</code> and inspect <code>analytical_bayes_ppv_at_2pct: 0.2794</code> (<code>72.06%</code> false-positive share) and empirical <code>measured_uncalibrated_ppv_at_2pct: 0.2603</code> (<code>54</code> false positives vs. <code>19</code> true positives per <code>1,000</code> stories!).</li>
+<li>Inspect <code>calibrated_threshold_sweep</code> in <code>../outputs/audit_results.json</code> (<code>L185-L260</code>): raising the <code>Confidence-Cascaded Hybrid Router</code> threshold from <code>0.50</code> to <code>0.78</code> cuts false positives from <code>39/1K</code> down to <code>1/1K</code> (<code>93.75%</code> PPV at <code>75%</code> recall).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Drop <code>YOUR_PREVALENCE</code> in <code>../explore.ipynb</code> (or <code>compute_bayes_ppv(0.95, 0.95, 0.005)</code>) to <code>0.5%</code> (common for extreme policy violations) and watch real-world PPV collapse to <strong><code>8.7%</code></strong> (<code>91.3%</code> false-positive blocks) unless probabilities are calibrated and threshold-shifted!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why does Medium&#x27;s decision to output continuous <code>0–100</code> scores instead of binary <code>true/false</code> booleans turn out to be a production lifesaver here?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Hard Binary RAG Filtering vs. Soft Quality-Aware Fusion (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When you apply Microsoft&#x27;s pre-retrieval Hard Binary Quality Filter (<code>P_quality &gt;= 0.60</code>) to 40 broad educational queries AND 20 sparse enterprise runbook queries (<code>sap_idoc</code>, <code>x12_837p</code>, <code>pcie_bar2</code>), what happens to overall <code>NDCG@5</code> and Niche Zero-Coverage Rate?</em></li>
+<li><strong>Run From <code>poc/</code> Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation hard-filter-niche</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/rag_retrieval_results.json</code>: Hard Filtering improves broad BM25 (<code>+0.051</code>) and broad Hybrid RRF (<code>+0.087</code>), but triggers <strong><code>100.0%</code> (<code>20/20</code>) zero-coverage collapse</strong> on sparse enterprise queries, dragging overall <code>NDCG@5</code> down to <code>0.4803</code>.</li>
+<li>Compare against <code>Soft Quality-Aware Fusion (Hybrid RRF k=10)</code> (<code>../app/rag_benchmark.py</code>, <code>L206-L217</code>): <strong><code>0.0%</code> (<code>0/20</code>) niche zero-coverage</strong>, <strong><code>0.7375</code> overall <code>NDCG@5</code></strong> (<code>+0.257</code> over hard filter), <code>3.56 ms</code> p95 latency, and <code>$0.00 / 1,000 queries</code> vs. <code>$5.99 / 1,000 queries</code> (<code>943 ms</code> p95) for an LLM-as-Reranker.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Sweep <code>soft_fusion_alpha</code> from <code>0.15</code> (quality-obsessed) to <code>0.85</code> (relevance-obsessed) in <code>../explore.ipynb</code> Cell 4 (<code>run_rag_retrieval_audit(seed=42, soft_fusion_alpha=...)</code>) to observe the exact quality-vs-relevance Pareto elbow.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Where does your own RAG index hold terse operational runbooks or internal specs that a Wikipedia-trained quality filter would accidentally drop?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: 6-Epoch Adversarial Spam Drift &amp; Sub-Second CPU Retraining (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When spammers introduce novel obfuscation tokens every epoch across 6 cycles, how badly does a frozen rubric/classifier degrade compared to a daily-retrained CPU <code>TF-IDF + LogisticRegression</code> model—and how many milliseconds does the full CPU retrain take?</em></li>
+<li><strong>Run From <code>poc/</code> Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation frozen-spam-drift
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest -v</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>adversarial_spam_drift</code> in <code>../outputs/audit_results.json</code>: the frozen classifier falls from <strong><code>1.0000</code> F1 (Epoch 0)</strong> down to <strong><code>0.2906</code> F1 (Epoch 5)</strong>, while daily CPU retraining holds <strong><code>1.0000</code> F1</strong> in <strong><code>25.54 ms</code></strong> mean wall-clock time (<code>../app/classifier_benchmark.py</code>, <code>L234-L289</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Comment out the <code>rng.permutation(docs_per_epoch)</code> line in <code>../app/corpus_generator.py</code> (<code>L367-L369</code>) to reproduce the exact the companion engineering notes Entry 2 ordering bug where unshuffled class blocks silently dropped daily retrain eval F1 to <code>0.0000</code>—then restore it and confirm <code>6 passed</code> in <code>pytest -v</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>What is the operational cadence difference between editing and re-validating a prompt template vs. retraining a <code>25 ms</code> CPU TF-IDF model on fresh abuse flags?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: When Classical Classifiers Beat Frontier LLMs 50x—Auditing Medium &amp; Microsoft</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Mixtral 8x7b matched legacy NSFW classifier (<code>95% P / 95% R</code>) at <code>~$250/mo</code> while Claude Haiku collapsed to <code>35% R</code>; Spam &amp; Topics stay classical ML</td><td><a href="https://medium.engineering/how-we-think-about-text-classification-in-the-llm-era-89a185f79b68" target="_blank" rel="noopener">How we think about text classification in the LLM era</a> — Raphael Montaud (<a href="https://medium.com/@rmontaud" target="_blank" rel="noopener"><code>@rmontaud</code></a>)</td><td>Fig 5 (eval comparison), Snowflake SQL query, Fig 7 (<code>~$250/mo</code> cost simplification), &quot;What about our other models then?&quot;</td></tr>
+<tr><td>Glass-box EBM teacher (<code>94% F1</code>, <code>99% ROC-AUC</code>) distilled into 66M DistilBERT (<code>84% F1</code>) beats Zero-Shot GPT-5.5 (<code>74% F1</code>); hard RAG filter gain shrinks from <code>+0.167</code> (<code>BM25 k=5</code>) to <code>+0.021</code> (<code>semantic k=10</code>)</td><td><a href="https://medium.com/data-science-at-microsoft/beyond-relevance-building-a-quality-aware-retrieval-layer-for-rag-0e22860ba54e" target="_blank" rel="noopener">Beyond Relevance: Building a Quality-Aware Retrieval Layer for RAG</a> — Shay Ben-Elazar &amp; Rob Mauceri (Microsoft)</td><td>Table 1 (EBM), Table 2 &amp; Fig 6 (DistilBERT vs. Zero-Shot GPT-5.5), Fig 8 (Phase 4 / 5A / 5B RAG deltas)</td></tr>
+<tr><td>Pure semantic similarity fails polarity/trustworthiness without a quality/classifier gate (<code>&quot;Legal&quot;</code> vs. <code>&quot;Illegal&quot;</code> = <code>0.989</code>)</td><td><a href="https://medium.com/@roanmonteiro/semantic-caches-fail-where-nobody-looks-legal-and-illegal-scored-0-989-bd7fc61a8adc" target="_blank" rel="noopener">Semantic Caches Fail Where Nobody Looks: &quot;Legal&quot; and &quot;Illegal&quot; Scored 0.989</a> — Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener"><code>@roanmonteiro</code></a>)</td><td>Embedding cosine failure analysis &amp; guardrail remedies</td></tr>
+<tr><td>Calibrated TF-IDF + Logistic Regression (<code>0.9630</code> acc) vs. uncalibrated LinearSVC (<code>0.9815</code>) for routing</td><td><a href="https://medium.com/@mrq231298/a-simple-tf-idf-baseline-for-routing-a-trade-sales-inbox-001c82196122" target="_blank" rel="noopener">A Simple TF-IDF Baseline for Routing a Trade Sales Inbox</a> — Owen Quigley (<a href="https://medium.com/@mrq231298" target="_blank" rel="noopener"><code>@mrq231298</code></a>)</td><td>Hold-out comparison &amp; probability-calibration rationale</td></tr>
+<tr><td>Snowflake Cortex <code>AI_COMPLETE</code> bills input + output tokens AND separate virtual warehouse compute</td><td><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql" target="_blank" rel="noopener">Snowflake Cortex AI SQL Functions</a> — Snowflake</td><td>Token accounting &amp; virtual warehouse billing rules</td></tr>
+<tr><td>Anthropic <code>0.10x</code> prompt-cache read pricing vs. uncached document body tokens</td><td><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching Documentation</a> &amp; <a href="https://docs.anthropic.com/en/docs/about-claude/pricing" target="_blank" rel="noopener">Anthropic API Pricing</a></td><td>Cache write/read multipliers &amp; per-MTok tiers</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://medium.engineering/how-we-think-about-text-classification-in-the-llm-era-89a185f79b68" target="_blank" rel="noopener">How we think about text classification in the LLM era</a></strong> — <em>Raphael Montaud (<a href="https://medium.com/@rmontaud" target="_blank" rel="noopener"><code>@rmontaud</code></a>, Medium Engineering)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary audit target #1—shows the exact Snowflake Cortex SQL schema, why Claude Haiku failed recall (<code>35%</code>), how <code>$250/mo</code> was estimated, and why Medium refused to move Spam or Topics to LLMs.</li>
+<li><strong>Exact Section to Focus On</strong>: Figure 5, the <code>SNOWFLAKE.CORTEX.COMPLETE</code> SQL query, Figure 7 cost simplification, and &quot;Why ask for scores and not just a yes/no value?&quot;</li>
+<li><strong>Active Reading Question</strong>: <em>What happens to Medium&#x27;s <code>$250/mo</code> simplification if <code>Size of Content</code> is 3,000 tokens or if you run the classifier on 100% of incoming posts before spam filtering?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/data-science-at-microsoft/beyond-relevance-building-a-quality-aware-retrieval-layer-for-rag-0e22860ba54e" target="_blank" rel="noopener">Beyond Relevance: Building a Quality-Aware Retrieval Layer for RAG</a></strong> — <em>Shay Ben-Elazar &amp; Rob Mauceri (Data Science + AI at Microsoft)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary audit target #2—demonstrates disagreement-guided frontier-LLM labeling -&gt; InterpretML EBM teacher -&gt; DistilBERT student -&gt; pre-retrieval RAG filtering at 100K-article / 549,889-chunk scale.</li>
+<li><strong>Exact Section to Focus On</strong>: &quot;Four dimensions of educational source quality&quot;, Table 1, Table 2 &amp; Figure 6, and Figure 8 (<code>Phase 4</code> vs. <code>Phase 5B</code>).</li>
+<li><strong>Active Reading Question</strong>: <em>Why did the manual RAG answer gain drop by 87% (<code>+0.167</code> to <code>+0.021</code>) once semantic ranking at <code>k=10</code> was enabled—and what breaks if you hard-filter niche enterprise queries?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=MREiHgHgl0k" target="_blank" rel="noopener">The Science Behind InterpretML: Explainable Boosting Machine</a></strong> — <em>Microsoft Developer (YouTube)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains how cyclic gradient-boosted Generalized Additive Models (EBMs) deliver <code>99%</code> ROC-AUC accuracy while remaining 100% glass-box inspectable.</li>
+<li><strong>Active Reading Question</strong>: <em>What inspectability is lost when you distill EBM labels into a text-only DistilBERT student—and how much of that can a linear TF-IDF + structural-feature student keep?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=uyW9Vsi7O5A" target="_blank" rel="noopener">Intelligent LLM Routing: Why Cost Savings Fail and How to Fix It</a></strong> — <em>Kong (YouTube)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Frames why naive LLM routing erodes savings and why sub-millisecond classical front-door classifiers create true confidence-cascaded FinOps wins.</li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications, Libraries &amp; Pricing Docs</h3>
+<ul>
+<li><strong><a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">scikit-learn: TfidfVectorizer API Reference</a></strong> (<code>~5 min</code>) — Sparse sublinear n-gram vectorization powering our <code>&lt;1 ms</code> CPU classifier baseline.</li>
+<li><strong><a href="https://scikit-learn.org/stable/modules/calibration.html" target="_blank" rel="noopener">scikit-learn: Probability Calibration User Guide</a></strong> (<code>~10 min</code>) — Platt scaling and isotonic regression required to convert raw margins/scores into calibrated probabilities under 2% class skew.</li>
+<li><strong><a href="https://interpret.ml/docs/ebm.html" target="_blank" rel="noopener">InterpretML: Explainable Boosting Machine (EBM) Documentation</a></strong> (<code>~10 min</code>) — Official reference for Microsoft&#x27;s glass-box teacher model.</li>
+<li><strong><a href="https://www.sbert.net/docs/cross_encoder/pretrained_models.html" target="_blank" rel="noopener">Sentence-Transformers: Pretrained Cross-Encoders</a></strong> (<code>~8 min</code>) — Speed vs. NDCG@10 trade-offs for lightweight local rerankers (<code>ms-marco-MiniLM-L-6-v2</code>).</li>
+<li><strong><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql" target="_blank" rel="noopener">Snowflake Cortex AI SQL Functions</a></strong> (<code>~8 min</code>) — Token + warehouse billing mechanics behind Medium Engineering&#x27;s <code>SNOWFLAKE.CORTEX.COMPLETE</code> SQL classifier.</li>
+<li><strong><a href="https://docs.anthropic.com/en/docs/about-claude/pricing" target="_blank" rel="noopener">Anthropic API Pricing</a></strong> &amp; <strong><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching</a></strong> (<code>~8 min</code>) — Exact token and <code>0.10x</code> cache-read rates for Haiku/Sonnet crossover modeling.</li>
+<li><strong><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener">OpenAI API Pricing</a></strong> (<code>~5 min</code>) — Reference pricing for small vs. frontier LLM zero-shot baselines.</li>
+<li><strong><a href="https://shaybenelazar.com" target="_blank" rel="noopener">Shay Ben-Elazar — Personal Research Page</a></strong> (<code>~3 min</code>) — Author background on Microsoft Learning Zone &amp; Responsible AI evaluation.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Foundational Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/1910.01108" target="_blank" rel="noopener">DistilBERT, a distilled version of BERT (Sanh et al., 2019)</a></strong> (<code>~15 min</code>) — The <code>66M</code>-parameter distilled encoder Microsoft deployed to beat Zero-Shot GPT-5.5 by <code>+10</code> F1 points.</li>
+<li><strong><a href="https://arxiv.org/abs/2406.17557" target="_blank" rel="noopener">The FineWeb Datasets / FineWeb-Edu (Penedo et al., 2024)</a></strong> (<code>~15 min</code>) — Text-only educational quality scoring paired against Wikipedia metadata in Microsoft&#x27;s disagreement-sampling matrix.</li>
+<li><strong><a href="https://aclanthology.org/2024.eacl-demo.16/" target="_blank" rel="noopener">RAGAS: Automated Evaluation of RAG (Es et al., EACL 2024)</a></strong> (<code>~12 min</code>) — Faithfulness and Answer Relevancy metrics used in Microsoft&#x27;s Phase 4 / 5A / 5B evaluation.</li>
+<li><strong><a href="https://www.nowpublishers.com/article/Details/INR-019" target="_blank" rel="noopener">The Probabilistic Relevance Framework: BM25 and Beyond (Robertson &amp; Zaragoza, 2009)</a></strong> (<code>~20 min</code>) — Mathematical specification for lexical Okapi BM25 retrieval.</li>
+</ul>
+<h3>Tier 3 — Technical Video Walkthroughs</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=MREiHgHgl0k" target="_blank" rel="noopener">The Science Behind InterpretML: Explainable Boosting Machine</a></strong> — <em>Microsoft Developer</em></li>
+<li><strong><a href="https://www.youtube.com/watch?v=uyW9Vsi7O5A" target="_blank" rel="noopener">Intelligent LLM Routing: Why Cost Savings Fail and How to Fix It</a></strong> — <em>Kong</em></li>
+<li><strong><a href="https://www.youtube.com/watch?v=NLvQ5oj-Sg4" target="_blank" rel="noopener">1 - Fine-Tuning DistilBERT for Emotion Recognition using HuggingFace</a></strong> — <em>Laxmi Kant | KGP Talkie</em></li>
+</ul>
+<h3>Tier 4 — Medium Community Practitioners &amp; Production Counterpoints</h3>
+<ul>
+<li><strong><a href="https://medium.com/@joe.njenga/claude-code-just-cut-mcp-context-bloat-by-46-9-51k-tokens-down-to-8-5k-with-new-tool-search-ddf9e905f734" target="_blank" rel="noopener">Claude Code Just Cut MCP Context Bloat by 46.9% (51K Tokens Down to 8.5K) With New Tool Search</a></strong> — <em>Joe Njenga (<a href="https://medium.com/@joe.njenga" target="_blank" rel="noopener"><code>@joe.njenga</code></a>)</em> — Pre-generation context pruning economics.</li>
+<li><strong><a href="https://medium.com/@roanmonteiro/semantic-caches-fail-where-nobody-looks-legal-and-illegal-scored-0-989-bd7fc61a8adc" target="_blank" rel="noopener">Semantic Caches Fail Where Nobody Looks: &quot;Legal&quot; and &quot;Illegal&quot; Scored 0.989</a></strong> — <em>Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener"><code>@roanmonteiro</code></a>)</em> — Why pure dense similarity misses polarity and source trustworthiness.</li>
+<li><strong><a href="https://pub.towardsai.net/the-thinking-penalty-why-pushing-ai-to-reason-is-breaking-simple-tasks-b73c43cdecad" target="_blank" rel="noopener">The &quot;Thinking&quot; Penalty: Why Pushing AI to Reason Is Breaking Simple Tasks</a></strong> &amp; <strong><a href="https://medium.com/@mustafa.gencc94/the-death-of-token-economics-why-cost-per-outcome-is-the-new-return-on-investment-roi-f6c9d5d57c45" target="_blank" rel="noopener">The Death of Token Economics: Why &quot;Cost Per Outcome&quot; is the New ROI</a></strong> — <em>Mustafa Genç (<a href="https://medium.com/@mustafa.gencc94" target="_blank" rel="noopener"><code>@mustafa.gencc94</code></a>)</em> — Over-prompted reasoning waste and outcome-normalized FinOps.</li>
+<li><strong><a href="https://medium.com/@kanishks772/why-one-prompt-is-suddenly-costing-you-10x-more-in-claude-12e618bd6e09" target="_blank" rel="noopener">Why One Prompt Is Suddenly Costing You 10x More in Claude</a></strong> — <em>The Latency Gambler (<a href="https://medium.com/@kanishks772" target="_blank" rel="noopener"><code>@kanishks772</code></a>)</em> — API token cliffs and prompt-cache invalidation.</li>
+<li><strong><a href="https://medium.com/@mrq231298/a-simple-tf-idf-baseline-for-routing-a-trade-sales-inbox-001c82196122" target="_blank" rel="noopener">A Simple TF-IDF Baseline for Routing a Trade Sales Inbox</a></strong> — <em>Owen Quigley (<a href="https://medium.com/@mrq231298" target="_blank" rel="noopener"><code>@mrq231298</code></a>)</em> — Classical TF-IDF + Logistic Regression vs. LinearSVC routing and probability calibration.</li>
+<li><strong><a href="https://medium.com/@kadircann.kara/replacing-cohere-with-a-decision-model-in-my-rag-reranker-3188d24d627b" target="_blank" rel="noopener">Replacing Cohere with a decision model in my RAG reranker</a></strong> — <em>Kadircan Kara (<a href="https://medium.com/@kadircann.kara" target="_blank" rel="noopener"><code>@kadircann.kara</code></a>)</em> — Real-world 100K-chunk hybrid RAG reranker latency &amp; batching lessons.</li>
+<li><strong><a href="https://medium.engineering" target="_blank" rel="noopener">Medium Engineering</a></strong> &amp; <strong><a href="https://medium.com/data-science-at-microsoft" target="_blank" rel="noopener">Data Science + AI at Microsoft</a></strong> — Official Big Tech publication hubs audited in this study.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "medium-microsoft-classifiers-vs-llm-rag-audit", "title": "Classical Classifiers Beat LLMs 277x—Where Medium & Microsoft Break", "public_reader": true, "flashcards": [{"term": "TF-IDF + Calibrated Linear Classifier", "category": "Core Domain & Classification Terms", "intuition": "Counts rare, discriminative words/n-grams in a document and feeds them into a lightweight linear equation (Logistic Regression + Platt sigmoid calibration) that outputs a real probability in `~1.0 ms` p95 on a CPU.", "definition": "Sublinear Term Frequency–Inverse Document Frequency sparse vectorization (`ngram_range=(1, 2)`) paired with L2-regularized logistic regression and cross-validated sigmoid calibration (`CalibratedClassifierCV`).", "relevance": "Establishes the `$32.35/mo` CPU floor (up to `45M` docs/mo) that beats Snowflake Mixtral by `276.8x` and Frontier LLMs by `1,711x` at `10M` monthly docs.", "contrast": "Uncalibrated `LinearSVC` raw margin distances (which cannot be thresholded as probabilities for confidence-cascaded routing).", "reach": "broad-swe", "series_cluster": "ai-finops-classifiers-rag"}, {"term": "Explainable Boosting Machine (EBM)", "category": "Core Domain & Classification Terms", "intuition": "A tree-based model that learns one smooth score curve per feature (and small feature pairs), so you can inspect the exact point contribution of factual density, structure, maturity, and controversy for every document.", "definition": "Cyclic gradient-boosted Generalized Additive Model with pairwise interactions (`GA2M`), implemented in Microsoft's `InterpretML` library (modeled in our `$0.00` PoC via depth-1 additive `GradientBoostingClassifier(max_depth=1)` achieving `0.9282` F1 / `0.9875` PR-AUC).", "relevance": "Microsoft's glass-box teacher that reached `94%` F1 / `99%` ROC-AUC on Wikipedia metadata before distilling labels into text-only students.", "contrast": "Post-hoc black-box explainers like SHAP/LIME (EBMs are intrinsically exact-additive by construction).", "reach": "ai-specialist", "series_cluster": "ai-finops-classifiers-rag"}, {"term": "Disagreement-Guided Active Sampling", "category": "Core Domain & Classification Terms", "intuition": "Instead of labeling random documents with an expensive frontier LLM, only send the boundary cases where two cheap signals (e.g., Wikipedia metadata vs. FineWeb-Edu text quality) disagree.", "definition": "Off-diagonal query-by-committee selection focusing a finite annotation budget (`800` examples) on high-uncertainty boundary items.", "relevance": "Even under Microsoft's audited `16.53%` human-LLM disagreement noise, `800` disagreement-selected labels outperformed `800` random labels on PR-AUC for both students (`+0.0161` CPU student, `+0.0062` encoder proxy) and boosted CPU student F1 by `+0.0336`.", "contrast": "Random stratified sampling (which wastes labeling spend on obvious easy documents).", "reach": "ai-specialist", "series_cluster": "ai-finops-classifiers-rag"}, {"term": "Confidence-Cascaded Hybrid Router", "category": "Core Domain & Classification Terms", "intuition": "Let a `1.2 ms` CPU classifier resolve the `82.5%` of documents where it is confident (`p < 0.38` or `p > 0.62`), and escalate only the uncertain `17.5%` middle band to a prompted LLM.", "definition": "Selective-prediction deferral router minimizing expected `USD/doc` subject to a target F1/PPV floor using calibrated probability thresholds `[tau_low, tau_high]`.", "relevance": "Cuts Cached Haiku monthly spend by `82.3%` at `10M` docs (`$14,760 -> $2,615/mo`) while achieving `0.9564` balanced F1 and `93.75%` PPV at `2%` prevalence (`tau=0.78`).", "contrast": "Naive multi-LLM routing (which still pays LLM input token bills and tail latency on `100%` of requests).", "reach": "broad-swe", "series_cluster": "ai-finops-classifiers-rag"}, {"term": "Snowflake Cortex `AI_COMPLETE` / `COMPLETE` Dual Metering", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Calling an LLM inside a Snowflake SQL query bills you twice: once for every input + output AI token processed and once for the virtual warehouse compute running the SQL job.", "definition": "Per-token AI Credit billing (`0.22` credits/MTok × `$2.00` = `$0.44/MTok` for Mixtral 8x7b) stacked atop virtual warehouse compute credits (`$2.00/hr` XS), with no cross-row `0.10x` prompt-cache discount.", "relevance": "Explains why Medium's simplified prompt-only formula understates real `1,500`-token Snowflake spend by `4.52x` (`$198` vs. `$895.51/mo` at `1M` docs).", "contrast": "Direct provider APIs with `0.10x` static prefix prompt caching.", "reach": "broad-swe", "series_cluster": "ai-finops-classifiers-rag"}, {"term": "Reciprocal Rank Fusion (RRF)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Combines keyword search (BM25) and vector search rankings using each document's rank position (`1 / (k + rank)`), weighting lexical BM25 (`0.60`) slightly higher so exact enterprise identifiers (`sap_idoc`, `x12_837p`) never get smoothed away by dense embeddings.", "definition": "Weighted rank aggregation `RRF(d) = 0.60 / (60 + r_bm25(d)) + 0.40 / (60 + r_dense(d))`.", "relevance": "Serves as the hybrid baseline for Soft Quality-Aware Fusion (`0.55 * RRF_norm + 0.45 * P_quality`).", "contrast": "Raw linear addition of unbounded BM25 scores and `[0, 1]` cosine similarities.", "reach": "broad-swe", "series_cluster": "ai-finops-classifiers-rag"}, {"term": "Positive Predictive Value (PPV) Under Base-Rate Skew", "category": "Evaluation & Statistical Metrics", "intuition": "The share of flagged documents that are *actually* positive in real production traffic—not on a `50/50` test split.", "definition": "`PPV = (Sens * Prev) / (Sens * Prev + (1 - Spec) * (1 - Prev))`, where `Prev` is true class prevalence.", "relevance": "Exposes why Medium's `95% / 95%` balanced eval hides a `27.94%` analytical (`26.03%` empirical) real-world precision trap at `2%` NSFW prevalence.", "contrast": "Accuracy or ROC-AUC (both stay misleadingly high even when false positives outnumber true positives 2.5-to-1).", "reach": "broad-swe", "series_cluster": "ai-finops-classifiers-rag"}, {"term": "PR-AUC (Area Under the Precision-Recall Curve)", "category": "Evaluation & Statistical Metrics", "intuition": "Measures how cleanly a model's continuous score separates true positives from false positives across all thresholds—especially when positives are rare or teacher labels carry `16.5%` boundary noise.", "definition": "Average precision integrated across recall levels `[0, 1]`.", "relevance": "Revealed in our PoC that disagreement-guided active sampling improved ranking quality (`PR-AUC`) for *both* students (`+0.0161` CPU student, `+0.0062` encoder proxy) even when a blind `0.50` F1 threshold hid the encoder's lift.", "contrast": "ROC-AUC, which masks false-positive floods under rare-class skew.", "reach": "ai-specialist", "series_cluster": "ai-finops-classifiers-rag"}], "defense_qa": [], "readings": [{"title": "How we think about text classification in the LLM era", "url": "https://medium.engineering/how-we-think-about-text-classification-in-the-llm-era-89a185f79b68", "meta": "Raphael Montaud ([`@rmontaud`](https://medium.com/@rmontaud), Medium Engineering)* (`~10 min`)"}, {"title": "Beyond Relevance: Building a Quality-Aware Retrieval Layer for RAG", "url": "https://medium.com/data-science-at-microsoft/beyond-relevance-building-a-quality-aware-retrieval-layer-for-rag-0e22860ba54e", "meta": "Shay Ben-Elazar & Rob Mauceri (Data Science + AI at Microsoft)* (`~15 min`)"}, {"title": "The Science Behind InterpretML: Explainable Boosting Machine", "url": "https://www.youtube.com/watch?v=MREiHgHgl0k", "meta": "Microsoft Developer (YouTube)* (`~12 min`)"}, {"title": "Intelligent LLM Routing: Why Cost Savings Fail and How to Fix It", "url": "https://www.youtube.com/watch?v=uyW9Vsi7O5A", "meta": "Kong (YouTube)* (`~8 min`)"}, {"title": "scikit-learn: TfidfVectorizer API Reference", "url": "https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html", "meta": "(`~5 min`) — Sparse sublinear n-gram vectorization powering our `<1 ms` CPU classifier baseline."}, {"title": "scikit-learn: Probability Calibration User Guide", "url": "https://scikit-learn.org/stable/modules/calibration.html", "meta": "(`~10 min`) — Platt scaling and isotonic regression required to convert raw margins/scores into calibrated probabilities under 2% class skew."}, {"title": "InterpretML: Explainable Boosting Machine (EBM) Documentation", "url": "https://interpret.ml/docs/ebm.html", "meta": "(`~10 min`) — Official reference for Microsoft's glass-box teacher model."}, {"title": "Sentence-Transformers: Pretrained Cross-Encoders", "url": "https://www.sbert.net/docs/cross_encoder/pretrained_models.html", "meta": "(`~8 min`) — Speed vs. NDCG@10 trade-offs for lightweight local rerankers (`ms-marco-MiniLM-L-6-v2`)."}, {"title": "Snowflake Cortex AI SQL Functions", "url": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql", "meta": "(`~8 min`) — Token + warehouse billing mechanics behind Medium Engineering's `SNOWFLAKE.CORTEX.COMPLETE` SQL classifier."}, {"title": "Anthropic API Pricing", "url": "https://docs.anthropic.com/en/docs/about-claude/pricing", "meta": "& **[Anthropic Prompt Caching](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)** (`~8 min`) — Exact token and `0.10x` cache-read rates for Haiku/Sonnet crossover modeling."}, {"title": "OpenAI API Pricing", "url": "https://openai.com/api/pricing/", "meta": "(`~5 min`) — Reference pricing for small vs. frontier LLM zero-shot baselines."}, {"title": "Shay Ben-Elazar — Personal Research Page", "url": "https://shaybenelazar.com", "meta": "(`~3 min`) — Author background on Microsoft Learning Zone & Responsible AI evaluation."}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "Monthly Text Classification FinOps Crossover (10K -> 100M Docs)", "description": "Drag monthly document volume, average document length (tokens), and Confidence-Cascaded Hybrid escalation rate to pinpoint exact cost cliffs between CPU TF-IDF, 66M DistilBERT (T4 GPU), Snowflake Cortex Mixtral 8x7b, Cached Claude Haiku, and Frontier LLMs.", "sliders": [{"id": "docs_m", "label": "Monthly Documents (Millions)", "min": 0.1, "max": 50.0, "step": 0.1, "default": 10.0, "unit": "M docs/mo"}, {"id": "doc_tokens", "label": "Avg Document Body Length", "min": 300, "max": 4000, "step": 100, "default": 1500, "unit": " tokens"}, {"id": "esc_pct", "label": "Hybrid Cascade Escalation Band", "min": 5, "max": 40, "step": 1, "default": 18, "unit": "% to LLM"}], "series": [{"label": "CPU TF-IDF + Linear (Fargate)", "color": "#10b981", "format": "usd", "expr": "Math.max(1, Math.ceil(docs_m / 45.0)) * 32.35"}, {"label": "66M DistilBERT (Single T4 GPU)", "color": "#0ea5e9", "format": "usd", "expr": "Math.max(1, Math.ceil(docs_m / 300.0)) * 383.98"}, {"label": "Confidence-Cascaded Hybrid Router", "color": "#8b5cf6", "format": "usd", "expr": "Math.max(1, Math.ceil(docs_m / 45.0)) * 32.35 + (docs_m * (esc_pct / 100.0)) * (450 * 0.08 + doc_tokens * 0.80 + 60 * 4.00) / 1.0"}, {"label": "Snowflake Cortex Mixtral (Full + WH)", "color": "#f59e0b", "format": "usd", "expr": "docs_m * ((450 + doc_tokens + 60) * 0.44 + (1000000 / 180000) * 2.00)"}, {"label": "Claude Haiku (0.10x Cached Rubric)", "color": "#f97316", "format": "usd", "expr": "docs_m * (450 * 0.08 + doc_tokens * 0.80 + 60 * 4.00)"}, {"label": "Frontier LLM (Sonnet/GPT-5.5 Cached)", "color": "#ef4444", "format": "usd", "expr": "docs_m * (450 * 0.30 + doc_tokens * 3.00 + 60 * 15.00)"}], "insight_expr": "'At ' + docs_m.toFixed(1) + 'M docs/mo (' + doc_tokens + ' tok), CPU TF-IDF costs $' + (Math.max(1, Math.ceil(docs_m / 45.0)) * 32.35).toFixed(2) + '/mo vs. $' + Math.round(docs_m * ((450 + doc_tokens + 60) * 0.44 + (1000000 / 180000) * 2.00)).toLocaleString() + '/mo on Snowflake Mixtral — a ' + ((docs_m * ((450 + doc_tokens + 60) * 0.44 + (1000000 / 180000) * 2.00)) / (Math.max(1, Math.ceil(docs_m / 45.0)) * 32.35)).toFixed(1) + 'x multiplier.'"}, {"title": "Bayes Base-Rate Precision (PPV) Collapse Simulator", "description": "See why a 95% sensitivity / 95% specificity classifier evaluated on a 50/50 oversampled split collapses to 27.9% real-world precision at 2% prevalence—and how much specificity you actually need.", "sliders": [{"id": "prev_pct", "label": "Real-World Positive Prevalence", "min": 0.5, "max": 50.0, "step": 0.5, "default": 2.0, "unit": "%"}, {"id": "sens_pct", "label": "Model Sensitivity (Recall)", "min": 50, "max": 99, "step": 1, "default": 95, "unit": "%"}, {"id": "spec_pct", "label": "Model Specificity (1 - FPR)", "min": 80, "max": 99.9, "step": 0.1, "default": 95.0, "unit": "%"}], "series": [{"label": "Production Positive Predictive Value (PPV %)", "color": "#10b981", "format": "pct", "expr": "((sens_pct / 100.0) * (prev_pct / 100.0)) / (((sens_pct / 100.0) * (prev_pct / 100.0)) + ((1.0 - spec_pct / 100.0) * (1.0 - prev_pct / 100.0))) * 100.0"}, {"label": "False-Positive Block Share (%)", "color": "#ef4444", "format": "pct", "expr": "(1.0 - (((sens_pct / 100.0) * (prev_pct / 100.0)) / (((sens_pct / 100.0) * (prev_pct / 100.0)) + ((1.0 - spec_pct / 100.0) * (1.0 - prev_pct / 100.0))))) * 100.0"}], "insight_expr": "'At ' + prev_pct.toFixed(1) + '% prevalence (' + sens_pct + '% sens / ' + spec_pct.toFixed(1) + '% spec), only ' + ((((sens_pct / 100.0) * (prev_pct / 100.0)) / (((sens_pct / 100.0) * (prev_pct / 100.0)) + ((1.0 - spec_pct / 100.0) * (1.0 - prev_pct / 100.0)))) * 100.0).toFixed(1) + '% of flagged items are true positives.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "run_name": "capital-one-cell-otel-audit-none",
+  "captured_utc": "2026-12-19T02:08:31Z",
+  "unit_label": "rps_tier",
+  "units_processed": 6,
+  "total_events": 3,
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "total_api_cost_usd": 0.0,
+  "cost_per_unit_usd": 0.0,
+  "projected_cost_usd": {
+    "per_1k_rps_tiers": 0.0,
+    "per_100k_rps_tiers": 0.0,
+    "per_1m_rps_tiers": 0.0
+  },
+  "cost_by_stage_usd": {
+    "exp1_cell_fault_simulation": 0.0,
+    "exp2_otel_finops_simulation": 0.0,
+    "exp3_combined_crossover_matrix": 0.0
+  },
+  "events": [
+    {
+      "label": "exp1_cell_fault_simulation",
+      "model_or_service": "local-python-replay",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 11.45,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "exp2_otel_finops_simulation",
+      "model_or_service": "local-python-replay",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 4.25,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "exp3_combined_crossover_matrix",
+      "model_or_service": "local-python-replay",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.45,
+      "cost_usd": 0.0
+    }
+  ]
+}

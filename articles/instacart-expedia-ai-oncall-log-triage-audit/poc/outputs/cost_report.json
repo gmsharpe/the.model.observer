@@ -1,0 +1,387 @@
+{
+  "run_name": "instacart-expedia-ai-oncall-log-triage-audit-50-incidents",
+  "captured_utc": "2026-12-19T02:57:05Z",
+  "unit_label": "incident",
+  "units_processed": 50,
+  "total_events": 6,
+  "total_input_tokens": 27393907,
+  "total_output_tokens": 442800,
+  "total_api_cost_usd": 49.646468,
+  "cost_per_unit_usd": 0.992929,
+  "projected_cost_usd": {
+    "per_1k_incidents": 992.9294,
+    "per_100k_incidents": 99292.94,
+    "per_1m_incidents": 992929.36
+  },
+  "cost_by_stage_usd": {
+    "Raw Log-Stuffing": 7.042887,
+    "Drain3 + Entropy Pre-Filter": 0.105368,
+    "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": 17.124858,
+    "Storm-Gated Static-Prefix Tool-Query": 0.995935,
+    "Naive 10s Live Polling (Expedia Pattern)": 24.155271,
+    "Delta-Gated Live Polling + Drain3": 0.22215
+  },
+  "events": [
+    {
+      "label": "Raw Log-Stuffing",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 2177629,
+      "cached_input_tokens": 0,
+      "output_tokens": 34000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 20013.6,
+      "cost_usd": 7.042887
+    },
+    {
+      "label": "Drain3 + Entropy Pre-Filter",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 55870,
+      "cached_input_tokens": 32400,
+      "output_tokens": 21000,
+      "unit_cost_override_usd": null,
+      "latency_ms": 4594.3,
+      "cost_usd": 0.105368
+    },
+    {
+      "label": "Unclustered 3-MCP Multi-Agent (Instacart Pattern)",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 5818910,
+      "cached_input_tokens": 1047360,
+      "output_tokens": 166400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 170500.0,
+      "cost_usd": 17.124858
+    },
+    {
+      "label": "Storm-Gated Static-Prefix Tool-Query",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 413748,
+      "cached_input_tokens": 347522,
+      "output_tokens": 46200,
+      "unit_cost_override_usd": null,
+      "latency_ms": 16806.2,
+      "cost_usd": 0.9959345999999999
+    },
+    {
+      "label": "Naive 10s Live Polling (Expedia Pattern)",
+      "model_or_service": "claude-sonnet",
+      "input_tokens": 18646596,
+      "cached_input_tokens": 12518710,
+      "output_tokens": 134400,
+      "unit_cost_override_usd": null,
+      "latency_ms": 19908.9,
+      "cost_usd": 24.155271
+    },
+    {
+      "label": "Delta-Gated Live Polling + Drain3",
+      "model_or_service": "claude-haiku",
+      "input_tokens": 281154,
+      "cached_input_tokens": 230519,
+      "output_tokens": 40800,
+      "unit_cost_override_usd": null,
+      "latency_ms": 8007.6,
+      "cost_usd": 0.22214952000000002
+    }
+  ],
+  "local_replay_spend_usd": 0.0,
+  "pricing_rates_per_1m_tokens": {
+    "claude-sonnet": {
+      "input": 3.0,
+      "cached_input": 0.3,
+      "output": 15.0
+    },
+    "claude-haiku": {
+      "input": 0.8,
+      "cached_input": 0.08,
+      "output": 4.0
+    },
+    "gpt-4o": {
+      "input": 2.5,
+      "cached_input": 1.25,
+      "output": 10.0
+    },
+    "gpt-4o-mini": {
+      "input": 0.15,
+      "cached_input": 0.075,
+      "output": 0.6
+    }
+  },
+  "observability_rates": {
+    "datadog_ingest_per_gb_usd": 0.1,
+    "datadog_index_15d_per_million_events_usd": 1.7,
+    "cloudwatch_ingest_per_gb_usd": 0.5,
+    "cloudwatch_insights_scan_per_gb_usd": 0.005,
+    "raw_log_mb_per_incident_window": 25.0,
+    "events_per_incident_window": 25000,
+    "cloudwatch_scans_per_incident": 4.0
+  },
+  "platform_fixed_monthly_usd": {
+    "Raw Log-Stuffing": 0.0,
+    "Drain3 + Entropy Pre-Filter": 120.0,
+    "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": 2400.0,
+    "Storm-Gated Static-Prefix Tool-Query": 450.0,
+    "Naive 10s Live Polling (Expedia Pattern)": 250.0,
+    "Delta-Gated Live Polling + Drain3": 280.0
+  },
+  "crossovers": {
+    "drain3_beats_raw_log_stuffing_all_in_incidents_per_mo": 865,
+    "storm_gated_beats_raw_log_stuffing_all_in_incidents_per_mo": 3721,
+    "unclustered_vs_storm_gated_savings_pct_at_25k": 94.2
+  },
+  "monthly_volume_sweep": [
+    {
+      "monthly_incidents": 100,
+      "observability_baseline": {
+        "monthly_incidents": 100,
+        "monthly_raw_log_gb": 2.44,
+        "datadog_full_index_usd": 4.49,
+        "datadog_20pct_index_usd": 1.09,
+        "cloudwatch_logs_usd": 1.27
+      },
+      "strategies": {
+        "Raw Log-Stuffing": {
+          "llm_only_usd": 14.09,
+          "all_in_with_platform_floor_usd": 14.09,
+          "effective_per_incident_all_in_usd": 0.1409
+        },
+        "Drain3 + Entropy Pre-Filter": {
+          "llm_only_usd": 0.21,
+          "all_in_with_platform_floor_usd": 120.21,
+          "effective_per_incident_all_in_usd": 1.2021
+        },
+        "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": {
+          "llm_only_usd": 34.25,
+          "all_in_with_platform_floor_usd": 2434.25,
+          "effective_per_incident_all_in_usd": 24.3425
+        },
+        "Storm-Gated Static-Prefix Tool-Query": {
+          "llm_only_usd": 1.99,
+          "all_in_with_platform_floor_usd": 451.99,
+          "effective_per_incident_all_in_usd": 4.5199
+        },
+        "Naive 10s Live Polling (Expedia Pattern)": {
+          "llm_only_usd": 48.31,
+          "all_in_with_platform_floor_usd": 298.31,
+          "effective_per_incident_all_in_usd": 2.9831
+        },
+        "Delta-Gated Live Polling + Drain3": {
+          "llm_only_usd": 0.44,
+          "all_in_with_platform_floor_usd": 280.44,
+          "effective_per_incident_all_in_usd": 2.8044
+        }
+      }
+    },
+    {
+      "monthly_incidents": 1000,
+      "observability_baseline": {
+        "monthly_incidents": 1000,
+        "monthly_raw_log_gb": 24.41,
+        "datadog_full_index_usd": 44.94,
+        "datadog_20pct_index_usd": 10.94,
+        "cloudwatch_logs_usd": 12.7
+      },
+      "strategies": {
+        "Raw Log-Stuffing": {
+          "llm_only_usd": 140.86,
+          "all_in_with_platform_floor_usd": 140.86,
+          "effective_per_incident_all_in_usd": 0.1409
+        },
+        "Drain3 + Entropy Pre-Filter": {
+          "llm_only_usd": 2.11,
+          "all_in_with_platform_floor_usd": 122.11,
+          "effective_per_incident_all_in_usd": 0.1221
+        },
+        "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": {
+          "llm_only_usd": 342.5,
+          "all_in_with_platform_floor_usd": 2742.5,
+          "effective_per_incident_all_in_usd": 2.7425
+        },
+        "Storm-Gated Static-Prefix Tool-Query": {
+          "llm_only_usd": 19.92,
+          "all_in_with_platform_floor_usd": 469.92,
+          "effective_per_incident_all_in_usd": 0.4699
+        },
+        "Naive 10s Live Polling (Expedia Pattern)": {
+          "llm_only_usd": 483.11,
+          "all_in_with_platform_floor_usd": 733.11,
+          "effective_per_incident_all_in_usd": 0.7331
+        },
+        "Delta-Gated Live Polling + Drain3": {
+          "llm_only_usd": 4.44,
+          "all_in_with_platform_floor_usd": 284.44,
+          "effective_per_incident_all_in_usd": 0.2844
+        }
+      }
+    },
+    {
+      "monthly_incidents": 5000,
+      "observability_baseline": {
+        "monthly_incidents": 5000,
+        "monthly_raw_log_gb": 122.07,
+        "datadog_full_index_usd": 224.71,
+        "datadog_20pct_index_usd": 54.71,
+        "cloudwatch_logs_usd": 63.48
+      },
+      "strategies": {
+        "Raw Log-Stuffing": {
+          "llm_only_usd": 704.3,
+          "all_in_with_platform_floor_usd": 704.3,
+          "effective_per_incident_all_in_usd": 0.1409
+        },
+        "Drain3 + Entropy Pre-Filter": {
+          "llm_only_usd": 10.55,
+          "all_in_with_platform_floor_usd": 130.55,
+          "effective_per_incident_all_in_usd": 0.0261
+        },
+        "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": {
+          "llm_only_usd": 1712.5,
+          "all_in_with_platform_floor_usd": 4112.5,
+          "effective_per_incident_all_in_usd": 0.8225
+        },
+        "Storm-Gated Static-Prefix Tool-Query": {
+          "llm_only_usd": 99.6,
+          "all_in_with_platform_floor_usd": 549.6,
+          "effective_per_incident_all_in_usd": 0.1099
+        },
+        "Naive 10s Live Polling (Expedia Pattern)": {
+          "llm_only_usd": 2415.55,
+          "all_in_with_platform_floor_usd": 2665.55,
+          "effective_per_incident_all_in_usd": 0.5331
+        },
+        "Delta-Gated Live Polling + Drain3": {
+          "llm_only_usd": 22.2,
+          "all_in_with_platform_floor_usd": 302.2,
+          "effective_per_incident_all_in_usd": 0.0604
+        }
+      }
+    },
+    {
+      "monthly_incidents": 25000,
+      "observability_baseline": {
+        "monthly_incidents": 25000,
+        "monthly_raw_log_gb": 610.35,
+        "datadog_full_index_usd": 1123.54,
+        "datadog_20pct_index_usd": 273.54,
+        "cloudwatch_logs_usd": 317.38
+      },
+      "strategies": {
+        "Raw Log-Stuffing": {
+          "llm_only_usd": 3521.5,
+          "all_in_with_platform_floor_usd": 3521.5,
+          "effective_per_incident_all_in_usd": 0.1409
+        },
+        "Drain3 + Entropy Pre-Filter": {
+          "llm_only_usd": 52.75,
+          "all_in_with_platform_floor_usd": 172.75,
+          "effective_per_incident_all_in_usd": 0.0069
+        },
+        "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": {
+          "llm_only_usd": 8562.5,
+          "all_in_with_platform_floor_usd": 10962.5,
+          "effective_per_incident_all_in_usd": 0.4385
+        },
+        "Storm-Gated Static-Prefix Tool-Query": {
+          "llm_only_usd": 498.0,
+          "all_in_with_platform_floor_usd": 948.0,
+          "effective_per_incident_all_in_usd": 0.0379
+        },
+        "Naive 10s Live Polling (Expedia Pattern)": {
+          "llm_only_usd": 12077.75,
+          "all_in_with_platform_floor_usd": 12327.75,
+          "effective_per_incident_all_in_usd": 0.4931
+        },
+        "Delta-Gated Live Polling + Drain3": {
+          "llm_only_usd": 111.0,
+          "all_in_with_platform_floor_usd": 391.0,
+          "effective_per_incident_all_in_usd": 0.0156
+        }
+      }
+    },
+    {
+      "monthly_incidents": 50000,
+      "observability_baseline": {
+        "monthly_incidents": 50000,
+        "monthly_raw_log_gb": 1220.7,
+        "datadog_full_index_usd": 2247.07,
+        "datadog_20pct_index_usd": 547.07,
+        "cloudwatch_logs_usd": 634.77
+      },
+      "strategies": {
+        "Raw Log-Stuffing": {
+          "llm_only_usd": 7043.0,
+          "all_in_with_platform_floor_usd": 7043.0,
+          "effective_per_incident_all_in_usd": 0.1409
+        },
+        "Drain3 + Entropy Pre-Filter": {
+          "llm_only_usd": 105.5,
+          "all_in_with_platform_floor_usd": 225.5,
+          "effective_per_incident_all_in_usd": 0.0045
+        },
+        "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": {
+          "llm_only_usd": 17125.0,
+          "all_in_with_platform_floor_usd": 19525.0,
+          "effective_per_incident_all_in_usd": 0.3905
+        },
+        "Storm-Gated Static-Prefix Tool-Query": {
+          "llm_only_usd": 996.0,
+          "all_in_with_platform_floor_usd": 1446.0,
+          "effective_per_incident_all_in_usd": 0.0289
+        },
+        "Naive 10s Live Polling (Expedia Pattern)": {
+          "llm_only_usd": 24155.5,
+          "all_in_with_platform_floor_usd": 24405.5,
+          "effective_per_incident_all_in_usd": 0.4881
+        },
+        "Delta-Gated Live Polling + Drain3": {
+          "llm_only_usd": 222.0,
+          "all_in_with_platform_floor_usd": 502.0,
+          "effective_per_incident_all_in_usd": 0.01
+        }
+      }
+    }
+  ],
+  "provider_sensitivity_at_25k_incidents_usd": {
+    "Raw Log-Stuffing": {
+      "claude-sonnet-uncached": 3521.4,
+      "claude-sonnet-cached": 3521.4,
+      "claude-haiku-cached": 939.04,
+      "gpt-4o-cached": 2892.0,
+      "gpt-4o-mini-cached": 173.52
+    },
+    "Drain3 + Entropy Pre-Filter": {
+      "claude-sonnet-uncached": 241.28,
+      "claude-sonnet-cached": 197.53,
+      "claude-haiku-cached": 52.68,
+      "gpt-4o-cached": 154.56,
+      "gpt-4o-mini-cached": 9.27
+    },
+    "Unclustered 3-MCP Multi-Agent (Instacart Pattern)": {
+      "claude-sonnet-uncached": 9976.35,
+      "claude-sonnet-cached": 8562.43,
+      "claude-haiku-cached": 2283.31,
+      "gpt-4o-cached": 7451.03,
+      "gpt-4o-mini-cached": 447.06
+    },
+    "Storm-Gated Static-Prefix Tool-Query": {
+      "claude-sonnet-uncached": 967.12,
+      "claude-sonnet-cached": 498.0,
+      "claude-haiku-cached": 132.8,
+      "gpt-4o-cached": 531.0,
+      "gpt-4o-mini-cached": 31.86
+    },
+    "Naive 10s Live Polling (Expedia Pattern)": {
+      "claude-sonnet-uncached": 28977.83,
+      "claude-sonnet-cached": 12077.58,
+      "claude-haiku-cached": 3220.69,
+      "gpt-4o-cached": 16156.0,
+      "gpt-4o-mini-cached": 969.36
+    },
+    "Delta-Gated Live Polling + Drain3": {
+      "claude-sonnet-uncached": 727.73,
+      "claude-sonnet-cached": 416.55,
+      "claude-haiku-cached": 111.08,
+      "gpt-4o-cached": 411.38,
+      "gpt-4o-mini-cached": 24.68
+    }
+  }
+}

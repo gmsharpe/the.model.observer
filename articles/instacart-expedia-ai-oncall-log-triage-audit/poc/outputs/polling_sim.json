@@ -1,0 +1,76 @@
+{
+  "formula": "T_naive(N) = N * P_0 + Delta * N * (N + 1) / 2",
+  "base_prompt_tokens_p0": 2200,
+  "per_poll_snapshot_tokens_delta": 320,
+  "duration_sweeps": [
+    {
+      "duration_minutes": 10,
+      "poll_interval_seconds": 10,
+      "total_polls": 60,
+      "naive_10s_polling": {
+        "llm_calls": 60,
+        "cumulative_input_tokens": 717600,
+        "cumulative_output_tokens": 4500,
+        "reread_token_share_pct": 97.02,
+        "cost_uncached_sonnet_usd": 2.22,
+        "cost_cached_sonnet_usd": 0.573
+      },
+      "delta_gated_polling": {
+        "deterministic_checks_zero_token": 56,
+        "llm_wakeups": 4,
+        "cumulative_input_tokens": 12000,
+        "cumulative_output_tokens": 1120,
+        "cost_sonnet_usd": 0.0317
+      },
+      "token_reduction_pct": 98.33,
+      "cost_reduction_uncached_x": 70.0,
+      "cost_reduction_cached_x": 18.1
+    },
+    {
+      "duration_minutes": 30,
+      "poll_interval_seconds": 10,
+      "total_polls": 180,
+      "naive_10s_polling": {
+        "llm_calls": 180,
+        "cumulative_input_tokens": 5608800,
+        "cumulative_output_tokens": 13500,
+        "reread_token_share_pct": 98.93,
+        "cost_uncached_sonnet_usd": 17.029,
+        "cost_cached_sonnet_usd": 4.157
+      },
+      "delta_gated_polling": {
+        "deterministic_checks_zero_token": 176,
+        "llm_wakeups": 4,
+        "cumulative_input_tokens": 12000,
+        "cumulative_output_tokens": 1120,
+        "cost_sonnet_usd": 0.0317
+      },
+      "token_reduction_pct": 99.79,
+      "cost_reduction_uncached_x": 536.5,
+      "cost_reduction_cached_x": 131.0
+    },
+    {
+      "duration_minutes": 60,
+      "poll_interval_seconds": 10,
+      "total_polls": 360,
+      "naive_10s_polling": {
+        "llm_calls": 360,
+        "cumulative_input_tokens": 21585600,
+        "cumulative_output_tokens": 27000,
+        "reread_token_share_pct": 99.46,
+        "cost_uncached_sonnet_usd": 65.162,
+        "cost_cached_sonnet_usd": 15.623
+      },
+      "delta_gated_polling": {
+        "deterministic_checks_zero_token": 356,
+        "llm_wakeups": 4,
+        "cumulative_input_tokens": 12000,
+        "cumulative_output_tokens": 1120,
+        "cost_sonnet_usd": 0.0317
+      },
+      "token_reduction_pct": 99.94,
+      "cost_reduction_uncached_x": 2053.0,
+      "cost_reduction_cached_x": 492.2
+    }
+  ]
+}

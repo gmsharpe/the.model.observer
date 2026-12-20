@@ -1,0 +1,397 @@
+{
+  "poc_local_run_cost_usd": 0.0,
+  "cost_tracker_receipt": {
+    "run_name": "medium-microsoft-classifiers-vs-llm-rag-audit",
+    "captured_utc": "2026-12-19T02:19:59Z",
+    "unit_label": "document",
+    "units_processed": 4000,
+    "total_events": 1,
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "total_api_cost_usd": 0.0,
+    "cost_per_unit_usd": 0.0,
+    "projected_cost_usd": {
+      "per_1k_documents": 0.0,
+      "per_100k_documents": 0.0,
+      "per_1m_documents": 0.0
+    },
+    "cost_by_stage_usd": {
+      "local_deterministic_python_replay": 0.0
+    },
+    "events": [
+      {
+        "label": "local_deterministic_python_replay",
+        "model_or_service": "local-cpu-scikit-learn",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 0.81,
+        "cost_usd": 0.0
+      }
+    ]
+  },
+  "assumptions": {
+    "static_rubric_tokens": 450,
+    "output_json_tokens": 60,
+    "snowflake_mixtral_usd_per_1m_tokens": 0.44,
+    "snowflake_xs_warehouse_usd_per_hr": 2.0,
+    "fargate_1vcpu_1gb_monthly_usd": 32.35,
+    "t4_gpu_monthly_usd": 383.98,
+    "cascade_escalation_rate": 0.175
+  },
+  "monthly_cost_matrix_usd": {
+    "300_tokens": {
+      "10000": {
+        "CPU TF-IDF + Calibrated Linear": 1.5,
+        "66M DistilBERT (ONNX CPU)": 4.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 1.98,
+        "Snowflake Mixtral (Full + Warehouse)": 4.06,
+        "Claude Haiku (Uncached API)": 8.4,
+        "Claude Haiku (0.10x Cached Rubric)": 5.16,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 19.35,
+        "Confidence-Cascaded Hybrid Router": 2.4
+      },
+      "100000": {
+        "CPU TF-IDF + Calibrated Linear": 1.5,
+        "66M DistilBERT (ONNX CPU)": 4.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 19.8,
+        "Snowflake Mixtral (Full + Warehouse)": 36.75,
+        "Claude Haiku (Uncached API)": 84.0,
+        "Claude Haiku (0.10x Cached Rubric)": 51.6,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 193.5,
+        "Confidence-Cascaded Hybrid Router": 10.53
+      },
+      "1000000": {
+        "CPU TF-IDF + Calibrated Linear": 32.35,
+        "66M DistilBERT (ONNX CPU)": 32.35,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 198.0,
+        "Snowflake Mixtral (Full + Warehouse)": 367.51,
+        "Claude Haiku (Uncached API)": 840.0,
+        "Claude Haiku (0.10x Cached Rubric)": 516.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 1935.0,
+        "Confidence-Cascaded Hybrid Router": 122.65
+      },
+      "10000000": {
+        "CPU TF-IDF + Calibrated Linear": 32.35,
+        "66M DistilBERT (ONNX CPU)": 161.75,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 1980.0,
+        "Snowflake Mixtral (Full + Warehouse)": 3675.11,
+        "Claude Haiku (Uncached API)": 8400.0,
+        "Claude Haiku (0.10x Cached Rubric)": 5160.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 19350.0,
+        "Confidence-Cascaded Hybrid Router": 935.35
+      },
+      "100000000": {
+        "CPU TF-IDF + Calibrated Linear": 97.05,
+        "66M DistilBERT (ONNX CPU)": 1617.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 19800.0,
+        "Snowflake Mixtral (Full + Warehouse)": 36751.11,
+        "Claude Haiku (Uncached API)": 84000.0,
+        "Claude Haiku (0.10x Cached Rubric)": 51600.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 193500.0,
+        "Confidence-Cascaded Hybrid Router": 9127.05
+      }
+    },
+    "1500_tokens": {
+      "10000": {
+        "CPU TF-IDF + Calibrated Linear": 1.5,
+        "66M DistilBERT (ONNX CPU)": 4.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 1.98,
+        "Snowflake Mixtral (Full + Warehouse)": 9.34,
+        "Claude Haiku (Uncached API)": 18.0,
+        "Claude Haiku (0.10x Cached Rubric)": 14.76,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 55.35,
+        "Confidence-Cascaded Hybrid Router": 4.08
+      },
+      "100000": {
+        "CPU TF-IDF + Calibrated Linear": 1.5,
+        "66M DistilBERT (ONNX CPU)": 4.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 19.8,
+        "Snowflake Mixtral (Full + Warehouse)": 89.55,
+        "Claude Haiku (Uncached API)": 180.0,
+        "Claude Haiku (0.10x Cached Rubric)": 147.6,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 553.5,
+        "Confidence-Cascaded Hybrid Router": 27.33
+      },
+      "1000000": {
+        "CPU TF-IDF + Calibrated Linear": 32.35,
+        "66M DistilBERT (ONNX CPU)": 32.35,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 198.0,
+        "Snowflake Mixtral (Full + Warehouse)": 895.51,
+        "Claude Haiku (Uncached API)": 1800.0,
+        "Claude Haiku (0.10x Cached Rubric)": 1476.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 5535.0,
+        "Confidence-Cascaded Hybrid Router": 290.65
+      },
+      "10000000": {
+        "CPU TF-IDF + Calibrated Linear": 32.35,
+        "66M DistilBERT (ONNX CPU)": 161.75,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 1980.0,
+        "Snowflake Mixtral (Full + Warehouse)": 8955.11,
+        "Claude Haiku (Uncached API)": 18000.0,
+        "Claude Haiku (0.10x Cached Rubric)": 14760.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 55350.0,
+        "Confidence-Cascaded Hybrid Router": 2615.35
+      },
+      "100000000": {
+        "CPU TF-IDF + Calibrated Linear": 97.05,
+        "66M DistilBERT (ONNX CPU)": 1617.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 19800.0,
+        "Snowflake Mixtral (Full + Warehouse)": 89551.11,
+        "Claude Haiku (Uncached API)": 180000.0,
+        "Claude Haiku (0.10x Cached Rubric)": 147600.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 553500.0,
+        "Confidence-Cascaded Hybrid Router": 25927.05
+      }
+    },
+    "4000_tokens": {
+      "10000": {
+        "CPU TF-IDF + Calibrated Linear": 1.5,
+        "66M DistilBERT (ONNX CPU)": 4.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 1.98,
+        "Snowflake Mixtral (Full + Warehouse)": 20.34,
+        "Claude Haiku (Uncached API)": 38.0,
+        "Claude Haiku (0.10x Cached Rubric)": 34.76,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 130.35,
+        "Confidence-Cascaded Hybrid Router": 7.58
+      },
+      "100000": {
+        "CPU TF-IDF + Calibrated Linear": 1.5,
+        "66M DistilBERT (ONNX CPU)": 4.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 19.8,
+        "Snowflake Mixtral (Full + Warehouse)": 199.55,
+        "Claude Haiku (Uncached API)": 380.0,
+        "Claude Haiku (0.10x Cached Rubric)": 347.6,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 1303.5,
+        "Confidence-Cascaded Hybrid Router": 62.33
+      },
+      "1000000": {
+        "CPU TF-IDF + Calibrated Linear": 32.35,
+        "66M DistilBERT (ONNX CPU)": 32.35,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 198.0,
+        "Snowflake Mixtral (Full + Warehouse)": 1995.51,
+        "Claude Haiku (Uncached API)": 3800.0,
+        "Claude Haiku (0.10x Cached Rubric)": 3476.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 13035.0,
+        "Confidence-Cascaded Hybrid Router": 640.65
+      },
+      "10000000": {
+        "CPU TF-IDF + Calibrated Linear": 32.35,
+        "66M DistilBERT (ONNX CPU)": 161.75,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 1980.0,
+        "Snowflake Mixtral (Full + Warehouse)": 19955.11,
+        "Claude Haiku (Uncached API)": 38000.0,
+        "Claude Haiku (0.10x Cached Rubric)": 34760.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 130350.0,
+        "Confidence-Cascaded Hybrid Router": 6115.35
+      },
+      "100000000": {
+        "CPU TF-IDF + Calibrated Linear": 97.05,
+        "66M DistilBERT (ONNX CPU)": 1617.5,
+        "66M DistilBERT (Single T4 GPU)": 383.98,
+        "Snowflake Mixtral (Medium Simplified Formula)": 19800.0,
+        "Snowflake Mixtral (Full + Warehouse)": 199551.11,
+        "Claude Haiku (Uncached API)": 380000.0,
+        "Claude Haiku (0.10x Cached Rubric)": 347600.0,
+        "Frontier LLM (Sonnet/GPT-5.5 Cached)": 1303500.0,
+        "Confidence-Cascaded Hybrid Router": 60927.05
+      }
+    }
+  },
+  "crossover_thresholds": {
+    "300_tokens": {
+      "doc_tokens": 300,
+      "cpu_fargate_beats_snowflake_mixtral_above_docs_per_mo": 88025,
+      "cpu_fargate_beats_cached_haiku_above_docs_per_mo": 62694,
+      "cpu_fargate_beats_frontier_llm_above_docs_per_mo": 16719,
+      "t4_gpu_distilbert_beats_snowflake_mixtral_above_docs_per_mo": 1044812,
+      "t4_gpu_distilbert_beats_cached_haiku_above_docs_per_mo": 744148,
+      "cascade_savings_pct_vs_cached_haiku_at_10m": 81.87
+    },
+    "1500_tokens": {
+      "doc_tokens": 1500,
+      "cpu_fargate_beats_snowflake_mixtral_above_docs_per_mo": 36125,
+      "cpu_fargate_beats_cached_haiku_above_docs_per_mo": 21918,
+      "cpu_fargate_beats_frontier_llm_above_docs_per_mo": 5845,
+      "t4_gpu_distilbert_beats_snowflake_mixtral_above_docs_per_mo": 428784,
+      "t4_gpu_distilbert_beats_cached_haiku_above_docs_per_mo": 260150,
+      "cascade_savings_pct_vs_cached_haiku_at_10m": 82.28
+    },
+    "4000_tokens": {
+      "doc_tokens": 4000,
+      "cpu_fargate_beats_snowflake_mixtral_above_docs_per_mo": 16212,
+      "cpu_fargate_beats_cached_haiku_above_docs_per_mo": 9307,
+      "cpu_fargate_beats_frontier_llm_above_docs_per_mo": 2482,
+      "t4_gpu_distilbert_beats_snowflake_mixtral_above_docs_per_mo": 192422,
+      "t4_gpu_distilbert_beats_cached_haiku_above_docs_per_mo": 110467,
+      "cascade_savings_pct_vs_cached_haiku_at_10m": 82.41
+    }
+  },
+  "headline_multipliers_1500_tokens": {
+    "snowflake_mixtral_vs_cpu_tfidf_at_10m": 276.8,
+    "cached_haiku_vs_cpu_tfidf_at_10m": 456.3,
+    "frontier_llm_vs_cpu_tfidf_at_10m": 1711.0,
+    "frontier_llm_vs_t4_distilbert_at_10m": 144.1,
+    "frontier_llm_vs_t4_distilbert_at_100m": 1441.5,
+    "medium_simplified_formula_underestimate_ratio_1500tok": 4.52,
+    "uncached_body_share_of_cached_haiku_bill_1500tok_pct": 81.3
+  },
+  "cloud_hosting_cpu_classifier_comparison": {
+    "title": "Monthly Infrastructure Cost Across Cloud Architectures",
+    "subtitle": "Workload profile: 1 ms wall time (1 ms active CPU), 1 vCPU, 1 GB RAM, concurrency=20",
+    "headers": [
+      "Architecture / Cloud",
+      "10,000 req/mo",
+      "100,000 req/mo",
+      "1,000,000 req/mo",
+      "10,000,000 req/mo",
+      "Billing Behavior"
+    ],
+    "rows": [
+      [
+        "Azure Container Apps (Consumption)",
+        "$0.00/mo",
+        "$0.04/mo",
+        "$0.40/mo",
+        "$4.01/mo",
+        "Scale-to-zero HTTP/SSE containers; billing pauses at 0 replicas."
+      ],
+      [
+        "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "$32.80/mo",
+        "$32.80/mo",
+        "$32.80/mo",
+        "$32.80/mo",
+        "Zero cold start, but pays 24/7 idle floor unless scaled down."
+      ],
+      [
+        "AWS Lambda (x86 / ARM64 Equivalent)",
+        "$0.00/mo",
+        "$0.02/mo",
+        "$0.20/mo",
+        "$2.01/mo",
+        "Per-ms billing; 30-min timeout (re:Invent 2026); pair with Lambda MicroVMs/Durable Functions for stateful agents."
+      ],
+      [
+        "Google Cloud Run (CPU Allocated During Request)",
+        "$0.00/mo",
+        "$0.04/mo",
+        "$0.40/mo",
+        "$4.01/mo",
+        "Scale-to-zero containers with concurrent requests per instance (L4 GPU tier adds $0.0001867/GPU-sec + 4 vCPU/16 GiB floor)."
+      ],
+      [
+        "Cloudflare Workers (Standard Paid)",
+        "$5.00/mo",
+        "$5.03/mo",
+        "$5.32/mo",
+        "$8.16/mo",
+        "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!); strict 128 MB isolate RAM cap."
+      ],
+      [
+        "Cloudflare Containers (Active CPU + Wall Memory)",
+        "$5.00/mo",
+        "$5.03/mo",
+        "$5.32/mo",
+        "$8.16/mo",
+        "~648 ms median cold start; active CPU + wall RAM billing (explicitly destroy() to avoid sleepAfter memory tail)."
+      ],
+      [
+        "Vercel Fluid Compute (Active CPU + Provisioned Memory)",
+        "$0.01/mo",
+        "$0.06/mo",
+        "$0.63/mo",
+        "$6.29/mo",
+        "Concurrent Node instances; Active CPU pauses during LLM waits, but Provisioned Memory keeps metering across SSE stalls."
+      ],
+      [
+        "Vercel Sandbox (Firecracker MicroVM)",
+        "$0.00/mo",
+        "$0.00/mo",
+        "$0.03/mo",
+        "$0.29/mo",
+        "Firecracker microVMs; Active CPU pauses on idle, but Provisioned Memory ($0.0212/GB-hr) ticks while sandbox stays alive."
+      ],
+      [
+        "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)",
+        "$0.00/mo",
+        "$0.00/mo",
+        "$0.00/mo",
+        "$0.02/mo",
+        "gVisor sandboxes w/ optional GPU adjacency; watch 3x sandbox multiplier on max(requested, actual) resource reservation."
+      ]
+    ],
+    "footnote": "Excludes one-time free-tier allowances to show true marginal scaling economics (USD/month).",
+    "raw_usd": {
+      "Azure Container Apps (Consumption)": {
+        "10000": 0.0,
+        "100000": 0.04,
+        "1000000": 0.4,
+        "10000000": 4.01
+      },
+      "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+        "10000": 32.8,
+        "100000": 32.8,
+        "1000000": 32.8,
+        "10000000": 32.8
+      },
+      "AWS Lambda (x86 / ARM64 Equivalent)": {
+        "10000": 0.0,
+        "100000": 0.02,
+        "1000000": 0.2,
+        "10000000": 2.01
+      },
+      "Google Cloud Run (CPU Allocated During Request)": {
+        "10000": 0.0,
+        "100000": 0.04,
+        "1000000": 0.4,
+        "10000000": 4.01
+      },
+      "Cloudflare Workers (Standard Paid)": {
+        "10000": 5.0,
+        "100000": 5.03,
+        "1000000": 5.32,
+        "10000000": 8.16
+      },
+      "Cloudflare Containers (Active CPU + Wall Memory)": {
+        "10000": 5.0,
+        "100000": 5.03,
+        "1000000": 5.32,
+        "10000000": 8.16
+      },
+      "Vercel Fluid Compute (Active CPU + Provisioned Memory)": {
+        "10000": 0.01,
+        "100000": 0.06,
+        "1000000": 0.63,
+        "10000000": 6.29
+      },
+      "Vercel Sandbox (Firecracker MicroVM)": {
+        "10000": 0.0,
+        "100000": 0.0,
+        "1000000": 0.03,
+        "10000000": 0.29
+      },
+      "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": {
+        "10000": 0.0,
+        "100000": 0.0,
+        "1000000": 0.0,
+        "10000000": 0.02
+      }
+    }
+  }
+}

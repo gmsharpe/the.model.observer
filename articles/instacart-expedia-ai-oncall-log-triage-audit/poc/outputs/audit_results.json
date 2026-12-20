@@ -1,0 +1,310 @@
+{
+  "seed": 42,
+  "local_replay_cost_usd": 0.0,
+  "corpus": {
+    "incident_count": 50,
+    "fault_class_counts": {
+      "deploy_enum_mismatch": 10,
+      "buried_warn_smoking_gun": 10,
+      "offheap_python_driver_oom": 10,
+      "unfiltered_merge_spill": 10,
+      "k8s_jobmanager_storm": 10
+    },
+    "raw_token_min": 15805,
+    "raw_token_median": 42981,
+    "raw_token_max": 78483,
+    "raw_token_mean": 42902.6
+  },
+  "drain3_measured_reduction": {
+    "avg_compression_pct": 98.87,
+    "min_compression_pct": 97.59,
+    "max_compression_pct": 99.5,
+    "smoking_guns_preserved": 50,
+    "total_incidents": 50,
+    "avg_parse_latency_ms": 5.12
+  },
+  "strategies": [
+    {
+      "strategy_id": "raw_log_stuffing",
+      "strategy_name": "Raw Log-Stuffing",
+      "default_model": "claude-sonnet",
+      "incidents_evaluated": 50,
+      "workflow_completion_pct": 100.0,
+      "root_cause_accuracy_pct": 36.0,
+      "hallucination_false_attribution_pct": 58.0,
+      "avg_token_compression_pct": 0.0,
+      "p50_latency_ms": 20013.6,
+      "p95_latency_ms": 23364.1,
+      "cost_per_incident_usd": 0.14086,
+      "total_cost_50_incidents_usd": 7.0429,
+      "total_input_tokens_50": 2177629,
+      "total_cached_input_tokens_50": 0,
+      "total_output_tokens_50": 34000,
+      "avg_input_tokens_per_incident": 43552.6,
+      "avg_cached_input_tokens_per_incident": 0.0,
+      "avg_output_tokens_per_incident": 680.0,
+      "by_fault_class": {
+        "buried_warn_smoking_gun": {
+          "count": 10,
+          "accuracy_pct": 10.0,
+          "hallucination_pct": 90.0
+        },
+        "deploy_enum_mismatch": {
+          "count": 10,
+          "accuracy_pct": 40.0,
+          "hallucination_pct": 50.0
+        },
+        "k8s_jobmanager_storm": {
+          "count": 10,
+          "accuracy_pct": 50.0,
+          "hallucination_pct": 50.0
+        },
+        "offheap_python_driver_oom": {
+          "count": 10,
+          "accuracy_pct": 40.0,
+          "hallucination_pct": 60.0
+        },
+        "unfiltered_merge_spill": {
+          "count": 10,
+          "accuracy_pct": 40.0,
+          "hallucination_pct": 40.0
+        }
+      }
+    },
+    {
+      "strategy_id": "drain3_entropy_prefilter",
+      "strategy_name": "Drain3 + Entropy Pre-Filter",
+      "default_model": "claude-haiku",
+      "incidents_evaluated": 50,
+      "workflow_completion_pct": 100.0,
+      "root_cause_accuracy_pct": 82.0,
+      "hallucination_false_attribution_pct": 10.0,
+      "avg_token_compression_pct": 98.87,
+      "p50_latency_ms": 4594.3,
+      "p95_latency_ms": 4598.4,
+      "cost_per_incident_usd": 0.00211,
+      "total_cost_50_incidents_usd": 0.1054,
+      "total_input_tokens_50": 55870,
+      "total_cached_input_tokens_50": 32400,
+      "total_output_tokens_50": 21000,
+      "avg_input_tokens_per_incident": 1117.4,
+      "avg_cached_input_tokens_per_incident": 648.0,
+      "avg_output_tokens_per_incident": 420.0,
+      "by_fault_class": {
+        "buried_warn_smoking_gun": {
+          "count": 10,
+          "accuracy_pct": 80.0,
+          "hallucination_pct": 0.0
+        },
+        "deploy_enum_mismatch": {
+          "count": 10,
+          "accuracy_pct": 90.0,
+          "hallucination_pct": 10.0
+        },
+        "k8s_jobmanager_storm": {
+          "count": 10,
+          "accuracy_pct": 80.0,
+          "hallucination_pct": 20.0
+        },
+        "offheap_python_driver_oom": {
+          "count": 10,
+          "accuracy_pct": 70.0,
+          "hallucination_pct": 10.0
+        },
+        "unfiltered_merge_spill": {
+          "count": 10,
+          "accuracy_pct": 90.0,
+          "hallucination_pct": 10.0
+        }
+      }
+    },
+    {
+      "strategy_id": "unclustered_multi_agent_mcp",
+      "strategy_name": "Unclustered 3-MCP Multi-Agent (Instacart Pattern)",
+      "default_model": "claude-sonnet",
+      "incidents_evaluated": 50,
+      "workflow_completion_pct": 100.0,
+      "root_cause_accuracy_pct": 92.0,
+      "hallucination_false_attribution_pct": 6.0,
+      "avg_token_compression_pct": 99.82,
+      "p50_latency_ms": 170500.0,
+      "p95_latency_ms": 207500.0,
+      "cost_per_incident_usd": 0.3425,
+      "total_cost_50_incidents_usd": 17.1249,
+      "total_input_tokens_50": 5818910,
+      "total_cached_input_tokens_50": 1047360,
+      "total_output_tokens_50": 166400,
+      "avg_input_tokens_per_incident": 116378.2,
+      "avg_cached_input_tokens_per_incident": 20947.2,
+      "avg_output_tokens_per_incident": 3328.0,
+      "by_fault_class": {
+        "buried_warn_smoking_gun": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        },
+        "deploy_enum_mismatch": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        },
+        "k8s_jobmanager_storm": {
+          "count": 10,
+          "accuracy_pct": 80.0,
+          "hallucination_pct": 10.0
+        },
+        "offheap_python_driver_oom": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        },
+        "unfiltered_merge_spill": {
+          "count": 10,
+          "accuracy_pct": 80.0,
+          "hallucination_pct": 20.0
+        }
+      }
+    },
+    {
+      "strategy_id": "storm_gated_static_prefix_mcp",
+      "strategy_name": "Storm-Gated Static-Prefix Tool-Query",
+      "default_model": "claude-sonnet",
+      "incidents_evaluated": 50,
+      "workflow_completion_pct": 100.0,
+      "root_cause_accuracy_pct": 98.0,
+      "hallucination_false_attribution_pct": 2.0,
+      "avg_token_compression_pct": 98.87,
+      "p50_latency_ms": 16806.2,
+      "p95_latency_ms": 21005.2,
+      "cost_per_incident_usd": 0.01992,
+      "total_cost_50_incidents_usd": 0.9959,
+      "total_input_tokens_50": 413748,
+      "total_cached_input_tokens_50": 347522,
+      "total_output_tokens_50": 46200,
+      "avg_input_tokens_per_incident": 8275.0,
+      "avg_cached_input_tokens_per_incident": 6950.4,
+      "avg_output_tokens_per_incident": 924.0,
+      "by_fault_class": {
+        "buried_warn_smoking_gun": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        },
+        "deploy_enum_mismatch": {
+          "count": 10,
+          "accuracy_pct": 90.0,
+          "hallucination_pct": 10.0
+        },
+        "k8s_jobmanager_storm": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        },
+        "offheap_python_driver_oom": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        },
+        "unfiltered_merge_spill": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        }
+      }
+    },
+    {
+      "strategy_id": "naive_10s_live_polling",
+      "strategy_name": "Naive 10s Live Polling (Expedia Pattern)",
+      "default_model": "claude-sonnet",
+      "incidents_evaluated": 50,
+      "workflow_completion_pct": 100.0,
+      "root_cause_accuracy_pct": 70.0,
+      "hallucination_false_attribution_pct": 16.0,
+      "avg_token_compression_pct": 39.93,
+      "p50_latency_ms": 19908.9,
+      "p95_latency_ms": 52300.0,
+      "cost_per_incident_usd": 0.48311,
+      "total_cost_50_incidents_usd": 24.1553,
+      "total_input_tokens_50": 18646596,
+      "total_cached_input_tokens_50": 12518710,
+      "total_output_tokens_50": 134400,
+      "avg_input_tokens_per_incident": 372931.9,
+      "avg_cached_input_tokens_per_incident": 250374.2,
+      "avg_output_tokens_per_incident": 2688.0,
+      "by_fault_class": {
+        "buried_warn_smoking_gun": {
+          "count": 10,
+          "accuracy_pct": 30.0,
+          "hallucination_pct": 50.0
+        },
+        "deploy_enum_mismatch": {
+          "count": 10,
+          "accuracy_pct": 70.0,
+          "hallucination_pct": 10.0
+        },
+        "k8s_jobmanager_storm": {
+          "count": 10,
+          "accuracy_pct": 60.0,
+          "hallucination_pct": 10.0
+        },
+        "offheap_python_driver_oom": {
+          "count": 10,
+          "accuracy_pct": 90.0,
+          "hallucination_pct": 10.0
+        },
+        "unfiltered_merge_spill": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        }
+      }
+    },
+    {
+      "strategy_id": "delta_gated_live_polling",
+      "strategy_name": "Delta-Gated Live Polling + Drain3",
+      "default_model": "claude-haiku",
+      "incidents_evaluated": 50,
+      "workflow_completion_pct": 100.0,
+      "root_cause_accuracy_pct": 90.0,
+      "hallucination_false_attribution_pct": 6.0,
+      "avg_token_compression_pct": 98.87,
+      "p50_latency_ms": 8007.6,
+      "p95_latency_ms": 10408.0,
+      "cost_per_incident_usd": 0.00444,
+      "total_cost_50_incidents_usd": 0.2221,
+      "total_input_tokens_50": 281154,
+      "total_cached_input_tokens_50": 230519,
+      "total_output_tokens_50": 40800,
+      "avg_input_tokens_per_incident": 5623.1,
+      "avg_cached_input_tokens_per_incident": 4610.4,
+      "avg_output_tokens_per_incident": 816.0,
+      "by_fault_class": {
+        "buried_warn_smoking_gun": {
+          "count": 10,
+          "accuracy_pct": 100.0,
+          "hallucination_pct": 0.0
+        },
+        "deploy_enum_mismatch": {
+          "count": 10,
+          "accuracy_pct": 90.0,
+          "hallucination_pct": 10.0
+        },
+        "k8s_jobmanager_storm": {
+          "count": 10,
+          "accuracy_pct": 90.0,
+          "hallucination_pct": 10.0
+        },
+        "offheap_python_driver_oom": {
+          "count": 10,
+          "accuracy_pct": 80.0,
+          "hallucination_pct": 0.0
+        },
+        "unfiltered_merge_spill": {
+          "count": 10,
+          "accuracy_pct": 90.0,
+          "hallucination_pct": 10.0
+        }
+      }
+    }
+  ]
+}

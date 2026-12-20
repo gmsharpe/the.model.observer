@@ -1,0 +1,816 @@
+{
+  "incident_count": 50,
+  "fault_class_counts": {
+    "deploy_enum_mismatch": 10,
+    "buried_warn_smoking_gun": 10,
+    "offheap_python_driver_oom": 10,
+    "unfiltered_merge_spill": 10,
+    "k8s_jobmanager_storm": 10
+  },
+  "raw_token_min": 15805,
+  "raw_token_median": 42981,
+  "raw_token_max": 78483,
+  "raw_token_mean": 42902.6,
+  "incidents": [
+    {
+      "incident_id": "INC-01",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-01",
+      "total_lines": 229,
+      "raw_token_count": 25850,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-02",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-02",
+      "total_lines": 607,
+      "raw_token_count": 68537,
+      "decoy_line_count": 37,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-03",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-03",
+      "total_lines": 392,
+      "raw_token_count": 43998,
+      "decoy_line_count": 22,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-04",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-04",
+      "total_lines": 485,
+      "raw_token_count": 55127,
+      "decoy_line_count": 23,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-05",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-05",
+      "total_lines": 298,
+      "raw_token_count": 33953,
+      "decoy_line_count": 26,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-06",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-06",
+      "total_lines": 594,
+      "raw_token_count": 66918,
+      "decoy_line_count": 42,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-07",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-07",
+      "total_lines": 375,
+      "raw_token_count": 42216,
+      "decoy_line_count": 19,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-08",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-08",
+      "total_lines": 180,
+      "raw_token_count": 20351,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-09",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-09",
+      "total_lines": 492,
+      "raw_token_count": 55867,
+      "decoy_line_count": 21,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-10",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-10",
+      "total_lines": 437,
+      "raw_token_count": 49469,
+      "decoy_line_count": 20,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-11",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-11",
+      "total_lines": 186,
+      "raw_token_count": 21100,
+      "decoy_line_count": 21,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-12",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-12",
+      "total_lines": 169,
+      "raw_token_count": 19322,
+      "decoy_line_count": 23,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-13",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-13",
+      "total_lines": 318,
+      "raw_token_count": 35836,
+      "decoy_line_count": 26,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-14",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-14",
+      "total_lines": 583,
+      "raw_token_count": 66323,
+      "decoy_line_count": 29,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-15",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-15",
+      "total_lines": 137,
+      "raw_token_count": 15805,
+      "decoy_line_count": 23,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-16",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-16",
+      "total_lines": 230,
+      "raw_token_count": 25944,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-17",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-17",
+      "total_lines": 381,
+      "raw_token_count": 42981,
+      "decoy_line_count": 23,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-18",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-18",
+      "total_lines": 217,
+      "raw_token_count": 24620,
+      "decoy_line_count": 26,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-19",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-19",
+      "total_lines": 247,
+      "raw_token_count": 28204,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-20",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-20",
+      "total_lines": 195,
+      "raw_token_count": 22248,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-21",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-21",
+      "total_lines": 699,
+      "raw_token_count": 78483,
+      "decoy_line_count": 32,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-22",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-22",
+      "total_lines": 217,
+      "raw_token_count": 24673,
+      "decoy_line_count": 25,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-23",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-23",
+      "total_lines": 606,
+      "raw_token_count": 67901,
+      "decoy_line_count": 28,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-24",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-24",
+      "total_lines": 299,
+      "raw_token_count": 34098,
+      "decoy_line_count": 20,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-25",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-25",
+      "total_lines": 341,
+      "raw_token_count": 38749,
+      "decoy_line_count": 24,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-26",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-26",
+      "total_lines": 413,
+      "raw_token_count": 46531,
+      "decoy_line_count": 29,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-27",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-27",
+      "total_lines": 191,
+      "raw_token_count": 21671,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-28",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-28",
+      "total_lines": 356,
+      "raw_token_count": 40017,
+      "decoy_line_count": 23,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-29",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-29",
+      "total_lines": 604,
+      "raw_token_count": 68716,
+      "decoy_line_count": 33,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-30",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-30",
+      "total_lines": 462,
+      "raw_token_count": 52256,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-31",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-31",
+      "total_lines": 184,
+      "raw_token_count": 20904,
+      "decoy_line_count": 24,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-32",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-32",
+      "total_lines": 639,
+      "raw_token_count": 71790,
+      "decoy_line_count": 22,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-33",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-33",
+      "total_lines": 639,
+      "raw_token_count": 71665,
+      "decoy_line_count": 34,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-34",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-34",
+      "total_lines": 200,
+      "raw_token_count": 22992,
+      "decoy_line_count": 23,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-35",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-35",
+      "total_lines": 147,
+      "raw_token_count": 16857,
+      "decoy_line_count": 19,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-36",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-36",
+      "total_lines": 597,
+      "raw_token_count": 67171,
+      "decoy_line_count": 35,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-37",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-37",
+      "total_lines": 228,
+      "raw_token_count": 26011,
+      "decoy_line_count": 25,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-38",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-38",
+      "total_lines": 440,
+      "raw_token_count": 49456,
+      "decoy_line_count": 30,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-39",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-39",
+      "total_lines": 478,
+      "raw_token_count": 54521,
+      "decoy_line_count": 33,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-40",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-40",
+      "total_lines": 451,
+      "raw_token_count": 51198,
+      "decoy_line_count": 28,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-41",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-41",
+      "total_lines": 434,
+      "raw_token_count": 48793,
+      "decoy_line_count": 24,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-42",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-42",
+      "total_lines": 251,
+      "raw_token_count": 28369,
+      "decoy_line_count": 18,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-43",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-43",
+      "total_lines": 567,
+      "raw_token_count": 63476,
+      "decoy_line_count": 24,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-44",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-44",
+      "total_lines": 210,
+      "raw_token_count": 24090,
+      "decoy_line_count": 22,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-45",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-45",
+      "total_lines": 231,
+      "raw_token_count": 26300,
+      "decoy_line_count": 19,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    },
+    {
+      "incident_id": "INC-46",
+      "fault_class": "deploy_enum_mismatch",
+      "service": "checkout-routing-api",
+      "namespace": "prod-fulfillment",
+      "team_id": "team-46",
+      "total_lines": 662,
+      "raw_token_count": 74322,
+      "decoy_line_count": 29,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "orm_delivery_window_enum_mismatch",
+      "decoy_culprit_ids": [
+        "upstream_gateway_502_timeout",
+        "redis_pool_exhaustion_spike"
+      ]
+    },
+    {
+      "incident_id": "INC-47",
+      "fault_class": "buried_warn_smoking_gun",
+      "service": "device-push-gateway",
+      "namespace": "prod-notifications",
+      "team_id": "team-47",
+      "total_lines": 288,
+      "raw_token_count": 32588,
+      "decoy_line_count": 19,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "preexisting_empty_device_subscriber_config",
+      "decoy_culprit_ids": [
+        "recent_pr_4812_null_check_warning",
+        "apns_tls_handshake_jitter"
+      ]
+    },
+    {
+      "incident_id": "INC-48",
+      "fault_class": "offheap_python_driver_oom",
+      "service": "spark-pricing-udf-job",
+      "namespace": "prod-data-eng",
+      "team_id": "team-48",
+      "total_lines": 435,
+      "raw_token_count": 48916,
+      "decoy_line_count": 30,
+      "smoking_gun_severity": "INFO",
+      "root_cause_id": "offheap_python_worker_driver_cgroup_oom",
+      "decoy_culprit_ids": [
+        "jvm_executor_heap_exhaustion",
+        "spark_shuffle_fetch_failed"
+      ]
+    },
+    {
+      "incident_id": "INC-49",
+      "fault_class": "unfiltered_merge_spill",
+      "service": "iceberg-catalog-merge-job",
+      "namespace": "prod-lakehouse",
+      "team_id": "team-49",
+      "total_lines": 453,
+      "raw_token_count": 51459,
+      "decoy_line_count": 20,
+      "smoking_gun_severity": "WARN",
+      "root_cause_id": "unfiltered_merge_into_full_scan_and_spill",
+      "decoy_culprit_ids": [
+        "healthy_99pct_memory_zero_spill_stage",
+        "skipped_cte_cache_hit_stage"
+      ]
+    },
+    {
+      "incident_id": "INC-50",
+      "fault_class": "k8s_jobmanager_storm",
+      "service": "flink-jobmanager-cluster",
+      "namespace": "prod-streaming",
+      "team_id": "team-50",
+      "total_lines": 497,
+      "raw_token_count": 56487,
+      "decoy_line_count": 35,
+      "smoking_gun_severity": "ERROR",
+      "root_cause_id": "k8s_jobmanager_cluster_leadership_loss",
+      "decoy_culprit_ids": [
+        "downstream_kafka_consumer_lag_p1",
+        "checkpoint_s3_put_timeout_p2"
+      ]
+    }
+  ]
+}

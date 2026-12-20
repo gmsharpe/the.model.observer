@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — AI On-Call Triage Cuts Log Noise 99%—Then Breaks 52x in Alert Storms</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: AI On-Call Triage Cuts Log Noise 99%—Then Breaks 52x in Alert Storms</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>agent-observability-finops</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/instacart-expedia-ai-oncall-log-triage-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 8</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (17)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (8)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Can AI Agents Replace On-Call Triage? Auditing Instacart &amp; Expedia</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Measured Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Head-to-head <strong><code>$0.00</code></strong> local benchmark replaying <strong>50 noisy production-style OpenTelemetry (OTel) JSON + stack-trace incident bundles</strong> (<code>15,805–78,483</code> raw tokens each, <code>seed=42</code>) across six plain-English triage strategies—(1) <strong>Raw Log-Stuffing</strong>, (2) <strong>Drain3 + Entropy Pre-Filter</strong>, (3) <strong>Unclustered 3-MCP Multi-Agent (Instacart Pattern)</strong>, (4) <strong>Storm-Gated Static-Prefix Tool-Query</strong>, (5) <strong>Naive 10s Live Polling (Expedia Pattern)</strong>, and (6) <strong>Delta-Gated Live Polling + Drain3</strong>—measuring <strong>root-cause accuracy</strong>, <strong>noisy-context hallucination / false-attribution rate</strong>, <strong>p50/p95 latency</strong>, and <strong><code>$/incident</code> across <code>100–50,000</code> monthly incidents</strong> juxtaposed against Datadog and AWS CloudWatch log budgets.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [50 Noisy OTel + Stack-Trace Incident Bundles (app/corpus_generator.py, seed=42)]
+          │
+          ├──▶ [Raw Log-Stuffing Baseline (15.8K–78.5K raw tokens -&gt; Claude Sonnet)]
+          ├──▶ [Drain3 + Entropy Pre-Filter (app/drain_miner.py -&gt; 98.87% reduction -&gt; Claude Haiku)]
+          ├──▶ [Unclustered 3-MCP Multi-Agent vs. Storm-Gated Static-Prefix Tool-Query]
+          └──▶ [Naive 10s Live Polling (60–360 polls) vs. Delta-Gated Live Polling + Drain3]
+                    │
+                    ▼
+        [Evaluator + app/finops_model.py (CostTracker sweep: 100..50,000 incidents/mo)]
+                    │
+                    ▼
+        [poc/outputs/{audit_results, alert_storm_sim, polling_sim, cost_report}.json]
+                    │
+                    ▼</code></pre></div>
+<ul>
+<li><strong>Validated Protocol &amp; FinOps Landmines</strong>:</li>
+</ul>
+<ol>
+<li><strong>Buried <code>WARN</code> vs. Naive <code>ERROR</code> Filtering</strong>: Dropping non-<code>ERROR</code> lines collapses recall on Instacart&#x27;s 34-hour continuous <code>WARN</code> from <strong><code>10/10</code> to <code>0/10</code></strong>.</li>
+<li><strong>Over-Aggressive Drain3 Masking</strong>: Blind <code>\b\d+\b</code> integer masking erases Expedia&#x27;s <code>jvm_heap_peak_pct=14%</code> and <code>exit_code=137</code> proof (<code>10/10 -&gt; 0/10</code> metric preservation); key-aware <code>SMART_MASK_RULES</code> preserve <strong><code>50/50</code></strong> smoking guns at <strong><code>98.87%</code></strong> average token reduction (<code>5.77 ms</code> avg local CPU time).</li>
+<li><strong>Prompt-Cache Prefix Fragmentation</strong>: Dynamically injecting 60 team profiles and 3 MCP surfaces (<code>14.5K</code> preamble, <code>18%</code> cache reuse) drives <code>25,000</code> monthly passes to <strong><code>$8,562.50/mo</code></strong> LLM-only (<code>7.6×</code> Datadog&#x27;s <code>$1,123.54/mo</code> log baseline), while lazy <code>2.4K</code> static-prefix caching + storm gating drops it <strong><code>94.2%</code></strong> to <strong><code>$498.00/mo</code></strong>.</li>
+<li><strong>Alert-Storm &amp; 10s Polling Cliffs</strong>: Unclustered parallel fan-out spawns <strong><code>52</code></strong> passes (<code>$8.629</code>) for 1 root cause vs. <strong><code>1</code></strong> canonical pass (<code>$0.0301</code>, <strong><code>286.7×</code></strong> cheaper) under <code>AlertStormGate</code>. Naive 10-second polling over 60 minutes (<code>360</code> polls) burns <strong><code>21,585,600</code></strong> input tokens (<code>99.46%</code> history re-reads; <strong><code>$65.162</code></strong> uncached / <strong><code>$15.623</code></strong> cached) vs. <strong><code>12,000</code></strong> tokens (<strong><code>$0.0317</code></strong>) with a zero-token state-delta watchdog.</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><strong>Python 3.11+ stdlib only (<code>app/*.py</code>)</strong>: Zero external API keys, zero <code>pip</code> download fragility for Drain3 (implemented cleanly in <code>app/drain_miner.py</code>), and <code>$0.00</code> deterministic replay everywhere (VS Code, Cursor, Antigravity, PyCharm, Codespaces, or Google Colab via <code>poc/explore.ipynb</code>).</li>
+<li><strong><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code></strong>: Prevents global pytest plugins from adding multi-second startup drag on Windows shells.</li>
+<li><strong>Step-by-Step Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  Set-Location articles/instacart-expedia-ai-oncall-log-triage-audit/poc
+  python --version
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  pytest -v</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Audit &amp; Perturbation Demos</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  Set-Location articles/instacart-expedia-ai-oncall-log-triage-audit/poc
+  python app/run_audit.py
+  python app/run_audit.py --perturbation unclustered-storm
+  python app/run_audit.py --perturbation naive-10s-poll
+  python app/run_audit.py --perturbation error-only-filter
+  python app/run_audit.py --perturbation over-aggressive-mask</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
+<li><code>../outputs/audit_results.json</code>: Check <code>corpus</code> (<code>15,805–78,483</code> raw tokens), <code>drain3_measured_reduction</code> (<code>98.87%</code> avg compression, <code>50/50</code> smoking guns kept, <code>5.77 ms</code> avg parse time), and <code>strategies[]</code> (accuracy, hallucination rate, p50/p95 latency, <code>$/incident</code>, and <code>by_fault_class</code> breakdown).</li>
+<li><code>../outputs/alert_storm_sim.json</code>: Compare <code>unclustered_parallel_fanout</code> (<code>52</code> passes, <code>2,948,400</code> tokens, <code>$8.629</code>) vs. <code>drain3_otel_storm_gate</code> (<code>1</code> pass + <code>89</code> links, <code>15,300</code> tokens, <code>$0.0301</code>).</li>
+<li><code>../outputs/polling_sim.json</code>: Inspect <code>duration_sweeps[]</code> across <code>10 min</code> (<code>60</code> polls), <code>30 min</code> (<code>180</code> polls), and <code>60 min</code> (<code>360</code> polls) confirming exact closed-form quadratic growth ($T(N) = N \cdot P_0 + \Delta \cdot N(N+1)/2$).</li>
+<li><code>../outputs/cost_report.json</code>: Inspect <code>monthly_volume_sweep[]</code> (<code>100 -&gt; 50,000</code> incidents/mo), <code>observability_baseline</code> (Datadog &amp; CloudWatch), <code>crossovers</code> (<code>865</code> and <code>3,721</code> incidents/mo), and <code>provider_sensitivity_at_25k_incidents_usd</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ol>
+<li><strong>Stop 1 — Deterministic 50-Incident OTel Corpus (<code>../app/corpus_generator.py</code>, lines 115–290 &amp; 343–428)</strong>: Builds all 5 Instacart &amp; Expedia fault classes with realistic OTel envelopes (<code>TraceId</code>, <code>SpanId</code>, <code>SeverityNumber</code>, <code>Resource</code>, <code>Body</code>). <em>Build Journal Lesson</em>: First run overshot <code>85K</code> tokens because full OTel JSON averaged <code>~112</code> tokens/line; recalibrated <code>target_lines = rng.randint(115, 730)</code> to land cleanly inside <code>15,805–78,483</code> tokens.</li>
+<li><strong>Stop 2 — Key-Aware Drain3 Masking &amp; Fixed-Depth Parse Tree (<code>../app/drain_miner.py</code>, lines 21–42 &amp; 126–231)</strong>: <code>SMART_MASK_RULES</code> strips UUIDs, IPs, timestamps, and hex IDs while preserving <code>jvm_heap_peak_pct</code>, <code>exit_code=137</code>, and <code>subscriber_list=[]</code>. <em>Build Journal Lesson</em>: Blanket <code>\b\d+\b</code> masking wiped out Expedia&#x27;s OOM evidence (<code>10/10 -&gt; 0/10</code>), now preserved as <code>--perturbation over-aggressive-mask</code>.</li>
+<li><strong>Stop 3 — Rarity/Entropy Dossier Scoring &amp; AlertStormGate (<code>../app/drain_miner.py</code>, lines 249–370)</strong>: Combines inverse-frequency rarity (<code>log2(N/count)</code>) with Shannon token entropy and diagnostic-key bonuses so rare <code>WARN</code> and <code>INFO</code> metrics survive while <code>&gt;4%</code> background <code>INFO</code> floods drop. <code>AlertStormGate.deduplicate_alerts()</code> buckets correlated alerts by <code>(cluster, root_dependency, time_bucket)</code> to collapse 90 alerts into <code>1</code> LLM pass.</li>
+<li><strong>Stop 4 — Six-Strategy Harness, Storm &amp; Polling Simulators (<code>../app/triage_harness.py</code>, lines 55–275 &amp; 358–481)</strong>: Runs Raw Log-Stuffing, Drain3 + Entropy Pre-Filter, Unclustered 3-MCP Multi-Agent, Storm-Gated Static-Prefix Tool-Query, Naive 10s Live Polling, and Delta-Gated Live Polling + Drain3, plus the dedicated 90-alert storm and 10/30/60-min polling sweeps.</li>
+<li><strong>Stop 5 — CostTracker FinOps &amp; Observability Comparison (<code>../app/finops_model.py</code>, lines 84–227)</strong>: Wraps <code>shared/poc_tools/cost_tracker.py</code> across Anthropic Claude Sonnet/Haiku (uncached vs. <code>0.10x</code> cached) and OpenAI GPT-4o/4o-mini, juxtaposed against Datadog (<code>$0.10/GB</code> ingest + <code>$1.70/M</code> indexed) and CloudWatch (<code>$0.50/GB</code> ingest + <code>$0.005/GB</code> scan).</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Output &amp; Code Seam -&gt; Visual -&gt; the companion article Map</strong>:</li>
+<li><strong>Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Zero cloud resources, containers, or Terraform stacks are provisioned. Ongoing spend is permanently <strong><code>$0.00</code></strong>.</li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/alert_storm_gate.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/alert_storm_gate.gif" alt="alert_storm_gate.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>alert_storm_gate.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/polling_quadratic_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/polling_quadratic_race.gif" alt="polling_quadratic_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>polling_quadratic_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/quadratic_polling_tax.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/quadratic_polling_tax.png" alt="quadratic_polling_tax.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>quadratic_polling_tax.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_alert_storm_gate.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_alert_storm_gate.png" alt="scenario_alert_storm_gate.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_alert_storm_gate.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_drain3_masking_traps.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_drain3_masking_traps.png" alt="scenario_drain3_masking_traps.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_drain3_masking_traps.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_instacart_vs_expedia_poles.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_instacart_vs_expedia_poles.png" alt="scenario_instacart_vs_expedia_poles.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_instacart_vs_expedia_poles.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_completion_vs_accuracy.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_completion_vs_accuracy.png" alt="sketchnote_completion_vs_accuracy.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_completion_vs_accuracy.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/accuracy_vs_hallucination.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/accuracy_vs_hallucination.png" alt="accuracy_vs_hallucination.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>accuracy_vs_hallucination.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/finops_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/finops_crossover.png" alt="finops_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>finops_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/storm_and_polling_cliffs.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/storm_and_polling_cliffs.png" alt="storm_and_polling_cliffs.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>storm_and_polling_cliffs.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/claim_vs_reality.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/claim_vs_reality.png" alt="claim_vs_reality.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>claim_vs_reality.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/perturbation_storm_failure.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/perturbation_storm_failure.png" alt="perturbation_storm_failure.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>perturbation_storm_failure.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_audit_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_audit_output.png" alt="poc_audit_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_audit_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/pytest_verification.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/pytest_verification.png" alt="pytest_verification.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pytest_verification.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Can AI Agents Replace On-Call Triage? Auditing Instacart &amp; Expedia</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Raw Logs vs. Structured Plans] ──▶ [2. Drain3 / Entropy Reduction] ──▶ [3. Multi-Agent &amp; MCP Harness FinOps] ──▶ [4. Storm &amp; Polling Guardrails]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code> &amp; <code>./assets/</code></th></tr></thead>
+<tbody>
+<tr><td>50-Incident Noisy OTel JSON + Stack-Trace Corpus</td><td><a href="../app/corpus_generator.py" target="_blank" rel="noopener"><code>../app/corpus_generator.py</code></a> (L115–428)</td><td><code>../data/incidents_50_summary.json</code> (<code>15,805–78,483</code> tokens)</td></tr>
+<tr><td>Drain3 Fixed-Depth Tree, Key-Aware Masking &amp; Storm Gate</td><td><a href="../app/drain_miner.py" target="_blank" rel="noopener"><code>../app/drain_miner.py</code></a> (L21–370)</td><td><code>../outputs/audit_results.json</code> (<code>98.87%</code> reduction, <code>5.12 ms</code>), <code>./assets/animations/alert_storm_gate.gif</code></td></tr>
+<tr><td>6-Strategy Triage Harness, Storm &amp; 10s Polling Simulators</td><td><a href="../app/triage_harness.py" target="_blank" rel="noopener"><code>../app/triage_harness.py</code></a> (L55–481)</td><td><code>../outputs/{audit_results,alert_storm_sim,polling_sim}.json</code>, <code>./assets/charts/accuracy_vs_hallucination.png</code></td></tr>
+<tr><td>CostTracker FinOps Sweep &amp; Datadog/CloudWatch Baselines</td><td><a href="../app/finops_model.py" target="_blank" rel="noopener"><code>../app/finops_model.py</code></a> (L84–227)</td><td><code>../outputs/cost_report.json</code>, <code>./assets/charts/finops_crossover.png</code>, <code>./assets/tables/cost_breakdown.png</code></td></tr>
+<tr><td>CLI Entrypoint &amp; Break-It-On-Purpose Perturbations</td><td><a href="../app/run_audit.py" target="_blank" rel="noopener"><code>../app/run_audit.py</code></a> (L39–215)</td><td><code>./assets/screenshots/{poc_audit_output,perturbation_storm_failure,pytest_verification}.png</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Why Raw Log-Stuffing Fails — Context Rot vs. Structured Telemetry</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-observability-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Production microservices emit thousands of repetitive lines per minute (health checks, Kafka heartbeats, connection-pool checkouts, G1GC young pauses with unique UUIDs, trace IDs, and timestamps).</li>
+<li>Feeding raw logs directly into an LLM creates two simultaneous bottlenecks: (a) <strong>token/cost explosion</strong> (billing linearly with traffic noise instead of unique fault modes) and (b) <strong>attention dilution (&quot;context rot&quot;)</strong>, where high-frequency decoy errors drown out a single low-frequency smoking gun (like Instacart&#x27;s 34-hour continuous <code>WARN</code> or Expedia&#x27;s <code>11–23%</code> JVM heap peak proving an off-heap Python OOM).</li>
+<li>Expedia&#x27;s <em>&quot;How I Taught an AI to Read My Logs&quot;</em> succeeded specifically because it <strong>did not read raw microservice logs</strong>—it extracted compact, pre-structured Spark stage summaries, executor summaries, physical SQL plans, and Trino MCP Iceberg catalog snapshots.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>Misconception</em>: &quot;1M-token context windows eliminate the need for log parsing or pre-filtering.&quot;</li>
+<li><em>Reality</em>: Even when 15K–78K tokens of raw JSON fit comfortably inside a context window, noisy decoys crush root-cause accuracy and double latency.</li>
+</ul>
+<h3>3. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Across our 50-incident corpus (<code>15,805–78,483</code> raw tokens, mean <code>42,902.6</code>), <strong>Raw Log-Stuffing</strong> achieved <strong><code>100.0%</code></strong> workflow completion—yet scored only <strong><code>36.0%</code></strong> root-cause accuracy with a <strong><code>58.0%</code></strong> decoy false-attribution/hallucination rate (<code>10.0%</code> accuracy on buried 34-hour <code>WARN</code>s!) at <strong><code>20.0s</code> p50 / <code>23.4s</code> p95</strong> latency and <strong><code>$0.14086/incident</code></strong> (<code>$3,521.50/mo</code> at 25,000 incidents).</li>
+<li>Meanwhile, <strong>Naive 10s Live Polling (Expedia Pattern)</strong> hit <strong><code>100.0%</code></strong> on <code>unfiltered_merge_spill</code> and <strong><code>90.0%</code></strong> on <code>offheap_python_driver_oom</code> where structured plans exist, but fell to <strong><code>30.0%–70.0%</code></strong> on raw microservice logs (<code>70.0%</code> overall).</li>
+<li><em>Visuals</em>: <code>./assets/charts/accuracy_vs_hallucination.png</code>, <code>./assets/diagrams/sketchnote_completion_vs_accuracy.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Raw production logs scale with traffic noise rather than distinct failure modes, causing LLMs to burn <code>$0.14/incident</code> on repetitive heartbeats and hallucinate loud decoy errors (<code>58%</code> false attribution) over quiet smoking guns. Expedia&#x27;s AI log reader worked because Spark execution plans and Iceberg metadata are already compact, pre-aggregated structured artifacts rather than raw unstructured text streams.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Deterministic Pre-Filtering with Drain3, Key-Aware Masking &amp; Entropy Scoring</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-observability-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Drain3</strong> parses incoming log streams online through a fixed-depth parse tree: branching by <code>(severity, token_length)</code>, then by leading static tokens, and matching leaf clusters via token-similarity thresholds while masking volatile fields (<code>UUID</code>, <code>IP</code>, timestamps, hex <code>req_id</code>, pod ordinals) into wildcards.</li>
+<li>Combining Drain3 templates with <strong>inverse-frequency rarity (<code>log2(N/count)</code>), Shannon token entropy, and diagnostic-key preservation</strong> collapses hundreds of noisy lines into <code>&lt;= 8</code> high-signal templates before invoking an LLM.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>Misconception</em>: &quot;Just filter for <code>level == ERROR</code> and mask all numbers with <code>\b\d+\b</code>.&quot;</li>
+<li><em>Reality</em>: Pure <code>ERROR</code> filtering drops continuous <code>WARN</code> smoking guns (<code>10/10 -&gt; 0/10</code> recall in <code>--perturbation error-only-filter</code>), and blanket integer masking erases <code>jvm_heap_peak_pct=14%</code> and <code>exit_code=137</code> (<code>10/10 -&gt; 0/10</code> metric preservation in <code>--perturbation over-aggressive-mask</code>).</li>
+</ul>
+<h3>3. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Our pure-Python <code>DrainTemplateMiner</code> + <code>build_anomaly_dossier()</code> achieved <strong><code>98.87%</code></strong> average token compression (<code>97.59%–99.50%</code>), preserving <strong><code>50/50</code></strong> smoking guns in <strong><code>5.12 ms</code></strong> average local CPU time.</li>
+<li><strong>Drain3 + Entropy Pre-Filter</strong> lifted root-cause accuracy from <strong><code>36.0%</code> -&gt; <code>82.0%</code></strong>, cut decoy hallucination from <strong><code>58.0%</code> -&gt; <code>10.0%</code></strong>, slashed p50 latency from <code>20.0s</code> -&gt; <strong><code>4.6s</code></strong>, and dropped cost <strong><code>66.8×</code></strong> to <strong><code>$0.00211/incident</code></strong> (<code>$52.75/mo</code> LLM-only at 25,000 incidents—breaking even all-in against Raw Log-Stuffing above <strong><code>865</code> incidents/mo</strong>).</li>
+<li><em>Visuals</em>: <code>./assets/screenshots/poc_audit_output.png</code>, <code>./assets/diagrams/poc_setup_overview.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Drain3 uses a fixed-depth parse tree to collapse repetitive log lines differing only in request IDs or timestamps into structural templates with exact counts in under 6 milliseconds. Scoring templates by rarity and entropy—while keeping diagnostic keys like <code>exit_code=137</code> and rare <code>WARN</code> lines unmasked—removes <code>98.87%</code> of raw noise without losing a single smoking gun.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Multi-Agent Slack Harnesses, 3-Tier MCP Catalogs &amp; Prompt-Cache Fragmentation</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-observability-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Instacart&#x27;s <strong>Blueberry</strong> architecture separates (1) selective Slack ingress, (2) a Postgres-backed durable job queue, (3) a composition processor loading ~60 team profiles across <strong>three MCP surfaces</strong> (in-process, standalone shared, remote team-hosted), and (4) parallel sub-agent fan-out.</li>
+<li>Because Anthropic prompt caching (<code>0.10x</code> cached reads) matches prefixes strictly in <code>Tools -&gt; System -&gt; Messages</code> order, dynamically swapping 60 per-team MCP tool catalogs (<code>~14.5K</code> preamble tokens) fragments cross-team prefix reuse (<code>~18%</code> cache hits vs. <code>~84%</code> under a static lazy-search <code>2.4K</code> shared prefix).</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Unclustered 3-MCP Multi-Agent (Instacart Pattern)</strong> achieved <strong><code>92.0%</code></strong> accuracy (<code>6.0%</code> hallucination) and <code>170.5s</code> p50 / <code>207.5s</code> p95 latency (~3 min TTFI/TTTT), at <strong><code>$0.34250/incident</code></strong> (<code>$8,562.50/mo</code> LLM-only / <code>$10,962.50/mo</code> all-in at 25,000 incidents—<strong><code>7.6×</code></strong> Datadog&#x27;s <code>$1,123.54/mo</code> full-index log budget and <strong><code>27×</code></strong> CloudWatch&#x27;s <code>$317.38/mo</code>!).</li>
+<li><strong>Storm-Gated Static-Prefix Tool-Query</strong> fixed both blind spots: <strong><code>98.0%</code></strong> accuracy (<code>2.0%</code> hallucination), <code>16.8s</code> p50 latency, and <strong><code>$0.01992/incident</code></strong> (<code>$498.00/mo</code> LLM-only / <code>$948.00/mo</code> all-in at 25,000 incidents—cutting LLM spend by <strong><code>94.2%</code></strong> and landing below Datadog&#x27;s log budget).</li>
+<li><em>Visuals</em>: <code>./assets/charts/finops_crossover.png</code>, <code>./assets/tables/cost_breakdown.png</code>, <code>./assets/tables/claim_vs_reality.png</code>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Instacart&#x27;s Blueberry buys high diagnostic precision (<code>92%</code>) and 3 a.m. queue durability, but varying 60 team MCP catalogs before the system prompt breaks <code>0.10x</code> provider prefix caching and pushes 25K monthly passes to <code>$8,562/mo</code>. Keeping a globally shared static lazy-search tool prefix + Drain3 dossier preserves <code>98%</code> accuracy while cutting monthly LLM spend by <code>94.2%</code> to <code>$498/mo</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Alert-Storm Duplication &amp; 10-Second Polling Quadratic Cliffs</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-observability-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Alert-Storm Fan-Out (Instacart blind spot)</strong>: During a 90-alert Kubernetes JobManager failure (<code>&lt;3 min</code>), launching 52 parallel LLM passes without upstream <code>(cluster, root_dependency, time_bucket)</code> grouping burns <strong><code>2,948,400</code></strong> input tokens (<strong><code>$8.629</code></strong>) to discover 1 root cause. <code>AlertStormGate</code> collapses all 90 alerts into <strong><code>1</code></strong> canonical pass + <strong><code>89</code></strong> instant template-cached links (<code>15,300</code> tokens, <strong><code>$0.0301</code></strong>—<strong><code>99.65%</code></strong> cheaper, <strong><code>286.7×</code></strong> reduction).</li>
+<li><strong>Live Polling Quadratic Tax (Expedia blind spot)</strong>: Polling a running Spark job every 10 seconds appends $\Delta = 320$ tokens per tick to an active LLM history, growing quadratically as $T_{\text{naive}}(N) = N \cdot P_0 + \Delta \cdot \frac{N(N+1)}{2}$. Over 60 minutes (<code>360</code> polls), naive polling burns <strong><code>21,585,600</code></strong> input tokens (<code>99.46%</code> re-reads), costing <strong><code>$65.162</code></strong> uncached / <strong><code>$15.623</code></strong> cached on Claude Sonnet per deployment. A deterministic zero-token state-delta watchdog (<code>356</code> zero-token checks + <code>4</code> LLM wakeups) burns <strong><code>12,000</code></strong> tokens (<strong><code>$0.0317</code></strong>—<strong><code>492.2×</code></strong> cheaper cached, <strong><code>2,053.0×</code></strong> uncached).</li>
+<li><em>Visuals</em>: <code>./assets/animations/alert_storm_gate.gif</code>, <code>./assets/animations/polling_quadratic_race.gif</code>, <code>./assets/equations/quadratic_polling_tax.png</code>, <code>./assets/charts/storm_and_polling_cliffs.png</code>, <code>./assets/diagrams/scenario_alert_storm_gate.png</code>, <code>./assets/screenshots/perturbation_storm_failure.png</code>.</li>
+</ul>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Can AI Agents Replace On-Call Triage? Auditing Instacart &amp; Expedia</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value / Published Anchor</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>PoC 50-Incident OTel Corpus</td><td><code>50</code> bundles (<code>15,805–78,483</code> raw tokens; median <code>42,981</code>, mean <code>42,902.6</code>)</td><td>Realistic noisy production OTel JSON + stack-trace workload spanning 5 Instacart/Expedia fault classes</td></tr>
+<tr><td>Drain3 + Entropy Pre-Filter Compression</td><td><code>98.87%</code> avg reduction (<code>97.59%–99.50%</code>), <code>50/50</code> smoking guns kept in <code>5.12 ms</code></td><td>Pure-Python fixed-depth parse tree removes ~99% of raw noise locally before spending a single LLM token</td></tr>
+<tr><td>Completion vs. Diagnostic Precision Gap</td><td><code>100%</code> workflow completion across all 6 setups; Raw Log-Stuffing <code>36.0%</code> acc / <code>58.0%</code> halluc vs. Storm-Gated <code>98.0%</code> acc / <code>2.0%</code> halluc</td><td>Queue reliability proves the worker didn&#x27;t crash—not that the root cause is right</td></tr>
+<tr><td>Instacart Alert-Storm Fan-Out (<code>90</code> alerts <code>&lt;3 min</code>)</td><td><code>52</code> unclustered passes (<code>2,948,400</code> tokens, <code>$8.629</code>) vs. <code>1</code> storm-gated pass (<code>15,300</code> tokens, <code>$0.0301</code>)</td><td>Deterministic <code>AlertStormGate</code> cuts correlated storm spend by <code>99.65%</code> (<code>286.7×</code> cheaper)</td></tr>
+<tr><td>Expedia 10-Second Live Polling (<code>60 min</code> / <code>360</code> polls)</td><td><code>21,585,600</code> input tokens (<code>99.46%</code> re-reads; <code>$65.16</code> uncached / <code>$15.62</code> cached) vs. <code>12,000</code> tokens (<code>$0.0317</code>)</td><td>Deterministic state-delta watchdog eliminates <code>99.94%</code> of polling tokens (<code>492.2×</code> cheaper cached)</td></tr>
+<tr><td>25,000 Monthly Passes FinOps vs. Datadog</td><td>Unclustered 3-MCP <code>$8,562.50/mo</code> (<code>7.6×</code> Datadog <code>$1,123.54/mo</code>) -&gt; Storm-Gated <code>$498.00/mo</code> (<code>-94.2%</code>) -&gt; Drain3+Haiku <code>$52.75/mo</code></td><td>Uncached multi-agent triage eclipses the entire Datadog log budget; prefix caching + Drain3 brings it under half</td></tr>
+<tr><td>All-In Platform Crossover Points</td><td>Drain3 beats Raw Log-Stuffing above <code>865</code> incidents/mo; Storm-Gated beats Raw above <code>3,721</code> incidents/mo</td><td>Includes fixed monthly platform maintenance floors (<code>$120/mo</code> Drain3 vs. <code>$450/mo</code> Storm-Gated vs. <code>$2,400/mo</code> 60-team MCP)</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>Workflow Completion Rate vs. Root-Cause Precision</strong></td><td>Completion rate (<code>99.9%</code> in Blueberry, <code>100%</code> in our harness) means the job queue and agent loop returned a response without crashing; precision measures whether the diagnosed culprit actually caused the outage.</td><td>Celebrating <code>99.9%</code> workflow uptime hides confident hallucinations (<code>58%</code> decoy false attribution under raw log-stuffing) that send 3 a.m. engineers chasing decoy deploys.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Structured Execution Plans vs. Raw Unstructured Logs</strong></td><td>Spark physical SQL plans, stage summaries, and Iceberg snapshot catalogs (Expedia) are compact, pre-aggregated schemas (<code>90–100%</code> accuracy); raw microservice logs are megabytes of repetitive JSON, UUIDs, and heartbeats (<code>30–70%</code> without Drain3).</td><td>Porting &quot;teach an AI to read my logs&quot; directly onto raw microservice logs without Drain3/entropy filtering triggers immediate context rot and 10×–50× token waste.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Key-Aware Drain3 Mining vs. <code>grep ERROR</code> + <code>\d+</code> Masking</strong></td><td>Drain3 clusters streaming logs via a fixed-depth parse tree across all severities while masking only volatile IDs/IPs/timestamps; <code>grep ERROR</code> drops <code>WARN</code>/<code>INFO</code> anomalies and <code>\d+</code> masking erases <code>exit_code=137</code> and <code>14%</code> JVM heap.</td><td>Both shortcuts collapsed smoking-gun recall from <code>10/10</code> to <code>0/10</code> in our Break-It-On-Purpose perturbations.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Time to First Insight (TTFI) vs. Time to Test Theories (TTTT)</strong></td><td>TTFI measures elapsed time from alert firing to the first grounded auto-triage explanation; TTTT measures latency of engineer-initiated multi-turn follow-up queries testing hypotheses.</td><td>Optimizing only TTFI leaves engineers stranded during complex investigations; optimizing TTTT with uncached growing thread history triggers quadratic token re-reads.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>JVM Heap OOM vs. Off-Heap / Driver OOM</strong></td><td>Executor JVM heap OOMs saturate allocated Java heap; off-heap Python worker OOMs and driver file-transfer buffering OOMs crash pods (<code>exit_code=137</code>) while executor JVM heap sits at <code>11–23%</code>.</td><td>Blindly doubling Spark executor memory on every <code>OutOfMemoryError</code> wastes cluster spend without fixing the crash (Expedia&#x27;s signature plan-reading catch).</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/instacart-expedia-ai-oncall-log-triage-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Baseline 50-Incident Audit &amp; Drain3 Compression Receipt (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running the audit, guess what fraction of raw OTel JSON tokens (<code>15.8K–78.5K</code> per incident) a 100-line pure-Python Drain3 parser can strip away while keeping all 50 ground-truth smoking guns—and whether Raw Log-Stuffing will clear 50% accuracy.</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   Set-Location articles/instacart-expedia-ai-oncall-log-triage-audit/poc
+   python app/run_audit.py</code></pre></div>
+<ol>
+<li><strong>Inspect Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Check <code>../outputs/audit_results.json</code> (<code>drain3_measured_reduction</code> and <code>strategies[]</code>): Drain3 removes <strong><code>98.87%</code></strong> of tokens in <strong><code>5.77 ms</code></strong>, keeping <strong><code>50/50</code></strong> smoking guns, while Raw Log-Stuffing scores <strong><code>36.0%</code></strong> accuracy (<code>58.0%</code> decoy hallucination) despite <strong><code>100%</code></strong> workflow completion.</li>
+</ul>
+<ol>
+<li><strong>Step 3b — Break It On Purpose (Perturbation Knob: Pure <code>ERROR</code> Filtering)</strong>:</li>
+</ol>
+<ul>
+<li>Run the naive <code>ERROR</code>-only filter perturbation that discards <code>WARN</code> and <code>INFO</code> lines:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/run_audit.py --perturbation error-only-filter</code></pre></div>
+<ul>
+<li>Observe <code>buried_warn_smoking_gun</code> recall collapse instantly from <strong><code>10/10</code> -&gt; <code>0/10</code></strong> (<code>SILENT_RECALL_COLLAPSE_ON_34HR_WARN</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflect</strong>: <em>Why did a 99.9% / 100% workflow completion metric hide both the <code>36%</code> Raw Log-Stuffing accuracy and the <code>0/10</code> <code>ERROR</code>-only filter collapse?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Triggering Instacart&#x27;s 52× Alert-Storm Duplication Leak (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When 90 Kubernetes JobManager alerts fire across 8 namespaces in <code>&lt;3 min</code>, how many times more expensive is unclustered parallel fan-out (<code>52</code> passes) compared to a static-prefix <code>AlertStormGate</code> (<code>1</code> canonical pass + <code>89</code> links)?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation unclustered-storm</code></pre></div>
+<ol>
+<li><strong>Inspect Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Trace <code>AlertStormGate.deduplicate_alerts()</code> in <code>../app/drain_miner.py</code> (L330–370) and inspect <code>../outputs/alert_storm_sim.json</code>.</li>
+<li>Unclustered fan-out spawns <strong><code>52</code></strong> passes (<code>2,948,400</code> input tokens, <strong><code>$8.629</code></strong>); <code>AlertStormGate</code> spawns <strong><code>1</code></strong> pass (<code>15,300</code> input tokens, <strong><code>$0.0301</code></strong>)—a <strong><code>286.7×</code></strong> cost explosion when the storm gate is bypassed!</li>
+</ul>
+<ol>
+<li><strong>Step 3b — Break It On Purpose (Perturbation Knob: Tighten Storm Window)</strong>:</li>
+</ol>
+<ul>
+<li>In <code>../explore.ipynb</code> (or a quick Python one-liner), shrink <code>AlertStormGate(window_seconds=10)</code> instead of <code>180</code> seconds and watch canonical passes jump from <code>1</code> to <code>~17</code> as correlated alerts split across 10-second buckets.</li>
+</ul>
+<ol>
+<li><strong>Reflect</strong>: <em>What OTel fields (<code>k8s.cluster.name</code>, <code>root_dependency</code>, <code>TraceId</code>) do your own production alerts emit today—and could you group a 90-alert storm before paging an LLM?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Triggering Expedia&#x27;s 10-Second Live Polling Quadratic Cliff (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If Anthropic&#x27;s <code>0.10x</code> prompt caching hits <code>85%</code> of prior history during a 60-minute Spark deployment polled every 10 seconds (<code>360</code> polls), will the single deployment cost under <code>$1</code>, around <code>$5</code>, or over <code>$15</code>?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation naive-10s-poll</code></pre></div>
+<ol>
+<li><strong>Inspect Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/polling_sim.json</code> (<code>duration_sweeps[]</code>) and <code>run_polling_simulation()</code> in <code>../app/triage_harness.py</code> (L422–481).</li>
+<li>At 60 minutes (<code>360</code> polls), naive polling accumulates <strong><code>21,585,600</code></strong> input tokens (<code>99.46%</code> re-reads), costing <strong><code>$65.162</code></strong> uncached and <strong><code>$15.623</code></strong> even <em>with</em> <code>0.10x</code> prompt caching—versus <strong><code>$0.0317</code></strong> for deterministic state-delta gating (<code>4</code> LLM wakeups).</li>
+</ul>
+<ol>
+<li><strong>Step 3b — Break It On Purpose (Perturbation Knob: Double Deployment Length)</strong>:</li>
+</ol>
+<ul>
+<li>Compare <code>duration_minutes=30</code> (<code>5,608,800</code> tokens) vs. <code>duration_minutes=60</code> (<code>21,585,600</code> tokens): doubling rollout time nearly <strong>quadruples (<code>3.85×</code>)</strong> token consumption—proving $O(N^2)$ scaling live.</li>
+</ul>
+<ol>
+<li><strong>Reflect</strong>: <em>Where in your CI/CD or deployment agents are you currently calling an LLM inside a polling loop where a 10-line Python diff check should gate it?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Erasing Expedia&#x27;s Off-Heap OOM Proof With Blanket Numeric Masking (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>What happens to Expedia&#x27;s signature catch (<code>jvm_heap_peak_pct=14%</code> + <code>exit_code=137</code> proving off-heap Python OOM) if you copy-paste a standard tutorial Drain3 regex that replaces all integers (<code>\b\d+\b</code>) with <code>&lt;*&gt;</code>?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation over-aggressive-mask</code></pre></div>
+<ol>
+<li><strong>Inspect Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Compare <code>SMART_MASK_RULES</code> vs. <code>NAIVE_OVERMASK_RULE</code> in <code>../app/drain_miner.py</code> (L21–35).</li>
+<li>Observe <code>offheap_python_driver_oom</code> diagnostic preservation drop from <strong><code>10/10</code> -&gt; <code>0/10</code></strong> (<code>DIAGNOSTIC_HEAP_AND_EXIT_137_ERASED</code>).</li>
+</ul>
+<ol>
+<li><strong>Step 3b — Break It On Purpose (Verify Full Invariant Suite)</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   pytest -v</code></pre></div>
+<ul>
+<li>Confirm all 6 mathematical invariants pass (<code>6 passed</code>). Then jot your <strong>3-Bullet Mental-Model Shift</strong> in <code>self-study/notes.md</code>!</li>
+</ul></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Can AI Agents Replace On-Call Triage? Auditing Instacart &amp; Expedia</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Instacart Blueberry runs ~25k monthly passes (~17k auto-triggered, ~7k follow-ups), ~3 min TTFI/TTTT, 99.9% completion, 3 MCP surfaces, and &gt;50 parallel passes on a 90-alert K8s storm</td><td><a href="https://tech.instacart.com/blueberry-force-multiplier-for-the-on-call-engineer-98c446dfcc12" target="_blank" rel="noopener">Blueberry: Force Multiplier For The On-Call Engineer</a></td><td><em>Architecture</em>, <em>Example: 90 alerts, one root cause</em>, and <em>Conclusion</em> single-month production metrics</td></tr>
+<tr><td>Expedia&#x27;s post-job &amp; live deployment skills inspect Spark stage/executor summaries, physical SQL plans, Trino MCP Iceberg snapshots, and poll running jobs every ~10 seconds</td><td><a href="https://medium.com/expedia-group-tech/how-i-taught-an-ai-to-read-my-logs-9c04f1cfa750" target="_blank" rel="noopener">How I Taught an AI to Read My Logs</a></td><td><em>Where this actually shows up</em> (MERGE INTO data loss, 11-23% JVM heap vs. off-heap OOM) &amp; <em>The lowcode deployment skill</em></td></tr>
+<tr><td>Deterministic fixed-depth parse-tree log template mining collapses millions of variable lines before LLM ingestion</td><td><a href="https://github.com/logpai/Drain3" target="_blank" rel="noopener">LogPAI Drain3 — Online Log Template Miner</a> &amp; <a href="https://pub.towardsai.net/how-to-send-1-of-your-logs-to-an-llm-and-still-catch-everything-dce28b1b5a93" target="_blank" rel="noopener">How to Send 1% of Your Logs to an LLM and Still Catch Everything</a></td><td>Fixed-depth tree masking rules &amp; 4-lever pre-LLM reduction pipeline</td></tr>
+<tr><td>Standard vendor-neutral log fields (<code>TraceId</code>, <code>SpanId</code>, <code>SeverityNumber</code>, <code>Resource</code>, <code>Body</code>) enable deterministic alert correlation</td><td><a href="https://opentelemetry.io/docs/specs/otel/logs/data-model/" target="_blank" rel="noopener">OpenTelemetry Logs Data Model Specification</a></td><td><em>Log and Event Record Definition</em></td></tr>
+<tr><td>MCP tool-schema catalogs inflate input tokens by 40K+ per turn without lazy search; multi-turn agent loops spend ~97% of tokens re-reading history</td><td><a href="https://medium.com/@joe.njenga/claude-code-just-cut-mcp-context-bloat-by-46-9-51k-tokens-down-to-8-5k-with-new-tool-search-ddf9e905f734" target="_blank" rel="noopener">Claude Code Just Cut MCP Context Bloat by 46.9%</a> &amp; <a href="https://medium.com/@adarsh.subham55/i-analysed-20-000-of-my-claude-code-replies-97-of-the-tokens-were-claude-re-reading-old-messages-d4f9e7c0abe9" target="_blank" rel="noopener">I Analysed 20,000 of My Claude Code Replies</a></td><td>51K -&gt; 8.5K MCP schema cut; 97.4% history re-read breakdown</td></tr>
+<tr><td>Provider token pricing, 0.10x prompt caching, and commercial log ingestion/indexing unit rates</td><td><a href="https://docs.anthropic.com/en/docs/about-claude/pricing" target="_blank" rel="noopener">Anthropic Claude API Pricing</a>, <a href="https://www.datadoghq.com/pricing/?product=log-management#products" target="_blank" rel="noopener">Datadog Log Management Pricing</a>, <a href="https://aws.amazon.com/cloudwatch/pricing/" target="_blank" rel="noopener">Amazon CloudWatch Pricing</a></td><td>Input/cached/output per-MTok rates; Datadog <code>$0.10/GB</code> ingest + indexed event tiers; CloudWatch <code>$0.50/GB</code> ingest + <code>$0.005/GB</code> scan</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://tech.instacart.com/blueberry-force-multiplier-for-the-on-call-engineer-98c446dfcc12" target="_blank" rel="noopener">Blueberry: Force Multiplier For The On-Call Engineer</a></strong> — <em>Karthik Halukurike (<code>@karthikhg</code>, Instacart Tech)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary Big Tech audit target #1 — reveals how a real production Slack-native on-call harness separates durable job orchestration, 3-tier MCP composition, and parallel sub-agent fan-out.</li>
+<li><strong>Exact Section to Focus On</strong>: <em>Architecture: a durable, tool-aware reasoning harness</em>, <em>Example: 90 alerts, one root cause, 3 minutes</em>, and the single-month production metrics in <em>Conclusion</em>.</li>
+<li><strong>Active Reading Question</strong>: <em>Why did 90 correlated Kubernetes alerts trigger &gt;50 separate LLM investigations, and what deterministic upstream gate would collapse that fan-out to 1?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/expedia-group-tech/how-i-taught-an-ai-to-read-my-logs-9c04f1cfa750" target="_blank" rel="noopener">How I Taught an AI to Read My Logs</a></strong> — <em>Vincent DANIEL (<code>@vincent_daniel</code>, Expedia Group Tech)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary Big Tech audit target #2 — shows why structured execution plans, spill metrics, and live Trino MCP catalog metadata outperform config-guessing, while exposing the boundary between structured plans and raw unstructured microservice logs.</li>
+<li><strong>Exact Section to Focus On</strong>: <em>Full-scan MERGE INTO detection</em>, <em>JVM heap pressure vs. off-heap memory pressure</em>, and the <code>~10-second</code> live polling loop in <em>The lowcode deployment skill</em>.</li>
+<li><strong>Active Reading Question</strong>: <em>How many LLM turns and re-read tokens would a 45-minute deployment burn if every 10-second stage poll hit the model without a deterministic diff watchdog?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://pub.towardsai.net/how-to-send-1-of-your-logs-to-an-llm-and-still-catch-everything-dce28b1b5a93" target="_blank" rel="noopener">How to Send 1% of Your Logs to an LLM and Still Catch Everything</a></strong> — <em>Quan Huynh (<code>@hmquan08011996</code>, Towards AI)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Supplies the exact &quot;reduce-before-you-reason&quot; architectural counterpoint that fixes raw log-stuffing and alert-storm fan-out.</li>
+<li><strong>Exact Section to Focus On</strong>: The four pre-LLM levers (Drain template grouping, dropping known-normal templates, caching by template, hard hourly caps).</li>
+<li><strong>Active Reading Question</strong>: <em>Which rare production smoking guns (like a single buried 34-hour WARN) risk being suppressed if your template filter only triggers on high-frequency spikes?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/@chris.d.bartholomew/fixing-context-rot-from-context-engineering-to-context-optimization-5520c6057acb" target="_blank" rel="noopener">Fixing Context Rot: From Context Engineering to Context Optimization</a></strong> — <em>Chris Bartholomew (<code>@chris.d.bartholomew</code>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains why stuffing 50K+ tokens of repetitive raw logs into a frontier context window degrades diagnostic accuracy even when the prompt fits well inside the nominal window limit.</li>
+<li><strong>Exact Section to Focus On</strong>: Context dilution failure modes and surgical pruning/optimization loops.</li>
+<li><strong>Active Reading Question</strong>: <em>How does context rot shift an on-call agent from missing a root cause to actively hallucinating a plausible decoy culprit?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.youtube.com/watch?v=eeUNnsq9BpI" target="_blank" rel="noopener">Beyond Dashboards: Architecting AI Agents for Autonomous Observability</a></strong> — <em>CNCF / KubeCon (Divya Mahajan &amp; Achin Gupta)</em> (<code>~10 min</code> skim/highlights)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Bridges OpenTelemetry structured telemetry, MCP tool servers, and LangGraph agentic triage loops in cloud-native production environments.</li>
+<li><strong>Exact Section to Focus On</strong>: Structured query tools vs. raw log ingestion and guardrailed incident triage flows.</li>
+<li><strong>Active Reading Question</strong>: <em>Where should the boundary sit between deterministic OTel Collector processors and agentic MCP tool calls?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://opentelemetry.io/docs/specs/otel/logs/data-model/" target="_blank" rel="noopener">OpenTelemetry Logs Data Model Specification</a></strong> — <em>OpenTelemetry (CNCF)</em> (<code>~12 min</code>): Canonical schema (<code>Timestamp</code>, <code>TraceId</code>, <code>SpanId</code>, <code>SeverityNumber</code>, <code>Resource</code>, <code>Body</code>, <code>Attributes</code>) powering our synthetic 50-incident corpus and trace-based alert-storm deduplication.</li>
+<li><strong><a href="https://github.com/logpai/Drain3" target="_blank" rel="noopener">LogPAI Drain3 — Online Log Template Miner</a></strong> — <em>LogPAI / IBM Research</em> (<code>~10 min</code>): Fixed-depth parse-tree algorithm, regex masking rules, and streaming cluster persistence used in Strategy B of our PoC.</li>
+<li><strong><a href="https://modelcontextprotocol.io/specification/2025-11-25" target="_blank" rel="noopener">Model Context Protocol Specification (2025-11-25)</a></strong> — <em>Model Context Protocol</em> (<code>~10 min</code>): Tool catalog discovery and remote server transport conventions underlying Instacart&#x27;s 3-MCP catalog and Expedia&#x27;s Trino MCP integration.</li>
+</ul>
+<h3>Tier 2 — Pricing Benchmarks, Caching Mechanics &amp; Video Walkthroughs</h3>
+<ul>
+<li><strong><a href="https://docs.anthropic.com/en/docs/about-claude/pricing" target="_blank" rel="noopener">Anthropic Claude API Pricing</a></strong> &amp; <strong><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching Documentation</a></strong> — <em>Anthropic</em> (<code>~8 min</code>): Per-MTok input/output rates, exact prefix matching order (<code>Tools -&gt; System -&gt; Messages</code>), and <code>0.10x</code> cache-read economics tested against Instacart&#x27;s 60-team dynamic MCP catalog.</li>
+<li><strong><a href="https://openai.com/api/pricing/" target="_blank" rel="noopener">OpenAI API Pricing</a></strong> — <em>OpenAI</em> (<code>~5 min</code>): Cross-provider standard, cached-input, and long-context pricing reference for FinOps sensitivity sweeps.</li>
+<li><strong><a href="https://www.datadoghq.com/pricing/?product=log-management#products" target="_blank" rel="noopener">Datadog Log Management Pricing</a></strong> &amp; <strong><a href="https://aws.amazon.com/cloudwatch/pricing/" target="_blank" rel="noopener">Amazon CloudWatch Pricing</a></strong> — <em>Datadog &amp; AWS</em> (<code>~8 min</code>): Commercial log ingestion (<code>$0.10/GB</code> vs. <code>$0.50/GB</code>), indexing (<code>$1.70–$2.55/M</code> events), and scan (<code>$0.005/GB</code>) baselines showing when LLM triage eclipses the observability bill itself.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=674YLj8j_oE" target="_blank" rel="noopener">Accelerate Incident Resolution with AI Ops using CloudWatch and AWS MCP servers</a></strong> — <em>AWS (Joe Alioto)</em> (<code>~15 min</code>): Practical AWS MCP server + CloudWatch telemetry correlation walkthrough.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=p9U_lB_sWCg" target="_blank" rel="noopener">How to See What Your AI Agents Are Doing (Agent Observability)</a></strong> — <em>Du&#x27;An Lightfoot</em> (<code>~12 min</code>): Instrumenting AI triage agents themselves with OpenTelemetry GenAI semantic conventions to spot retry loops and latency spikes.</li>
+</ul>
+<h3>Tier 3 — SDKs &amp; PoC Troubleshooting Docs</h3>
+<ul>
+<li><strong>Pure-Python Drain3 &amp; Key-Aware Masking (<code>../app/drain_miner.py</code>)</strong>: Zero external package downloads required; uses <code>SMART_MASK_RULES</code> (stripping UUIDs, IPs, timestamps, hex <code>req_id</code>, and pod ordinals while preserving <code>jvm_heap_peak_pct</code>, <code>exit_code=137</code>, and <code>subscriber_list=[]</code>) achieving <code>98.87%</code> average compression in <code>5.12 ms</code> with <code>50/50</code> smoking guns retained.</li>
+<li><strong>CostTracker FinOps &amp; Observability Normalization (<code>../app/finops_model.py</code>)</strong>: Wraps <code>shared/poc_tools/cost_tracker.py</code> across Anthropic Claude Sonnet/Haiku (<code>0.10x</code> cached reads) and OpenAI GPT-4o/4o-mini, normalized against Datadog (<code>$0.10/GB</code> ingest + <code>$1.70/M</code> indexed) and AWS CloudWatch (<code>$0.50/GB</code> ingest + <code>$0.005/GB</code> Insights scan).</li>
+<li><strong>Windows Test Execution Tip</strong>: Always set <code>$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;</code> before running <code>pytest -v</code> (<code>6 passed in ~3.6s</code>).</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<ul>
+<li><strong><a href="https://medium.com/@joe.njenga/claude-code-just-cut-mcp-context-bloat-by-46-9-51k-tokens-down-to-8-5k-with-new-tool-search-ddf9e905f734" target="_blank" rel="noopener">Claude Code Just Cut MCP Context Bloat by 46.9%</a></strong> — <em>Joe Njenga (<code>@joe.njenga</code>)</em>: Quantifies tool-schema preamble bloat (<code>51K -&gt; 8.5K</code> tokens) when mounting large MCP tool catalogs.</li>
+<li><strong><a href="https://medium.com/@adarsh.subham55/i-analysed-20-000-of-my-claude-code-replies-97-of-the-tokens-were-claude-re-reading-old-messages-d4f9e7c0abe9" target="_blank" rel="noopener">I Analysed 20,000 of My Claude Code Replies: 97% of the Tokens Were Claude Re-Reading Old Messages</a></strong> — <em>BR Adarsh Subham (<code>@adarsh.subham55</code>)</em>: Empirical proof of quadratic multi-turn history re-read dominance (<code>97.4%</code> of tokens).</li>
+<li><strong><a href="https://medium.com/@srikrishnan.tech/drain3-the-unsung-hero-of-templatizing-logs-for-machine-learning-8b83ba1ef480" target="_blank" rel="noopener">Drain3: The Unsung Hero of Templatizing Logs for Machine Learning</a></strong> — <em>Srikrishnan Shankar (<code>@srikrishnan.tech</code>)</em>: Hands-on breakdown of vocabulary explosion in raw logs and fixed-depth parse-tree templatization.</li>
+<li><strong><a href="https://slavonian.medium.com/ai-log-analysis-how-an-llm-processes-a-weeks-worth-of-logs-without-creating-junk-tickets-0a082365fedf" target="_blank" rel="noopener">AI Log Analysis: How an LLM Processes a Week&#x27;s Worth of Logs Without Creating Junk Tickets</a></strong> — <em>Slavonian (<code>@slavonian</code>)</em>: Practical triage deduplication preventing AI log pipelines from spamming engineering backlogs.</li>
+<li><strong><a href="https://dave-c.medium.com/token-efficiency-for-claude-code-in-the-enterprise-525f6d8123ea" target="_blank" rel="noopener">Token Efficiency for Claude Code in the Enterprise</a></strong> — <em>Dave Costenaro (<code>@dave-c</code>)</em>: Enterprise token budgets, MCP schema hygiene, and deterministic log pre-filtering.</li>
+<li><strong><a href="https://medium.com/awsfullstack/aiops-with-amazon-cloudwatch-investigations-597b166e2ba5" target="_blank" rel="noopener">AIOps with Amazon CloudWatch Investigations</a></strong> — <em>Manoj Fernando (<code>@manojf</code>)</em>: Managed AWS AIOps incident investigation walkthrough for build-vs-buy comparison.</li>
+<li><strong>Author Profiles</strong>: <a href="https://www.linkedin.com/in/karthikhg" target="_blank" rel="noopener">Karthik Halukurike (LinkedIn)</a>, <a href="https://medium.com/@instacart" target="_blank" rel="noopener">Instacart Tech (<code>@instacart</code>)</a>.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "instacart-expedia-ai-oncall-log-triage-audit", "title": "AI On-Call Triage Cuts Log Noise 99%—Then Breaks 52x in Alert Storms", "public_reader": true, "flashcards": [{"term": "Drain3 (Online Log Template Mining)", "category": "Core Domain & Protocol Terms", "intuition": "A 5-millisecond deterministic pre-filter that turns 700 noisy log lines with different request IDs and timestamps into `<= 8` clean structural patterns with exact counts before an AI ever sees them.", "definition": "A fixed-depth parse-tree streaming log parser (`logpai/Drain3`, implemented cleanly in `poc/app/drain_miner.py`) that branches by severity, token length, and leading static tokens, applying key-aware regex masking (`SMART_MASK_RULES`) into `<*>` wildcards.", "relevance": "Cuts raw incident bundles by `98.87%` while preserving `50/50` smoking guns, lifting accuracy from `36.0%` to `82.0%` at `$0.00211/incident`.", "contrast": "Simple regex `ERROR` grep (`0/10` recall on buried 34-hour `WARN` bugs) or blanket `\\d+` masking (`0/10` recall on `14%` JVM heap OOMs).", "reach": "broad-swe", "series_cluster": "agent-observability-finops"}, {"term": "OpenTelemetry (OTel) Logs Data Model", "category": "Core Domain & Protocol Terms", "intuition": "A universal JSON envelope for logs that stamps every line with its exact service, severity level, cluster resource, and distributed `TraceId` so deterministic gates can group related failures without calling an LLM.", "definition": "The CNCF OpenTelemetry specification defining standardized log record fields (`Timestamp`, `TraceId`, `SpanId`, `SeverityNumber`, `SeverityText`, `Body`, `Attributes`, `Resource`).", "relevance": "Powers our 50-incident corpus (`~112` tokens per OTel JSON record) and lets `AlertStormGate` collapse 90 correlated alerts into 1 pass.", "contrast": "Unstructured syslog or free-text stdout prints lacking cluster/trace metadata.", "reach": "broad-swe", "series_cluster": "agent-observability-finops"}, {"term": "Model Context Protocol (MCP) Multi-Surface Catalog", "category": "Core Domain & Protocol Terms", "intuition": "Giving an on-call agent one unified toolbox plugged into three separate tool drawers—fast local helpers, shared company-wide investigators, and team-owned custom connectors.", "definition": "Instacart Blueberry's composition pattern mounting in-process MCP, a standalone shared MCP server, and remote team-hosted MCPs into one per-channel agent tool catalog (contrasted with Expedia's single focused Trino MCP catalog connection).", "relevance": "Mounting 60 varying per-team MCP catalogs (`14.5K` preamble tokens) fragments provider prompt caches (`18%` reuse) compared to a static lazy-search `2.4K` shared catalog (`84%` reuse).", "contrast": "Static single-tool function calling with a globally shared cacheable prefix.", "reach": "ai-specialist", "series_cluster": "agent-observability-finops"}, {"term": "Context Rot (Noisy-Context Degradation)", "category": "Core Domain & Protocol Terms", "intuition": "Dumping 40,000 tokens of routine health checks around a 2-line root cause makes an LLM lose focus and confidently blame a louder, irrelevant decoy error instead.", "definition": "Empirical degradation in LLM causal attribution as irrelevant, repetitive, or decoy tokens accumulate inside the active context window—even well below nominal context limits.", "relevance": "Drove Raw Log-Stuffing down to `36.0%` root-cause accuracy and `58.0%` decoy false attribution across our 50 OTel bundles.", "contrast": "Hard HTTP `400` context-window overflow errors.", "reach": "ai-specialist", "series_cluster": "agent-observability-finops"}, {"term": "Quadratic Multi-Turn Re-Read Tax (`O(N^2)` History Cost)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Because LLM APIs are stateless, every 10-second status poll re-sends every previous poll—so 360 polls over 60 minutes burn `21.59M` input tokens (`99.46%` re-reads) instead of `12K`.", "definition": "Cumulative input-token sum $T_{\\text{naive}}(N) = \\sum_{t=1}^{N} (P_0 + t \\cdot \\Delta) = N \\cdot P_0 + \\Delta \\cdot \\frac{N(N+1)}{2}$ across $N$ stateful polling turns.", "relevance": "Exposes the `$15.62` (cached) to `$65.16` (uncached) per-deployment cliff in naive 10-second Spark polling vs. `$0.0317` with a deterministic state-delta watchdog.", "contrast": "Single-shot linear per-call inference pricing.", "reach": "broad-swe", "series_cluster": "agent-observability-finops"}, {"term": "Prompt-Cache Prefix Fragmentation", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "AI providers grant a `90%` discount (`0.10x`) only when the start of your prompt is byte-for-byte identical to recent calls—swapping 60 team profiles or MCP schemas per Slack channel breaks that prefix match.", "definition": "Invalidation of provider KV-cache prefix matching (`Tools -> System -> Messages` order in Anthropic's API) caused by injecting dynamic per-team tool definitions ahead of shared instructions.", "relevance": "Explains why fixing prefix fragmentation + storm gating cuts 25,000-pass monthly LLM spend by `94.2%` (`$8,562.50 -> $498.00/mo`).", "contrast": "Application-level response caching keyed by Drain3 log templates.", "reach": "ai-specialist", "series_cluster": "agent-observability-finops"}, {"term": "Alert-Storm Fan-Out Multiplier", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "When one broken Kubernetes JobManager triggers 90 alerts in 3 minutes, launching 52 parallel AI agents to discover the exact same failure burns 52× the API budget for zero extra insight.", "definition": "Ratio of concurrent LLM triage executions spawned per unique underlying root-cause incident during a correlated cascade ($M_{\\text{storm}} = N_{\\text{passes}} / N_{\\text{root\\_causes}}$).", "relevance": "Replicates Instacart's 90-alert / `>50`-pass storm (`$8.629 -> $0.0301` under `AlertStormGate`).", "contrast": "Intentional parallel sub-agent fan-out *inside* one single incident (fetching logs, deploys, and runbooks concurrently).", "reach": "broad-swe", "series_cluster": "agent-observability-finops"}, {"term": "Noisy-Context Hallucination / False-Attribution Rate", "category": "Evaluation & Diagnostic Metrics", "intuition": "How often the AI confidently points a 3 a.m. engineer at a harmless red-herring deploy or archived OOM log instead of the true root cause.", "definition": "Fraction of incident bundles where a triage strategy attributes the outage to an injected decoy (`decoy_culprit_ids`) rather than ground-truth `root_cause_id`.", "relevance": "Drops from `58.0%` (Raw Log-Stuffing) to `10.0%` (Drain3 + Haiku) and `2.0%` (Storm-Gated Static-Prefix Tool-Query).", "contrast": "Queue crash rate or JSON schema parse failures.", "reach": "ai-specialist", "series_cluster": "agent-observability-finops"}], "defense_qa": [], "readings": [{"title": "Blueberry: Force Multiplier For The On-Call Engineer", "url": "https://tech.instacart.com/blueberry-force-multiplier-for-the-on-call-engineer-98c446dfcc12", "meta": "Karthik Halukurike (`@karthikhg`, Instacart Tech)* (`~12 min`)"}, {"title": "How I Taught an AI to Read My Logs", "url": "https://medium.com/expedia-group-tech/how-i-taught-an-ai-to-read-my-logs-9c04f1cfa750", "meta": "Vincent DANIEL (`@vincent_daniel`, Expedia Group Tech)* (`~8 min`)"}, {"title": "How to Send 1% of Your Logs to an LLM and Still Catch Everything", "url": "https://pub.towardsai.net/how-to-send-1-of-your-logs-to-an-llm-and-still-catch-everything-dce28b1b5a93", "meta": "Quan Huynh (`@hmquan08011996`, Towards AI)* (`~8 min`)"}, {"title": "Fixing Context Rot: From Context Engineering to Context Optimization", "url": "https://medium.com/@chris.d.bartholomew/fixing-context-rot-from-context-engineering-to-context-optimization-5520c6057acb", "meta": "Chris Bartholomew (`@chris.d.bartholomew`)* (`~8 min`)"}, {"title": "Beyond Dashboards: Architecting AI Agents for Autonomous Observability", "url": "https://www.youtube.com/watch?v=eeUNnsq9BpI", "meta": "CNCF / KubeCon (Divya Mahajan & Achin Gupta)* (`~10 min` skim/highlights)"}, {"title": "OpenTelemetry Logs Data Model Specification", "url": "https://opentelemetry.io/docs/specs/otel/logs/data-model/", "meta": "OpenTelemetry (CNCF)* (`~12 min`): Canonical schema (`Timestamp`, `TraceId`, `SpanId`, `SeverityNumber`, `Resource`, `Body`, `Attributes`) powering our synthetic 50-incident corpus and trace-based alert-storm deduplication."}, {"title": "LogPAI Drain3 — Online Log Template Miner", "url": "https://github.com/logpai/Drain3", "meta": "LogPAI / IBM Research* (`~10 min`): Fixed-depth parse-tree algorithm, regex masking rules, and streaming cluster persistence used in Strategy B of our PoC."}, {"title": "Model Context Protocol Specification (2025-11-25)", "url": "https://modelcontextprotocol.io/specification/2025-11-25", "meta": "Model Context Protocol* (`~10 min`): Tool catalog discovery and remote server transport conventions underlying Instacart's 3-MCP catalog and Expedia's Trino MCP integration."}, {"title": "Anthropic Claude API Pricing", "url": "https://docs.anthropic.com/en/docs/about-claude/pricing", "meta": "& **[Anthropic Prompt Caching Documentation](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)** — *Anthropic* (`~8 min`): Per-MTok input/output rates, exact prefix matching order (`Tools -> System -> Messages`), and `0.10x` cache-read economics tested against Instacart's 60-team dynamic MCP catalog."}, {"title": "OpenAI API Pricing", "url": "https://openai.com/api/pricing/", "meta": "OpenAI* (`~5 min`): Cross-provider standard, cached-input, and long-context pricing reference for FinOps sensitivity sweeps."}, {"title": "Datadog Log Management Pricing", "url": "https://www.datadoghq.com/pricing/?product=log-management#products", "meta": "& **[Amazon CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/)** — *Datadog & AWS* (`~8 min`): Commercial log ingestion (`$0.10/GB` vs. `$0.50/GB`), indexing (`$1.70–$2.55/M` events), and scan (`$0.005/GB`) baselines showing when LLM triage eclipses the observability bill itself."}, {"title": "Accelerate Incident Resolution with AI Ops using CloudWatch and AWS MCP servers", "url": "https://www.youtube.com/watch?v=674YLj8j_oE", "meta": "AWS (Joe Alioto)* (`~15 min`): Practical AWS MCP server + CloudWatch telemetry correlation walkthrough."}], "labs_count": 4, "wt_count": 5, "calculators": [{"title": "Monthly On-Call AI Triage FinOps vs. Datadog & CloudWatch Log Budgets", "description": "Drag monthly incident volume (100 to 50,000 incidents/mo) and optional platform maintenance floor multiplier to see exact all-in monthly USD spend across strategies compared against Datadog ($0.10/GB ingest + $1.70/M indexed) and AWS CloudWatch Logs ($0.50/GB + scan).", "sliders": [{"id": "incidents", "label": "Monthly Incidents", "min": 100, "max": 50000, "step": 100, "default": 25000, "unit": " /mo"}, {"id": "include_floor", "label": "Include Platform Maintenance Floor (0=LLM Only, 1=All-In)", "min": 0, "max": 1, "step": 1, "default": 1, "unit": ""}], "series": [{"label": "Unclustered 3-MCP Multi-Agent (Instacart Pattern)", "color": "#ef4444", "format": "usd", "expr": "(include_floor * 2400) + incidents * 0.3425"}, {"label": "Raw Log-Stuffing (Claude Sonnet)", "color": "#f59e0b", "format": "usd", "expr": "incidents * 0.14086"}, {"label": "Datadog Log Baseline (Full 15d Index)", "color": "#64748b", "format": "usd", "expr": "incidents * 0.04494"}, {"label": "Storm-Gated Static-Prefix Tool-Query", "color": "#2563eb", "format": "usd", "expr": "(include_floor * 450) + incidents * 0.01992"}, {"label": "Drain3 + Entropy Pre-Filter (Haiku)", "color": "#10b981", "format": "usd", "expr": "(include_floor * 120) + incidents * 0.00211"}], "insight_expr": "'At ' + incidents.toLocaleString() + ' incidents/mo: Storm-Gated saves ' + Math.round((1 - (((include_floor * 450) + incidents * 0.01992) / ((include_floor * 2400) + incidents * 0.3425))) * 100) + '% vs. Unclustered 3-MCP; Drain3 beats Raw Log-Stuffing all-in above 865 incidents/mo.'"}, {"title": "Live 10-Second Polling Quadratic Tax & Alert-Storm Cost Explorer", "description": "Adjust live deployment duration (5 to 90 minutes) and per-poll snapshot size (Delta tokens) to see exact O(N^2) cumulative cost vs. deterministic state-delta gating ($0.0317 flat).", "sliders": [{"id": "deploy_min", "label": "Deployment Duration", "min": 5, "max": 90, "step": 5, "default": 60, "unit": " min"}, {"id": "delta_tok", "label": "Tokens Added Per 10s Poll", "min": 120, "max": 600, "step": 40, "default": 320, "unit": " tok"}], "series": [{"label": "Naive 10s Polling (Sonnet Uncached)", "color": "#ef4444", "format": "usd", "expr": "((((deploy_min * 6) * 2200) + (delta_tok * (deploy_min * 6) * ((deploy_min * 6) + 1) / 2)) / 1000000) * 3.0 + (((deploy_min * 6) * 75) / 1000000) * 15.0"}, {"label": "Naive 10s Polling (Sonnet 85% 0.10x Cached)", "color": "#f59e0b", "format": "usd", "expr": "((((deploy_min * 6) * 2200) + (delta_tok * (deploy_min * 6) * ((deploy_min * 6) + 1) / 2)) / 1000000) * (0.15 * 3.0 + 0.85 * 0.3) + (((deploy_min * 6) * 75) / 1000000) * 15.0"}, {"label": "Deterministic State-Delta Watchdog (4 Wakeups)", "color": "#10b981", "format": "usd", "expr": "0.0317"}], "insight_expr": "(deploy_min * 6) + ' polls @ 10s = ' + Math.round((((deploy_min * 6) * 2200) + (delta_tok * (deploy_min * 6) * ((deploy_min * 6) + 1) / 2)) / 1000).toLocaleString() + 'K cumulative input tokens vs. 12K tokens with a zero-token state-delta watchdog.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>
