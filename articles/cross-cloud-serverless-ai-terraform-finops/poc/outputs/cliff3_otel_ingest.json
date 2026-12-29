@@ -1,0 +1,147 @@
+{
+  "otel_stream_composition": {
+    "healthchecks_and_heartbeats_pct": 52,
+    "verbose_routine_tool_spans_pct": 38,
+    "high_value_errors_slow_and_token_spans_pct": 10
+  },
+  "dcr_transform_kql_limitations": {
+    "native_otel_spans_supported": false,
+    "supported_tables": [
+      "AppTraces (otelLogs)",
+      "Custom Logs (_CL)"
+    ],
+    "free_drop_threshold_pct": 50.0,
+    "over_50pct_processing_fee_usd_per_gb": 0.1
+  },
+  "drop_ratio_sweep_500gb": [
+    {
+      "raw_gb_per_month": 500.0,
+      "drop_ratio_pct": 0.0,
+      "kept_gb_per_month": 500.0,
+      "azure_pergb2018_unfiltered_usd": 1150.0,
+      "azure_dcr_supported_logs_only_usd": 1150.0,
+      "azure_dcr_over50_surcharge_usd": 0.0,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 1150.0,
+      "aws_cloudwatch_standard_usd": 315.0,
+      "aws_cloudwatch_ia_usd": 190.0,
+      "cloudflare_wae_unfiltered_usd": 32.02,
+      "cloudflare_wae_filtered_usd": 32.02
+    },
+    {
+      "raw_gb_per_month": 500.0,
+      "drop_ratio_pct": 50.0,
+      "kept_gb_per_month": 250.0,
+      "azure_pergb2018_unfiltered_usd": 1150.0,
+      "azure_dcr_supported_logs_only_usd": 575.0,
+      "azure_dcr_over50_surcharge_usd": 0.0,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 587.5,
+      "aws_cloudwatch_standard_usd": 157.5,
+      "aws_cloudwatch_ia_usd": 95.0,
+      "cloudflare_wae_unfiltered_usd": 32.02,
+      "cloudflare_wae_filtered_usd": 15.63
+    },
+    {
+      "raw_gb_per_month": 500.0,
+      "drop_ratio_pct": 75.0,
+      "kept_gb_per_month": 125.0,
+      "azure_pergb2018_unfiltered_usd": 1150.0,
+      "azure_dcr_supported_logs_only_usd": 300.0,
+      "azure_dcr_over50_surcharge_usd": 12.5,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 300.0,
+      "aws_cloudwatch_standard_usd": 78.75,
+      "aws_cloudwatch_ia_usd": 47.5,
+      "cloudflare_wae_unfiltered_usd": 32.02,
+      "cloudflare_wae_filtered_usd": 7.44
+    },
+    {
+      "raw_gb_per_month": 500.0,
+      "drop_ratio_pct": 90.0,
+      "kept_gb_per_month": 50.0,
+      "azure_pergb2018_unfiltered_usd": 1150.0,
+      "azure_dcr_supported_logs_only_usd": 135.0,
+      "azure_dcr_over50_surcharge_usd": 20.0,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 127.5,
+      "aws_cloudwatch_standard_usd": 31.5,
+      "aws_cloudwatch_ia_usd": 19.0,
+      "cloudflare_wae_unfiltered_usd": 32.02,
+      "cloudflare_wae_filtered_usd": 2.53
+    }
+  ],
+  "volume_sweep_90pct_filter": [
+    {
+      "raw_gb_per_month": 10.0,
+      "drop_ratio_pct": 90.0,
+      "kept_gb_per_month": 1.0,
+      "azure_pergb2018_unfiltered_usd": 23.0,
+      "azure_dcr_supported_logs_only_usd": 2.7,
+      "azure_dcr_over50_surcharge_usd": 0.4,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 14.8,
+      "aws_cloudwatch_standard_usd": 0.63,
+      "aws_cloudwatch_ia_usd": 0.38,
+      "cloudflare_wae_unfiltered_usd": 0.0,
+      "cloudflare_wae_filtered_usd": 0.0
+    },
+    {
+      "raw_gb_per_month": 50.0,
+      "drop_ratio_pct": 90.0,
+      "kept_gb_per_month": 5.0,
+      "azure_pergb2018_unfiltered_usd": 115.0,
+      "azure_dcr_supported_logs_only_usd": 13.5,
+      "azure_dcr_over50_surcharge_usd": 2.0,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 24.0,
+      "aws_cloudwatch_standard_usd": 3.15,
+      "aws_cloudwatch_ia_usd": 1.9,
+      "cloudflare_wae_unfiltered_usd": 2.53,
+      "cloudflare_wae_filtered_usd": 0.0
+    },
+    {
+      "raw_gb_per_month": 200.0,
+      "drop_ratio_pct": 90.0,
+      "kept_gb_per_month": 20.0,
+      "azure_pergb2018_unfiltered_usd": 460.0,
+      "azure_dcr_supported_logs_only_usd": 54.0,
+      "azure_dcr_over50_surcharge_usd": 8.0,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 58.5,
+      "aws_cloudwatch_standard_usd": 12.6,
+      "aws_cloudwatch_ia_usd": 7.6,
+      "cloudflare_wae_unfiltered_usd": 12.36,
+      "cloudflare_wae_filtered_usd": 0.56
+    },
+    {
+      "raw_gb_per_month": 500.0,
+      "drop_ratio_pct": 90.0,
+      "kept_gb_per_month": 50.0,
+      "azure_pergb2018_unfiltered_usd": 1150.0,
+      "azure_dcr_supported_logs_only_usd": 135.0,
+      "azure_dcr_over50_surcharge_usd": 20.0,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 127.5,
+      "aws_cloudwatch_standard_usd": 31.5,
+      "aws_cloudwatch_ia_usd": 19.0,
+      "cloudflare_wae_unfiltered_usd": 32.02,
+      "cloudflare_wae_filtered_usd": 2.53
+    },
+    {
+      "raw_gb_per_month": 1000.0,
+      "drop_ratio_pct": 90.0,
+      "kept_gb_per_month": 100.0,
+      "azure_pergb2018_unfiltered_usd": 2300.0,
+      "azure_dcr_supported_logs_only_usd": 270.0,
+      "azure_dcr_over50_surcharge_usd": 40.0,
+      "azure_dcr_otel_spans_supported": false,
+      "azure_plus_otel_collector_usd": 242.5,
+      "aws_cloudwatch_standard_usd": 63.0,
+      "aws_cloudwatch_ia_usd": 38.0,
+      "cloudflare_wae_unfiltered_usd": 64.79,
+      "cloudflare_wae_filtered_usd": 5.8
+    }
+  ],
+  "headline_1000gb_collector_savings_pct": 89.5
+}

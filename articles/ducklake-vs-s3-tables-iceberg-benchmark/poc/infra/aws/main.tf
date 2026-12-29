@@ -172,6 +172,14 @@ resource "aws_cloudwatch_metric_alarm" "athena_runaway_query_alarm" {
   }
 }
 
+resource "aws_s3_bucket_public_access_block" "lakehouse_warehouse" {
+  bucket                  = aws_s3_bucket.lakehouse_warehouse.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
 output "name_prefix" {
   description = "Unique resource prefix for this ephemeral PoC deployment"
   value       = local.name_prefix

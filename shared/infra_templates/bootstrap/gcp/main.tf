@@ -79,9 +79,65 @@ variable "budget_warn_closer_pct" {
   default     = 90
 }
 
+variable "enable_github_oidc" {
+  description = "Provision Workload Identity Federation allowing the protected GitHub Actions Environment to impersonate the GCP runner SA (zero JSON keys)"
+  type        = bool
+  default     = false
+}
+
+variable "github_repository" {
+  description = "Exact GitHub repository (owner/repo) pinned in the WIF CEL attribute_condition"
+  type        = string
+  default     = "your-org/your-repo"
+}
+
+variable "github_repository_id" {
+  description = "Optional immutable numeric GitHub repository ID for defense-in-depth WIF CEL pinning"
+  type        = string
+  default     = ""
+}
+
+variable "github_repository_owner_id" {
+  description = "Optional immutable numeric GitHub repository owner ID for defense-in-depth WIF CEL pinning"
+  type        = string
+  default     = ""
+}
+
+variable "budget_pubsub_topic" {
+  description = "Optional Cloud Pub/Sub topic (projects/<id>/topics/<name>) for automated 100% budget hard-stop Cloud Function"
+  type        = string
+  default     = ""
+}
+
+variable "github_environment" {
+  description = "Protected GitHub Actions Environment required by the WIF subject claim"
+  type        = string
+  default     = "live-cloud-poc"
+}
+
+variable "github_oidc_sub_prefix" {
+  description = "Optional exact GitHub OIDC sub_claim_prefix for immutable-subject repos (e.g., repo:owner@id/repo@id); empty falls back to repo:<github_repository>"
+  type        = string
+  default     = ""
+}
+
+variable "github_wif_pool_id" {
+  description = "Workload Identity Pool ID for GitHub Actions OIDC"
+  type        = string
+  default     = "tmo-github-actions-pool"
+}
+
+variable "github_wif_provider_id" {
+  description = "Workload Identity Pool Provider ID for GitHub Actions OIDC"
+  type        = string
+  default     = "github-oidc"
+}
+
 provider "google" {
-  project = var.project_id
-  region  = var.region
+  project               = var.project_id
+  region                = var.region
+  user_project_override = true
+  billing_project       = var.project_id
 }
 
 locals {
@@ -126,22 +182,13 @@ locals {
     "storage.objects.get",
     "storage.objects.list",
     "storage.objects.delete",
-    # Scoped Service Account & Workload Identity Federation (for zero-secret PoCs)
+    # Scoped Service Account management (project-wide iam.serviceAccounts.actAs and
+    # iam.workloadIdentityPool* intentionally OMITTED to prevent metadata SA escalation
+    # and OIDC trust-policy tampering)
     "iam.serviceAccounts.create",
     "iam.serviceAccounts.get",
     "iam.serviceAccounts.list",
     "iam.serviceAccounts.delete",
-    "iam.serviceAccounts.actAs",
-    "iam.workloadIdentityPools.create",
-    "iam.workloadIdentityPools.get",
-    "iam.workloadIdentityPools.list",
-    "iam.workloadIdentityPools.update",
-    "iam.workloadIdentityPools.delete",
-    "iam.workloadIdentityPoolProviders.create",
-    "iam.workloadIdentityPoolProviders.get",
-    "iam.workloadIdentityPoolProviders.list",
-    "iam.workloadIdentityPoolProviders.update",
-    "iam.workloadIdentityPoolProviders.delete",
     # Asset inventory read for zero-orphan post-destroy audit
     "cloudasset.assets.searchAllResources",
   ]
@@ -176,6 +223,21 @@ resource "google_service_account" "poc_runner" {
   description  = "Impersonated via GOOGLE_IMPERSONATE_SERVICE_ACCOUNT for ephemeral medium-poc Terraform runs"
 }
 
+# 1b. Dedicated Zero-Role Runtime Service Account for ephemeral Cloud Run workloads.
+# Keeps project-wide iam.serviceAccounts.actAs disabled while allowing tmo-poc-runner to attach
+# this single zero-role runtime identity to Cloud Run v2 services.
+resource "google_service_account" "poc_cloudrun_runtime" {
+  account_id   = "${var.runner_account_id}-rt"
+  display_name = "TMO Ephemeral PoC Cloud Run Runtime (Zero Project Roles)"
+  description  = "Zero-project-role runtime identity attached to ephemeral Cloud Run PoCs; receives only per-bucket/per-resource grants"
+}
+
+resource "google_service_account_iam_member" "runner_act_as_runtime" {
+  service_account_id = google_service_account.poc_cloudrun_runtime.name
+  role               = "roles/iam.serviceAccountUser"
+  member             = "serviceAccount:${google_service_account.poc_runner.email}"
+}
+
 # 2. Custom Project IAM Role with strictly scoped PoC permissions
 resource "google_project_iam_custom_role" "poc_runner" {
   role_id     = "tmoPocBenchmarkRunner"
@@ -196,6 +258,48 @@ resource "google_service_account_iam_member" "admin_impersonation" {
   service_account_id = google_service_account.poc_runner.name
   role               = "roles/iam.serviceAccountTokenCreator"
   member             = "user:${var.admin_user_email}"
+}
+
+# 4b. Optional GitHub Actions Workload Identity Federation (zero static JSON keys; pinned to repo + protected environment)
+resource "google_iam_workload_identity_pool" "github_actions" {
+  count                     = var.enable_github_oidc ? 1 : 0
+  workload_identity_pool_id = var.github_wif_pool_id
+  display_name              = "TMO GitHub Actions OIDC Pool"
+  description               = "Federates protected GitHub Actions Environment jobs into the least-privilege PoC runner SA"
+}
+
+resource "google_iam_workload_identity_pool_provider" "github_actions" {
+  count                              = var.enable_github_oidc ? 1 : 0
+  workload_identity_pool_id          = google_iam_workload_identity_pool.github_actions[0].workload_identity_pool_id
+  workload_identity_pool_provider_id = var.github_wif_provider_id
+  display_name                       = "GitHub Actions OIDC"
+  description                        = "Pinned to exact studio repository and protected GitHub Environment"
+
+  attribute_mapping = {
+    "google.subject"                = "assertion.sub"
+    "attribute.repository"          = "assertion.repository"
+    "attribute.repository_id"       = "assertion.repository_id"
+    "attribute.repository_owner_id" = "assertion.repository_owner_id"
+    "attribute.environment"         = "assertion.environment"
+    "attribute.actor"               = "assertion.actor"
+  }
+
+  attribute_condition = (
+    var.github_repository_id != "" && var.github_repository_owner_id != ""
+    ? "assertion.repository_owner_id == '${var.github_repository_owner_id}' && assertion.repository_id == '${var.github_repository_id}' && assertion.environment == '${var.github_environment}'"
+    : "assertion.repository == '${var.github_repository}' && assertion.environment == '${var.github_environment}'"
+  )
+
+  oidc {
+    issuer_uri = "https://token.actions.githubusercontent.com"
+  }
+}
+
+resource "google_service_account_iam_member" "github_oidc_workload_identity_user" {
+  count              = var.enable_github_oidc ? 1 : 0
+  service_account_id = google_service_account.poc_runner.name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github_actions[0].name}/subject/${var.github_oidc_sub_prefix != "" ? var.github_oidc_sub_prefix : "repo:${var.github_repository}"}:environment:${var.github_environment}"
 }
 
 # 5. Mandatory Multi-Tier GCP Cloud Billing Budget (ALWAYS created: 70% Close, 90% Even Closer + Forecast, 100% Exceeded)
@@ -240,6 +344,14 @@ resource "google_billing_budget" "poc_monthly_guardrail" {
     threshold_percent = 1.0
     spend_basis       = "CURRENT_SPEND"
   }
+
+  dynamic "all_updates_rule" {
+    for_each = var.budget_pubsub_topic != "" ? [1] : []
+    content {
+      pubsub_topic   = var.budget_pubsub_topic
+      schema_version = "1.0"
+    }
+  }
 }
 
 output "monthly_budget_usd" {
@@ -255,6 +367,11 @@ output "project_id" {
 output "runner_service_account_email" {
   description = "Service account email to pass to GOOGLE_IMPERSONATE_SERVICE_ACCOUNT"
   value       = google_service_account.poc_runner.email
+}
+
+output "runtime_service_account_email" {
+  description = "Zero-role Cloud Run runtime service account email that tmo-poc-runner is permitted to actAs"
+  value       = google_service_account.poc_cloudrun_runtime.email
 }
 
 output "custom_role_id" {
@@ -276,4 +393,14 @@ locals {
 output "finops_labels" {
   description = "Standardized 6-key FinOps attribution labels for this stack"
   value       = local.finops_labels
+}
+
+output "github_wif_provider_name" {
+  description = "Full GCP Workload Identity Provider resource name for google-github-actions/auth (empty when disabled)"
+  value       = var.enable_github_oidc ? google_iam_workload_identity_pool_provider.github_actions[0].name : ""
+}
+
+output "github_oidc_sub_claim" {
+  description = "Exact GitHub OIDC subject claim permitted to impersonate the GCP runner SA"
+  value       = var.enable_github_oidc ? "${var.github_oidc_sub_prefix != "" ? var.github_oidc_sub_prefix : "repo:${var.github_repository}"}:environment:${var.github_environment}" : ""
 }

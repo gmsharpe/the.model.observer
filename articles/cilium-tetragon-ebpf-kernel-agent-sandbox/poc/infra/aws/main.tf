@@ -19,6 +19,12 @@ terraform {
   }
 }
 
+variable "permissions_boundary_arn" {
+  description = "Optional IAM permission boundary ARN (auto-injected by poc-infra.ps1 / run_cloud_poc.py under Stage 0 runner role)"
+  type        = string
+  default     = ""
+}
+
 provider "aws" {
   region = var.aws_region
 
@@ -108,6 +114,7 @@ data "aws_iam_policy_document" "eks_cluster_assume" {
 }
 
 resource "aws_iam_role" "eks_cluster" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name               = "${local.name_prefix}-cluster-role"
   assume_role_policy = data.aws_iam_policy_document.eks_cluster_assume.json
 }
@@ -128,6 +135,7 @@ data "aws_iam_policy_document" "eks_node_assume" {
 }
 
 resource "aws_iam_role" "eks_node" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name               = "${local.name_prefix}-al2023-node-role"
   assume_role_policy = data.aws_iam_policy_document.eks_node_assume.json
 }
@@ -158,6 +166,7 @@ data "aws_iam_policy_document" "fargate_assume" {
 }
 
 resource "aws_iam_role" "fargate_pod_execution" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   count              = var.enable_fargate_contrast_profile ? 1 : 0
   name               = "${local.name_prefix}-fargate-exec-role"
   assume_role_policy = data.aws_iam_policy_document.fargate_assume.json

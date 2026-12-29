@@ -26,15 +26,21 @@ variable "aws_region" {
 }
 
 variable "orchestrator_ingress_cidr" {
-  description = "Trusted Orchestrator CIDR allowed to call the HMAC-SHA256 sandbox bridge on TCP 8080"
+  description = "Trusted Orchestrator CIDR allowed to call the HMAC-SHA256 sandbox bridge on TCP 8080 (override with your IP/32; never 0.0.0.0/0)"
   type        = string
-  default     = "0.0.0.0/0"
+  default     = "203.0.113.1/32"
 }
 
 variable "sandbox_image_tag" {
   description = "Container tag inside the ephemeral ECR repository"
   type        = string
   default     = "latest"
+}
+
+variable "permissions_boundary_arn" {
+  description = "Optional IAM permission boundary ARN (auto-injected by poc-infra.ps1 / run_cloud_poc.py under Stage 0 runner role)"
+  type        = string
+  default     = ""
 }
 
 provider "aws" {
@@ -90,6 +96,7 @@ data "aws_iam_policy_document" "ecs_assume_role" {
 }
 
 resource "aws_iam_role" "ecs_execution" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name               = "${local.name_prefix}-exec-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume_role.json
 }

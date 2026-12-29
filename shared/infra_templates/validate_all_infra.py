@@ -106,6 +106,22 @@ def run_finops_static_checks(stack_dir: Path) -> list[str]:
         if pat.search(hcl):
             issues.append(f"Potential hardcoded {label} detected in HCL")
 
+    # Security baseline checks for article AWS stacks (skip Stage 0 bootstrap where roles are the boundary itself)
+    is_bootstrap = BOOTSTRAP_DIR in stack_dir.parents
+    if not is_bootstrap:
+        if 'resource "aws_iam_role"' in hcl and "permissions_boundary" not in hcl:
+            issues.append("aws_iam_role missing permissions_boundary wiring (required by Stage 0 AWS boundary)")
+        if 'resource "aws_s3_bucket"' in hcl and "aws_s3_bucket_public_access_block" not in hcl:
+            issues.append("aws_s3_bucket missing explicit aws_s3_bucket_public_access_block")
+        if 'resource "aws_instance"' in hcl and "http_tokens" not in hcl:
+            issues.append('aws_instance missing metadata_options { http_tokens = "required" } (IMDSv2)')
+        if re.search(
+            r'variable\s+"(?:allowed_cidr|orchestrator_ingress_cidr|ingress_cidr)"\s*\{[^}]*default\s*=\s*"0\.0\.0\.0/0"',
+            hcl,
+            re.S,
+        ):
+            issues.append('Ingress CIDR variable defaults to open "0.0.0.0/0" (use RFC 5737 203.0.113.1/32)')
+
     return issues
 
 
@@ -209,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         print("No Terraform stacks found.")
         return 0
 
-    cache_dir = build_local_plugin_cache(Path(os.environ.get("TEMP", ".")) / "tmo-tf-plugin-cache")
+    cache_dir = build_local_plugin_cache(Path.home() / ".cache" / "tmo-tf-plugin-cache")
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
         results = list(
             pool.map(lambda d: validate_stack(d, cache_dir=cache_dir, auto_fmt=args.format), stack_dirs)

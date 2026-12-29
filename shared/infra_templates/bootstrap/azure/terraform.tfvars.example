@@ -2,7 +2,10 @@
 #   .\shared\infra_templates\poc-bootstrap.ps1 -InitVault
 runner_principal_object_id = "00000000-0000-0000-0000-000000000000"
 custom_role_name           = "TMO Ephemeral PoC Benchmark Runner"
+location                   = "eastus"
 monthly_budget_alert_usd   = 25
+account_total_ceiling_usd  = 100
 budget_alert_email         = "you@example.com"
 budget_warn_close_pct      = 70
 budget_warn_closer_pct     = 90
+budget_start_date          = "2026-12-01T00:00:00Z"

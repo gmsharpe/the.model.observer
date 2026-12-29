@@ -6,8 +6,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
-  id-token: write
 
 jobs:
   evidence-pack-gate:
@@ -17,12 +15,12 @@ jobs:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -32,8 +30,16 @@ jobs:
 
       - name: Run 4-layer security & Evidence Pack replay gate
         env:
-          EVIDENCE_PACK_SIGNING_KEY: ${{ secrets.EVIDENCE_PACK_SIGNING_KEY || 'ci-ephemeral-demo-hmac-key' }}
+          CONFIGURED_SIGNING_KEY: ${{ secrets.EVIDENCE_PACK_SIGNING_KEY }}
         run: |
+          if [ -n "$CONFIGURED_SIGNING_KEY" ]; then
+            export EVIDENCE_PACK_SIGNING_KEY="$CONFIGURED_SIGNING_KEY"
+          else
+            # Ephemeral per-run CSPRNG key for replay demos when no repo secret is configured
+            EVIDENCE_PACK_SIGNING_KEY=$(python3 -c "import secrets; print(secrets.token_hex(32))")
+            export EVIDENCE_PACK_SIGNING_KEY
+            echo "::add-mask::$EVIDENCE_PACK_SIGNING_KEY"
+          fi
           python articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/run_security_gate.py \
             --mode replay \
             --max-dra-hunks 5 \
@@ -44,7 +50,7 @@ jobs:
           python -m pytest articles/zero-trust-agent-honeytokens-evidence-packs/poc/app -q
 
       - name: Upload signed PR Evidence Pack artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: signed-pr-evidence-pack
           path: |

@@ -1,0 +1,64 @@
+{
+  "run_name": "cross-cloud-serverless-ai-terraform-finops",
+  "captured_utc": "2026-12-29T22:43:32Z",
+  "unit_label": "simulated_scenario",
+  "units_processed": 42,
+  "total_events": 4,
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "total_api_cost_usd": 0.0,
+  "cost_per_unit_usd": 0.0,
+  "projected_cost_usd": {
+    "per_1k_simulated_scenarios": 0.0,
+    "per_100k_simulated_scenarios": 0.0,
+    "per_1m_simulated_scenarios": 0.0
+  },
+  "cost_by_stage_usd": {
+    "cliff1_compute_crossover_sim": 0.0,
+    "cliff2_rag_egress_sim": 0.0,
+    "cliff3_otel_ingest_sim": 0.0,
+    "cross_cloud_table_export": 0.0
+  },
+  "events": [
+    {
+      "label": "cliff1_compute_crossover_sim",
+      "model_or_service": "local_python_deterministic",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "cliff2_rag_egress_sim",
+      "model_or_service": "local_python_deterministic",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "cliff3_otel_ingest_sim",
+      "model_or_service": "local_python_deterministic",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "cross_cloud_table_export",
+      "model_or_service": "cost_tracker_local",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0
+    }
+  ]
+}

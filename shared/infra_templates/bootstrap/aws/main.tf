@@ -106,6 +106,42 @@ variable "enable_hard_stop_budget_action" {
   default     = true
 }
 
+variable "enable_github_oidc" {
+  description = "Allow GitHub Actions jobs in the protected github_environment to assume the PoC runner role via OIDC (zero static keys)"
+  type        = bool
+  default     = false
+}
+
+variable "create_github_oidc_provider" {
+  description = "Create the account-level GitHub OIDC provider (set false if token.actions.githubusercontent.com already exists in this AWS account)"
+  type        = bool
+  default     = true
+}
+
+variable "github_repository" {
+  description = "Exact GitHub repository (owner/repo) allowed to assume the runner role via OIDC"
+  type        = string
+  default     = "your-org/your-repo"
+}
+
+variable "github_environment" {
+  description = "Protected GitHub Actions Environment required by the OIDC sub claim (enforces manual approval before apply)"
+  type        = string
+  default     = "live-cloud-poc"
+}
+
+variable "github_oidc_sub_prefix" {
+  description = "Optional exact GitHub OIDC sub_claim_prefix for immutable-subject repos (e.g., repo:owner@id/repo@id); empty falls back to repo:<github_repository>"
+  type        = string
+  default     = ""
+}
+
+variable "enable_remote_state_bucket" {
+  description = "Provision an ephemeral-PoC S3 remote-state bucket (auto-enabled whenever enable_github_oidc = true to prevent orphaned state)"
+  type        = bool
+  default     = false
+}
+
 provider "aws" {
   region = var.aws_region
 
@@ -124,7 +160,133 @@ provider "aws" {
 data "aws_caller_identity" "current" {}
 
 locals {
-  account_id = data.aws_caller_identity.current.account_id
+  account_id                 = data.aws_caller_identity.current.account_id
+  boundary_policy_arn        = "arn:aws:iam::${local.account_id}:policy/${var.runner_role_name}-boundary"
+  create_remote_state_bucket = var.enable_remote_state_bucket || var.enable_github_oidc
+  tfstate_bucket_name        = "tmo-poc-tfstate-${local.account_id}-${var.aws_region}"
+  github_oidc_prefix         = var.github_oidc_sub_prefix != "" ? var.github_oidc_sub_prefix : "repo:${var.github_repository}"
+  github_oidc_sub_claim      = "${local.github_oidc_prefix}:environment:${var.github_environment}"
+  github_oidc_provider_arn = var.enable_github_oidc ? (
+    var.create_github_oidc_provider
+    ? aws_iam_openid_connect_provider.github_actions[0].arn
+    : data.aws_iam_openid_connect_provider.existing_github_actions[0].arn
+  ) : ""
+  allowed_service_managed_policies = [
+    "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+    "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+    "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy",
+    "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy",
+    "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy",
+    "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly",
+    "arn:aws:iam::aws:policy/AmazonEKSFargatePodExecutionRolePolicy",
+  ]
+}
+
+# Optional GitHub Actions OIDC Provider (zero static AWS keys in GitHub Secrets)
+resource "aws_iam_openid_connect_provider" "github_actions" {
+  count           = var.enable_github_oidc && var.create_github_oidc_provider ? 1 : 0
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a3a8518e8759bf075b76b750d4f2df264fcd"]
+}
+
+data "aws_iam_openid_connect_provider" "existing_github_actions" {
+  count = var.enable_github_oidc && !var.create_github_oidc_provider ? 1 : 0
+  url   = "https://token.actions.githubusercontent.com"
+}
+
+# Optional Remote Terraform State Bucket for Ephemeral GitHub Actions Runners ($0.00 tier; native S3 lockfiles)
+resource "aws_s3_bucket" "poc_tfstate" {
+  count         = local.create_remote_state_bucket ? 1 : 0
+  bucket        = local.tfstate_bucket_name
+  force_destroy = false
+}
+
+resource "aws_s3_bucket_public_access_block" "poc_tfstate" {
+  count                   = local.create_remote_state_bucket ? 1 : 0
+  bucket                  = aws_s3_bucket.poc_tfstate[0].id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_versioning" "poc_tfstate" {
+  count  = local.create_remote_state_bucket ? 1 : 0
+  bucket = aws_s3_bucket.poc_tfstate[0].id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "poc_tfstate" {
+  count  = local.create_remote_state_bucket ? 1 : 0
+  bucket = aws_s3_bucket.poc_tfstate[0].id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "poc_tfstate" {
+  count  = local.create_remote_state_bucket ? 1 : 0
+  bucket = aws_s3_bucket.poc_tfstate[0].id
+  rule {
+    id     = "expire-old-state-versions"
+    status = "Enabled"
+    filter {}
+    noncurrent_version_expiration {
+      noncurrent_days = 14
+    }
+  }
+}
+
+data "aws_iam_policy_document" "poc_tfstate_bucket_policy" {
+  count = local.create_remote_state_bucket ? 1 : 0
+
+  statement {
+    sid     = "DenyInsecureTransport"
+    effect  = "Deny"
+    actions = ["s3:*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    resources = [
+      aws_s3_bucket.poc_tfstate[0].arn,
+      "${aws_s3_bucket.poc_tfstate[0].arn}/*",
+    ]
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+
+  statement {
+    sid    = "DenyStateVersionPurgeByRunner"
+    effect = "Deny"
+    actions = [
+      "s3:DeleteObjectVersion",
+      "s3:PutLifecycleConfiguration",
+      "s3:PutBucketVersioning",
+    ]
+    principals {
+      type        = "AWS"
+      identifiers = [aws_iam_role.poc_runner.arn]
+    }
+    resources = [
+      aws_s3_bucket.poc_tfstate[0].arn,
+      "${aws_s3_bucket.poc_tfstate[0].arn}/*",
+    ]
+  }
+}
+
+resource "aws_s3_bucket_policy" "poc_tfstate" {
+  count  = local.create_remote_state_bucket ? 1 : 0
+  bucket = aws_s3_bucket.poc_tfstate[0].id
+  policy = data.aws_iam_policy_document.poc_tfstate_bucket_policy[0].json
 }
 
 # 1. Permission Boundary: hard upper ceiling on everything the runner role (and any poc-* role it creates) can ever do
@@ -163,10 +325,21 @@ data "aws_iam_policy_document" "runner_boundary" {
 
   # IAM permissions strictly scoped to poc-* roles + mandatory Permission Boundary inheritance
   statement {
-    sid    = "AllowScopedPoCIamRoles"
+    sid       = "AllowCreateScopedPoCIamRolesWithMandatoryBoundary"
+    effect    = "Allow"
+    actions   = ["iam:CreateRole"]
+    resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PermissionsBoundary"
+      values   = [local.boundary_policy_arn]
+    }
+  }
+
+  statement {
+    sid    = "AllowManageScopedPoCIamRoles"
     effect = "Allow"
     actions = [
-      "iam:CreateRole",
       "iam:DeleteRole",
       "iam:GetRole",
       "iam:UpdateAssumeRolePolicy",
@@ -178,11 +351,39 @@ data "aws_iam_policy_document" "runner_boundary" {
       "iam:PutRolePolicy",
       "iam:GetRolePolicy",
       "iam:DeleteRolePolicy",
-      "iam:AttachRolePolicy",
       "iam:DetachRolePolicy",
-      "iam:PassRole",
     ]
     resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+  }
+
+  statement {
+    sid       = "AllowAttachOnlyLeastPrivilegeServicePolicies"
+    effect    = "Allow"
+    actions   = ["iam:AttachRolePolicy"]
+    resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PolicyARN"
+      values   = local.allowed_service_managed_policies
+    }
+  }
+
+  statement {
+    sid       = "AllowPassScopedPoCRolesToComputeServices"
+    effect    = "Allow"
+    actions   = ["iam:PassRole"]
+    resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values = [
+        "lambda.amazonaws.com",
+        "ecs-tasks.amazonaws.com",
+        "ec2.amazonaws.com",
+        "eks.amazonaws.com",
+        "codebuild.amazonaws.com",
+      ]
+    }
   }
 
   statement {
@@ -193,7 +394,7 @@ data "aws_iam_policy_document" "runner_boundary" {
       "iam:GetPolicyVersion",
       "iam:ListPolicyVersions",
     ]
-    resources = ["arn:aws:iam::aws:policy/*"]
+    resources = local.allowed_service_managed_policies
   }
 
   # Hard Deny #1: Prevent any modification or deletion of bootstrap IAM roles, users, or boundaries
@@ -205,6 +406,8 @@ data "aws_iam_policy_document" "runner_boundary" {
       "iam:CreateAccessKey",
       "iam:DeleteRolePermissionsBoundary",
       "iam:PutRolePermissionsBoundary",
+      "iam:DeleteUserPermissionsBoundary",
+      "iam:PutUserPermissionsBoundary",
       "iam:DeletePolicy",
       "iam:CreatePolicyVersion",
       "organizations:*",
@@ -214,6 +417,19 @@ data "aws_iam_policy_document" "runner_boundary" {
       "kms:ScheduleKeyDeletion",
     ]
     resources = ["*"]
+  }
+
+  # Hard Deny #1b: Block creating any poc-* role without inheriting this exact permission boundary
+  statement {
+    sid       = "DenyCreateRoleWithoutBoundary"
+    effect    = "Deny"
+    actions   = ["iam:CreateRole"]
+    resources = ["*"]
+    condition {
+      test     = "StringNotEquals"
+      variable = "iam:PermissionsBoundary"
+      values   = [local.boundary_policy_arn]
+    }
   }
 
   # Hard Deny #2: Block expensive EC2 instance types outside the explicit PoC allowlist
@@ -239,6 +455,24 @@ data "aws_iam_policy_document" "runner_boundary" {
       resources = ["*"]
     }
   }
+
+  # Hard Deny #4: Protect the shared remote-state bucket and state history from deletion or tampering
+  statement {
+    sid    = "DenyDeleteRemoteStateBucket"
+    effect = "Deny"
+    actions = [
+      "s3:DeleteBucket",
+      "s3:PutBucketPolicy",
+      "s3:PutBucketPublicAccessBlock",
+      "s3:PutLifecycleConfiguration",
+      "s3:PutBucketVersioning",
+      "s3:DeleteObjectVersion",
+    ]
+    resources = [
+      "arn:aws:s3:::${local.tfstate_bucket_name}",
+      "arn:aws:s3:::${local.tfstate_bucket_name}/*",
+    ]
+  }
 }
 
 resource "aws_iam_policy" "runner_boundary" {
@@ -247,7 +481,7 @@ resource "aws_iam_policy" "runner_boundary" {
   policy      = data.aws_iam_policy_document.runner_boundary.json
 }
 
-# 2. Trust Policy: ONLY your single admin principal can assume this role (short-lived 1-hr STS credentials)
+# 2. Trust Policy: your single admin principal (desktop) + optional protected GitHub Actions Environment (OIDC)
 data "aws_iam_policy_document" "runner_trust" {
   statement {
     sid     = "AllowSingleAdminAssumeRole"
@@ -256,6 +490,29 @@ data "aws_iam_policy_document" "runner_trust" {
     principals {
       type        = "AWS"
       identifiers = [var.admin_principal_arn]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.enable_github_oidc ? [1] : []
+    content {
+      sid     = "AllowGitHubActionsEnvironmentOidc"
+      effect  = "Allow"
+      actions = ["sts:AssumeRoleWithWebIdentity"]
+      principals {
+        type        = "Federated"
+        identifiers = [local.github_oidc_provider_arn]
+      }
+      condition {
+        test     = "StringEquals"
+        variable = "token.actions.githubusercontent.com:aud"
+        values   = ["sts.amazonaws.com"]
+      }
+      condition {
+        test     = "StringEquals"
+        variable = "token.actions.githubusercontent.com:sub"
+        values   = [local.github_oidc_sub_claim]
+      }
     }
   }
 }
@@ -271,15 +528,71 @@ resource "aws_iam_role" "poc_runner" {
 # 3. Scoped Execution Policy attached to the runner role (enforces poc-* naming where AWS supports resource prefixes)
 data "aws_iam_policy_document" "runner_exec" {
   statement {
-    sid    = "ServerlessAndStoragePoCResources"
+    sid    = "ScopedS3PoCBuckets"
     effect = "Allow"
     actions = [
       "s3:*",
-      "s3tables:*",
+    ]
+    resources = [
+      "arn:aws:s3:::poc-*",
+      "arn:aws:s3:::poc-*/*",
+    ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = var.allowed_regions
+    }
+  }
+
+  statement {
+    sid    = "ScopedRemoteTfstateAndFinOpsLedger"
+    effect = "Allow"
+    actions = [
+      "s3:ListBucket",
+      "s3:GetBucketLocation",
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+    ]
+    resources = [
+      "arn:aws:s3:::${local.tfstate_bucket_name}",
+      "arn:aws:s3:::${local.tfstate_bucket_name}/articles/*",
+      "arn:aws:s3:::${local.tfstate_bucket_name}/finops/*",
+    ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = var.allowed_regions
+    }
+  }
+
+  statement {
+    sid    = "ScopedLambdaEcrDynamoDbPoCResources"
+    effect = "Allow"
+    actions = [
       "ecr:*",
       "lambda:*",
-      "logs:*",
       "dynamodb:*",
+    ]
+    resources = [
+      "arn:aws:ecr:*:${local.account_id}:repository/poc-*",
+      "arn:aws:lambda:*:${local.account_id}:function:poc-*",
+      "arn:aws:dynamodb:*:${local.account_id}:table/poc-*",
+    ]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = var.allowed_regions
+    }
+  }
+
+  statement {
+    sid    = "ServerlessAndObservabilityReadAndControl"
+    effect = "Allow"
+    actions = [
+      "ecr:GetAuthorizationToken",
+      "s3tables:*",
+      "logs:*",
       "codebuild:*",
       "athena:*",
       "bedrock:CreateInferenceProfile",
@@ -386,12 +699,23 @@ data "aws_iam_policy_document" "runner_exec" {
     }
   }
 
-  # Allow creating ONLY poc-* execution roles (and force them to carry the same permission boundary)
+  # Allow creating ONLY poc-* execution roles carrying the mandatory permission boundary
   statement {
-    sid    = "CreateScopedPoCServiceRoles"
+    sid       = "CreateScopedPoCServiceRolesWithBoundary"
+    effect    = "Allow"
+    actions   = ["iam:CreateRole"]
+    resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PermissionsBoundary"
+      values   = [local.boundary_policy_arn]
+    }
+  }
+
+  statement {
+    sid    = "ManageScopedPoCServiceRoles"
     effect = "Allow"
     actions = [
-      "iam:CreateRole",
       "iam:DeleteRole",
       "iam:GetRole",
       "iam:UpdateAssumeRolePolicy",
@@ -403,16 +727,46 @@ data "aws_iam_policy_document" "runner_exec" {
       "iam:PutRolePolicy",
       "iam:GetRolePolicy",
       "iam:DeleteRolePolicy",
-      "iam:AttachRolePolicy",
       "iam:DetachRolePolicy",
-      "iam:PassRole",
-      "iam:GetPolicy",
-      "iam:GetPolicyVersion",
     ]
-    resources = [
-      "arn:aws:iam::${local.account_id}:role/poc-*",
-      "arn:aws:iam::aws:policy/*",
-    ]
+    resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+  }
+
+  statement {
+    sid       = "AttachAllowlistedServiceManagedPolicies"
+    effect    = "Allow"
+    actions   = ["iam:AttachRolePolicy"]
+    resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PolicyARN"
+      values   = local.allowed_service_managed_policies
+    }
+  }
+
+  statement {
+    sid       = "PassScopedPoCServiceRoles"
+    effect    = "Allow"
+    actions   = ["iam:PassRole"]
+    resources = ["arn:aws:iam::${local.account_id}:role/poc-*"]
+    condition {
+      test     = "StringEquals"
+      variable = "iam:PassedToService"
+      values = [
+        "lambda.amazonaws.com",
+        "ecs-tasks.amazonaws.com",
+        "ec2.amazonaws.com",
+        "eks.amazonaws.com",
+        "codebuild.amazonaws.com",
+      ]
+    }
+  }
+
+  statement {
+    sid       = "ReadAllowlistedServiceManagedPolicies"
+    effect    = "Allow"
+    actions   = ["iam:GetPolicy", "iam:GetPolicyVersion"]
+    resources = local.allowed_service_managed_policies
   }
 }
 
@@ -498,6 +852,14 @@ resource "aws_iam_role" "budgets_action_exec" {
       Effect    = "Allow"
       Principal = { Service = "budgets.amazonaws.com" }
       Action    = "sts:AssumeRole"
+      Condition = {
+        StringEquals = {
+          "aws:SourceAccount" = local.account_id
+        }
+        ArnLike = {
+          "aws:SourceArn" = "arn:aws:budgets::${local.account_id}:*"
+        }
+      }
     }]
   })
 }
@@ -641,4 +1003,24 @@ output "permission_boundary_arn" {
 output "allowed_regions" {
   description = "Allowed AWS regions enforced by the runner role boundary"
   value       = var.allowed_regions
+}
+
+output "github_oidc_provider_arn" {
+  description = "GitHub Actions OIDC Provider ARN (empty when enable_github_oidc = false)"
+  value       = local.github_oidc_provider_arn
+}
+
+output "github_oidc_sub_claim" {
+  description = "Exact GitHub OIDC subject claim trusted by the runner role"
+  value       = var.enable_github_oidc ? local.github_oidc_sub_claim : ""
+}
+
+output "tfstate_bucket_name" {
+  description = "S3 remote-state bucket name for ephemeral GitHub Actions Terraform runs (empty when disabled)"
+  value       = local.create_remote_state_bucket ? aws_s3_bucket.poc_tfstate[0].bucket : ""
+}
+
+output "tfstate_bucket_region" {
+  description = "AWS region of the S3 remote-state bucket"
+  value       = local.create_remote_state_bucket ? var.aws_region : ""
 }

@@ -129,6 +129,10 @@ resource "aws_security_group" "vllm_ephemeral" {
 
 # Optional timed single-GPU vLLM host (g5.xlarge A10G 24GB, ~$1.006/hr on-demand; destroy immediately after sweep!)
 resource "aws_instance" "vllm_gpu" {
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
   count                       = var.enable_gpu_vllm ? 1 : 0
   ami                         = var.gpu_ami_id
   instance_type               = var.gpu_instance_type

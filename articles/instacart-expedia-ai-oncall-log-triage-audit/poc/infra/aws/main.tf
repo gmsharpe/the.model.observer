@@ -63,6 +63,14 @@ resource "aws_ecr_repository" "drain3_worker" {
   force_delete = true
 }
 
+resource "aws_s3_bucket_public_access_block" "triage_archive" {
+  bucket                  = aws_s3_bucket.triage_archive.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
 output "name_prefix" { value = local.name_prefix }
 output "log_group_name" { value = aws_cloudwatch_log_group.alert_storm.name }
 output "triage_bucket" { value = aws_s3_bucket.triage_archive.bucket }

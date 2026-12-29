@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — 3 Serverless AI Cost Cliffs Across Azure, AWS, GCP &amp; Cloudflare</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: 3 Serverless AI Cost Cliffs Across Azure, AWS, GCP &amp; Cloudflare</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>cloud-finops-iac, serverless-ai-economics</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 19</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 5</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (17)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (19)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (5)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Your Serverless AI Terraform Stack Has 3 Silent FinOps Cliffs: Azure vs. AWS vs. Cloudflare vs. Cloud Run</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><h3>What This PoC Proves</h3>
+<p>This PoC empirically benchmarks <strong>four modern serverless AI cloud stacks</strong>—<strong>Azure</strong> (<code>Container Apps Consumption</code> + <code>Functions Flex FC1</code> + <code>AI Search</code>), <strong>AWS</strong> (<code>Lambda ARM64/x86</code> + <code>ECS Fargate</code> + <code>S3</code>), <strong>Cloudflare</strong> (<code>Workers</code> + <code>Containers</code> + <code>Queues</code> + <code>R2</code>), and <strong>Google Cloud Run</strong> (<code>Request-Based cpu_idle = true</code> vs. <code>Instance-Based cpu_idle = false</code>)—using a <code>$0.00</code> local deterministic track:</p>
+<ol>
+<li><strong>Deterministic 3-Cliff FinOps Simulator (<code>../app/finops_cliff_simulator.py</code>)</strong> instrumented with <code>shared/poc_tools/cost_tracker.py</code>, emitting <code>cliff1_compute_crossover.json</code>, <code>cliff2_egress_rag.json</code>, <code>cliff3_otel_ingest.json</code>, and <code>cost_report.json</code>.</li>
+<li><strong>OPA v1.0 Rego v1 Policy Suite &amp; Parity Gate (<code>../policies/finops_zero_secret.rego</code> + <code>../app/opa_gate_runner.py</code>)</strong> enforcing 10 FinOps &amp; zero-secret IAM controls (<code>15</code> <code>deny contains msg if</code> rules) over realistic Terraform plan JSON fixtures (<code>always_on_baseline</code> vs. <code>zero_secret_hardened</code>).</li>
+<li><strong>Offline-Validated Four-Cloud Terraform Stacks (<code>../infra/{azure,aws,cloudflare,gcp}/</code>)</strong> passing <code>terraform fmt -check</code> and <code>terraform validate</code> with zero live cloud credentials.</li>
+</ol>
+<h3>Verified Outcomes Against H1–H5</h3>
+<ul>
+<li><strong>H1 (Compute Crossover &amp; Idle Floors — Confirmed)</strong>: At <code>0 req/mo</code>, always-on floors cost <code>$13.14</code> (<code>B1</code>), <code>$21.02</code> (<code>Flex FC1</code> 1 always-ready), <code>$36.04</code> (<code>Fargate x86</code>), and <code>$213.16</code> (<code>ACA Dedicated</code>), vs. <code>$0.00</code> for scale-to-zero. At <code>2,000 ms</code> LLM wait, <code>aws_lambda_x86</code> crosses <code>aws_fargate_x86_always_on</code> at exactly <strong><code>1,074,752 req/mo</code></strong>. At <code>1M req/mo</code> &amp; <code>2 s</code> wait: Cloud Run Request-Based = <code>$3.05</code>, ACA Consumption = <code>$3.40</code>, Cloudflare Workers Paid = <code>$5.00</code>, AWS Lambda ARM64 = <code>$26.87</code> (jumping to <code>$116.20–$146.60</code> under <code>4.35x–5.49x</code> empirical keep-alive inflation).</li>
+<li><strong>H2 (RAG Egress &amp; Containers <code>&gt;1 TB</code> Cliff — Confirmed with Counterintuitive Surprise)</strong>: At <code>500 GB</code> read <code>10x/mo</code> (<code>5 TB</code>), <code>cloudflare_r2_2027_workers</code> costs <strong><code>$9.25/mo</code></strong> vs. <code>$435.30/mo</code> Azure internet egress—<strong>but</strong> <code>cloudflare_containers_to_r2_2027</code> hits <strong><code>$109.25/mo</code></strong> (paying <code>$100</code> for 4 TB above the 1 TB free threshold), actually exceeding <code>azure_cross_region_peering</code> (<code>$109.00/mo</code>)!</li>
+<li><strong>H3 (OTel Ingestion Cliff — Confirmed)</strong>: At <code>1,000 GB/mo</code> raw telemetry, unfiltered Azure <code>PerGB2018</code> costs <strong><code>$2,300.00/mo</code></strong>. Azure DCR <code>transformKql</code> does NOT natively filter <code>OTelSpans</code> and adds a <code>$40.00/mo</code> surcharge at 90% drop (<code>&gt;50%</code> threshold). Upstream OTel Collector <code>filterprocessor</code> drops 90% before wire egress, cutting Azure spend <strong><code>89.5%</code></strong> to <strong><code>$242.50/mo</code></strong> (vs. AWS CloudWatch <code>$63.00/mo</code>, Cloudflare WAE <code>$5.80/mo</code>).</li>
+<li><strong>H4 (OPA v1.0 Rego v1 Gate — Confirmed)</strong>: Caught <strong><code>10/10</code></strong> controls (<code>15</code> total violations) on <code>always_on_baseline</code> (<code>exit 2</code> with <code>--fail-on-deny</code>) and passed <code>zero_secret_hardened</code> with <strong><code>0</code> false positives</strong>.</li>
+<li><strong>H5 (Reproducible <code>$0.00</code> Track — Confirmed)</strong>: <code>10/10</code> <code>pytest</code> tests (including <code>4/4</code> offline <code>terraform fmt -check &amp;&amp; validate</code>) pass in ~13 seconds at <code>$0.00</code> spend.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code>: Eliminate slow HashiCorp version-check network stalls on Windows and produce clean CI logs.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents globally installed third-party pytest plugins from slowing down or interfering with local deterministic test runs on Windows.</li>
+<li>Zero cloud credentials required: <code>terraform init -backend=false &amp;&amp; validate</code> checks full provider schemas locally using only the downloaded provider binaries.</li>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check (From <code>poc/</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python -m pip install -r requirements.txt
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  $env:CHECKPOINT_DISABLE = &quot;1&quot;
+  $env:TF_IN_AUTOMATION = &quot;1&quot;
+  pytest -v tests/test_finops_and_policies.py</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Runs (From <code>poc/</code>)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/finops_cliff_simulator.py
+  python app/opa_gate_runner.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — Reading the Emitted JSON Receipts (<code>../outputs/</code>)</strong>:</li>
+<li><code>cliff1_compute_crossover.json</code>: Check <code>idle_floors_zero_traffic_usd</code>, <code>crossovers_lambda_vs_fargate.wait_2000ms.lambda_x86_crossover_requests</code> (<code>1074752</code>), and <code>keep_alive_inflation_1m_2s</code>.</li>
+<li><code>cliff2_egress_rag.json</code>: Check <code>sweeps_by_corpus.corpus_500gb</code> at <code>monthly_egress_gb: 5000.0</code> (<code>cloudflare_containers_to_r2_2027: 109.25</code> vs <code>azure_cross_region_peering: 109.0</code>).</li>
+<li><code>cliff3_otel_ingest.json</code>: Check <code>dcr_transform_kql_limitations.native_otel_spans_supported</code> (<code>false</code>) and <code>volume_sweep_90pct_filter</code> at <code>1000.0 GB</code> (<code>$2,300.00 -&gt; $242.50/mo</code>, <code>-89.5%</code>).</li>
+<li><code>opa_policy_audit.json</code>: Check <code>policy_syntax.rego_v1_compliant</code> (<code>true</code>), <code>insecure_baseline_controls_caught</code> (<code>10</code>), and <code>false_positives</code> (<code>0</code>).</li>
+<li><code>cost_report.json</code>: Confirms <code>total_api_cost_usd: 0.0</code>.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Four-Cloud FinOps Simulator (<code>../app/finops_cliff_simulator.py</code>)</strong>:</li>
+<li><code>compute_monthly_compute_costs()</code> separates 1-request-per-sandbox wall-clock FaaS (<code>aws_lambda_*</code>, <code>azure_flex_fc1_*</code>) from multiplexed containers (<code>eff_container_s = monthly_requests * wall_s / container_concurrency</code>) and CPU-time-only Workers (<code>active_cpu_ms</code>).</li>
+<li><code>compute_rag_egress_costs()</code> models both R2&#x27;s 2026 (<code>$0.015</code>) and 2027 (<code>$0.0185/GB-mo</code>) storage rates plus Cloudflare Containers&#x27; <code>$0.025/GB</code> &gt;1 TB egress cliff.</li>
+<li><code>compute_otel_monthly_costs()</code> separates Azure DCR&#x27;s <code>&gt;50%</code> <code>$0.10/GB</code> surcharge (and <code>OTelSpans</code> non-support) from upstream OTel Collector pre-egress filtering.</li>
+<li><strong>Stop 2 — OPA v1.0 Rego v1 Suite &amp; Parity Engine (<code>../policies/finops_zero_secret.rego</code> &amp; <code>../app/opa_gate_runner.py</code>)</strong>:</li>
+<li>Strictly uses <code>import rego.v1</code> and <code>deny contains msg if</code> (<code>15</code> rules across <code>IAM-01</code>..<code>IAM-06</code> and <code>FINOPS-01</code>..<code>FINOPS-04</code>).</li>
+<li>Automatically invokes native <code>opa eval --v1-compatible</code> when <code>opa</code> is on <code>PATH</code>, or runs 1:1 deterministic Python parity locally.</li>
+<li><strong>Stop 3 — Four-Cloud Terraform Stacks &amp; Real Schema Catch (<code>../infra/{azure,aws,cloudflare,gcp}/</code>)</strong>:</li>
+<li><strong>What Broke (the companion engineering notes Entry 1)</strong>: Offline <code>terraform validate</code> immediately rejected <code>azurerm_search_service.local_auth_enabled</code>—the real <code>azurerm</code> v4.81.0 attribute is <code>local_authentication_enabled</code>!</li>
+<li><strong>What Broke (the companion engineering notes Entry 2)</strong>: <code>cloudflare/cloudflare</code> v5.30.0 dropped <code>windows_386</code> provider binaries; pinning <code>~&gt; 4.40</code> (with <code>cloudflare_queue.name</code> and omitting <code>force_destroy</code> on <code>cloudflare_r2_bucket</code>) restores cross-platform offline validation while <code>wrangler.jsonc</code> documents Containers bindings.</li>
+<li><strong>What Worked First Try</strong>: <code>aws_ecr_repository.force_delete = true</code> (<code>aws</code> v5.100.0) and <code>google_cloud_run_v2_service</code> + WIF CEL <code>attribute_condition</code> (<code>google</code> v6.50.0).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 17 Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Optional Live Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Run <code>.\shared\infra_templates\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider &lt;azure|aws|cloudflare|gcp&gt; -Action destroy</code> and confirm zero resources remain with tag <code>ephemeral = &quot;true&quot;</code>.</li>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): Azure vs. AWS vs. Cloudflare Serverless AI Cost: Terraform Benchmark</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>cross-cloud-serverless-ai-terraform-finops</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws,azure,cloudflare,gcp}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave B | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.85</code> | <strong>Hard Budget Cap</strong>: <code>$2.00</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Deploy and verify all 4 zero-secret serverless AI stacks (AWS Lambda/Fargate, Azure ACA/FC1/AI Search, GCP Cloud Run/WIF, Cloudflare R2/Queues) head-to-head.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Azure AI Search Basic hourly cost if left up; Fargate desired_count &gt; 0; Azure Monitor DCR $2.30/GB ingest.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>208</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_ecr_repository.llm_gateway</code>, <code>aws_s3_bucket.rag_corpus</code>, <code>aws_s3_bucket_public_access_block.rag_corpus</code>, <code>aws_cloudwatch_log_group.llm_gateway</code>, <code>aws_iam_role.lambda_exec</code> (+4 more)</li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>ecr_repository_url</code>, <code>rag_bucket_name</code>, <code>fargate_desired_count</code></li>
+<li><strong><code>AZURE</code> Stack (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>, <code>278</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>azurerm_resource_group.poc</code>, <code>azurerm_user_assigned_identity.ai_workload</code>, <code>azurerm_container_registry.poc</code>, <code>azurerm_role_assignment.acr_pull</code>, <code>time_sleep.wait_for_acr_rbac</code> (+9 more)</li>
+<li>Exported outputs (<code>poc/outputs/infra_azure.json</code>): <code>resource_group_name</code>, <code>container_app_name</code>, <code>flex_function_name</code>, <code>managed_identity_client_id</code></li>
+<li><strong><code>CLOUDFLARE</code> Stack (<a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>, <code>72</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>cloudflare_r2_bucket.rag_corpus</code>, <code>cloudflare_queue.rag_ingest</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_cloudflare.json</code>): <code>r2_bucket_name</code>, <code>queue_name</code></li>
+<li><strong><code>GCP</code> Stack (<a href="../infra/gcp/main.tf" target="_blank" rel="noopener">../infra/gcp/main.tf</a>, <code>173</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>google_service_account.cloud_run_runtime</code>, <code>google_iam_workload_identity_pool.ci_pool</code>, <code>google_iam_workload_identity_pool_provider.github_oidc</code>, <code>google_storage_bucket.rag_corpus</code>, <code>google_storage_bucket_iam_member.runtime_object_viewer</code> (+1 more)</li>
+<li>Exported outputs (<code>poc/outputs/infra_gcp.json</code>): <code>cloud_run_service_name</code>, <code>workload_identity_provider_name</code>, <code>common_labels</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug cross-cloud-serverless-ai-terraform-finops
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+<tr><td><strong>Azure</strong></td><td><code>az login</code> + <code>$env:ARM_SUBSCRIPTION_ID</code></td><td><code>../infra/azure/main.tf</code></td></tr>
+<tr><td><strong>Cloudflare</strong></td><td><code>$env:CLOUDFLARE_API_TOKEN</code> + <code>account_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/cloudflare/main.tf</code></td></tr>
+<tr><td><strong>Google Cloud</strong></td><td><code>gcloud auth application-default login</code> + <code>project_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/gcp/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;, &quot;gcp&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;, &quot;gcp&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws,azure,cloudflare,gcp `
+  --budget-cap-usd 2.00 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;, &quot;gcp&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=cross-cloud-serverless-ai-terraform-finops
+# Azure zero-orphan check:
+az group list --tag article=cross-cloud-serverless-ai-terraform-finops -o table
+# Cloudflare zero-orphan check:
+npx wrangler deployments list` (verify `poc-cross-cloud-server*` removed &amp; R2 emptied)
+# Google Cloud zero-orphan check:
+gcloud asset search-all-resources --query=&#x27;labels.article:cross-cloud-serverless-ai-terraform-finops&#x27;
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/cliff_bill_crossover.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/cliff_bill_crossover.gif" alt="cliff_bill_crossover.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cliff_bill_crossover.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/otel_dcr_vs_collector.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/otel_dcr_vs_collector.gif" alt="otel_dcr_vs_collector.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>otel_dcr_vs_collector.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_zero_secret_otel.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_zero_secret_otel.png" alt="excalidraw_zero_secret_otel.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_zero_secret_otel.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_dcr_vs_collector_cutoff.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_dcr_vs_collector_cutoff.png" alt="scenario_dcr_vs_collector_cutoff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_dcr_vs_collector_cutoff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_llm_io_wait_billing.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_llm_io_wait_billing.png" alt="scenario_llm_io_wait_billing.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_llm_io_wait_billing.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_r2_egress_nuance.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_r2_egress_nuance.png" alt="sketchnote_r2_egress_nuance.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_r2_egress_nuance.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cliff1_compute_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cliff1_compute_crossover.png" alt="cliff1_compute_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cliff1_compute_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cliff2_rag_egress.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cliff2_rag_egress.png" alt="cliff2_rag_egress.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cliff2_rag_egress.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cliff3_otel_ingest.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cliff3_otel_ingest.png" alt="cliff3_otel_ingest.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cliff3_otel_ingest.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/opa_policy_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/opa_policy_matrix.png" alt="opa_policy_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>opa_policy_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/opa_gate_block.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/opa_gate_block.png" alt="opa_gate_block.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>opa_gate_block.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/sim_finops_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/sim_finops_receipt.png" alt="sim_finops_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sim_finops_receipt.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/tf_pytest_gate.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/tf_pytest_gate.png" alt="tf_pytest_gate.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>tf_pytest_gate.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Your Serverless AI Terraform Stack Has 3 Silent FinOps Cliffs: Azure vs. AWS vs. Cloudflare vs. Cloud Run</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Idle Floors &amp; FaaS Billing Inflation] ──▶ [2. RAG Egress &amp; R2 / Containers Math] ──▶ [3. OTel Ingestion &amp; DCR vs. Collector Cliffs] ──▶ [4. Zero-Secret Workload Identity] ──▶ [5. Offline Terraform + OPA Rego v1 Gates]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code> (<code> Verified in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source File</th><th>Verified Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Cross-cloud compute crossovers &amp; idle floors</td><td><code>../app/finops_cliff_simulator.py</code></td><td><code>../outputs/cliff1_compute_crossover.json</code></td></tr>
+<tr><td>RAG egress vs. R2 (2026 &amp; 2027) &amp; CF Containers</td><td><code>../app/finops_cliff_simulator.py</code></td><td><code>../outputs/cliff2_egress_rag.json</code></td></tr>
+<tr><td>OTel ingestion (Azure DCR vs. Collector vs. CW vs. WAE)</td><td><code>../app/finops_cliff_simulator.py</code></td><td><code>../outputs/cliff3_otel_ingest.json</code></td></tr>
+<tr><td>Four-cloud zero-secret Terraform stacks (<code>4/4</code> valid)</td><td><code>../infra/{azure,aws,cloudflare,gcp}/main.tf</code></td><td><code>../tests/test_finops_and_policies.py</code> (<code>10 passed</code>)</td></tr>
+<tr><td>OPA v1.0 Rego v1 <code>10</code>-control policy gate</td><td><code>../policies/finops_zero_secret.rego</code> &amp; <code>../app/opa_gate_runner.py</code></td><td><code>../outputs/opa_policy_audit.json</code> (<code>10/10</code> caught, <code>0</code> FP)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Idle Compute Floors, Keep-Alive Billing Inflation &amp; Duty-Cycle Crossovers</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cloud-finops-iac</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Imagine hiring a chef per customer who stands idle for 3 seconds while the oven bakes (AWS Lambda) versus one chef who manages 20 ovens at once (Cloud Run / Container Apps / Fargate) versus paying only for the 15 milliseconds the chef&#x27;s hands actually move (Cloudflare Workers).</li>
+<li><strong>Staff Engineer</strong>: Serverless AI workloads are overwhelmingly <strong>I/O-bound</strong>: an orchestration endpoint spends 5–20 ms serializing JSON and validating JWTs, then blocks for 500 ms–5,000 ms awaiting upstream LLM token streams or vector-search RPCs.</li>
+<li><strong>1-Request-Per-Sandbox Wall-Clock Billing (AWS Lambda, Azure Functions Consumption)</strong>: Each concurrent in-flight LLM call locks an isolated microVM or worker instance. You pay <code>GB-seconds</code> for the entire wall-clock wait (<code>$0.0000166667/GB-s</code> x86 or <code>$0.0000133334/GB-s</code> ARM64 on Lambda; <code>$0.000026/GB-s</code> on Azure Flex Consumption On-Demand). As <a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Lin et al. (2025)</a> proved, linear CPU-memory coupling, minimum rounding, and platform keep-alive overheads inflate billable resources <strong>4.35x–5.49x</strong> over actual compute consumed.</li>
+<li><strong>Multi-Concurrency Scale-to-Zero Containers (Azure Container Apps Consumption, Google Cloud Run)</strong>: A single container replica multiplexes dozens of concurrent async HTTP/LLM waits on shared memory (<code>$0.000024/vCPU-s</code> active on both ACA Consumption and Cloud Run Request-Based; <code>$0.000003/vCPU-s</code> ACA idle; Cloud Run Instance-Based <code>$0.000018/vCPU-s</code> with <code>$0</code> request fee).</li>
+<li><strong>Always-On Floors (ECS Fargate, App Service B1, ACA Dedicated, Flex Always-Ready)</strong>: Fixed hourly capacity wins at high sustained utilization (no per-request surcharge, predictable tail latency), but bleeds money during idle windows—e.g., Fargate has no scale-to-zero and a 1-minute minimum (<code>~$0.04048/vCPU-hr</code> + <code>$0.004445/GB-hr</code> x86 us-east-1), ACA Dedicated adds a <code>$0.10/hr</code> environment management fee, and Azure Flex Consumption always-ready memory is billed 24/7 <strong>outside</strong> the monthly free grant.</li>
+<li><strong>CPU-Time Edge Isolates (Cloudflare Workers)</strong>: <code>$5/mo</code> base includes 10M requests and 30M CPU ms (<code>$0.30/1M</code> requests + <code>$0.02/1M</code> CPU ms thereafter). Because I/O wait time is unbilled, a 3-second LLM webhook consuming 8 ms of JS CPU costs fractions of a penny—whereas full Linux workloads spill into <strong>Cloudflare Containers</strong> (<code>$0.000020/vCPU-s</code>, <code>$0.0000025/GiB-s</code>, 10 ms granularity).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Serverless is always cheaper than Fargate or Cloud Run Instance-Based.&quot;</em> False—once mean duration reaches 2–5 s (typical for RAG + LLM streaming) and monthly volume passes <code>~1M req/mo</code>, 1-request-per-sandbox Lambda overtakes multiplexed containers.</li>
+<li><em>&quot;Azure Functions Flex Consumption&#x27;s free grant covers my always-ready instances.&quot;</em> False—always-ready memory is billed continuously and excluded from the 250k executions / 100k GB-s free grant.</li>
+<li><em>&quot;Cloud Run Request-Based (<code>cpu_idle = true</code>) behaves just like a normal container for background tasks.&quot;</em> False—CPU is throttled between HTTP requests, silently stalling post-response telemetry flushes or async callbacks unless <code>cpu_idle = false</code> is set.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Cold starts vs. idle floors</strong>: Removing always-ready instances eliminates fixed floors but reintroduces cold-start tail latency—<a href="https://arxiv.org/abs/2512.16066" target="_blank" rel="noopener">Tariq et al. (2025)</a> found &gt;80% of cold-start bloat comes from initialization anti-patterns (heavy SDK imports), while GPU LLM endpoints can hit 45 s cold starts (<a href="https://arxiv.org/abs/2502.15524" target="_blank" rel="noopener">HydraServe, 2025</a>).</li>
+<li><strong>ARM64 Graviton2 leverage</strong>: Switching AWS Lambda and Fargate from x86 to ARM64 cuts compute rates by ~20% with zero architectural change for pure Python/Node/Go AI orchestrators.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>Idle Floors (0 req/mo)</strong>: Always-on baselines cost <code>$13.14/mo</code> (<code>App Service B1</code>), <code>$21.02/mo</code> (<code>Azure Flex FC1</code> with 1 always-ready 2 GB instance), <code>$36.04/mo</code> (<code>AWS Fargate x86</code>), <code>$52.56/mo</code> (<code>Cloud Run Instance-Based</code>), and <code>$213.16/mo</code> (<code>ACA Dedicated</code>), while scale-to-zero sits at <code>$0.00</code>.</li>
+<li><strong>Exact Lambda-vs-Fargate Crossovers</strong>: <code>10,200,009 req/mo</code> at <code>200 ms</code>, <strong><code>1,074,752 req/mo</code></strong> at <code>2,000 ms</code>, and <strong><code>431,445 req/mo</code></strong> at <code>5,000 ms</code> LLM I/O wait (<code>poc/outputs/cliff1_compute_crossover.json</code>).</li>
+<li><strong>1M Req/Mo at 2 s Wait</strong>: <code>Cloud Run Request-Based</code> = <code>$3.05/mo</code>, <code>ACA Consumption</code> = <code>$3.40/mo</code>, <code>Cloudflare Workers Paid</code> = <code>$5.00/mo</code>, <code>AWS Lambda ARM64</code> = <code>$26.87/mo</code> (<code>$116.20–$146.60/mo</code> with <code>4.35x–5.49x</code> empirical keep-alive inflation).</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li>!<a href="./assets/charts/cliff1_compute_crossover.png" target="_blank" rel="noopener">Cliff 1 Compute Crossover</a></li>
+<li>!<a href="./assets/diagrams/scenario_llm_io_wait_billing.png" target="_blank" rel="noopener">LLM I/O Wait Billing Scenario</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Wall-clock FaaS like AWS Lambda bills an entire isolated sandbox while it sits blocked waiting for an upstream LLM API response, inflating bills up to 4.35x–5.49x and crossing over multiplexed containers once calls exceed 1–2 seconds at ~1M+ requests/month. Conversely, always-on floors (Fargate, App Service B1, ACA Dedicated, or Flex always-ready memory) dominate small/bursty bills at low traffic, making multi-concurrency scale-to-zero containers or CPU-time-billed Cloudflare Workers the sweet spot for I/O-bound AI APIs.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Cross-Region RAG Egress, Disaggregated Vector Search &amp; Cloudflare R2 / Containers Economics</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cloud-finops-iac</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Putting your RAG documents in one cloud region and reading them from another cloud (or another region) is like paying a toll every time your app opens a filing cabinet—unless you either colocate compute and data or store the files in a zero-egress vault like Cloudflare R2 (just don&#x27;t accidentally route them through Cloudflare Containers above 1 TB!).</li>
+<li><strong>Staff Engineer</strong>:</li>
+<li><strong>Hyperscaler Egress Tax</strong>: Azure bills <code>$0.087/GB</code> for Zone 1 internet egress (after 100 GB free) and <code>~$0.02/GB</code> for intra-continental cross-region / Global VNet peering; AWS S3 similarly charges <code>Data Transfer Out</code>. In multi-region or cross-cloud RAG topologies, proactive replication and repeated document fetches can multiply object-storage spend up to <strong>6x</strong> (<a href="https://arxiv.org/abs/2502.20818" target="_blank" rel="noopener">SkyStore, 2025</a>).</li>
+<li><strong>Vector Index I/O Amplification</strong>: Disaggregated vector search over remote object storage amplifies network round-trips drastically for graph indexes (HNSW) compared to coarse IVF cluster + quantization + Range-GET merging, which cuts object requests by up to <strong>16.1x</strong> (<a href="https://arxiv.org/abs/2511.14748" target="_blank" rel="noopener">Cloud-Native Vector Search, 2025</a>; <a href="https://arxiv.org/abs/2610.25172" target="_blank" rel="noopener">RemoteANN, 2026</a>).</li>
+<li><strong>Cloudflare R2 + Two Critical Caveats</strong>: R2 provides S3-compatible storage with <strong><code>$0</code> internet egress</strong>, <code>$4.50/1M</code> Class A writes, and <code>$0.36/1M</code> Class B reads. However: (1) per the <a href="https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/" target="_blank" rel="noopener">Dec 8, 2026 pricing update</a>, Standard storage rises from <code>$0.015</code> to <strong><code>$0.0185/GB-month</code></strong> in 2027 (Jan 1 new PAYG / Mar 15 existing); and (2) <strong>Cloudflare Containers</strong> bill <strong><code>$0.025/GB</code></strong> regional egress in NA/Europe above 1 TB/month—<strong>including container egress directed to R2</strong>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Cloudflare R2 is strictly cheaper than Azure Blob / AWS S3 for every RAG corpus.&quot;</em> False—for cold, rarely read archive corpora where egress is near zero, R2&#x27;s 2027 <code>$0.0185/GB-mo</code> Standard tier can cost more than colocated hyperscaler archive/cool tiers unless you use R2 Infrequent Access (<code>$0.01/GB-mo</code>) or exceed the egress break-even ratio.</li>
+<li><em>&quot;Traffic between Cloudflare Containers and Cloudflare R2 is free because both are on Cloudflare.&quot;</em> False—Cloudflare Containers docs explicitly note regional egress (<code>$0.025/GB</code> above 1 TB/mo in NA/EU) applies even to R2 destinations.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Workers vs. Containers for R2 orchestration</strong>: Running lightweight RAG chunk routing in Workers preserves <code>$0</code> egress, whereas heavy Python PDF/OCR containers running on Cloudflare Containers incur <code>$0.025/GB</code> once monthly transfer exceeds 1 TB.</li>
+<li><strong>Class A / Class B op explosions</strong>: Writing millions of tiny 1 KB chunk files into R2 hits <code>$4.50/1M</code> Class A write costs fast; batching chunks into Parquet/JSONL shards slashes Class A operations by 100x+.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>500 GB RAG Corpus Read 10x/mo (<code>5,000 GB</code> transferred)</strong>: <code>cloudflare_r2_2027_workers</code> = <strong><code>$9.25/mo</code></strong>, <code>azure_cross_region_peering</code> = <strong><code>$109.00/mo</code></strong>, <code>cloudflare_containers_to_r2_2027</code> = <strong><code>$109.25/mo</code></strong> (<code>$9.25</code> storage + <code>$100</code> for 4 TB above the 1 TB Containers threshold!), <code>azure_internet_egress</code> = <strong><code>$435.30/mo</code></strong>, <code>aws_s3_internet_egress</code> = <strong><code>$452.50/mo</code></strong> (<code>poc/outputs/cliff2_egress_rag.json</code>).</li>
+<li><strong>Remote Vector Amplification</strong>: 1M queries/mo incurs <code>$17.39/mo</code> R2 Class B ops under HNSW (<code>48.3</code> GETs/query) vs. <code>$1.08/mo</code> under IVF + Range-GET (<code>3.0</code> GETs/query, <code>16.1x</code> reduction).</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li>!<a href="./assets/charts/cliff2_rag_egress.png" target="_blank" rel="noopener">Cliff 2 RAG Egress</a></li>
+<li>!<a href="./assets/diagrams/sketchnote_r2_egress_nuance.png" target="_blank" rel="noopener">Sketchnote R2 Egress Nuance</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Cross-region RAG retrieval (<code>~$0.02/GB</code> peering or <code>$0.087/GB</code> internet) and chatty remote vector queries turn storage egress into a silent monthly tax that Cloudflare R2&#x27;s <code>$0</code> egress eliminates once monthly reads exceed a modest fraction of stored volume. However, accurate 2027 FinOps models must account for R2&#x27;s storage increase to <code>$0.0185/GB-month</code> and the surprise <code>$0.025/GB</code> Cloudflare Containers regional egress fee above 1 TB—even for container traffic heading to R2.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: The Azure Monitor <code>PerGB2018</code> + OpenTelemetry Ingestion Cliff vs. CloudWatch &amp; Workers Analytics Engine</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cloud-finops-iac</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Turning on full OpenTelemetry tracing on an AI gateway is like printing every security camera frame in 4K and mailing it to a warehouse that charges <code>$2.30</code> per pound—and if you ask the warehouse to shred more than half of it on arrival, they charge you a shredding fee on top.</li>
+<li><strong>Staff Engineer</strong>:</li>
+<li><strong>Azure Monitor <code>PerGB2018</code> (<code>$2.30/GB</code> East US baseline)</strong>: Every verbose LLM prompt/response span, <code>/healthz</code> probe, and heartbeat multiplies daily GB ingested. Two Azure DCR <code>transformKql</code> mechanics catch engineers off guard (<a href="https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-transformations" target="_blank" rel="noopener">Microsoft Learn</a>):</li>
+</ul>
+<ol>
+<li><strong>Table coverage gap</strong>: <code>transformKql</code> filters <code>otelLogs</code> (<code>AppTraces</code>) and Custom Log (<code>_CL</code>) tables, <strong>not</strong> standard <code>OTelTraces</code> (<code>OTelSpans</code>) ingestion streams.</li>
+<li><strong><code>&gt;50%</code> processing fee cliff</strong>: Filtering up to 50% of incoming data in a DCR is included, but filtering <strong>more than 50%</strong> triggers a <strong><code>$0.10/GB</code> data processing charge</strong> on filtered volume above 50% (and <code>$0.10/GB</code> on all incoming bytes for Auxiliary Logs).</li>
+</ol>
+<ul>
+<li><strong>Upstream Collector Fix</strong>: Deploying <code>opentelemetry-collector-contrib</code>&#x27;s <a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/filterprocessor/README.md" target="_blank" rel="noopener"><code>filterprocessor</code></a> plus tail/dynamic sampling (like <a href="https://arxiv.org/abs/2609.31292" target="_blank" rel="noopener">RADAR</a>, cutting bandwidth <strong>97.4%</strong> while retaining ~85.6% of rare error/anomaly patterns) drops healthchecks and verbose routine spans <em>before</em> serialization and egress—eliminating both ingestion bytes and DCR processing fees.</li>
+<li><strong>Cross-Cloud Telemetry Contrast</strong>: <strong>AWS CloudWatch Logs</strong> bills <code>$0.50/GB</code> standard (<code>$0.25/GB</code> Infrequent Access) + <code>$0.03/GB-mo</code> archive + <code>$0.005/GB</code> per Logs Insights scan (5 GB free), meaning high-frequency debugging queries create a secondary scan tax. <strong>Cloudflare Workers Analytics Engine</strong> sidesteps byte-based billing entirely at <strong><code>$0.25/M</code> data points written</strong> and <code>$1.00/M</code> SQL queries (100k writes/day free, 3-month retention, no GB storage charge).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;I can just attach a DCR <code>transformKql</code> to drop 90% of noisy OpenTelemetry spans in Azure Monitor for free.&quot;</em> Double misconception: DCR <code>transformKql</code> does not natively filter <code>OTelSpans</code>, and even on supported tables (<code>AppTraces</code>/<code>_CL</code>), dropping 90% incurs the <code>$0.10/GB</code> fee on the 40% excess filtered volume above 50%.</li>
+<li><em>&quot;Sampling 1% of traces keeps observability costs tiny.&quot;</em> False—as <a href="https://medium.com/codeelevation/opentelemetry-costs-us-2-400-month-and-were-only-tracing-1-of-requests-f741e0c4fc69" target="_blank" rel="noopener">Krati Varshney (2026)</a> documented, high-cardinality attributes and auto-instrumented chatter still drove a <code>$2,400/month</code> bill at 1% trace sampling.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Runtime instrumentation overhead</strong>: Unthrottled OTel agents add measurable CPU and request latency (<a href="https://doi.org/10.1145/3777884.3797004" target="_blank" rel="noopener">Reichelt et al., ICPE &#x27;26</a>; <a href="https://www.techrxiv.org/doi/full/10.36227/techrxiv.175790518.75239105/v1" target="_blank" rel="noopener">Rongali, 2025</a>); running a collector sidecar/gateway trades a tiny predictable compute slice for 90%+ ingest savings.</li>
+<li><strong>Query pattern sensitivity</strong>: Workers Analytics Engine is unbeatable for structured LLM token/cost/latency metrics, but does not replace full multi-hop trace flamegraphs when debugging deep microservice cascades.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><strong>1,000 GB/mo Raw AI Gateway OTel Stream (<code>poc/outputs/cliff3_otel_ingest.json</code>)</strong>: Unfiltered Azure <code>PerGB2018</code> = <strong><code>$2,300.00/mo</code></strong>; Azure DCR <code>transformKql</code> at 90% drop = <code>$270.00/mo</code> (includes <code>$40.00/mo</code> <code>&gt;50%</code> surcharge AND skips native <code>OTelSpans</code>); upstream OTel Collector <code>filterprocessor</code> (90% drop + <code>$12.50</code> sidecar) = <strong><code>$242.50/mo</code></strong> (<strong><code>-89.5%</code></strong>); AWS CloudWatch Standard + 20 scans = <code>$63.00/mo</code>; Cloudflare Workers Analytics Engine = <strong><code>$5.80/mo</code></strong>.</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li>!<a href="./assets/charts/cliff3_otel_ingest.png" target="_blank" rel="noopener">Cliff 3 OTel Ingest</a></li>
+<li>!<a href="./assets/diagrams/scenario_dcr_vs_collector_cutoff.png" target="_blank" rel="noopener">DCR vs Collector Scenario</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Sending unfiltered OpenTelemetry streams to Azure Log Analytics hits a <code>$2.30/GB</code> wall where server-side DCR <code>transformKql</code> neither filters standard <code>OTelSpans</code> natively nor avoids a <code>$0.10/GB</code> processing surcharge past a 50% drop rate. Moving span filtering upstream into an OpenTelemetry Collector <code>filterprocessor</code> (or routing structured token telemetry to event-metered sinks like Workers Analytics Engine at <code>$0.25/M</code> points) eliminates 90%+ of ingest spend before bytes hit the wire.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Zero-Secret Workload Identity Across Four Clouds</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cloud-finops-iac</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Never hand an app a laminated master key it can drop in a git commit; instead, make the cloud platform verify <em>who</em> the app is at runtime and hand it a 1-hour wristband that only opens one door.</li>
+<li><strong>Staff Engineer</strong>: Across our four target clouds, zero-secret workload identity converges on short-lived cryptographic tokens, but each provider has distinct Terraform seams and traps:</li>
+<li><strong>Azure</strong>: User-Assigned Managed Identity (<code>azurerm_user_assigned_identity</code>) granted least-privilege <code>AcrPull</code> (with <code>azurerm_container_registry</code> <code>admin_enabled = false</code>) and <code>Search Index Data Contributor/Reader</code> (with <code>azurerm_search_service</code> <code>local_auth_enabled = false</code> and <code>authentication_failure_mode = &quot;http403&quot;</code>).</li>
+<li><strong>AWS</strong>: Lambda execution roles with resource-scoped IAM policies (zero <code>*</code> actions/resources, countering <a href="https://arxiv.org/abs/2607.02875" target="_blank" rel="noopener">PrivLess&#x27;s</a> 274x wildcard inflation) plus EKS Pod Identity (<code>aws_eks_pod_identity_association</code> in <code>aws</code> v6.0) or IRSA—<strong>never both on the same service account</strong>.</li>
+<li><strong>Google Cloud</strong>: Workload Identity Federation (<code>google_iam_workload_identity_pool</code> + <code>google_iam_workload_identity_pool_provider</code>) with strict <strong>CEL <code>attribute_condition</code></strong> predicates binding OIDC tokens to specific org/repo/branch claims, plus Cloud Run dedicated service accounts and zero <code>google_service_account_key</code> resources.</li>
+<li><strong>Cloudflare</strong>: Least-privilege <strong>Account API Tokens</strong> (<code>CLOUDFLARE_API_TOKEN</code>) scoped strictly to required account zones/services (Workers, R2, Queues) and verified via <code>/user/tokens/verify</code>—banning the tenant-wide Global API Key.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Attaching a Managed Identity to Azure Container Apps automatically disables ACR and AI Search keys.&quot;</em> False—both <code>admin_enabled</code> (ACR) and <code>local_auth_enabled</code> (AI Search) remain active unless explicitly disabled in Terraform.</li>
+<li><em>&quot;EKS Pod Identity can be rolled out incrementally alongside IRSA annotations on the exact same service account.&quot;</em> False—AWS throws a validation error when both are configured simultaneously on the same service account.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Azure <code>AcrPull</code> propagation race</strong>: First-apply Container Apps image pulls fail with <code>InaccessibleImage</code> / <code>Unauthorized</code> because RBAC replication lags resource creation; mitigate via <code>time_sleep</code> (30–60 s) or two-stage rollout.</li>
+<li><strong>Azure PostgreSQL <code>azuresu</code> ownership</strong>: Extensions or objects owned by <code>azuresu</code> block Terraform/CI schema teardowns unless ownership and role grants are scripted cleanly.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li>All four zero-secret Terraform stacks (<code>poc/infra/{azure,aws,cloudflare,gcp}/</code>) pass offline <code>terraform fmt -check &amp;&amp; terraform validate</code> (<code>4/4</code>). Offline validation immediately caught the real-world <code>azurerm_search_service</code> attribute trap (<code>local_authentication_enabled</code>, NOT <code>local_auth_enabled</code>) and Cloudflare v5&#x27;s <code>windows_386</code> binary drop (the companion engineering notes).</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li>!<a href="./assets/diagrams/excalidraw_zero_secret_otel.png" target="_blank" rel="noopener">Excalidraw Zero-Secret OTel Architecture</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Nearly half of serverless apps ship overprivileged IAM roles, and static API keys persist even after Managed Identity or WIF is configured unless local-auth toggles (<code>admin_enabled</code>, <code>local_auth_enabled</code>, GCP JSON keys, Cloudflare Global Keys) are explicitly blocked. Unifying Entra Managed Identity, AWS Pod Identity/IRSA, GCP WIF with CEL conditions, and Cloudflare scoped tokens eliminates persistent credentials while shrinking blast radius by up to 99.65%.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 5: Offline <code>terraform validate</code> + OPA v1.0 Rego v1 Guardrails &amp; 2025–2026 Provider Landmines</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: cloud-finops-iac</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>ELI5</strong>: Think of <code>terraform validate</code> as a spellchecker and OPA Rego v1 (<code>conftest</code>) as a strict architectural code reviewer—an AI assistant can easily pass spellcheck while still proposing an open vault door or a <code>$2,000/month</code> idle cluster.</li>
+<li><strong>Staff Engineer</strong>:</li>
+<li><strong>Why Plan-JSON Policy Gates Matter for AI-Assisted IaC</strong>: <a href="https://arxiv.org/abs/2608.02672" target="_blank" rel="noopener">Vargas et al. (2026)</a> demonstrated across 17 Text-to-Terraform benchmarks that LLMs routinely generate syntactically valid, plannable HCL that fails Checkov/Trivy security checks unless constrained by automated policy feedback loops.</li>
+<li><strong>OPA v1.0 Rego v1 Rules</strong>: Since OPA v1.0 (Dec 2024), legacy <code>deny[msg] { ... }</code> rules fail parsing. Modern policies declare <code>import rego.v1</code> and write <code>deny contains msg if { ... }</code>, iterating cleanly over <code>input.resource_changes[_]</code> in <code>terraform show -json</code> outputs (or migrated from legacy code via <code>opa fmt --write --v0-v1</code>).</li>
+<li><strong>2025–2026 Provider Breaking Landmines</strong>:</li>
+<li><code>cloudflare</code> v5.30.0 (OpenAPI-generated): <code>workers_script</code> <code>bindings[].outbound.params</code> changed from string lists to <code>[{ name = &quot;...&quot; }]</code> objects; stricter <code>queue_consumer</code> <code>consumer_id</code> rules; 4 RPS built-in pacing (<code>CLOUDFLARE_V5_RPS</code>); <code>cloudflare_r2_bucket</code> omits <code>force_destroy</code>.</li>
+<li><code>azurerm</code> v5.0: native <code>azurerm_function_app_flex_consumption</code> requires <code>sku_name = &quot;FC1&quot;</code>.</li>
+<li><code>aws</code> v6.0: <code>aws_ecr_repository</code> uses <code>force_delete = true</code> (not <code>force_destroy</code>); <code>aws_eks_pod_identity_association</code> must not collide with IRSA.</li>
+<li><code>google</code> v6.0: <code>google_cloud_run_v2_service</code> defaults to <code>cpu_idle = true</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;If <code>terraform validate</code> succeeds, the provider configuration is production-safe.&quot;</em> False—provider validation approves <code>admin_enabled = true</code>, wildcard IAM policies, always-on B1 floors, and unfiltered Log Analytics ingestion.</li>
+<li><em>&quot;Existing OPA Rego Terraform policies on GitHub work out of the box with current <code>conftest</code> / OPA v1.0+.&quot;</em> False—v0 syntax (<code>deny[msg]</code>) fails unless updated to Rego v1 (<code>deny contains msg if</code>).</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Offline plan fixtures vs. live <code>terraform plan</code></strong>: True <code>terraform plan</code> requires cloud credentials; for <code>$0.00</code> local reproducibility, we pair offline <code>terraform validate</code> (with pinned providers) and realistic sanitized <code>terraform show -json</code> plan fixtures (vulnerable vs. hardened) verified by <code>pytest</code> + <code>conftest</code>.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Verified in /article-poc </code>)</h3>
+<ul>
+<li><code>poc/policies/finops_zero_secret.rego</code> (<code>15</code> Rego v1 <code>deny contains msg if</code> rules, <code>0</code> legacy v0 rules) caught <strong><code>10/10</code></strong> controls (<code>15</code> total violations, <code>exit 2</code> with <code>--fail-on-deny</code>) on <code>plan_insecure_baseline.json</code> and passed <code>plan_hardened_zero_secret.json</code> with <strong><code>0</code> false positives</strong> (<code>poc/outputs/opa_policy_audit.json</code>).</li>
+</ul>
+<h3>5. Visual Mental Models (<code> Verified in /article-assets </code>)</h3>
+<ul>
+<li>!<a href="./assets/tables/opa_policy_matrix.png" target="_blank" rel="noopener">OPA Policy Matrix</a></li>
+<li>!<a href="./assets/screenshots/opa_gate_block.png" target="_blank" rel="noopener">OPA Gate Block Screenshot</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Syntactically valid Terraform—especially when AI-generated—routinely passes <code>terraform validate</code> while shipping static secrets, wildcard roles, or always-on FinOps cliffs. Running <code>conftest</code> with OPA v1.0 Rego v1 (<code>import rego.v1</code>, <code>deny contains msg if</code>) over Terraform plan JSON catches both security and cost regressions offline before a single cloud dollar is spent.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Your Serverless AI Terraform Stack Has 3 Silent FinOps Cliffs: Azure vs. AWS vs. Cloudflare vs. Cloud Run</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing (<code> Verified in /article-poc </code>)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Verified Baseline / PoC Measured Value</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>FaaS Billing Inflation Factor</strong></td><td><code>4.35x – 5.49x</code> (Lin et al., 2025) · PoC: Lambda x86 <code>$33.53</code> -&gt; <code>$145.20–$183.20/mo</code></td><td>Wall-clock billing + memory-CPU coupling + keep-alive windows bill far more than actual CPU work</td></tr>
+<tr><td><strong>Lambda -&gt; Fargate Crossover</strong></td><td>PoC exact: <code>10.20M</code> (200 ms) · <strong><code>1.07M</code></strong> (2 s) · <strong><code>431K req/mo</code></strong> (5 s)</td><td>Long I/O-bound LLM calls make 1-request-per-sandbox Lambda pricier than multiplexed containers</td></tr>
+<tr><td><strong>Azure Monitor <code>PerGB2018</code> vs. Collector vs. WAE</strong></td><td><code>1 TB/mo</code>: <code>$2,300</code> raw -&gt; <strong><code>$242.50</code></strong> Collector (<code>-89.5%</code>) vs. <code>$63</code> CW vs. <strong><code>$5.80</code></strong> WAE</td><td>Upstream <code>filterprocessor</code> avoids <code>$40/mo</code> DCR <code>&gt;50%</code> fee and actually filters <code>OTelSpans</code></td></tr>
+<tr><td><strong>RAG Egress (500 GB x 10x = 5 TB)</strong></td><td><strong><code>$9.25</code></strong> Workers-&gt;R2 vs. <strong><code>$109.00</code></strong> Azure peering vs. <strong><code>$109.25</code></strong> CF Containers-&gt;R2 vs. <code>$435.30</code> inet</td><td>Above 1 TB/mo, CF Containers&#x27; <code>$0.025/GB</code> egress cliff actually overtakes Azure cross-region peering</td></tr>
+<tr><td><strong>Cloudflare R2 Storage Tier Shift (2027)</strong></td><td><code>$0.015/GB-mo</code> (2026) -&gt; <code>$0.0185/GB-mo</code> (<code>+23.3%</code> Jan/Mar 2027)</td><td>R2 stays <code>$0</code> internet egress, but 2027 storage rent must be modeled explicitly</td></tr>
+<tr><td><strong>OPA Rego v1 Gate Coverage</strong></td><td><strong><code>10/10</code></strong> controls (<code>15</code> denies caught) on baseline · <strong><code>0</code></strong> false positives on hardened</td><td>Offline <code>$0.00</code> plan gate blocks <code>local_authentication_enabled</code>, <code>B1</code>, wildcards &amp; OTel traps</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>Cloudflare Workers</code> vs. <code>Cloudflare Containers</code></strong></td><td>Workers run V8 isolates billed on active CPU ms with <code>$0</code> egress; Containers run full OCI Linux containers via Durable Objects billed per 10 ms active execution plus <code>$0.025/GB</code> regional egress above 1 TB/mo</td><td>Assuming Containers inherit Workers&#x27; <code>$0</code> egress silently adds <code>$25/TB</code> on heavy RAG pipelines—even when traffic goes directly to Cloudflare R2</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Azure Functions Flex Consumption On-Demand</code> vs. <code>Always-Ready Instances</code></strong></td><td>On-Demand scales to zero and draws from the free monthly grant (250k executions / 100k GB-s); Always-Ready keeps warm memory pinned continuously and is <strong>excluded</strong> from the free grant</td><td>Setting always-ready instances across multiple functions recreates an App Service B1-style fixed monthly floor on a &quot;serverless&quot; SKU</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Azure Monitor DCR transformKql</code> vs. <code>OTel Collector filterprocessor</code></strong></td><td>DCR <code>transformKql</code> runs at Azure ingestion time (only on <code>AppTraces</code> and <code>_CL</code> tables; NOT native <code>OTelSpans</code>) and charges <code>$0.10/GB</code> when dropping <code>&gt;50%</code>; <code>filterprocessor</code> drops spans upstream before export</td><td>Relying on DCR <code>transformKql</code> leaves standard <code>OTelSpans</code> unfiltered at <code>$2.30/GB</code> or pays a <code>$0.10/GB</code> discard penalty above 50% drop ratios</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>AWS EKS Pod Identity</code> vs. <code>AWS IRSA</code></strong></td><td>IRSA injects OIDC web-identity tokens and role-ARN annotations per cluster OIDC provider; Pod Identity uses <code>eks-pod-identity-agent</code> with <code>aws_eks_pod_identity_association</code> and dynamic session tags</td><td>Configuring both on the same Kubernetes service account triggers a hard AWS validation error and breaks pod authentication</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Google Cloud Run Request-Based (cpu_idle = true)</code> vs. <code>Instance-Based (cpu_idle = false)</code></strong></td><td>Request-Based (<code>$0.000024/vCPU-s</code>, <code>$0.40/1M</code> req) throttles CPU to near-zero outside active HTTP requests; Instance-Based (<code>$0.000018/vCPU-s</code>, <code>$0</code> req fee) keeps CPU allocated for the container&#x27;s entire lifecycle</td><td>Leaving default <code>cpu_idle = true</code> silently freezes async post-response LLM logging, background queue flushers, and OTel batch exporters</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>OPA Rego v0 (deny[msg])</code> vs. <code>OPA Rego v1 (deny contains msg if)</code></strong></td><td>OPA v1.0 (Dec 2024) enforces Rego v1 by default, requiring explicit <code>contains</code> for partial sets and <code>if</code> before rule bodies (<code>import rego.v1</code>)</td><td>Copy-pasting pre-2025 Terraform Rego policies from blog posts fails immediately in modern <code>conftest</code> / OPA v1.0+ CI pipelines</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Azure Container Apps Consumption</code> vs. <code>Dedicated Workload Profiles</code></strong></td><td>Consumption scales to zero with active (<code>$0.000024/vCPU-s</code>) vs. idle (<code>$0.000003/vCPU-s</code>) metering; Dedicated adds a <code>$0.10/hr</code> environment management fee plus reserved node pricing</td><td>Provisioning a Dedicated profile for bursty dev/staging or low-traffic AI webhooks adds <code>~$73/mo</code> in environment management alone before workload spend</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Azure AI Search API Keys</code> vs. <code>Entra Managed Identity (local_auth_enabled = false)</code></strong></td><td>API keys grant bearer-token access that can leak in <code>.tfvars</code> or env logs; <code>local_auth_enabled = false</code> + <code>http403</code> forces short-lived Entra RBAC (<code>Search Index Data Contributor/Reader</code>)</td><td>Leaving <code>local_auth_enabled = true</code> (default) keeps static admin keys valid even after Managed Identity RBAC is wired up</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Reproduce All 3 FinOps Cliffs &amp; Inspect Keep-Alive Inflation (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At <code>1,000,000 req/month</code> with a <code>2,000 ms</code> LLM I/O wait (only <code>25 ms</code> active CPU), how much cheaper are Azure ACA Consumption, Cloud Run, and Cloudflare Workers than AWS Lambda—and what happens when <code>4.35x</code> keep-alive inflation hits Lambda?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/finops_cliff_simulator.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/cliff1_compute_crossover.json</code> (<code>crossovers_lambda_vs_fargate.wait_2000ms</code> = <code>1,074,752 req/mo</code>; <code>keep_alive_inflation_1m_2s</code>).</li>
+<li>Trace <code>compute_monthly_compute_costs()</code> in <code>../app/finops_cliff_simulator.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run a one-liner setting <code>container_concurrency=1</code> (simulating a blocking synchronous Python server with zero async multiplexing):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python -c &quot;import sys; sys.path.insert(0,&#x27;app&#x27;); import finops_cliff_simulator as s; print(s.compute_monthly_compute_costs(1_000_000, 2000, container_concurrency=1)[&#x27;azure_aca_consumption&#x27;])&quot;</code></pre></div>
+<ul>
+<li>Watch Azure Container Apps Consumption leap <strong>18x</strong> from <code>$3.40/mo</code> -&gt; <code>$60.40/mo</code>—proving async multiplexing (not just &quot;containers&quot;) is what crushes I/O-bound LLM wait bills!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which cloud&#x27;s crossover threshold surprised you most when switching from 200 ms to 2 s or 5 s waits?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Trigger the Cloudflare Containers <code>&gt;1 TB</code> Egress Cliff Against R2 (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At <code>500 GB</code> RAG corpus read <code>10x/month</code> (<code>5 TB</code> transfer), is Cloudflare Containers -&gt; R2 cheaper or more expensive than Azure cross-region VNet peering (<code>$0.02/GB</code>)?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python -c &quot;import json; d=json.load(open(&#x27;outputs/cliff2_egress_rag.json&#x27;)); print(json.dumps(d[&#x27;sweeps_by_corpus&#x27;][&#x27;corpus_500gb&#x27;], indent=2))&quot;</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>monthly_egress_gb: 5000.0</code>: <code>cloudflare_r2_2027_workers</code> = <strong><code>$9.25/mo</code></strong>, <code>azure_cross_region_peering</code> = <strong><code>$109.00/mo</code></strong>, <code>cloudflare_containers_to_r2_2027</code> = <strong><code>$109.25/mo</code></strong>, <code>azure_internet_egress</code> = <strong><code>$435.30/mo</code></strong>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Compare <code>monthly_egress_gb = 999</code> vs <code>5,000</code> in <code>compute_rag_egress_costs()</code>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python -c &quot;import sys; sys.path.insert(0,&#x27;app&#x27;); import finops_cliff_simulator as s; print(&#x27;1TB:&#x27;, s.compute_rag_egress_costs(500, 2)[&#x27;cloudflare_containers_to_r2_2027&#x27;]); print(&#x27;30x (15TB):&#x27;, s.compute_rag_egress_costs(500, 30)[&#x27;cloudflare_containers_to_r2_2027&#x27;])&quot;</code></pre></div>
+<ul>
+<li>Watch Containers-&gt;R2 stay flat at <code>$9.25</code> up to <code>1 TB</code>, then explode to <code>$359.25/mo</code> at <code>15 TB</code> (<code>$50.25</code> <em>more</em> than Azure cross-region peering!).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Where does your team accidentally assume intra-cloud container-to-storage traffic is free?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Trigger the OPA v1.0 Rego v1 CI Block (<code>rc=2</code>) &amp; Perturb a Hardened Plan (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>How many of the 10 FinOps and zero-secret IAM traps does <code>plan_insecure_baseline.json</code> trip, and what happens if you flip just ONE flag (<code>local_authentication_enabled = true</code>) on the hardened plan?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/opa_gate_runner.py --plan data/plan_insecure_baseline.json --fail-on-deny
+   echo &quot;Exit code: $LASTEXITCODE&quot;</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../policies/finops_zero_secret.rego</code> (<code>import rego.v1</code>, <code>deny contains msg if</code>) and <code>../outputs/opa_policy_audit.json</code> (<code>10/10</code> controls caught, <code>15</code> total violations, <code>0</code> false positives on <code>zero_secret_hardened</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run the built-in perturbation test that flips <code>azurerm_search_service.local_authentication_enabled</code> from <code>false</code> -&gt; <code>true</code> on the hardened plan and confirms <code>IAM-03</code> immediately blocks it:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+     pytest -v -k &quot;break_it_on_purpose&quot; tests/test_finops_and_policies.py</code></pre></div>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which of the 10 OPA controls (<code>IAM-01</code>..<code>FINOPS-04</code>) would catch a real misconfiguration in your current repos?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Break Offline Terraform Schema Validation With an AI-Hallucinated Attribute (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Does <code>azurerm_search_service</code> accept <code>local_auth_enabled</code> (the Key Vault/Cognitive Services attribute name) or <code>local_authentication_enabled</code>?</em></li>
+<li><strong>Run From <code>poc/</code></strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE = &quot;1&quot;; $env:TF_IN_AUTOMATION = &quot;1&quot;
+   foreach ($c in @(&quot;azure&quot;,&quot;aws&quot;,&quot;cloudflare&quot;,&quot;gcp&quot;)) {
+     terraform &quot;-chdir=infra/$c&quot; validate
+   }</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../infra/azure/main.tf</code> (<code>azurerm_search_service.rag_index</code>, <code>time_sleep.wait_for_acr_rbac</code>) and <code>../infra/aws/main.tf</code> (<code>aws_ecr_repository.force_delete = true</code>).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Temporarily change <code>local_authentication_enabled</code> to <code>local_auth_enabled</code> in <code>infra/azure/main.tf</code> (or <code>force_delete</code> to <code>force_destroy</code> in <code>infra/aws/main.tf</code>), re-run <code>terraform &quot;-chdir=infra/azure&quot; validate</code> to see the exact <code>Error: Unsupported argument</code> caught offline at <code>$0.00</code>, then immediately restore the file!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>How much debugging time does offline <code>terraform validate</code> + OPA Rego v1 save before ever touching live cloud credentials?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Your Serverless AI Terraform Stack Has 3 Silent FinOps Cliffs: Azure vs. AWS vs. Cloudflare vs. Cloud Run</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>FaaS wall-clock billing, linear CPU-memory coupling, and keep-alive overheads inflate bills <strong>4.35x–5.49x</strong></td><td><a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Lin et al. (2025) — Demystifying Serverless Costs</a></td><td>Keep-alive windows (300–360 s Lambda; 120+ s Azure) &amp; billing-vs-actual ratio</td></tr>
+<tr><td>AWS Lambda vs. ECS Fargate crossover hits <strong>~6–8M req/mo (200 ms)</strong> and <strong>~1M req/mo (2 s)</strong></td><td><a href="https://fortem.dev/blog/fargate-vs-lambda/" target="_blank" rel="noopener">Fortem — Fargate vs Lambda</a></td><td>Monthly invocation &amp; duration crossover table</td></tr>
+<tr><td>Azure Container Apps bills <code>$0.000024/vCPU-s</code> active vs. <code>$0.000003/vCPU-s</code> idle (free: 180k vCPU-s, 360k GiB-s, 2M req)</td><td><a href="https://learn.microsoft.com/en-us/azure/container-apps/billing" target="_blank" rel="noopener">Billing in Azure Container Apps</a></td><td>Consumption plan active vs. idle metering &amp; Dedicated <code>$0.10/hr</code> fee</td></tr>
+<tr><td>Azure Functions Flex Consumption (<code>FC1</code>) always-ready memory is excluded from free grants (250k exec / 100k GB-s)</td><td><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-consumption-costs" target="_blank" rel="noopener">Azure Functions Consumption Plan Costs</a></td><td>Always-ready baseline vs. On-Demand execution billing</td></tr>
+<tr><td>Google Cloud Run <code>cpu_idle = true</code> pauses background async tasks between requests</td><td><a href="https://cloud.google.com/run/docs/configuring/cpu-allocation" target="_blank" rel="noopener">Cloud Run Billing Settings &amp; CPU Allocation</a></td><td>Request-based (<code>$0.000024/vCPU-s</code>) vs. Instance-based (<code>$0.000018/vCPU-s</code>)</td></tr>
+<tr><td>Azure internet egress is <code>$0.087/GB</code> (after 100 GB free) &amp; intra-continental cross-region peering starts <code>~$0.02/GB</code></td><td><a href="https://azure.microsoft.com/en-us/pricing/details/bandwidth/" target="_blank" rel="noopener">Azure Bandwidth Pricing</a></td><td>Zone 1 internet egress tiers &amp; inter-region transfer rates</td></tr>
+<tr><td>Cloudflare R2 keeps <code>$0</code> internet egress while increasing Standard storage from <code>$0.015</code> to <code>$0.0185/GB-mo</code> in 2027</td><td><a href="https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/" target="_blank" rel="noopener">Cloudflare R2 Dec 2026 Pricing Update</a></td><td>Effective dates (Jan 1 new PAYG / Mar 15 existing) &amp; Class A/B ops</td></tr>
+<tr><td>Cloudflare Containers charge <strong><code>$0.025/GB</code></strong> regional egress (&gt;1 TB/mo NA/EU), <strong>including traffic to R2</strong></td><td><a href="https://developers.cloudflare.com/containers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Containers Pricing</a></td><td>Regional egress section &amp; per-10 ms active compute profiles</td></tr>
+<tr><td>Azure Monitor DCR <code>transformKql</code> does NOT natively filter <code>OTelSpans</code> &amp; adds <code>$0.10/GB</code> fee when filtering <code>&gt;50%</code></td><td><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-transformations" target="_blank" rel="noopener">Data Collection Transformations in Azure Monitor</a></td><td>Supported tables (<code>AppTraces</code>/<code>_CL</code> vs. <code>OTelSpans</code>) &amp; 50% filter threshold</td></tr>
+<tr><td>Upstream OTel Collector <code>filterprocessor</code> drops noisy spans before Azure <code>PerGB2018</code> (<code>$2.30/GB</code>) ingestion</td><td><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/filterprocessor/README.md" target="_blank" rel="noopener">OTel Collector <code>filterprocessor</code> README</a></td><td>OTTL span drop rules prior to exporter serialization</td></tr>
+<tr><td>AWS CloudWatch Logs bills <code>$0.50/GB</code> standard (<code>$0.25/GB</code> IA) + <code>$0.005/GB</code> Logs Insights scan; Workers Analytics Engine bills <code>$0.25/M</code> points</td><td><a href="https://aws.amazon.com/cloudwatch/pricing/" target="_blank" rel="noopener">Amazon CloudWatch Pricing</a> &amp; <a href="https://developers.cloudflare.com/analytics/analytics-engine/pricing/" target="_blank" rel="noopener">Workers Analytics Engine Pricing</a></td><td>Ingestion vs. query scan charges &amp; free tiers</td></tr>
+<tr><td><strong>47.7%</strong> of serverless Lambda apps are overprivileged (<strong>99.65%</strong> reduction potential; wildcards = <strong>274x</strong> inflation)</td><td><a href="https://arxiv.org/abs/2607.02875" target="_blank" rel="noopener">Yeboah-Duako &amp; Datta (2026) — PrivLess</a></td><td>789-app empirical scan &amp; privilege-escalation findings (18.8%)</td></tr>
+<tr><td>LLM-generated Terraform passes <code>plan</code> while failing security gates unless backed by scanner feedback</td><td><a href="https://arxiv.org/abs/2608.02672" target="_blank" rel="noopener">Vargas et al. (2026) — Text-to-Terraform</a></td><td>17-scenario <code>pass@5</code> vs. Checkov/Trivy compliance orthogonality</td></tr>
+<tr><td>OPA v1.0 makes Rego v1 (<code>import rego.v1</code>, <code>contains</code>, <code>if</code>) default, breaking <code>deny[msg]</code> policies</td><td><a href="https://blog.openpolicyagent.org/announcing-opa-1-0-a-new-standard-for-policy-as-code-a6d8427ee828" target="_blank" rel="noopener">Announcing OPA 1.0</a></td><td>Rego v1 syntax &amp; <code>opa fmt --write --v0-v1</code> migration</td></tr>
+<tr><td>AWS EKS Pod Identity and IRSA cannot coexist on the same service account without a validation error</td><td><a href="https://docs.aws.amazon.com/eks/latest/userguide/pod-id-association.html" target="_blank" rel="noopener">AWS EKS Pod Identity Association Docs</a></td><td>IRSA vs. Pod Identity compatibility constraint</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Demystifying Serverless Costs on Public Platforms: Bridging Billing, Architecture, and OS Scheduling</a></strong> — <em>Lin, Ma, &amp; Shahrad (UBC, 2025)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the empirical foundation for why naive serverless billing formulas under-predict real bills by 4.35x–5.49x.</li>
+<li><strong>Exact Section to Focus On</strong>: Billing-model decomposition (wall-clock duration, linear CPU-memory coupling, keep-alive windows across AWS Lambda and Azure Functions).</li>
+<li><strong>Active Reading Question</strong>: <em>Which of the four inflation mechanisms disappears on Cloudflare Workers (CPU-time billing) or Google Cloud Run (multi-concurrency containers)?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-transformations" target="_blank" rel="noopener">Data Collection Transformations in Azure Monitor</a></strong> — <em>Microsoft Learn (2026)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Surfaces the exact DCR <code>transformKql</code> boundaries that trap teams trying to cut <code>$2.30/GB</code> <code>PerGB2018</code> OpenTelemetry bills.</li>
+<li><strong>Exact Section to Focus On</strong>: Supported ingestion tables (<code>AppTraces</code> / <code>_CL</code> vs. <code>OTelSpans</code>) and the <code>&gt;50%</code> volume-filtering <code>$0.10/GB</code> data processing billing rule.</li>
+<li><strong>Active Reading Question</strong>: <em>At what telemetry drop ratio (e.g., 60%, 80%, 90%) does DCR filtering start incurring extra processing fees compared to upstream OTel Collector <code>filterprocessor</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://developers.cloudflare.com/containers/platform/pricing/" target="_blank" rel="noopener">Pricing · Cloudflare Containers docs</a></strong> &amp; <strong><a href="https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/" target="_blank" rel="noopener">Cloudflare R2 December 2026 Pricing Update</a></strong> — <em>Cloudflare Docs (2026)</em> (<code>~7 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Prevents the two most common Cloudflare FinOps mistakes: forgetting Containers&#x27; <code>$0.025/GB</code> regional egress fee (even to R2) and modeling R2 at outdated <code>$0.015/GB-mo</code> rates instead of <code>$0.0185/GB-mo</code> (2027).</li>
+<li><strong>Exact Section to Focus On</strong>: Containers egress billing table and R2 2027 effective-date schedule.</li>
+<li><strong>Active Reading Question</strong>: <em>When does a RAG ingestion job running inside Cloudflare Containers and writing/reading &gt;1 TB from R2 lose its egress advantage over co-located regional compute?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2607.02875" target="_blank" rel="noopener">Permissions on the Loose: Measuring Overprivilege in Real-World Serverless Applications</a></strong> — <em>Yeboah-Duako &amp; Datta (UMass Amherst, 2026)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Supplies hard empirical motivation for our zero-secret workload identity and OPA Rego v1 Terraform policy suite.</li>
+<li><strong>Exact Section to Focus On</strong>: Aggregate overprivilege rates (47.7% apps, 99.65% reduction potential), wildcard impact (274x), and privilege-escalation paths (18.8%).</li>
+<li><strong>Active Reading Question</strong>: <em>Which single Terraform attribute check in Azure (<code>local_auth_enabled</code>, <code>admin_enabled</code>), AWS, GCP, and Cloudflare eliminates the largest blast radius first?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://blog.openpolicyagent.org/announcing-opa-1-0-a-new-standard-for-policy-as-code-a6d8427ee828" target="_blank" rel="noopener">Announcing OPA 1.0: A New Standard for Policy as Code</a></strong> &amp; <strong><a href="https://oneuptime.com/blog/post/2026-02-23-how-to-write-rego-policies-for-terraform-plans/view" target="_blank" rel="noopener">How to Write Rego Policies for Terraform Plans</a></strong> — <em>OPA &amp; OneUptime (2024–2026)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Bridges OPA v1.0&#x27;s mandatory Rego v1 syntax (<code>import rego.v1</code>, <code>contains</code>, <code>if</code>) directly to <code>terraform show -json</code> offline CI evaluation via <code>conftest</code>.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>deny contains msg if</code> rule patterns over <code>input.planned_values</code> / <code>input.resource_changes</code>.</li>
+<li><strong>Active Reading Question</strong>: <em>Why should FinOps-floor guardrails check <code>input.resource_changes</code> in Terraform plan JSON rather than raw <code>.tf</code> regexes?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<p><strong>Azure Compute, Search, ACR &amp; Terraform Provider (<code>azurerm</code> v5.0)</strong></p>
+<ul>
+<li><strong><a href="https://www.hashicorp.com/blog/terraform-azurerm-provider-5-0-now-generally-available" target="_blank" rel="noopener">Terraform AzureRM provider 5.0 now generally available</a></strong> — <em>HashiCorp (2026-07-29)</em> (<code>~5 min</code>): Major lifecycle baseline for Flex Consumption and Container Apps.</li>
+<li><strong><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/function_app_flex_consumption" target="_blank" rel="noopener">azurerm_function_app_flex_consumption</a></strong> — <em>Terraform Registry</em> (<code>~5 min</code>): Native <code>FC1</code> Flex Consumption resource eliminating <code>azapi</code> workarounds.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan" target="_blank" rel="noopener">Azure Functions Flex Consumption plan</a></strong> — <em>Microsoft Azure</em> (<code>~6 min</code>): VNet integration, configurable 512/2048/4096 MB instance sizing, scale-to-zero, and always-ready mechanics.</li>
+<li><strong><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app" target="_blank" rel="noopener">azurerm_container_app</a></strong> &amp; <strong><a href="https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull" target="_blank" rel="noopener">Azure Container Apps image pull with managed identity</a></strong> — <em>HashiCorp / Microsoft Learn</em> (<code>~6 min</code>): UAMI <code>AcrPull</code> setup and RBAC propagation race warnings.</li>
+<li><strong><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/search_service" target="_blank" rel="noopener">azurerm_search_service</a></strong> &amp; <strong><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_registry" target="_blank" rel="noopener">azurerm_container_registry</a></strong> — <em>Terraform Registry</em> (<code>~4 min</code>): <code>local_auth_enabled = false</code>, <code>authentication_failure_mode = &quot;http403&quot;</code>, and <code>admin_enabled = false</code>.</li>
+</ul>
+<p><strong>AWS Serverless, Pod Identity / IRSA &amp; Terraform Provider (<code>aws</code> v6.0)</strong></p>
+<ul>
+<li><strong><a href="https://www.hashicorp.com/blog/terraform-aws-provider-6-0-now-generally-available" target="_blank" rel="noopener">Terraform AWS provider 6.0 now generally available</a></strong> — <em>HashiCorp (2025-06-18)</em> (<code>~5 min</code>): Modern AWS serverless and IAM resource baseline (<code>aws_eks_pod_identity_association</code>).</li>
+<li><strong><a href="https://docs.aws.amazon.com/eks/latest/userguide/pod-id-association.html" target="_blank" rel="noopener">Granting Kubernetes workloads access to AWS using service accounts</a></strong> &amp; <strong><a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html" target="_blank" rel="noopener">IAM roles for service accounts (IRSA)</a></strong> — <em>AWS Docs</em> (<code>~8 min</code>): OIDC trust-policy sprawl vs. <code>eks-pod-identity-agent</code> session tags and mutual-exclusion validation errors.</li>
+</ul>
+<p><strong>Google Cloud Run, WIF &amp; Terraform Provider (<code>google</code> v6.0)</strong></p>
+<ul>
+<li><strong><a href="https://cloud.google.com/blog/products/management-tools/announcing-terraform-google-provider-6-0-0" target="_blank" rel="noopener">Announcing Terraform Google Provider 6.0.0</a></strong> — <em>Google Cloud / HashiCorp (2024-08-26)</em> (<code>~5 min</code>): <code>google_cloud_run_v2_service</code>, <code>cpu_idle</code>, and IAM Workload Identity Pool updates.</li>
+<li><strong><a href="https://cloud.google.com/run/docs/configuring/cpu-allocation" target="_blank" rel="noopener">Billing settings for services | Cloud Run</a></strong> — <em>Google Cloud</em> (<code>~5 min</code>): <code>cpu_idle = true</code> (throttled between requests) vs. <code>cpu_idle = false</code> (instance-based billing).</li>
+<li><strong><a href="https://cloud.google.com/iam/docs/workload-identity-federation" target="_blank" rel="noopener">Workload Identity Federation | IAM</a></strong> — <em>Google Cloud</em> (<code>~7 min</code>): Eliminating static JSON keys via OIDC/SAML pools and CEL attribute conditions.</li>
+</ul>
+<p><strong>Cloudflare Scoped Tokens &amp; OPA Rego v1</strong></p>
+<ul>
+<li><strong><a href="https://developers.cloudflare.com/terraform/get-started/create-api-tokens/" target="_blank" rel="noopener">Create API tokens for Cloudflare Terraform</a></strong> — <em>Cloudflare Docs</em> (<code>~4 min</code>): Scoped Account API Tokens replacing Global API Keys, verified via <code>/user/tokens/verify</code>.</li>
+<li><strong><a href="https://www.openpolicyagent.org/projects/regal/rules/imports/use-rego-v1" target="_blank" rel="noopener">use-rego-v1 — Rego v1 Enforcement Rule</a></strong> — <em>OPA / Regal</em> (<code>~4 min</code>): Linter rule guaranteeing OPA v1.0+ <code>import rego.v1</code>, <code>contains</code>, and <code>if</code> syntax.</li>
+</ul>
+<hr/>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<p><strong>Serverless Compute Costs &amp; Cold-Start Internals</strong></p>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Demystifying Serverless Costs on Public Platforms</a></strong> — <em>Lin, Ma, &amp; Shahrad (UBC, 2025)</em>: 4.35x–5.49x FaaS billing inflation; <em>PoC delta</em>: we extend this into Azure Container Apps, Flex Consumption <code>FC1</code>, ECS Fargate, and Cloudflare Workers/Containers.</li>
+<li><strong><a href="https://arxiv.org/abs/2606.26308" target="_blank" rel="noopener">Priceless: An examination of Serverless FaaS pricing models</a></strong> — <em>Ekwe-Ekwe (2026)</em>: Cross-provider &amp; cross-regional FaaS pricing spreads (AWS lowest, Azure highest); <em>PoC delta</em>: we incorporate container and edge compute tiers alongside FaaS.</li>
+<li><strong><a href="https://arxiv.org/abs/2512.16066" target="_blank" rel="noopener">Cold-Start Anti-Patterns and Refactorings in Serverless Systems</a></strong> — <em>Tariq et al. (2025)</em>: SCABench (18 scenarios) &amp; InitScope; &gt;80% of cold-start inefficiencies stem from initialization anti-patterns.</li>
+<li><strong><a href="https://arxiv.org/abs/2401.14351" target="_blank" rel="noopener">ServerlessLLM: Low-Latency Serverless Inference for LLMs</a></strong> — <em>Fu et al. (2024)</em>: Multi-GB checkpoint loading bottleneck (10–200x speedup via multi-tier loading); <em>PoC delta</em>: contextualizes GPU serverless cold starts vs. CPU AI orchestration.</li>
+<li><strong><a href="https://arxiv.org/abs/2502.15524" target="_blank" rel="noopener">HydraServe: Minimizing Cold Start Latency for Serverless LLM Serving</a></strong> — <em>Lou et al. (2025)</em>: Public-cloud serverless LLM cold starts up to 45 s (1.7x–4.7x reduction via proactive distribution).</li>
+</ul>
+<p><strong>Cloud Egress &amp; Disaggregated Vector Search Economics</strong></p>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2210.07259" target="_blank" rel="noopener">Skyplane: Optimizing Transfer Cost and Throughput Using Cloud-Aware Overlays</a></strong> — <em>Jain et al. (UC Berkeley, 2022)</em>: MILP modeling of AWS/Azure/GCP egress matrices (4.6x–5.0x speedup); <em>PoC delta</em>: we add Cloudflare R2 (<code>$0</code> egress) &amp; 2027 storage rates.</li>
+<li><strong><a href="https://arxiv.org/abs/2502.20818" target="_blank" rel="noopener">SkyStore: Cost-Optimized Object Storage Across Regions and Clouds</a></strong> — <em>Liu et al. (2025)</em>: Proactive multi-region replication inflates costs up to 6x vs. reactive TTL placement.</li>
+<li><strong><a href="https://arxiv.org/abs/2511.14748" target="_blank" rel="noopener">Cloud-Native Vector Search: A Comprehensive Performance Analysis</a></strong> — <em>Li et al. (2025)</em>: Disaggregated remote object-storage vector search shows HNSW random-access round-trip amplification vs. cluster indexes.</li>
+<li><strong><a href="https://arxiv.org/abs/2610.25172" target="_blank" rel="noopener">RemoteANN: A Native Vector Search Engine for Cloud Object Storage</a></strong> — <em>Gou et al. (2026)</em>: IVF + RaBitQ + Range-GET merging + NVMe caching cuts object-storage requests up to 16.1x (5.9x speedup at 97% recall).</li>
+</ul>
+<p><strong>OpenTelemetry Overhead &amp; Adaptive Trace Sampling</strong></p>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2609.31292" target="_blank" rel="noopener">Dynamic Sampling for Telemetry in Microservices (RADAR)</a></strong> — <em>Alves, Nobre, &amp; Wickboldt (UFRGS, 2026)</em>: Entropy/RL trace sampling cuts bandwidth 97.4% &amp; CPU 99.0% while retaining ~85.6% of rare traces; <em>PoC delta</em>: we map drop ratios directly into Azure DCR vs. CloudWatch vs. Workers Analytics Engine dollar curves.</li>
+<li><strong><a href="https://doi.org/10.1145/3777884.3797004" target="_blank" rel="noopener">Benchmarking the Overhead of Distributed Tracing Agents</a></strong> — <em>Reichelt et al. (ACM/SPEC ICPE &#x27;26, 2026)</em>: MooBench CPU, serialization, and latency overhead of unthrottled OTel instrumentation.</li>
+<li><strong><a href="https://www.techrxiv.org/doi/full/10.36227/techrxiv.175790518.75239105/v1" target="_blank" rel="noopener">Performance Overhead and Optimization Strategies in OpenTelemetry</a></strong> — <em>Rongali (2025)</em>: Managed vs. compiled runtime overhead and exporter egress bottlenecks.</li>
+</ul>
+<p><strong>IaC Security, Policy-as-Code &amp; Zero-Secret Workload Identity</strong></p>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2607.02875" target="_blank" rel="noopener">Permissions on the Loose: Measuring Overprivilege in Serverless Applications</a></strong> — <em>Yeboah-Duako &amp; Datta (UMass Amherst, 2026)</em>: 47.7% overprivileged Lambda apps, 99.65% reduction potential, 274x wildcard inflation, 18.8% escalation paths.</li>
+<li><strong><a href="https://arxiv.org/abs/2608.02672" target="_blank" rel="noopener">Security-First Evaluation of Text-to-Terraform</a></strong> — <em>Vargas, Mansilha, &amp; Kreutz (UNIPAMPA, 2026)</em>: Proves LLM-generated Terraform plan validity is orthogonal to Checkov/Trivy compliance without automated feedback loops.</li>
+<li><strong><a href="https://arxiv.org/abs/2308.03952" target="_blank" rel="noopener">Exploring Security Practices in Infrastructure as Code</a></strong> — <em>Verdet et al. (2023)</em>: Empirical audit of 812 Terraform repos (57 secret-check failures across 4,143 checks; encryption &amp; access misconfigurations).</li>
+<li><strong><a href="https://arxiv.org/abs/2601.05555" target="_blank" rel="noopener">An Empirical Study of Policy-as-Code Adoption in Open-Source Projects</a></strong> — <em>Foalem et al. (Polytechnique Montreal, 2026)</em>: 399 PaC repos; 85.24% rely on a single tool (OPA/Rego, Kyverno, Sentinel), MLOps PaC still nascent (1%).</li>
+<li><strong><a href="https://arxiv.org/abs/2507.10584" target="_blank" rel="noopener">ARPaCCino: An Agentic-RAG for Policy as Code Compliance</a></strong> — <em>Romeo et al. (2025)</em>: Agentic-RAG synthesis and repair of OPA Rego policies for Terraform CI/CD.</li>
+<li><strong><a href="https://arxiv.org/abs/2510.16067" target="_blank" rel="noopener">A Multi-Cloud Framework for Zero-Trust Workload Authentication</a></strong> — <em>Deochake, Murphy, &amp; Gearheart (SentinelOne, 2025)</em>: Multi-cloud WIF and short-lived OIDC cryptographic tokens eliminating static keys.</li>
+<li><strong><a href="https://arxiv.org/abs/2504.14760" target="_blank" rel="noopener">Establishing Workload Identity for Zero Trust CI/CD</a></strong> — <em>Avirneni (2025)</em>: Eliminating non-human identity (NHI) pipeline secrets via OIDC federation and SPIFFE attestation.</li>
+</ul>
+<hr/>
+<h3>Tier 3 — SDKs, Pricing Mechanics &amp; PoC Troubleshooting Docs</h3>
+<p><strong>Pricing References (Direct Inputs to <code>poc/app/finops_model.py</code>)</strong></p>
+<ul>
+<li>Azure: <a href="https://azure.microsoft.com/en-us/pricing/details/container-apps/" target="_blank" rel="noopener">Container Apps Pricing</a> · <a href="https://learn.microsoft.com/en-us/azure/container-apps/billing" target="_blank" rel="noopener">Billing in Azure Container Apps</a> · <a href="https://azure.microsoft.com/en-us/pricing/details/functions/" target="_blank" rel="noopener">Azure Functions Pricing</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-consumption-costs" target="_blank" rel="noopener">Functions Consumption Costs</a> · <a href="https://azure.microsoft.com/en-us/pricing/details/bandwidth/" target="_blank" rel="noopener">Azure Bandwidth Pricing</a></li>
+<li>AWS: <a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">AWS Lambda Pricing</a> · <a href="https://aws.amazon.com/fargate/pricing/" target="_blank" rel="noopener">AWS Fargate Pricing</a> · <a href="https://aws.amazon.com/cloudwatch/pricing/" target="_blank" rel="noopener">Amazon CloudWatch Pricing</a></li>
+<li>Cloudflare: <a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener">Workers Pricing</a> · <a href="https://developers.cloudflare.com/containers/platform/pricing/" target="_blank" rel="noopener">Containers Pricing</a> · <a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">R2 Pricing</a> · <a href="https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/" target="_blank" rel="noopener">R2 Dec 2026 Update</a> · <a href="https://developers.cloudflare.com/queues/platform/pricing/" target="_blank" rel="noopener">Queues Pricing</a> · <a href="https://developers.cloudflare.com/analytics/analytics-engine/pricing/" target="_blank" rel="noopener">Workers Analytics Engine Pricing</a></li>
+<li>Google Cloud: <a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Cloud Run Pricing</a></li>
+</ul>
+<p><strong>Core Tooling &amp; Provider Release Repositories</strong></p>
+<ul>
+<li><strong><a href="https://github.com/open-policy-agent/conftest" target="_blank" rel="noopener">open-policy-agent/conftest</a></strong> — Offline Rego v1 verification against <code>terraform show -json</code> plan artifacts.</li>
+<li><strong><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/processor/filterprocessor/README.md" target="_blank" rel="noopener">opentelemetry-collector-contrib <code>filterprocessor</code></a></strong> — Upstream span/log dropping before cloud ingest metering.</li>
+<li><strong><a href="https://github.com/cloudflare/terraform-provider-cloudflare/releases/tag/v5.30.0" target="_blank" rel="noopener">cloudflare/terraform-provider-cloudflare v5.30.0</a></strong> — OpenAPI v5 breaking schema reference (<code>bindings[].outbound.params</code>, <code>queue_consumer</code>, <code>CLOUDFLARE_V5_RPS</code>).</li>
+</ul>
+<hr/>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<p><strong>Cloud FinOps, Serverless Crossovers &amp; Provider Internals</strong></p>
+<ul>
+<li><strong><a href="https://blog.cloudflare.com/automatically-generating-cloudflares-terraform-provider/" target="_blank" rel="noopener">Automatically generating Cloudflare’s Terraform provider</a></strong> — <em>Jacob Bednarz / Cloudflare (2024)</em>: Architectural rationale behind the v5 OpenAPI rewrite and <code>tf-migrate</code>.</li>
+<li><strong><a href="https://blog.cloudflare.com/containers-are-available-in-public-beta-for-simple-global-and-programmable/" target="_blank" rel="noopener">Containers are available in public beta for simple, global, and programmable compute</a></strong> — <em>Gabi Villalonga Simón et al. / Cloudflare (2025)</em>: Workers + Durable Objects + Containers integration model.</li>
+<li><strong><a href="https://builder.aws.com/content/3N84I4sjR9FDxPHcjkImx2ItjS3/aws-lambda-vs-amazon-ecs-fargate-when-serverless-actually-costs-more" target="_blank" rel="noopener">AWS Lambda vs Amazon ECS Fargate: When Serverless Actually Costs More</a></strong> — <em>AWS Builder Community</em>: 1-request-per-sandbox I/O wait trap vs. async container concurrency.</li>
+<li><strong><a href="https://fortem.dev/blog/fargate-vs-lambda/" target="_blank" rel="noopener">Fargate vs Lambda</a></strong> — <em>Fortem</em>: Monthly crossover math across 200 ms, 2 s, and 5 s+ request durations.</li>
+<li><strong><a href="https://www.bucketmate.app/blogs/cloudflare-r2-vs-aws-s3" target="_blank" rel="noopener">Cloudflare R2 vs AWS S3</a></strong> — <em>BucketMate</em>: Bandwidth-heavy egress crossover modeling.</li>
+<li><strong><a href="https://medium.com/@simonmestdaghh/we-thought-it-was-nothing-then-our-azure-bill-jumped-67-overnight-5a5aa3d8e5d6" target="_blank" rel="noopener">We Thought It Was Nothing — Then Our Azure Bill Jumped 67% Overnight</a></strong> — <em>Simon Mestdagh (<a href="https://medium.com/@simonmestdaghh" target="_blank" rel="noopener">@simonmestdaghh</a>, 2026)</em>: Tracing ACA bill spikes back to Terraform commits.</li>
+<li><strong><a href="https://medium.com/@badrkacimi/one-workload-three-hosts-choosing-azure-compute-for-ai-workloads-c619296d6875" target="_blank" rel="noopener">One Workload, Three Hosts: Choosing Azure Compute for AI Workloads</a></strong> — <em>Badr Kacimi (<a href="https://medium.com/@badrkacimi" target="_blank" rel="noopener">@badrkacimi</a>, 2026)</em>: Azure Functions Flex Consumption vs. Container Apps vs. AKS.</li>
+<li><strong><a href="https://medium.com/@ahmet.turkyilmaz/from-aws-to-cloudflare-workers-our-journey-to-a-faster-cheaper-backend-02aba50dde15" target="_blank" rel="noopener">From AWS to Cloudflare Workers: Our Journey to a Faster, Cheaper Backend</a></strong> — <em>Ahmet Yasin Türkyılmaz (<a href="https://medium.com/@ahmet.turkyilmaz" target="_blank" rel="noopener">@ahmet.turkyilmaz</a>, 2025)</em>: 96% compute-time reduction migrating AI image polling off always-on AWS Docker.</li>
+<li><strong><a href="https://towardsdev.com/how-aws-lambda-works-behind-the-scenes-containers-concurrency-and-scaling-explained-b6fe7499b0c3" target="_blank" rel="noopener">How AWS Lambda Works Behind the Scenes: Containers, Concurrency, and Scaling Explained</a></strong> — <em>Noel Jaymon (<a href="https://medium.com/@noeljaymon23" target="_blank" rel="noopener">@noeljaymon23</a>, 2025)</em>: Execution-environment isolation mechanics driving Lambda cost crossovers.</li>
+<li><strong><a href="https://aws.plainenglish.io/my-s3-bill-had-a-line-item-called-data-transfer-out-i-got-rid-of-it-6cb4d5ad49d2" target="_blank" rel="noopener">My S3 Bill Had a Line Item Called &#x27;Data Transfer Out.&#x27; I Got Rid of It.</a></strong> — <em>Hafiq Iqmal (<a href="https://medium.com/@hafiqiqmal93" target="_blank" rel="noopener">@hafiqiqmal93</a>, 2026)</em> &amp; <strong><a href="https://robaboukhalil.medium.com/youre-paying-too-much-for-egress-b1fe20274a6b" target="_blank" rel="noopener">You&#x27;re paying too much for egress</a></strong> — <em>Robert Aboukhalil (<a href="https://medium.com/@robaboukhalil" target="_blank" rel="noopener">@robaboukhalil</a>, 2022)</em>: Egress-elimination case studies.</li>
+</ul>
+<p><strong>OpenTelemetry Cost Control &amp; Agentic FinOps</strong></p>
+<ul>
+<li><strong><a href="https://medium.com/codeelevation/opentelemetry-costs-us-2-400-month-and-were-only-tracing-1-of-requests-f741e0c4fc69" target="_blank" rel="noopener">OpenTelemetry Costs Us \$2,400/Month — And We&#x27;re Only Tracing 1% of Requests</a></strong> — <em>Krati Varshney (<a href="https://medium.com/@krativarshney7" target="_blank" rel="noopener">@krativarshney7</a>, 2026)</em>: Real-world OTel cardinality explosion and collector filtering.</li>
+<li><strong><a href="https://gmusumeci.medium.com/how-to-send-azure-openai-logs-and-events-to-azure-log-analytics-using-terraform-e25cb67856a6" target="_blank" rel="noopener">How to Send Azure OpenAI Logs and Events to Azure Log Analytics using Terraform</a></strong> — <em>Guillermo Musumeci (<a href="https://medium.com/@gmusumeci" target="_blank" rel="noopener">@gmusumeci</a>, 2024)</em>: Baseline Terraform diagnostic path before DCR filtering.</li>
+<li><strong><a href="https://levelup.gitconnected.com/llm-cost-observability-making-token-spend-observable-with-opentelemetry-and-a-gateway-5ccc8d5f0f8e" target="_blank" rel="noopener">LLM Cost Observability: Making Token Spend Observable with OpenTelemetry and a Gateway</a></strong> — <em>Jaroslaw Wasowski (<a href="https://medium.com/@wasowski.jarek" target="_blank" rel="noopener">@wasowski.jarek</a>, 2026)</em> &amp; <strong><a href="https://aiadvances.org/tokenomics-for-the-agentic-harness-41dbaa822f7f" target="_blank" rel="noopener">Tokenomics: FinOps for the Agentic Harness</a></strong> — <em>Debmalya Biswas (<a href="https://medium.com/@debmalyabiswas" target="_blank" rel="noopener">@debmalyabiswas</a>, 2026)</em>: Token-level observability and agentic FinOps framing.</li>
+</ul>
+<p><strong>Zero-Secret IAM &amp; OPA Terraform Guardrails</strong></p>
+<ul>
+<li><strong><a href="https://medium.com/@khwajakhan/deploy-langchain-ai-agent-to-azure-using-acr-azure-container-apps-in-terraform-e05d2e257e1f" target="_blank" rel="noopener">Deploy Langchain AI agent to Azure using ACR + Azure Container Apps in Terraform</a></strong> — <em>Khwaja Khan (<a href="https://medium.com/@khwajakhan" target="_blank" rel="noopener">@khwajakhan</a>, 2026)</em>: Passwordless UAMI + <code>AcrPull</code> in Terraform.</li>
+<li><strong><a href="https://medium.com/towardsdev/beyond-passwords-azures-workload-identity-federation-for-secure-secret-less-automation-551ba749c957" target="_blank" rel="noopener">Beyond Passwords: Azure&#x27;s Workload Identity Federation for Secure, Secret-Less Automation</a></strong> — <em>Nicolae-Loredan Calimanu (<a href="https://medium.com/@loredan" target="_blank" rel="noopener">@loredan</a>, 2024)</em> &amp; <strong><a href="https://medium.com/towardsdev/running-anthropic-managed-agents-on-azure-container-apps-dynamic-sessions-a-guide-to-reaching-c7221265c23b" target="_blank" rel="noopener">Running Anthropic Managed Agents on Azure Container Apps Dynamic Sessions</a></strong> — <em>Umar Khan (<a href="https://medium.com/@esuteric" target="_blank" rel="noopener">@esuteric</a>, 2026)</em>.</li>
+<li><strong><a href="https://medium.com/@supraj.maripeddi/the-ultimate-guide-to-secure-terraform-deployments-google-cloud-workload-identity-federation-5d5c7a17c287" target="_blank" rel="noopener">The Ultimate Guide to Secure Terraform Deployments: Google Cloud Workload Identity Federation with GitHub Actions</a></strong> — <em>Supraj Maripeddi (<a href="https://medium.com/@supraj.maripeddi" target="_blank" rel="noopener">@supraj.maripeddi</a>, 2025)</em>: GCP WIF OIDC setup.</li>
+<li><strong><a href="https://medium.com/devsecops-ai/guardrails-for-your-cloud-a-simple-guide-to-opa-and-terraform-aada0d589dc5" target="_blank" rel="noopener">Guardrails for Your Cloud: A Simple Guide to OPA and Terraform</a></strong> — <em>Sami Banerjee (<a href="https://medium.com/@er.samibanerjee" target="_blank" rel="noopener">@er.samibanerjee</a>, 2025)</em> &amp; <strong><a href="https://oneuptime.com/blog/post/2026-02-23-how-to-write-rego-policies-for-terraform-plans/view" target="_blank" rel="noopener">How to Write Rego Policies for Terraform Plans</a></strong> — <em>OneUptime (2026)</em>.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "cross-cloud-serverless-ai-terraform-finops", "title": "3 Serverless AI Cost Cliffs Across Azure, AWS, GCP & Cloudflare", "public_reader": true, "flashcards": [{"term": "Zero-Secret Workload Identity", "category": "Core Domain & Protocol Terms", "intuition": "Giving cloud apps a short-lived cryptographic badge minted automatically by the platform instead of stuffing static passwords or API keys into environment variables.", "definition": "Federated identity architecture (OIDC/SAML token exchange, cloud metadata-service managed identities, or SPIFFE attestation) that issues ephemeral, narrowly scoped credentials bound to workload identity claims.", "relevance": "Forms the security pillar across all four clouds (Entra MI, AWS Pod Identity/IRSA, GCP WIF, Cloudflare scoped tokens) and is enforced offline by our OPA Rego v1 CI gate.", "contrast": "Secrets managers (Azure Key Vault, AWS Secrets Manager), which still store and rotate long-lived secrets rather than eliminating them.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Microsoft Entra Managed Identity & `AcrPull` Propagation Race", "category": "Core Domain & Protocol Terms", "intuition": "An Azure-managed service identity attached to a Container App or Function so it can pull private images and query Azure AI Search without passwords—except Azure RBAC takes seconds to propagate after creation.", "definition": "User-Assigned or System-Assigned Microsoft Entra ID service principal whose token endpoint is exposed over the local IMDS, paired with Azure RBAC role assignments (`AcrPull`, `Search Index Data Reader`).", "relevance": "Enables `admin_enabled = false` on ACR and `local_auth_enabled = false` on Azure AI Search, while requiring `time_sleep` or phased rollout in Terraform to avoid `InaccessibleImage` / `Unauthorized` deployment races.", "contrast": "Legacy Service Principals using client secrets stored in CI variables.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "AWS EKS Pod Identity vs. IRSA (IAM Roles for Service Accounts)", "category": "Core Domain & Protocol Terms", "intuition": "Two passwordless ways for AWS Kubernetes pods to assume IAM roles—IRSA requires per-cluster OIDC trust plumbing, while Pod Identity uses an in-cluster agent and cleaner role associations.", "definition": "IRSA exchanges Kubernetes OIDC JWTs via `sts:AssumeRoleWithWebIdentity`; EKS Pod Identity binds IAM roles to Kubernetes service accounts via `aws_eks_pod_identity_association` and `eks-pod-identity-agent` with dynamic session tags.", "relevance": "Highlighted in `aws` provider v6.0 Terraform templates and guarded by an OPA Rego v1 rule because configuring both on the same service account fails validation.", "contrast": "Node-level EC2 Instance Profiles, which grant every pod on the host the same overly broad IAM role.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "GCP Workload Identity Federation (WIF) & CEL Attribute Conditions", "category": "Core Domain & Protocol Terms", "intuition": "Letting GitHub Actions or external workloads exchange an OIDC token for short-lived Google Cloud access—and using a tiny filter expression (CEL) so only your exact repo and branch are trusted.", "definition": "IAM Workload Identity Pools and Providers (`google_iam_workload_identity_pool*`) that validate external OIDC/SAML assertions and evaluate Common Expression Language (CEL) `attribute_condition` predicates before issuing federated STS tokens.", "relevance": "Eliminates downloadable GCP service account JSON keys and demonstrates how missing CEL conditions open a pool to any external repository.", "contrast": "Service account key files (`google_service_account_key`), which our OPA Rego v1 policy explicitly bans.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Cloudflare Scoped Account API Tokens", "category": "Core Domain & Protocol Terms", "intuition": "Least-privilege Cloudflare credentials restricted to specific account resources (e.g., Workers, R2, Queues) instead of the all-powerful Global API Key.", "definition": "Account-owned bearer tokens provisioned with explicit permission groups and resource scopes, verified via `/user/tokens/verify` and consumed by `terraform-provider-cloudflare` v5 (`CLOUDFLARE_API_TOKEN`).", "relevance": "Because Cloudflare lacks a native AWS-style OIDC STS role exchange for Terraform control-plane operations, narrowly scoped account tokens plus automated verification form Cloudflare's zero-global-key baseline.", "contrast": "Cloudflare Global API Key (`CLOUDFLARE_API_KEY` + email), which grants full tenant-wide administrative privileges.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "OPA v1.0 Rego v1 & Conftest Plan Validation", "category": "Core Domain & Protocol Terms", "intuition": "A deterministic policy engine that reads `terraform show -json` before anything touches the cloud and blocks insecure or expensive infrastructure using the strict modern Rego v1 syntax.", "definition": "Open Policy Agent v1.0+ policy evaluation (`import rego.v1`, mandatory `contains` and `if` keywords) executed offline via `conftest test` against Terraform plan JSON (`resource_changes` / `planned_values`).", "relevance": "Proves how 12 unified zero-secret and FinOps-floor guardrails catch both human misconfigurations and LLM-generated Terraform security regressions at `$0.00` cloud cost.", "contrast": "Static HCL linters that inspect raw `.tf` files without resolving variables, modules, or computed plan defaults.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "OpenTelemetry Collector `filterprocessor`", "category": "Core Domain & Protocol Terms", "intuition": "A bouncer standing in front of your cloud logging bill that throws away noisy `/healthz` pings and heartbeat spans before they ever leave your cluster.", "definition": "Component in `opentelemetry-collector-contrib` that evaluates OpenTelemetry Transformation Language (OTTL) conditions on logs, metrics, and spans to drop unwanted telemetry prior to exporter serialization.", "relevance": "Directly solves Azure Monitor DCR `transformKql`'s inability to filter standard `OTelSpans` and avoids Azure's `$0.10/GB` `>50%` DCR processing penalty.", "contrast": "Head-based random sampling, which blindly drops rare error traces alongside routine healthchecks.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Idle Compute Floor", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "The minimum monthly dollar bill you owe even when zero users call your AI app.", "definition": "Fixed baseline compute and management spend incurred at 0% utilization due to non-zero minimum replicas, dedicated environment fees (e.g., ACA Dedicated `$0.10/hr`), always-on VMs (App Service B1, ECS Fargate), or always-ready function memory.", "relevance": "Forms the first half of FinOps Cliff 1; eliminating idle floors dominates unit economics for bursty internal AI tools and low-volume webhooks.", "contrast": "Cold-start latency, which is a performance trade-off of removing idle floors rather than a fixed dollar floor itself.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Duty-Cycle Crossover", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "The exact monthly traffic and request-duration threshold where paying-per-request serverless becomes more expensive than running a multiplexed container.", "definition": "Traffic volume (`req/mo`) and mean execution duration (`ms` or `s`) locus where total monthly cost of FaaS (e.g., AWS Lambda) equals or exceeds reserved or multi-concurrency container compute (ECS Fargate, Cloud Run Instance-Based, ACA).", "relevance": "Explains why I/O-bound LLM calls (2–5 s waiting on model APIs) flip the Lambda vs. Fargate/Cloud Run/Workers winner far earlier than standard web API benchmarks predict.", "contrast": "Per-second headline list-price comparisons that ignore concurrency multiplexing and I/O wait billing.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "FaaS Wall-Clock & Keep-Alive Billing Inflation", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Paying for an entire reserved CPU+RAM sandbox while it sits idle waiting for an OpenAI/Anthropic HTTP response, plus rounding and platform keep-alive inefficiencies.", "definition": "Empirical gap (`4.35x–5.49x` in Lin et al., 2025) between actual CPU/memory consumed by user code and billed serverless resources caused by wall-clock metering, linear CPU-to-memory coupling, minimum billing granularity, and platform keep-alive windows (300–360 s Lambda; 120+ s Azure Functions).", "relevance": "Explains why Cloudflare Workers (CPU-time billing, unbilled I/O wait) and high-concurrency containers crush 1-request-per-sandbox FaaS on LLM orchestration APIs.", "contrast": "Cold-start `INIT` billing (which adds a smaller additive startup penalty on AWS Lambda).", "reach": "ai-specialist", "series_cluster": "cloud-finops-iac"}, {"term": "Azure Functions Flex Consumption (`FC1`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Azure's modern scale-to-zero Functions tier that finally gives you VNet integration and selectable memory (512/2048/4096 MB) without forcing an always-on App Service plan.", "definition": "Consumption hosting plan provisioned via `azurerm_service_plan` (`sku_name = \"FC1\"`) and `azurerm_function_app_flex_consumption` (`azurerm` v4.x/v5.0), billing `$0.40/1M` executions and `$0.000026/GB-s` on-demand after 250k executions / 100k GB-s free, plus optional always-ready instances billed outside the free grant.", "relevance": "Replaces legacy App Service B1/EP1 always-on timers for nightly RAG ingestion and webhook triggers while exposing the always-ready billing trap.", "contrast": "Legacy Azure Functions Consumption (`Y1`), which lacks VNet integration and configurable instance memory, or Premium (`EP1`), which carries an always-on instance floor.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Cloudflare R2 Zero-Egress & 2027 Standard Storage Tier", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "S3-compatible object storage that never charges you to read your RAG documents out over the internet—though its monthly storage rent is ticking up from `$0.015` to `$0.0185/GB` in 2027.", "definition": "Cloudflare's S3-compatible object store offering `$0/GB` internet egress, 10 GB free storage, `$4.50/1M` Class A ops, `$0.36/1M` Class B ops, and Standard storage moving from `$0.015` to `$0.0185/GB-month` (effective Jan 1 / Mar 15, 2027 per Dec 8, 2026 changelog; `$0.01/GB-month` Infrequent Access).", "relevance": "Powers FinOps Cliff 2 break-even curves comparing multi-cloud RAG corpus retrieval against Azure (`$0.087/GB` internet / `~$0.02/GB` peering) and AWS S3.", "contrast": "Cloudflare Containers egress, which is billed at `$0.025/GB` above 1 TB/month in NA/Europe even when targeting R2.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Azure Monitor `PerGB2018` & DCR `>50%` Filtering Fee", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Azure Log Analytics' default `$2.30/GB` ingestion meter—where trying to aggressively filter out >50% of noisy logs inside Azure triggers an extra `$0.10/GB` processing surcharge.", "definition": "Pay-as-you-go Analytics Logs pricing tier (`$2.30/GB` East US baseline) paired with Data Collection Rule (`transformKql`) ingestion-time pipelines that waive transformation fees up to 50% volume reduction but charge `$0.10/GB` on filtered bytes above 50% (and `$0.10/GB` on all Auxiliary Logs ingestion).", "relevance": "Core mechanism of FinOps Cliff 3, demonstrating why filtering telemetry inside the OTel Collector beats server-side DCR filtering for chatty AI gateways.", "contrast": "AWS CloudWatch Logs standard ingestion (`$0.50/GB`), which has a lower ingest rate but charges `$0.005/GB` per Logs Insights query scan.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Cloudflare Workers Analytics Engine", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A high-volume SQL-queryable telemetry sink billed by number of events (`$0.25/M` writes) instead of gigabytes ingested, making verbose JSON payloads dramatically cheaper.", "definition": "Time-series analytics service integrated with Workers pricing at `$0.25/M` data points written and `$1.00/M` SQL read queries (100k writes/day and 10k reads/day free, 3-month retention, no separate GB storage charge).", "relevance": "Provides the edge-native observability baseline in Cliff 3 showing an order-of-magnitude cost drop vs. byte-metered `PerGB2018` logs for per-request LLM token/latency metrics.", "contrast": "Full distributed trace backends with arbitrary raw-span retention beyond 90 days.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}, {"term": "Disaggregated Vector Search Network Amplification", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Running a graph-based vector index (HNSW) directly on remote object storage forces dozens of tiny random network reads per query, exploding both latency and egress/API bills.", "definition": "Multiplicative increase in remote object-storage GET requests and transferred bytes when traversing pointer-chasing graph indexes (HNSW) over S3/Blob/R2 compared to coarse cluster (IVF) + quantization (RaBitQ) + Range-GET merging + local caching (Li et al., 2025; RemoteANN, 2026).", "relevance": "Explains why RAG retrieval architecture directly interacts with Cliff 2 (cross-region egress and Class B request counts).", "contrast": "Bulk one-time document corpus upload during nightly RAG ingestion.", "reach": "ai-specialist", "series_cluster": "cloud-finops-iac"}, {"term": "Serverless Overprivilege Reduction Ratio", "category": "Evaluation, Security & Statistical Metrics", "intuition": "The percentage of granted IAM permissions a serverless function never actually uses—averaging 99.65% in real-world AWS Lambda scans.", "definition": "`(Granted Permissions - Minimal Required Permissions) / Granted Permissions`, measured empirically via static/dynamic least-privilege synthesis (PrivLess, 2026: 418.75 granted vs. ~1.55 required across 1,293 Lambda functions).", "relevance": "Quantifies the security payoff of replacing wildcard roles and admin keys with resource-scoped Managed Identity, Pod Identity, WIF, and scoped tokens.", "contrast": "Count of open CVEs in container base images.", "reach": "ai-specialist", "series_cluster": "cloud-finops-iac"}, {"term": "Plan Validity vs. Security Compliance Orthogonality", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Just because an AI coding assistant writes Terraform that passes `terraform validate` and `terraform plan` does not mean it is remotely safe to deploy.", "definition": "Empirical finding (Vargas et al., 2026) that LLM `pass@k` syntactic/plan-executability scores correlate weakly with Checkov/Trivy security compliance unless coupled with automated policy-scanner feedback loops.", "relevance": "Directly anchors our `ai-dev-friction-and-guardrails` theme and justifies pairing `terraform validate` with deterministic OPA Rego v1 `conftest` gates.", "contrast": "Terraform provider schema validation, which checks syntax and argument types but allows `admin_enabled = true` and `local_auth_enabled = true`.", "reach": "ai-specialist", "series_cluster": "cloud-finops-iac"}, {"term": "Dynamic Entropy / Tail-Based Trace Sampling", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Keeping 100% of slow, errored, or unusual LLM traces while discarding 95%+ of identical healthy requests—deciding *after* the request finishes instead of flipping a blind coin upfront.", "definition": "Collector-side trace retention strategy that evaluates completed trace error status, latency thresholds, or information-theoretic entropy/RL policies (e.g., RADAR cutting bandwidth 97.4% while preserving ~85.6% of rare patterns) before exporting to paid cloud sinks.", "relevance": "Demonstrates how to slash `$2.30/GB` Azure Monitor and `$0.50/GB` CloudWatch bills by 90%+ without blinding incident debugging.", "contrast": "Head-based uniform sampling (e.g., keeping 1% of traces randomly at request entry), which still leaks high-cardinality bloat while dropping rare failures.", "reach": "ai-specialist", "series_cluster": "cloud-finops-iac"}, {"term": "Egress Break-Even Ratio (Read-to-Storage Multiple)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "How many times per month your RAG pipeline has to read a dataset across regions or over the internet before Cloudflare R2's `$0` egress pays for its higher 2027 storage rate.", "definition": "Monthly egress-to-stored-GB ratio `E / S` where `(S * R2_storage_rate + Ops_R2) = (S * Hyperscaler_storage_rate + E * Egress_rate + Ops_Hyper)` across both 2026 (`$0.015/GB-mo`) and 2027 (`$0.0185/GB-mo`) R2 rates.", "relevance": "Turns \"use R2 for zero egress\" from a slogan into a precise engineering decision threshold plotted in our FinOps charts.", "contrast": "Raw storage-per-GB sticker price comparisons that ignore data transfer out.", "reach": "broad-swe", "series_cluster": "cloud-finops-iac"}], "defense_qa": [{"question": "Aren't you cherry-picking Cloudflare Workers/R2 against hyperscaler defaults without counting Cloudflare's own hidden limits and 2027 price hikes?", "answer_html": "No—our FinOps model explicitly penalizes Cloudflare on both of its real 2025–2027 traps: R2&#x27;s scheduled <code>+23.3%</code> Standard storage increase (<code>$0.015</code> -&gt; <code>$0.0185/GB-mo</code> in 2027 per the Dec 8, 2026 changelog) and Cloudflare Containers&#x27; <code>$0.025/GB</code> regional egress fee above 1 TB/month (which applies even to container traffic directed to R2). Workers only win on <code>$0</code> egress and CPU-time billing when workloads fit V8 isolate constraints."}, {"question": "Why compare AWS Lambda directly against Azure Container Apps and Cloud Run instead of only FaaS-to-FaaS?", "answer_html": "Because real AI engineering teams don&#x27;t choose in a FaaS-only vacuum—they choose between FaaS (<code>Lambda</code>, <code>Azure Functions Flex Consumption FC1</code>) and serverless containers (<code>Container Apps</code>, <code>Cloud Run</code>, <code>ECS Fargate</code>, <code>Cloudflare Containers</code>). As Lin et al. (2025) and Fortem show, I/O-bound LLM calls (2–5 s) make single-request FaaS cross over multiplexed containers far faster than CPU-bound benchmarks suggest."}, {"question": "Can't you just use Azure Monitor Auxiliary Logs or DCR `transformKql` instead of running an OpenTelemetry Collector?", "answer_html": "Two Microsoft Learn caveats block that shortcut for traces: DCR <code>transformKql</code> does not natively filter standard <code>OTelSpans</code> (<code>OTelTraces</code>), and both <code>&gt;50%</code> DCR volume drops and Auxiliary Logs incur a <code>$0.10/GB</code> data processing fee. Filtering <code>/healthz</code>, heartbeats, and verbose spans upstream in an OTel Collector <code>filterprocessor</code> drops bytes before wire egress and avoids both fees."}, {"question": "Isn't your `$2,948.46 -> $20.05` headline biased because Cloudflare Workers can't run heavy Python ML libraries?", "answer_html": "That is exactly why we show <strong>both</strong> <code>$254.90/mo</code> on optimized Azure (<code>-91.4%</code> using full Linux containers on Azure Container Apps Consumption + colocated Blob + OTel Collector) AND <code>$20.05/mo</code> on Cloudflare Workers + R2 + Workers Analytics Engine (<code>-99.3%</code>), plus explicitly call out in Cliff 2 and <code>When Simpler Wins</code> that heavy Python/OCR containers on Cloudflare Containers hit a <code>$0.025/GB</code> egress cliff above <code>1 TB/month</code> and should stay colocated on Azure/AWS/GCP containers instead."}, {"question": "Why did you pin `cloudflare/cloudflare` to `~> 4.40` instead of `v5.30.0` in `poc/infra/cloudflare/main.tf`?", "answer_html": "Real cross-platform validation friction: <code>cloudflare/cloudflare v5.30.0</code> dropped <code>windows_386</code> provider binaries (failing <code>terraform init</code> on 32-bit Windows Terraform CLIs) and still keeps Cloudflare Containers bindings in <code>wrangler.jsonc</code> rather than standalone v5 resources. Pinning <code>~&gt; 4.40</code> makes <code>terraform validate</code> pass universally across 32-bit and 64-bit workstations while documenting v5.30.0 schema changes side by side."}], "readings": [{"title": "Demystifying Serverless Costs on Public Platforms: Bridging Billing, Architecture, and OS Scheduling", "url": "https://arxiv.org/abs/2506.01283", "meta": "Lin, Ma, & Shahrad (UBC, 2025)* (`~10 min`)"}, {"title": "Data Collection Transformations in Azure Monitor", "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/data-collection-transformations", "meta": "Microsoft Learn (2026)* (`~8 min`)"}, {"title": "Pricing · Cloudflare Containers docs", "url": "https://developers.cloudflare.com/containers/platform/pricing/", "meta": "& **[Cloudflare R2 December 2026 Pricing Update](https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/)** — *Cloudflare Docs (2026)* (`~7 min`)"}, {"title": "Permissions on the Loose: Measuring Overprivilege in Real-World Serverless Applications", "url": "https://arxiv.org/abs/2607.02875", "meta": "Yeboah-Duako & Datta (UMass Amherst, 2026)* (`~10 min`)"}, {"title": "Announcing OPA 1.0: A New Standard for Policy as Code", "url": "https://blog.openpolicyagent.org/announcing-opa-1-0-a-new-standard-for-policy-as-code-a6d8427ee828", "meta": "& **[How to Write Rego Policies for Terraform Plans](https://oneuptime.com/blog/post/2026-02-23-how-to-write-rego-policies-for-terraform-plans/view)** — *OPA & OneUptime (2024–2026)* (`~10 min`)"}, {"title": "Terraform AzureRM provider 5.0 now generally available", "url": "https://www.hashicorp.com/blog/terraform-azurerm-provider-5-0-now-generally-available", "meta": "HashiCorp (2026-07-29)* (`~5 min`): Major lifecycle baseline for Flex Consumption and Container Apps."}, {"title": "azurerm_function_app_flex_consumption", "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/function_app_flex_consumption", "meta": "Terraform Registry* (`~5 min`): Native `FC1` Flex Consumption resource eliminating `azapi` workarounds."}, {"title": "Azure Functions Flex Consumption plan", "url": "https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan", "meta": "Microsoft Azure* (`~6 min`): VNet integration, configurable 512/2048/4096 MB instance sizing, scale-to-zero, and always-ready mechanics."}, {"title": "azurerm_container_app", "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app", "meta": "& **[Azure Container Apps image pull with managed identity](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull)** — *HashiCorp / Microsoft Learn* (`~6 min`): UAMI `AcrPull` setup and RBAC propagation race warnings."}, {"title": "azurerm_search_service", "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/search_service", "meta": "& **[azurerm_container_registry](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_registry)** — *Terraform Registry* (`~4 min`): `local_auth_enabled = false`, `authentication_failure_mode = \"http403\"`, and `admin_enabled = false`."}, {"title": "Terraform AWS provider 6.0 now generally available", "url": "https://www.hashicorp.com/blog/terraform-aws-provider-6-0-now-generally-available", "meta": "HashiCorp (2025-06-18)* (`~5 min`): Modern AWS serverless and IAM resource baseline (`aws_eks_pod_identity_association`)."}, {"title": "Granting Kubernetes workloads access to AWS using service accounts", "url": "https://docs.aws.amazon.com/eks/latest/userguide/pod-id-association.html", "meta": "& **[IAM roles for service accounts (IRSA)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html)** — *AWS Docs* (`~8 min`): OIDC trust-policy sprawl vs. `eks-pod-identity-agent` session tags and mutual-exclusion validation errors."}], "labs_count": 4, "wt_count": 9, "calculators": [{"title": "Cliff 1 — Serverless LLM Webhook Compute Crossover (Azure vs. AWS vs. Cloudflare vs. Cloud Run)", "description": "Drag monthly LLM requests and upstream I/O wait time to watch 1-request-per-sandbox AWS Lambda cross over ECS Fargate while multiplexed containers and CPU-time Cloudflare Workers stay flat.", "sliders": [{"id": "req_k", "label": "Monthly LLM Requests (thousands)", "min": 10, "max": 10000, "step": 10, "default": 1000, "unit": "K req/mo"}, {"id": "wait_s", "label": "Mean Upstream LLM I/O Wait", "min": 0.2, "max": 5.0, "step": 0.2, "default": 2.0, "unit": " s"}, {"id": "conc", "label": "Container Async Concurrency", "min": 1, "max": 40, "step": 1, "default": 20, "unit": " req/replica"}], "series": [{"label": "AWS Lambda x86 (1 req/sandbox)", "color": "#dc2626", "format": "usd", "expr": "(req_k * 1000) * wait_s * 0.0000166667 + (req_k / 1000) * 0.20"}, {"label": "AWS ECS Fargate x86 (1 Always-On Task)", "color": "#d97706", "format": "usd", "expr": "36.04 * Math.max(1, Math.ceil(((req_k * 1000 * wait_s) / conc) / (730 * 3600 * 0.7)))"}, {"label": "Azure ACA Consumption (Scale-to-Zero)", "color": "#2563eb", "format": "usd", "expr": "((req_k * 1000 * wait_s) / conc) * (0.000024 + 2 * 0.000003) + (req_k / 1000) * 0.40"}, {"label": "Google Cloud Run Request-Based", "color": "#7c3aed", "format": "usd", "expr": "((req_k * 1000 * wait_s) / conc) * (0.000024 + 0.0000025) + (req_k / 1000) * 0.40"}, {"label": "Cloudflare Workers Paid (25ms CPU only)", "color": "#0d9488", "format": "usd", "expr": "5.0 + Math.max(0, (req_k / 1000) - 10) * 0.30 + Math.max(0, req_k * 0.025 - 30) * 0.02"}], "insight_expr": "'Lambda x86 crosses 1-task Fargate ($36.04/mo) at ~' + Math.round(36.04 / (wait_s * 0.0000166667 + 0.0000002)).toLocaleString() + ' req/mo at ' + wait_s.toFixed(1) + 's LLM wait.'"}, {"title": "Cliff 2 — RAG Corpus Egress vs. Cloudflare R2 (2027) & Containers 1 TB Knee", "description": "Compare Azure cross-region peering ($0.02/GB) and internet egress ($0.087/GB) against Cloudflare R2 ($0.0185/GB-mo in 2027) and Cloudflare Containers ($0.025/GB regional egress above 1 TB/mo—even to R2).", "sliders": [{"id": "corpus_gb", "label": "RAG Corpus Size", "min": 50, "max": 1000, "step": 50, "default": 500, "unit": " GB"}, {"id": "reads", "label": "Monthly Full-Corpus Read Multiple", "min": 1, "max": 30, "step": 1, "default": 10, "unit": "x/mo"}], "series": [{"label": "Cloudflare Workers -> R2 (2027, $0 egress)", "color": "#0d9488", "format": "usd", "expr": "corpus_gb * 0.0185"}, {"label": "Azure Cross-Region Peering ($0.02/GB)", "color": "#2563eb", "format": "usd", "expr": "corpus_gb * 0.018 + (corpus_gb * reads) * 0.02"}, {"label": "CF Containers -> R2 ($0.025/GB > 1 TB)", "color": "#d97706", "format": "usd", "expr": "corpus_gb * 0.0185 + Math.max(0, (corpus_gb * reads) - 1000) * 0.025"}, {"label": "Azure Internet Egress ($0.087/GB)", "color": "#dc2626", "format": "usd", "expr": "corpus_gb * 0.018 + Math.max(0, (corpus_gb * reads) - 100) * 0.087"}], "insight_expr": "(corpus_gb * reads) > 1000 ? ('Transferring ' + (corpus_gb * reads).toLocaleString() + ' GB/mo triggers the CF Containers >1 TB egress cliff ($' + (Math.max(0, corpus_gb * reads - 1000) * 0.025).toFixed(2) + '/mo surcharge).') : 'Below 1,000 GB/mo transfer, CF Containers stays inside its free 1 TB egress allowance.'"}, {"title": "Cliff 3 — OpenTelemetry Ingestion: Azure PerGB2018 vs. DCR >50% Fee vs. OTel Collector", "description": "See why filtering >50% inside Azure Monitor DCR triggers a $0.10/GB processing fee (and skips OTelSpans) while an upstream OTel Collector filterprocessor cuts Azure spend ~90%.", "sliders": [{"id": "raw_gb", "label": "Raw Monthly OTel Telemetry", "min": 50, "max": 2000, "step": 50, "default": 1000, "unit": " GB/mo"}, {"id": "drop_pct", "label": "Noisy Span/Log Drop Ratio", "min": 0, "max": 95, "step": 5, "default": 90, "unit": "%"}], "series": [{"label": "Azure PerGB2018 Unfiltered ($2.30/GB)", "color": "#dc2626", "format": "usd", "expr": "raw_gb * 2.30"}, {"label": "Azure DCR Logs-Only (+$0.10/GB >50% fee)", "color": "#d97706", "format": "usd", "expr": "raw_gb * (1 - drop_pct / 100) * 2.30 + Math.max(0, (drop_pct / 100) - 0.50) * raw_gb * 0.10"}, {"label": "Azure + Upstream OTel Collector ($12.50 sidecar)", "color": "#2563eb", "format": "usd", "expr": "raw_gb * (1 - drop_pct / 100) * 2.30 + (drop_pct > 0 ? 12.50 : 0)"}, {"label": "AWS CloudWatch Std + 20 Scans", "color": "#64748b", "format": "usd", "expr": "raw_gb * (1 - drop_pct / 100) * (0.50 + 0.03 + 20 * 0.005)"}, {"label": "Cloudflare Workers Analytics Engine ($0.25/M pts)", "color": "#0d9488", "format": "usd", "expr": "Math.max(0, raw_gb * 262144 * (1 - drop_pct / 100) - 3000000) / 1000000 * 0.25"}], "insight_expr": "'Dropping ' + drop_pct + '% upstream in OTel Collector saves $' + (raw_gb * 2.30 - (raw_gb * (1 - drop_pct / 100) * 2.30 + (drop_pct > 0 ? 12.50 : 0))).toFixed(2) + '/mo and avoids Azure DCR\\'s $' + (Math.max(0, drop_pct / 100 - 0.5) * raw_gb * 0.10).toFixed(2) + ' >50% processing fee.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

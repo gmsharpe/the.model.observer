@@ -31,6 +31,12 @@ variable "container_image" {
   default     = "public.ecr.aws/docker/library/python:3.12-slim"
 }
 
+variable "permissions_boundary_arn" {
+  description = "Optional IAM permission boundary ARN (auto-injected by poc-infra.ps1 / run_cloud_poc.py under Stage 0 runner role)"
+  type        = string
+  default     = ""
+}
+
 provider "aws" {
   region = var.aws_region
 
@@ -150,6 +156,7 @@ data "aws_iam_policy_document" "ecs_assume" {
 }
 
 resource "aws_iam_role" "ecs_execution" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name               = "${local.name_prefix}-exec-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
 }
@@ -160,6 +167,7 @@ resource "aws_iam_role_policy_attachment" "ecs_execution_managed" {
 }
 
 resource "aws_iam_role" "sandbox_task" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name               = "${local.name_prefix}-task-role"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume.json
 }

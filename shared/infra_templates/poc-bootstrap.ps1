@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Stage 0 Least-Privilege Multi-Cloud Bootstrap Runner (Central Admin Vault -> Scoped PoC Runner Role + Mandatory Budgets).
 .DESCRIPTION
@@ -26,7 +26,8 @@ param(
     [string]$Action,
 
     [switch]$AutoApprove,
-    [switch]$CreateAzureSp
+    [switch]$CreateAzureSp,
+    [switch]$ConfigureAzureOidc
 )
 
 $ErrorActionPreference = "Stop"
@@ -66,6 +67,69 @@ function Set-ScopedEnv([string]$Key, [string]$Value) {
     [Environment]::SetEnvironmentVariable($Key, $Value, "Process")
 }
 
+function Resolve-GitHubRepoFromOrigin([string]$ExplicitRepo) {
+    if ($ExplicitRepo -and $ExplicitRepo -ne "your-org/your-repo") { return $ExplicitRepo }
+    try {
+        $originUrl = (git remote get-url origin 2>$null)
+        if ($LASTEXITCODE -eq 0 -and $originUrl -match 'github\.com[:/]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?$') {
+            return $Matches[1]
+        }
+    } catch { }
+    return ""
+}
+
+function Resolve-GitHubRepoIds([string]$Repo) {
+    if (-not $Repo -or -not (Get-Command gh -ErrorAction SilentlyContinue)) { return @{} }
+    try {
+        $prevGh = $env:GH_TOKEN
+        $prevGithub = $env:GITHUB_TOKEN
+        try {
+            $raw = gh api "repos/$Repo" --jq "{repo_id: (.id|tostring), owner_id: (.owner.id|tostring)}" 2>$null
+            if ($LASTEXITCODE -ne 0 -or -not $raw) {
+                Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+                Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+                $raw = gh api "repos/$Repo" --jq "{repo_id: (.id|tostring), owner_id: (.owner.id|tostring)}" 2>$null
+            }
+            if ($LASTEXITCODE -eq 0 -and $raw) {
+                $obj = $raw | ConvertFrom-Json
+                return @{ repo_id = $obj.repo_id; owner_id = $obj.owner_id }
+            }
+        } finally {
+            if ($null -ne $prevGh) { $env:GH_TOKEN = $prevGh }
+            if ($null -ne $prevGithub) { $env:GITHUB_TOKEN = $prevGithub }
+        }
+    } catch { }
+    return @{}
+}
+
+function Resolve-GitHubOidcSubPrefix([string]$Repo, [string]$ExplicitPrefix) {
+    if ($ExplicitPrefix) { return $ExplicitPrefix }
+    if (-not $Repo) { return "" }
+    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { return "" }
+    try {
+        # Query GitHub's immutable-subject OIDC prefix using keyring fallback if GH_TOKEN is scoped elsewhere
+        $prevGh = $env:GH_TOKEN
+        $prevGithub = $env:GITHUB_TOKEN
+        try {
+            $raw = gh api "repos/$Repo/actions/oidc/customization/sub" --jq ".sub_claim_prefix // empty" 2>$null
+            if ($LASTEXITCODE -ne 0 -or -not $raw) {
+                Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+                Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+                $raw = gh api "repos/$Repo/actions/oidc/customization/sub" --jq ".sub_claim_prefix // empty" 2>$null
+            }
+            if ($LASTEXITCODE -eq 0 -and $raw) {
+                return $raw.Trim()
+            }
+        } finally {
+            if ($null -ne $prevGh) { $env:GH_TOKEN = $prevGh }
+            if ($null -ne $prevGithub) { $env:GITHUB_TOKEN = $prevGithub }
+        }
+    } catch {
+        return ""
+    }
+    return ""
+}
+
 function Enter-CentralAdminVault {
     if ($Action -in @("validate-offline", "assume")) { return }
     $vault = Read-CentralVault -Mode AdminBootstrap
@@ -90,17 +154,72 @@ function Enter-CentralAdminVault {
             Set-ScopedEnv "TF_VAR_aws_region" $vault["TMO_AWS_DEFAULT_REGION"]
             Set-ScopedEnv "TF_VAR_admin_principal_arn" $vault["TMO_AWS_ADMIN_PRINCIPAL_ARN"]
             Set-ScopedEnv "TF_VAR_enable_hard_stop_budget_action" $vault["TMO_AWS_ENABLE_HARD_STOP_ACTION"]
+            Set-ScopedEnv "TF_VAR_enable_github_oidc" $vault["TMO_ENABLE_GITHUB_OIDC"]
+            Set-ScopedEnv "TF_VAR_create_github_oidc_provider" $vault["TMO_AWS_CREATE_GITHUB_OIDC_PROVIDER"]
+            Set-ScopedEnv "TF_VAR_github_repository" $vault["TMO_GITHUB_OIDC_REPO"]
+            Set-ScopedEnv "TF_VAR_github_environment" $vault["TMO_GITHUB_OIDC_ENVIRONMENT"]
+            $ghRepoForOidc = Resolve-GitHubRepoFromOrigin $vault["TMO_GITHUB_OIDC_REPO"]
+            if ($ghRepoForOidc) {
+                Set-ScopedEnv "TF_VAR_github_repository" $ghRepoForOidc
+            }
+            $oidcPrefix = Resolve-GitHubOidcSubPrefix -Repo $ghRepoForOidc -ExplicitPrefix $vault["TMO_GITHUB_OIDC_SUB_PREFIX"]
+            if ($oidcPrefix) {
+                Write-Host "[oidc] Detected GitHub immutable sub_claim_prefix: $oidcPrefix" -ForegroundColor Cyan
+                Set-ScopedEnv "TF_VAR_github_oidc_sub_prefix" $oidcPrefix
+            }
         }
         "azure" {
+            # Clear any stale shell ARM_* SP credentials so Stage 0 cleanly uses the human Owner `az login` session
+            foreach ($staleKey in @("ARM_CLIENT_ID", "ARM_CLIENT_SECRET", "ARM_CLIENT_CERTIFICATE_PATH", "ARM_USE_MSI", "ARM_USE_OIDC")) {
+                if (-not $SavedEnv.ContainsKey($staleKey)) {
+                    $SavedEnv[$staleKey] = [Environment]::GetEnvironmentVariable($staleKey, "Process")
+                }
+                Remove-Item "Env:$staleKey" -ErrorAction SilentlyContinue
+            }
+            Set-ScopedEnv "ARM_USE_CLI" "true"
             Set-ScopedEnv "ARM_SUBSCRIPTION_ID" $vault["TMO_AZURE_SUBSCRIPTION_ID"]
             Set-ScopedEnv "ARM_TENANT_ID" $vault["TMO_AZURE_TENANT_ID"]
             Set-ScopedEnv "TF_VAR_runner_principal_object_id" $vault["TMO_AZURE_RUNNER_OBJECT_ID"]
+
+            # Fail-closed guard: refuse to mutate Azure if active `az` CLI points to a different subscription or tenant
+            if ($Action -in @("plan", "up", "destroy")) {
+                $azAcctRaw = az account show --query "{id:id, tenantId:tenantId, name:name, user:user.name}" -o json 2>$null
+                if ($LASTEXITCODE -ne 0 -or -not $azAcctRaw) {
+                    throw "Azure fail-closed guard: no active `az login` session found. Run `az login` into the expected tenant/subscription first."
+                }
+                $azAcct = $azAcctRaw | ConvertFrom-Json
+                if ($vault["TMO_AZURE_SUBSCRIPTION_ID"] -and ($azAcct.id -ne $vault["TMO_AZURE_SUBSCRIPTION_ID"])) {
+                    throw "Azure fail-closed guard: active az subscription '$($azAcct.id)' ($($azAcct.name)) does NOT match TMO_AZURE_SUBSCRIPTION_ID '$($vault['TMO_AZURE_SUBSCRIPTION_ID'])'. Run `az account set --subscription $($vault['TMO_AZURE_SUBSCRIPTION_ID'])`."
+                }
+                if ($vault["TMO_AZURE_TENANT_ID"] -and ($azAcct.tenantId -ne $vault["TMO_AZURE_TENANT_ID"])) {
+                    throw "Azure fail-closed guard: active az tenant '$($azAcct.tenantId)' does NOT match TMO_AZURE_TENANT_ID '$($vault['TMO_AZURE_TENANT_ID'])'. Run `az login --tenant $($vault['TMO_AZURE_TENANT_ID'])`."
+                }
+                Write-Host "[azure-guard] Verified active az session: $($azAcct.name) ($($azAcct.id)) / tenant $($azAcct.tenantId) as $($azAcct.user)" -ForegroundColor Green
+            }
         }
         "gcp" {
             Set-ScopedEnv "TF_VAR_project_id" $vault["TMO_GCP_PROJECT_ID"]
             Set-ScopedEnv "TF_VAR_billing_account_id" $vault["TMO_GCP_BILLING_ACCOUNT_ID"]
             Set-ScopedEnv "TF_VAR_admin_user_email" $vault["TMO_GCP_ADMIN_USER_EMAIL"]
             Set-ScopedEnv "TF_VAR_region" $vault["TMO_GCP_REGION"]
+            Set-ScopedEnv "TF_VAR_enable_github_oidc" $vault["TMO_ENABLE_GITHUB_OIDC"]
+            Set-ScopedEnv "TF_VAR_github_repository" $vault["TMO_GITHUB_OIDC_REPO"]
+            Set-ScopedEnv "TF_VAR_github_environment" $vault["TMO_GITHUB_OIDC_ENVIRONMENT"]
+            $ghRepoForOidc = Resolve-GitHubRepoFromOrigin $vault["TMO_GITHUB_OIDC_REPO"]
+            if ($ghRepoForOidc) {
+                Set-ScopedEnv "TF_VAR_github_repository" $ghRepoForOidc
+                $repoIds = Resolve-GitHubRepoIds $ghRepoForOidc
+                if ($repoIds["repo_id"] -and $repoIds["owner_id"]) {
+                    Write-Host "[oidc] Pinning GCP WIF CEL to immutable repository_id=$($repoIds['repo_id']) owner_id=$($repoIds['owner_id'])" -ForegroundColor Cyan
+                    Set-ScopedEnv "TF_VAR_github_repository_id" $repoIds["repo_id"]
+                    Set-ScopedEnv "TF_VAR_github_repository_owner_id" $repoIds["owner_id"]
+                }
+            }
+            $oidcPrefix = Resolve-GitHubOidcSubPrefix -Repo $ghRepoForOidc -ExplicitPrefix $vault["TMO_GITHUB_OIDC_SUB_PREFIX"]
+            if ($oidcPrefix) {
+                Write-Host "[oidc] Detected GitHub immutable sub_claim_prefix: $oidcPrefix" -ForegroundColor Cyan
+                Set-ScopedEnv "TF_VAR_github_oidc_sub_prefix" $oidcPrefix
+            }
         }
         "cloudflare" {
             Set-ScopedEnv "CLOUDFLARE_API_TOKEN" $vault["TMO_CLOUDFLARE_ADMIN_API_TOKEN"]
@@ -167,7 +286,57 @@ switch ($Action) {
         }
         if ($AutoApprove) { $extraArgs += "-auto-approve" }
         terraform -chdir="$StackDir" apply @extraArgs
+        if ($LASTEXITCODE -ne 0) {
+            throw "terraform apply failed for bootstrap/$Provider (exit $LASTEXITCODE)."
+        }
         Export-BootstrapOutputs
+        if ($Provider -eq "azure" -and $ConfigureAzureOidc) {
+            $vaultOidc = Read-CentralVault -Mode AdminBootstrap
+            $ghRepo = Resolve-GitHubRepoFromOrigin $vaultOidc["TMO_GITHUB_OIDC_REPO"]
+            if (-not $ghRepo) {
+                throw "Unable to detect GitHub repository for Azure OIDC. Set TMO_GITHUB_OIDC_REPO in admin.env."
+            }
+            $ghEnv = if ($vaultOidc["TMO_GITHUB_OIDC_ENVIRONMENT"]) { $vaultOidc["TMO_GITHUB_OIDC_ENVIRONMENT"] } else { "live-cloud-poc" }
+            $appId = $vaultOidc["TMO_AZURE_RUNNER_CLIENT_ID"]
+            if (-not $appId) {
+                $appId = (az ad app list --display-name "tmo-poc-benchmark-runner" --query "[0].appId" -o tsv).Trim()
+            }
+            if (-not $appId) {
+                throw "Unable to locate Entra ID App Registration 'tmo-poc-benchmark-runner'. Set TMO_AZURE_RUNNER_CLIENT_ID in admin.env or pass -CreateAzureSp."
+            }
+            $oidcPrefix = Resolve-GitHubOidcSubPrefix -Repo $ghRepo -ExplicitPrefix $vaultOidc["TMO_GITHUB_OIDC_SUB_PREFIX"]
+            $subPrefix = if ($oidcPrefix) { $oidcPrefix } else { "repo:${ghRepo}" }
+            $expectedSub = "${subPrefix}:environment:${ghEnv}"
+            $credName = "tmo-github-actions-$ghEnv"
+            $credSpec = @{
+                name        = $credName
+                issuer      = "https://token.actions.githubusercontent.com"
+                subject     = $expectedSub
+                description = "GitHub Actions OIDC for protected environment $ghEnv ($ghRepo)"
+                audiences   = @("api://AzureADTokenExchange")
+            } | ConvertTo-Json -Depth 4
+            $tmpCredFile = Join-Path ([System.IO.Path]::GetTempPath()) ("tmo-az-fic-" + [System.Guid]::NewGuid().ToString("N") + ".json")
+            try {
+                Set-Content -Path $tmpCredFile -Value $credSpec -Encoding utf8NoBOM
+                $existingCredRaw = az ad app federated-credential list --id $appId --query "[?name=='$credName'] | [0]" -o json 2>$null
+                $existingCred = if ($existingCredRaw -and $existingCredRaw.Trim() -ne "null" -and $existingCredRaw.Trim() -ne "") { $existingCredRaw | ConvertFrom-Json } else { $null }
+                if ($existingCred -and $existingCred.subject -eq $expectedSub) {
+                    Write-Host "[oidc] Azure federated credential '$credName' already matches $expectedSub." -ForegroundColor Green
+                } elseif ($existingCred) {
+                    Write-Host "[oidc] Updating existing Entra Federated Identity Credential '$credName' -> $expectedSub..." -ForegroundColor Cyan
+                    az ad app federated-credential update --id $appId --federated-credential-id $existingCred.id --parameters "@$tmpCredFile" | Out-Null
+                    if ($LASTEXITCODE -ne 0) { throw "Failed to update Entra Federated Identity Credential on App $appId." }
+                    Write-Host "[oidc] Azure OIDC federated credential updated (zero client secret needed in GitHub Actions)." -ForegroundColor Green
+                } else {
+                    Write-Host "[oidc] Attaching Entra Federated Identity Credential ($expectedSub) to App $appId..." -ForegroundColor Cyan
+                    az ad app federated-credential create --id $appId --parameters "@$tmpCredFile" | Out-Null
+                    if ($LASTEXITCODE -ne 0) { throw "Failed to create Entra Federated Identity Credential on App $appId." }
+                    Write-Host "[oidc] Azure OIDC federated credential configured (zero client secret needed in GitHub Actions)." -ForegroundColor Green
+                }
+            } finally {
+                if (Test-Path $tmpCredFile) { Remove-Item $tmpCredFile -Force -ErrorAction SilentlyContinue }
+            }
+        }
     }
     "assume" {
         if (-not (Test-Path $OutputJsonPath)) {

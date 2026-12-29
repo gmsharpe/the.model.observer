@@ -1,0 +1,189 @@
+{
+  "r2_2026_storage_rate_usd_gb_mo": 0.015,
+  "r2_2027_storage_rate_usd_gb_mo": 0.0185,
+  "r2_2027_storage_increase_pct": 23.3,
+  "cf_containers_egress_free_threshold_gb": 1000.0,
+  "cf_containers_egress_rate_usd_gb": 0.025,
+  "r2_2027_breakeven_read_multiple_vs_azure_peering": 0.025,
+  "sweeps_by_corpus": {
+    "corpus_50gb": [
+      {
+        "corpus_gb": 50.0,
+        "monthly_egress_gb": 50.0,
+        "azure_colocated_same_region": 0.9,
+        "azure_cross_region_peering": 1.9,
+        "azure_internet_egress": 0.9,
+        "aws_s3_internet_egress": 1.15,
+        "cloudflare_r2_2026_workers": 0.75,
+        "cloudflare_r2_2027_workers": 0.92,
+        "cloudflare_containers_to_r2_2027": 0.92
+      },
+      {
+        "corpus_gb": 50.0,
+        "monthly_egress_gb": 250.0,
+        "azure_colocated_same_region": 0.9,
+        "azure_cross_region_peering": 5.9,
+        "azure_internet_egress": 13.95,
+        "aws_s3_internet_egress": 14.65,
+        "cloudflare_r2_2026_workers": 0.75,
+        "cloudflare_r2_2027_workers": 0.92,
+        "cloudflare_containers_to_r2_2027": 0.92
+      },
+      {
+        "corpus_gb": 50.0,
+        "monthly_egress_gb": 500.0,
+        "azure_colocated_same_region": 0.9,
+        "azure_cross_region_peering": 10.9,
+        "azure_internet_egress": 35.7,
+        "aws_s3_internet_egress": 37.15,
+        "cloudflare_r2_2026_workers": 0.75,
+        "cloudflare_r2_2027_workers": 0.92,
+        "cloudflare_containers_to_r2_2027": 0.92
+      },
+      {
+        "corpus_gb": 50.0,
+        "monthly_egress_gb": 750.0,
+        "azure_colocated_same_region": 0.9,
+        "azure_cross_region_peering": 15.9,
+        "azure_internet_egress": 57.45,
+        "aws_s3_internet_egress": 59.65,
+        "cloudflare_r2_2026_workers": 0.75,
+        "cloudflare_r2_2027_workers": 0.92,
+        "cloudflare_containers_to_r2_2027": 0.92
+      },
+      {
+        "corpus_gb": 50.0,
+        "monthly_egress_gb": 1500.0,
+        "azure_colocated_same_region": 0.9,
+        "azure_cross_region_peering": 30.9,
+        "azure_internet_egress": 122.7,
+        "aws_s3_internet_egress": 127.15,
+        "cloudflare_r2_2026_workers": 0.75,
+        "cloudflare_r2_2027_workers": 0.92,
+        "cloudflare_containers_to_r2_2027": 13.43
+      }
+    ],
+    "corpus_250gb": [
+      {
+        "corpus_gb": 250.0,
+        "monthly_egress_gb": 250.0,
+        "azure_colocated_same_region": 4.5,
+        "azure_cross_region_peering": 9.5,
+        "azure_internet_egress": 17.55,
+        "aws_s3_internet_egress": 19.25,
+        "cloudflare_r2_2026_workers": 3.75,
+        "cloudflare_r2_2027_workers": 4.62,
+        "cloudflare_containers_to_r2_2027": 4.62
+      },
+      {
+        "corpus_gb": 250.0,
+        "monthly_egress_gb": 1250.0,
+        "azure_colocated_same_region": 4.5,
+        "azure_cross_region_peering": 29.5,
+        "azure_internet_egress": 104.55,
+        "aws_s3_internet_egress": 109.25,
+        "cloudflare_r2_2026_workers": 3.75,
+        "cloudflare_r2_2027_workers": 4.62,
+        "cloudflare_containers_to_r2_2027": 10.88
+      },
+      {
+        "corpus_gb": 250.0,
+        "monthly_egress_gb": 2500.0,
+        "azure_colocated_same_region": 4.5,
+        "azure_cross_region_peering": 54.5,
+        "azure_internet_egress": 213.3,
+        "aws_s3_internet_egress": 221.75,
+        "cloudflare_r2_2026_workers": 3.75,
+        "cloudflare_r2_2027_workers": 4.62,
+        "cloudflare_containers_to_r2_2027": 42.12
+      },
+      {
+        "corpus_gb": 250.0,
+        "monthly_egress_gb": 3750.0,
+        "azure_colocated_same_region": 4.5,
+        "azure_cross_region_peering": 79.5,
+        "azure_internet_egress": 322.05,
+        "aws_s3_internet_egress": 334.25,
+        "cloudflare_r2_2026_workers": 3.75,
+        "cloudflare_r2_2027_workers": 4.62,
+        "cloudflare_containers_to_r2_2027": 73.38
+      },
+      {
+        "corpus_gb": 250.0,
+        "monthly_egress_gb": 7500.0,
+        "azure_colocated_same_region": 4.5,
+        "azure_cross_region_peering": 154.5,
+        "azure_internet_egress": 648.3,
+        "aws_s3_internet_egress": 671.75,
+        "cloudflare_r2_2026_workers": 3.75,
+        "cloudflare_r2_2027_workers": 4.62,
+        "cloudflare_containers_to_r2_2027": 167.12
+      }
+    ],
+    "corpus_500gb": [
+      {
+        "corpus_gb": 500.0,
+        "monthly_egress_gb": 500.0,
+        "azure_colocated_same_region": 9.0,
+        "azure_cross_region_peering": 19.0,
+        "azure_internet_egress": 43.8,
+        "aws_s3_internet_egress": 47.5,
+        "cloudflare_r2_2026_workers": 7.5,
+        "cloudflare_r2_2027_workers": 9.25,
+        "cloudflare_containers_to_r2_2027": 9.25
+      },
+      {
+        "corpus_gb": 500.0,
+        "monthly_egress_gb": 2500.0,
+        "azure_colocated_same_region": 9.0,
+        "azure_cross_region_peering": 59.0,
+        "azure_internet_egress": 217.8,
+        "aws_s3_internet_egress": 227.5,
+        "cloudflare_r2_2026_workers": 7.5,
+        "cloudflare_r2_2027_workers": 9.25,
+        "cloudflare_containers_to_r2_2027": 46.75
+      },
+      {
+        "corpus_gb": 500.0,
+        "monthly_egress_gb": 5000.0,
+        "azure_colocated_same_region": 9.0,
+        "azure_cross_region_peering": 109.0,
+        "azure_internet_egress": 435.3,
+        "aws_s3_internet_egress": 452.5,
+        "cloudflare_r2_2026_workers": 7.5,
+        "cloudflare_r2_2027_workers": 9.25,
+        "cloudflare_containers_to_r2_2027": 109.25
+      },
+      {
+        "corpus_gb": 500.0,
+        "monthly_egress_gb": 7500.0,
+        "azure_colocated_same_region": 9.0,
+        "azure_cross_region_peering": 159.0,
+        "azure_internet_egress": 652.8,
+        "aws_s3_internet_egress": 677.5,
+        "cloudflare_r2_2026_workers": 7.5,
+        "cloudflare_r2_2027_workers": 9.25,
+        "cloudflare_containers_to_r2_2027": 171.75
+      },
+      {
+        "corpus_gb": 500.0,
+        "monthly_egress_gb": 15000.0,
+        "azure_colocated_same_region": 9.0,
+        "azure_cross_region_peering": 309.0,
+        "azure_internet_egress": 1305.3,
+        "aws_s3_internet_egress": 1352.5,
+        "cloudflare_r2_2026_workers": 7.5,
+        "cloudflare_r2_2027_workers": 9.25,
+        "cloudflare_containers_to_r2_2027": 359.25
+      }
+    ]
+  },
+  "vector_index_remote_amplification": {
+    "monthly_vector_queries": 1000000,
+    "hnsw_remote_gets_per_query": 48.3,
+    "ivf_range_get_per_query": 3.0,
+    "amplification_ratio": 16.1,
+    "r2_class_b_hnsw_monthly_usd": 17.39,
+    "r2_class_b_ivf_monthly_usd": 1.08
+  }
+}

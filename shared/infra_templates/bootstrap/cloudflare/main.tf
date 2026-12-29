@@ -37,9 +37,13 @@ variable "token_name" {
 }
 
 variable "token_expires_on" {
-  description = "Optional RFC3339 expiration timestamp (e.g., 2027-01-31T00:00:00Z); empty = no expiry"
+  description = "Mandatory RFC3339 expiration timestamp (e.g., 2027-03-31T00:00:00Z) so runner tokens are never immortal"
   type        = string
-  default     = ""
+  default     = "2027-03-31T00:00:00Z"
+  validation {
+    condition     = can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", var.token_expires_on))
+    error_message = "token_expires_on must be a bounded UTC RFC3339 timestamp (YYYY-MM-DDTHH:MM:SSZ)."
+  }
 }
 
 variable "allowed_ip_cidrs" {
@@ -67,7 +71,7 @@ locals {
 # Account-scoped least-privilege runner token (Workers, KV, R2, D1, Queues ONLY — zero DNS/Billing/Admin)
 resource "cloudflare_api_token" "poc_runner" {
   name       = var.token_name
-  expires_on = var.token_expires_on != "" ? var.token_expires_on : null
+  expires_on = var.token_expires_on
 
   policy {
     effect = "allow"

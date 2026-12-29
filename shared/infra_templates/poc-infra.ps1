@@ -8,9 +8,11 @@
 #>
 param(
     [Parameter(Mandatory = $true)]
+    [ValidatePattern('^[a-z0-9][a-z0-9-]{1,100}$')]
     [string]$Article,
 
     [Parameter(Mandatory = $false)]
+    [ValidateSet("aws", "azure", "gcp", "cloudflare")]
     [string]$Provider = "azure",
 
     [Parameter(Mandatory = $true)]
@@ -19,6 +21,7 @@ param(
 
     [switch]$AutoApprove,
     [switch]$UseRunnerRole,
+    [switch]$AllowAdminUnsafe,
 
     [Parameter(Mandatory = $false)]
     [double]$EstCostUsd = 0.25
@@ -83,10 +86,18 @@ function Export-SanitizedOutputs {
 
 Write-Host "[$Article :: $Provider] Executing '$Action' in $InfraDir" -ForegroundColor Green
 
-# Optional Stage-1 Least-Privilege Runner Role activation (drops broad admin privileges in memory)
+# Enforce Stage-1 Least-Privilege Runner Role activation for cloud-touching actions
 $SavedEnv = @{}
 function Enter-RunnerRoleScope {
-    if (-not $UseRunnerRole) { return }
+    if ($Action -in @("validate", "validate-offline", "outputs", "init", "status")) {
+        if (-not $UseRunnerRole) { return }
+    } elseif (-not $UseRunnerRole) {
+        if (-not $AllowAdminUnsafe) {
+            throw "Least-privilege guard: '$Action' requires -UseRunnerRole so article PoCs never run with ambient admin credentials. Pass -UseRunnerRole (recommended) or explicitly override with -AllowAdminUnsafe."
+        }
+        Write-Host "[WARNING] Running '$Action' WITHOUT -UseRunnerRole due to explicit -AllowAdminUnsafe override!" -ForegroundColor Red
+        return
+    }
     if ($Action -in @("validate-offline", "outputs")) { return }
 
     $BootstrapRoot = Join-Path $PSScriptRoot "bootstrap"
@@ -99,14 +110,15 @@ function Enter-RunnerRoleScope {
     switch ($Provider) {
         "aws" {
             $roleArn = $meta.runner_role_arn
+            $boundaryArn = $meta.permission_boundary_arn
             Write-Host "[least-privilege] Assuming 1-hr AWS runner role: $roleArn" -ForegroundColor Cyan
-            foreach ($k in @("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_PROFILE")) {
+            foreach ($k in @("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN", "AWS_PROFILE", "TF_VAR_permissions_boundary_arn")) {
                 $SavedEnv[$k] = [Environment]::GetEnvironmentVariable($k, "Process")
             }
-            # Always load the single bootstrap caller from central vault for sts:AssumeRole (clearing any stale STS session token)
+            # Load ONLY AWS STS caller credentials (never Azure/Cloudflare/LLM keys) from central vault
             Remove-Item Env:AWS_SESSION_TOKEN -ErrorAction SilentlyContinue
             . (Join-Path $PSScriptRoot "Load-CentralAdminEnv.ps1")
-            $v = Read-CentralVault -Mode AdminBootstrap
+            $v = Read-CentralVault -Mode AwsAssumeRoleOnly
             if ($v["TMO_AWS_ADMIN_PROFILE"]) {
                 Remove-Item Env:AWS_ACCESS_KEY_ID -ErrorAction SilentlyContinue
                 Remove-Item Env:AWS_SECRET_ACCESS_KEY -ErrorAction SilentlyContinue
@@ -127,27 +139,57 @@ function Enter-RunnerRoleScope {
             $env:AWS_ACCESS_KEY_ID = $creds.AccessKeyId
             $env:AWS_SECRET_ACCESS_KEY = $creds.SecretAccessKey
             $env:AWS_SESSION_TOKEN = $creds.SessionToken
+            if ($boundaryArn) {
+                $env:TF_VAR_permissions_boundary_arn = $boundaryArn
+            }
         }
         "gcp" {
             $saEmail = $meta.runner_service_account_email
             Write-Host "[least-privilege] Impersonating GCP runner SA: $saEmail (zero JSON keys)" -ForegroundColor Cyan
-            $SavedEnv["GOOGLE_IMPERSONATE_SERVICE_ACCOUNT"] = [Environment]::GetEnvironmentVariable("GOOGLE_IMPERSONATE_SERVICE_ACCOUNT", "Process")
+            foreach ($k in @("GOOGLE_IMPERSONATE_SERVICE_ACCOUNT", "TF_VAR_project_id", "TF_VAR_runtime_service_account_email")) {
+                $SavedEnv[$k] = [Environment]::GetEnvironmentVariable($k, "Process")
+            }
             $env:GOOGLE_IMPERSONATE_SERVICE_ACCOUNT = $saEmail
+            if ($meta.project_id -and -not $env:TF_VAR_project_id) {
+                $env:TF_VAR_project_id = $meta.project_id
+            }
+            if ($meta.runtime_service_account_email -and -not $env:TF_VAR_runtime_service_account_email) {
+                $env:TF_VAR_runtime_service_account_email = $meta.runtime_service_account_email
+            }
         }
         "cloudflare" {
             $cfStack = Join-Path $BootstrapRoot "cloudflare"
             Write-Host "[least-privilege] Loading account-scoped Cloudflare runner token from local bootstrap state..." -ForegroundColor Cyan
-            $SavedEnv["CLOUDFLARE_API_TOKEN"] = [Environment]::GetEnvironmentVariable("CLOUDFLARE_API_TOKEN", "Process")
+            foreach ($k in @("CLOUDFLARE_API_TOKEN", "TF_VAR_account_id")) {
+                $SavedEnv[$k] = [Environment]::GetEnvironmentVariable($k, "Process")
+            }
             $scopedToken = terraform -chdir="$cfStack" output -raw poc_runner_token
             if (-not $scopedToken) { throw "Failed to read poc_runner_token from local bootstrap state." }
             $env:CLOUDFLARE_API_TOKEN = $scopedToken.Trim()
+            if ($meta.account_id -and -not $env:TF_VAR_account_id) {
+                $env:TF_VAR_account_id = $meta.account_id
+            }
         }
         "azure" {
-            $acct = az account show --query "{type:user.type, name:user.name}" -o json | ConvertFrom-Json
-            if ($acct.type -ne "servicePrincipal") {
-                throw "Azure -UseRunnerRole guard: currently logged in as '$($acct.name)' ($($acct.type)), NOT the scoped runner Service Principal! Run: az login --service-principal -u <runner-app-id> -p <secret-or-cert> --tenant <tenant-id>"
+            foreach ($k in @("ARM_CLIENT_ID", "ARM_CLIENT_SECRET", "ARM_TENANT_ID", "ARM_SUBSCRIPTION_ID", "ARM_USE_CLI", "ARM_USE_MSI", "ARM_USE_OIDC")) {
+                $SavedEnv[$k] = [Environment]::GetEnvironmentVariable($k, "Process")
             }
-            Write-Host "[least-privilege] Verified Azure scoped Service Principal session: $($acct.name)" -ForegroundColor Cyan
+            . (Join-Path $PSScriptRoot "Load-CentralAdminEnv.ps1")
+            $v = Read-CentralVault -Mode AzureRunnerOnly
+            if ($v["TMO_AZURE_RUNNER_CLIENT_ID"] -and $v["TMO_AZURE_RUNNER_CLIENT_SECRET"] -and $v["TMO_AZURE_TENANT_ID"] -and $v["TMO_AZURE_SUBSCRIPTION_ID"]) {
+                Remove-Item Env:ARM_USE_CLI, Env:ARM_USE_MSI, Env:ARM_USE_OIDC -ErrorAction SilentlyContinue
+                $env:ARM_CLIENT_ID = $v["TMO_AZURE_RUNNER_CLIENT_ID"]
+                $env:ARM_CLIENT_SECRET = $v["TMO_AZURE_RUNNER_CLIENT_SECRET"]
+                $env:ARM_TENANT_ID = $v["TMO_AZURE_TENANT_ID"]
+                $env:ARM_SUBSCRIPTION_ID = $v["TMO_AZURE_SUBSCRIPTION_ID"]
+                Write-Host "[least-privilege] Loaded scoped Azure runner Service Principal ($($v['TMO_AZURE_RUNNER_CLIENT_ID'])) in memory from central vault." -ForegroundColor Cyan
+            } else {
+                $acct = az account show --query "{type:user.type, name:user.name}" -o json | ConvertFrom-Json
+                if ($acct.type -ne "servicePrincipal") {
+                    throw "Azure -UseRunnerRole guard: currently logged in as '$($acct.name)' ($($acct.type)), NOT the scoped runner Service Principal! Populate TMO_AZURE_RUNNER_* in admin.env or run: az login --service-principal -u <runner-app-id> -p <secret-or-cert> --tenant <tenant-id>"
+                }
+                Write-Host "[least-privilege] Verified Azure scoped Service Principal session: $($acct.name)" -ForegroundColor Cyan
+            }
         }
     }
 }
@@ -182,17 +224,20 @@ switch ($Action) {
         terraform -chdir="$InfraDir" plan -input=false
     }
     "up" {
-        # Pre-flight Studio FinOps Budget Guard (70% close warning, 90% even closer warning, 100% HARD STOP)
+        # Pre-flight Studio FinOps Budget Guard (70% close warning, 90% even closer warning, 100% HARD STOP; FAIL-CLOSED)
         $BudgetGuardPy = Join-Path $RepoRoot "shared\poc_tools\budget_guard.py"
-        if (Test-Path $BudgetGuardPy) {
-            $prevPref = $ErrorActionPreference
-            $ErrorActionPreference = "Continue"
-            python $BudgetGuardPy check --article $Article --provider $Provider --est-cost $EstCostUsd
-            $bgCode = $LASTEXITCODE
-            $ErrorActionPreference = $prevPref
-            if ($bgCode -eq 42) {
-                throw "BUDGET HARD STOP (exit 42): Provisioning blocked because global/experiment budget would be exceeded! Run 'python shared/poc_tools/budget_guard.py status' to inspect spend."
-            }
+        if (-not (Test-Path $BudgetGuardPy)) {
+            throw "BUDGET GUARD MISSING: $BudgetGuardPy not found — refusing to run terraform apply without budget verification."
+        }
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        python $BudgetGuardPy check --article $Article --provider $Provider --est-cost $EstCostUsd
+        $bgCode = $LASTEXITCODE
+        $ErrorActionPreference = $prevPref
+        if ($bgCode -eq 42) {
+            throw "BUDGET HARD STOP (exit 42): Provisioning blocked because global/experiment budget would be exceeded! Run 'python shared/poc_tools/budget_guard.py status' to inspect spend."
+        } elseif ($bgCode -ne 0) {
+            throw "BUDGET GUARD FAILED CLOSED (exit $bgCode): refusing to run terraform apply when budget_guard.py cannot verify spend."
         }
         $approveFlag = if ($AutoApprove) { "-auto-approve" } else { $null }
         if ($approveFlag) {

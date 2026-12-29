@@ -1,0 +1,230 @@
+{
+  "policy_syntax": {
+    "policy_file": "finops_zero_secret.rego",
+    "has_import_rego_v1": true,
+    "v1_deny_rule_count": 15,
+    "legacy_v0_rule_count": 0,
+    "controls_declared": [
+      "FINOPS-01",
+      "FINOPS-02",
+      "FINOPS-03",
+      "FINOPS-04",
+      "IAM-01",
+      "IAM-02",
+      "IAM-03",
+      "IAM-04",
+      "IAM-05",
+      "IAM-06"
+    ],
+    "rego_v1_compliant": true
+  },
+  "total_controls": 10,
+  "insecure_baseline_controls_caught": 10,
+  "insecure_baseline_total_violations": 15,
+  "hardened_zero_secret_violations": 0,
+  "false_positives": 0,
+  "detection_rate_pct": 100.0,
+  "evaluations": {
+    "always_on_baseline": {
+      "plan_file": "plan_insecure_baseline.json",
+      "plan_profile": "always_on_baseline_insecure",
+      "engine": "python_parity_v1",
+      "native_opa_denies": null,
+      "total_violations": 15,
+      "unique_controls_triggered": 10,
+      "controls_triggered": [
+        "FINOPS-01",
+        "FINOPS-02",
+        "FINOPS-03",
+        "FINOPS-04",
+        "IAM-01",
+        "IAM-02",
+        "IAM-03",
+        "IAM-04",
+        "IAM-05",
+        "IAM-06"
+      ],
+      "status": "BLOCKED",
+      "violations": [
+        {
+          "control_id": "FINOPS-01",
+          "resource_address": "azurerm_container_app.llm_gateway",
+          "message": "[FINOPS-01] azurerm_container_app.llm_gateway sets min_replicas = 2; set min_replicas = 0 for scale-to-zero."
+        },
+        {
+          "control_id": "FINOPS-01",
+          "resource_address": "azurerm_function_app_flex_consumption.nightly_rag_sync",
+          "message": "[FINOPS-01] azurerm_function_app_flex_consumption.nightly_rag_sync pins 1 always_ready Flex instance(s); excluded from monthly free grant."
+        },
+        {
+          "control_id": "FINOPS-01",
+          "resource_address": "azurerm_service_plan.legacy_b1",
+          "message": "[FINOPS-01] azurerm_service_plan.legacy_b1 uses always-on SKU B1; switch to Flex Consumption (FC1) or scale-to-zero containers."
+        },
+        {
+          "control_id": "FINOPS-02",
+          "resource_address": "azurerm_storage_account.rag_corpus",
+          "message": "[FINOPS-02] Cross-region RAG split (azurerm_container_app_environment.poc in eastus vs. azurerm_storage_account.rag_corpus in westus2); colocate or use R2."
+        },
+        {
+          "control_id": "FINOPS-03",
+          "resource_address": "azurerm_container_app.llm_gateway",
+          "message": "[FINOPS-03] azurerm_container_app.llm_gateway sets OTEL_TRACES_SAMPLER = always_on; route via OTel Collector filterprocessor."
+        },
+        {
+          "control_id": "FINOPS-03",
+          "resource_address": "azurerm_log_analytics_workspace.poc",
+          "message": "[FINOPS-03] azurerm_log_analytics_workspace.poc leaves PerGB2018 daily_quota_gb uncapped (-1); set daily GB cap + upstream OTel filter."
+        },
+        {
+          "control_id": "FINOPS-04",
+          "resource_address": "azurerm_resource_group.poc",
+          "message": "[FINOPS-04] azurerm_resource_group.poc is missing mandatory ephemeral = 'true' tag/label for $0.00 teardown."
+        },
+        {
+          "control_id": "IAM-01",
+          "resource_address": "azurerm_container_registry.poc",
+          "message": "[IAM-01] azurerm_container_registry.poc sets admin_enabled = true; disable static ACR credentials and use Managed Identity with AcrPull."
+        },
+        {
+          "control_id": "IAM-02",
+          "resource_address": "aws_iam_role_policy.lambda_wildcard",
+          "message": "[IAM-02] aws_iam_role_policy.lambda_wildcard grants wildcard Action '*' in IAM policy; pin least-privilege actions."
+        },
+        {
+          "control_id": "IAM-02",
+          "resource_address": "azurerm_role_assignment.broad_rg_contributor",
+          "message": "[IAM-02] azurerm_role_assignment.broad_rg_contributor grants broad Contributor at Resource Group scope; scope least-privilege roles to exact resources."
+        },
+        {
+          "control_id": "IAM-03",
+          "resource_address": "azurerm_search_service.rag_index",
+          "message": "[IAM-03] azurerm_search_service.rag_index leaves local_authentication_enabled = true; disable static API keys and enforce Entra RBAC (http403)."
+        },
+        {
+          "control_id": "IAM-04",
+          "resource_address": "azurerm_container_app.llm_gateway",
+          "message": "[IAM-04] azurerm_container_app.llm_gateway pulls from ACR via Managed Identity without AcrPull / time_sleep depends_on buffer."
+        },
+        {
+          "control_id": "IAM-05",
+          "resource_address": "aws_eks_pod_identity_association.ai_agent",
+          "message": "[IAM-05] Service account ai-agents/rag-worker-sa configures BOTH aws_eks_pod_identity_association and IRSA annotation."
+        },
+        {
+          "control_id": "IAM-06",
+          "resource_address": "google_iam_workload_identity_pool_provider.open_wif",
+          "message": "[IAM-06] google_iam_workload_identity_pool_provider.open_wif omits CEL attribute_condition; pin assertion.repository_owner or sub."
+        },
+        {
+          "control_id": "IAM-06",
+          "resource_address": "google_service_account_key.leaked_json_key",
+          "message": "[IAM-06] google_service_account_key.leaked_json_key provisions a downloadable static GCP service account key; use Workload Identity Federation."
+        }
+      ]
+    },
+    "zero_secret_hardened": {
+      "plan_file": "plan_hardened_zero_secret.json",
+      "plan_profile": "zero_secret_hardened",
+      "engine": "python_parity_v1",
+      "native_opa_denies": null,
+      "total_violations": 0,
+      "unique_controls_triggered": 0,
+      "controls_triggered": [],
+      "status": "PASS",
+      "violations": []
+    }
+  },
+  "control_matrix": [
+    {
+      "control_id": "IAM-01",
+      "name": "acr_admin_disabled",
+      "cloud": "Azure",
+      "category": "Zero-Secret IAM",
+      "summary": "Block ACR admin_enabled = true static passwords",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "IAM-02",
+      "name": "no_rg_contributor_or_wildcard_iam",
+      "cloud": "Azure / AWS",
+      "category": "Least Privilege",
+      "summary": "Block RG-wide Contributor/Owner & AWS '*' wildcard policies",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "IAM-03",
+      "name": "search_local_auth_disabled",
+      "cloud": "Azure",
+      "category": "Zero-Secret IAM",
+      "summary": "Block Azure AI Search local_authentication_enabled = true",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "IAM-04",
+      "name": "acr_pull_depends_on_buffered",
+      "cloud": "Azure",
+      "category": "Deployment Reliability",
+      "summary": "Require time_sleep / AcrPull depends_on before Container App",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "IAM-05",
+      "name": "aws_pod_identity_irsa_exclusive",
+      "cloud": "AWS",
+      "category": "Zero-Secret IAM",
+      "summary": "Block simultaneous EKS Pod Identity and IRSA on same SA",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "IAM-06",
+      "name": "gcp_wif_no_static_keys_and_cel",
+      "cloud": "GCP",
+      "category": "Zero-Secret IAM",
+      "summary": "Ban google_service_account_key & require WIF CEL predicate",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "FINOPS-01",
+      "name": "no_always_on_idle_floor",
+      "cloud": "Azure / Multi-Cloud",
+      "category": "FinOps Cliff 1",
+      "summary": "Block always-on B1 SKUs, min_replicas > 0, Flex always_ready",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "FINOPS-02",
+      "name": "no_cross_region_rag_split",
+      "cloud": "Azure / Multi-Cloud",
+      "category": "FinOps Cliff 2",
+      "summary": "Block cross-region split between AI compute and RAG storage",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "FINOPS-03",
+      "name": "otel_sampling_and_quota_required",
+      "cloud": "Azure / Multi-Cloud",
+      "category": "FinOps Cliff 3",
+      "summary": "Block unsampled OTel always_on & uncapped PerGB2018 logs",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    },
+    {
+      "control_id": "FINOPS-04",
+      "name": "ephemeral_tags_required",
+      "cloud": "Multi-Cloud",
+      "category": "Ephemeral Hygiene",
+      "summary": "Require ephemeral = 'true' tag/label for $0.00 teardown",
+      "insecure_baseline_caught": true,
+      "hardened_zero_secret_passed": true
+    }
+  ]
+}

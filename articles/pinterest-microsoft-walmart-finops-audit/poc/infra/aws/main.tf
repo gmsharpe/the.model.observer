@@ -85,5 +85,13 @@ resource "aws_s3_bucket" "audit_receipts" {
   force_destroy = true
 }
 
+resource "aws_s3_bucket_public_access_block" "audit_receipts" {
+  bucket                  = aws_s3_bucket.audit_receipts.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
 output "name_prefix" { value = local.name_prefix }
 output "receipts_bucket" { value = aws_s3_bucket.audit_receipts.bucket }

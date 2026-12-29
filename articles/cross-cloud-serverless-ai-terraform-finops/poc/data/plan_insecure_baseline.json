@@ -1,0 +1,227 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.3",
+  "plan_profile": "always_on_baseline_insecure",
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_container_app.llm_gateway",
+          "type": "azurerm_container_app",
+          "depends_on": []
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "azurerm_resource_group.poc",
+      "type": "azurerm_resource_group",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "rg-ai-demo-insecure",
+          "location": "eastus",
+          "tags": {
+            "project": "medium-poc"
+          }
+        }
+      }
+    },
+    {
+      "address": "azurerm_container_registry.poc",
+      "type": "azurerm_container_registry",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "acraidemoinsecure",
+          "sku": "Basic",
+          "admin_enabled": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_role_assignment.broad_rg_contributor",
+      "type": "azurerm_role_assignment",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "scope": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ai-demo-insecure",
+          "role_definition_name": "Contributor",
+          "principal_id": "11111111-1111-1111-1111-111111111111"
+        }
+      }
+    },
+    {
+      "address": "azurerm_search_service.rag_index",
+      "type": "azurerm_search_service",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "srch-ai-demo-insecure",
+          "sku": "basic",
+          "local_authentication_enabled": true,
+          "authentication_failure_mode": null
+        }
+      }
+    },
+    {
+      "address": "azurerm_log_analytics_workspace.poc",
+      "type": "azurerm_log_analytics_workspace",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "law-ai-demo-insecure",
+          "sku": "PerGB2018",
+          "retention_in_days": 30,
+          "daily_quota_gb": -1
+        }
+      }
+    },
+    {
+      "address": "azurerm_container_app_environment.poc",
+      "type": "azurerm_container_app_environment",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "cae-ai-demo-insecure",
+          "location": "eastus"
+        }
+      }
+    },
+    {
+      "address": "azurerm_storage_account.rag_corpus",
+      "type": "azurerm_storage_account",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "staidemowest",
+          "location": "westus2"
+        }
+      }
+    },
+    {
+      "address": "azurerm_container_app.llm_gateway",
+      "type": "azurerm_container_app",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "ca-ai-demo-insecure",
+          "registry": [
+            {
+              "server": "acraidemoinsecure.azurecr.io",
+              "identity": "/subscriptions/0000/resourceGroups/rg-ai-demo-insecure/providers/Microsoft.ManagedIdentity/userAssignedIdentities/uami"
+            }
+          ],
+          "template": [
+            {
+              "min_replicas": 2,
+              "max_replicas": 10,
+              "container": [
+                {
+                  "name": "llm-gateway",
+                  "env": [
+                    {
+                      "name": "OTEL_TRACES_SAMPLER",
+                      "value": "always_on"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "azurerm_service_plan.legacy_b1",
+      "type": "azurerm_service_plan",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "asp-legacy-b1",
+          "sku_name": "B1"
+        }
+      }
+    },
+    {
+      "address": "azurerm_function_app_flex_consumption.nightly_rag_sync",
+      "type": "azurerm_function_app_flex_consumption",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "func-rag-sync-insecure",
+          "always_ready": [
+            {
+              "name": "http",
+              "instance_count": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "aws_iam_role_policy.lambda_wildcard",
+      "type": "aws_iam_role_policy",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "name": "lambda-wildcard-policy",
+          "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}"
+        }
+      }
+    },
+    {
+      "address": "aws_eks_pod_identity_association.ai_agent",
+      "type": "aws_eks_pod_identity_association",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "cluster_name": "eks-ai-poc",
+          "namespace": "ai-agents",
+          "service_account": "rag-worker-sa",
+          "role_arn": "arn:aws:iam::123456789012:role/rag-worker"
+        }
+      }
+    },
+    {
+      "address": "kubernetes_service_account.rag_worker_irsa_conflict",
+      "type": "kubernetes_service_account",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "metadata": [
+            {
+              "namespace": "ai-agents",
+              "name": "rag-worker-sa",
+              "annotations": {
+                "eks.amazonaws.com/role-arn": "arn:aws:iam::123456789012:role/legacy-irsa-role"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "google_service_account_key.leaked_json_key",
+      "type": "google_service_account_key",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "service_account_id": "projects/demo/serviceAccounts/sa-run@demo.iam.gserviceaccount.com"
+        }
+      }
+    },
+    {
+      "address": "google_iam_workload_identity_pool_provider.open_wif",
+      "type": "google_iam_workload_identity_pool_provider",
+      "change": {
+        "actions": ["create"],
+        "after": {
+          "workload_identity_pool_provider_id": "github-oidc",
+          "attribute_condition": ""
+        }
+      }
+    }
+  ]
+}

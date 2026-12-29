@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars for optional live runs (never commit terraform.tfvars)
+article_slug                 = "cross-cloud-serverless-ai-terraform-finops"
+location                     = "eastus"
+storage_location             = "eastus"
+enable_zero_secret_hardening = true
+min_replicas                 = 0
+log_daily_quota_gb           = 1.0
+otel_traces_sampler          = "parentbased_traceidratio"

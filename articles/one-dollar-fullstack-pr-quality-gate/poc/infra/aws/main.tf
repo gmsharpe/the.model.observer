@@ -25,6 +25,12 @@ variable "aws_region" {
   default     = "us-west-2"
 }
 
+variable "permissions_boundary_arn" {
+  description = "Optional IAM permission boundary ARN (auto-injected by poc-infra.ps1 / run_cloud_poc.py under Stage 0 runner role)"
+  type        = string
+  default     = ""
+}
+
 provider "aws" {
   region = var.aws_region
 
@@ -63,6 +69,7 @@ resource "aws_s3_bucket_public_access_block" "pr_artifacts" {
 }
 
 resource "aws_iam_role" "codebuild" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name = "${local.name_prefix}-cb-role"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

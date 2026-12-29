@@ -67,7 +67,7 @@ PROVIDER_AUTH_HINTS: dict[str, dict[str, Any]] = {
         ),
         "orphan_check_cmd": (
             "aws resourcegroupstaggingapi get-resources "
-            "--tag-filters Key=Article,Values={slug}"
+            "--tag-filters Key=article,Values={slug}"
         ),
     },
     "azure": {

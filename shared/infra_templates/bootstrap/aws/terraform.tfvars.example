@@ -13,3 +13,11 @@ budget_alert_email             = "you@example.com"
 budget_warn_close_pct          = 70
 budget_warn_closer_pct         = 90
 enable_hard_stop_budget_action = true
+# Optional: enable zero-secret GitHub Actions OIDC runner + S3 remote-state bucket
+enable_github_oidc             = false
+create_github_oidc_provider    = true
+github_repository              = "your-org/your-repo"
+github_environment             = "live-cloud-poc"
+# Optional: auto-detected by poc-bootstrap.ps1 for GitHub immutable-subject repos (repo:owner@id/repo@id)
+github_oidc_sub_prefix         = ""
+enable_remote_state_bucket     = false

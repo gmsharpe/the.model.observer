@@ -49,6 +49,12 @@ variable "gpu_ami_id" {
   default     = "ami-0c55b159cbfafe1f0"
 }
 
+variable "permissions_boundary_arn" {
+  description = "Optional IAM permission boundary ARN (auto-injected by poc-infra.ps1 / run_cloud_poc.py under Stage 0 runner role)"
+  type        = string
+  default     = ""
+}
+
 provider "aws" {
   region = var.aws_region
 
@@ -134,6 +140,7 @@ resource "aws_cloudwatch_log_group" "serving" {
 }
 
 resource "aws_iam_role" "ecs_exec" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name = "${local.name_prefix}-ecs-exec"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -196,6 +203,10 @@ resource "aws_ecs_service" "triton_cpu_pair" {
 
 # Opt-in ephemeral L4 GPU node for shared vLLM pool contrast (off by default = $0.00)
 resource "aws_instance" "vllm_gpu_pool" {
+  metadata_options {
+    http_endpoint = "enabled"
+    http_tokens   = "required"
+  }
   count                       = var.enable_gpu_vllm ? 1 : 0
   ami                         = var.gpu_ami_id
   instance_type               = "g6.xlarge"

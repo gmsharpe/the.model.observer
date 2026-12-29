@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 import urllib.error
@@ -221,6 +222,13 @@ def estimate_call_cost_usd(
     return round(cost, 6)
 
 
+def _scrub_secret_error(msg: str) -> str:
+    """Redact any accidental query-string keys or Bearer tokens from HTTP error strings."""
+    cleaned = re.sub(r"([?&]key=)[^&\s\"']+", r"\1<REDACTED>", msg, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(Bearer\s+)[A-Za-z0-9_\-\.]+", r"\1<REDACTED>", cleaned, flags=re.IGNORECASE)
+    return cleaned
+
+
 def preflight_list_models(cfg: ModelProviderConfig, api_key: str, timeout_sec: float = 15.0) -> dict[str, Any]:
     """Run a free `models.list()` pre-flight check before sending paid inference tokens."""
     url = cfg.models_url
@@ -229,8 +237,7 @@ def preflight_list_models(cfg: ModelProviderConfig, api_key: str, timeout_sec: f
         headers["x-api-key"] = api_key
         headers["anthropic-version"] = "2023-06-01"
     elif cfg.protocol == "gemini":
-        sep = "&" if "?" in url else "?"
-        url = f"{url}{sep}key={api_key}"
+        headers["x-goog-api-key"] = api_key
     else:
         headers["Authorization"] = f"Bearer {api_key}"
 
@@ -248,7 +255,7 @@ def preflight_list_models(cfg: ModelProviderConfig, api_key: str, timeout_sec: f
             ]
             return {"ok": True, "latency_ms": elapsed_ms, "models_count": len(model_ids), "sample_models": model_ids[:8]}
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2), "error": str(exc)}
+        return {"ok": False, "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2), "error": _scrub_secret_error(str(exc))}
 
 
 def invoke_live_model(
@@ -275,8 +282,7 @@ def invoke_live_model(
             "messages": [{"role": "user", "content": user_prompt}],
         }
     elif cfg.protocol == "gemini":
-        sep = "&" if "?" in url else "?"
-        url = f"{url}{sep}key={api_key}"
+        headers["x-goog-api-key"] = api_key
         body = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -504,6 +510,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-tokens", type=int, default=128)
     args = parser.parse_args(argv)
 
+    if not re.match(r"^[a-z0-9][a-z0-9-]{1,100}$", args.article):
+        parser.error(f"Invalid article slug {args.article!r} (expected kebab-case [a-z0-9-]).")
     repo_root = Path(__file__).resolve().parents[2]
     poc_dir = repo_root / "articles" / args.article / "poc"
     prov_list = [p.strip() for p in args.providers.split(",") if p.strip()]

@@ -37,6 +37,12 @@ variable "lambda_zip_path" {
   default     = ""
 }
 
+variable "permissions_boundary_arn" {
+  description = "Optional IAM permission boundary ARN (auto-injected by poc-infra.ps1 / run_cloud_poc.py under Stage 0 runner role)"
+  type        = string
+  default     = ""
+}
+
 provider "aws" {
   region = var.aws_region
 
@@ -72,6 +78,7 @@ resource "aws_cloudwatch_log_group" "hotpath" {
 }
 
 resource "aws_iam_role" "lambda_exec" {
+  permissions_boundary = var.permissions_boundary_arn != "" ? var.permissions_boundary_arn : null
   name = "${local.name_prefix}-lambda-role"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

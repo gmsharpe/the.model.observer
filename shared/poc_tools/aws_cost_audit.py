@@ -178,14 +178,31 @@ def cmd_report() -> int:
         by_article = {"_note": f"article tag pending AWS 24h activation: {str(exc)[:120]}"}  # type: ignore[dict-item]
 
     policy = load_budget_policy()
+    account_ceiling = 100.0
+    raw_ceil = os.environ.get("TMO_ACCOUNT_TOTAL_CEILING_USD", "").strip()
+    if not raw_ceil:
+        vp = default_vault_path()
+        if vp.exists():
+            for line in vp.read_text(encoding="utf-8", errors="ignore").splitlines():
+                s = line.strip()
+                if s.startswith("TMO_ACCOUNT_TOTAL_CEILING_USD="):
+                    raw_ceil = s.split("=", 1)[1].strip().strip('"').strip("'")
+                    break
+    if raw_ceil:
+        try:
+            parsed_ceil = float(raw_ceil)
+            if parsed_ceil > 0:
+                account_ceiling = parsed_ceil
+        except ValueError:
+            pass
     poc_usd = by_project.get("project$medium-poc", 0.0)
     print(
         json.dumps(
             {
                 "period": f"{start} .. {end} (UTC)",
                 "account_total_mtd_usd": account_total,
-                "account_ceiling_usd": 100.0,
-                "account_ceiling_pct_used": round((account_total / 100.0) * 100.0, 2),
+                "account_ceiling_usd": account_ceiling,
+                "account_ceiling_pct_used": round((account_total / max(account_ceiling, 0.01)) * 100.0, 2),
                 "poc_only_mtd_usd": poc_usd,
                 "poc_budget_usd": policy.global_monthly_budget_usd,
                 "non_poc_mtd_usd": round(max(0.0, account_total - poc_usd), 4),

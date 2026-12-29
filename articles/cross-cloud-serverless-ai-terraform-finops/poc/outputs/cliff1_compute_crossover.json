@@ -1,0 +1,490 @@
+{
+  "pricing_region_baseline": "East US / us-east-1 / us-central1 / NA-Europe",
+  "idle_floors_zero_traffic_usd": {
+    "azure_b1_always_on": 13.14,
+    "azure_aca_dedicated_always_on": 213.16,
+    "azure_flex_fc1_always_ready_1": 21.02,
+    "azure_flex_fc1_scale_to_zero": 0.0,
+    "azure_aca_consumption": 0.0,
+    "aws_lambda_x86": 0.0,
+    "aws_lambda_arm64": 0.0,
+    "aws_fargate_x86_always_on": 36.04,
+    "aws_fargate_arm64_always_on": 28.84,
+    "cloudflare_workers_paid": 5.0,
+    "cloudflare_containers": 5.0,
+    "gcp_cloud_run_request_based": 0.0,
+    "gcp_cloud_run_instance_based": 52.56
+  },
+  "crossovers_lambda_vs_fargate": {
+    "wait_200ms": {
+      "io_wait_ms": 200,
+      "fargate_x86_1task_floor_usd": 36.04,
+      "lambda_x86_crossover_requests": 10200009,
+      "fargate_arm64_1task_floor_usd": 28.84,
+      "lambda_arm64_crossover_requests": 10058674
+    },
+    "wait_2000ms": {
+      "io_wait_ms": 2000,
+      "fargate_x86_1task_floor_usd": 36.04,
+      "lambda_x86_crossover_requests": 1074752,
+      "fargate_arm64_1task_floor_usd": 28.84,
+      "lambda_arm64_crossover_requests": 1073258
+    },
+    "wait_5000ms": {
+      "io_wait_ms": 5000,
+      "fargate_x86_1task_floor_usd": 36.04,
+      "lambda_x86_crossover_requests": 431445,
+      "fargate_arm64_1task_floor_usd": 28.84,
+      "lambda_arm64_crossover_requests": 431229
+    }
+  },
+  "bursty_llm_webhook_sweeps": {
+    "wait_200ms": [
+      {
+        "monthly_requests": 10000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 21.02,
+          "azure_flex_fc1_scale_to_zero": 0.0,
+          "azure_aca_consumption": 0.01,
+          "aws_lambda_x86": 0.04,
+          "aws_lambda_arm64": 0.03,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.01,
+          "gcp_cloud_run_request_based": 0.01,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 100000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 21.02,
+          "azure_flex_fc1_scale_to_zero": 0.0,
+          "azure_aca_consumption": 0.07,
+          "aws_lambda_x86": 0.35,
+          "aws_lambda_arm64": 0.29,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.05,
+          "gcp_cloud_run_request_based": 0.07,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 500000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 21.12,
+          "azure_flex_fc1_scale_to_zero": 0.1,
+          "azure_aca_consumption": 0.35,
+          "aws_lambda_x86": 1.77,
+          "aws_lambda_arm64": 1.43,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.26,
+          "gcp_cloud_run_request_based": 0.33,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 1000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 23.92,
+          "azure_flex_fc1_scale_to_zero": 2.9,
+          "azure_aca_consumption": 0.7,
+          "aws_lambda_x86": 3.53,
+          "aws_lambda_arm64": 2.87,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.53,
+          "gcp_cloud_run_request_based": 0.67,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 2000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 29.52,
+          "azure_flex_fc1_scale_to_zero": 8.5,
+          "azure_aca_consumption": 1.4,
+          "aws_lambda_x86": 7.07,
+          "aws_lambda_arm64": 5.73,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.4,
+          "cloudflare_containers": 6.05,
+          "gcp_cloud_run_request_based": 1.33,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 5000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 46.32,
+          "azure_flex_fc1_scale_to_zero": 25.3,
+          "azure_aca_consumption": 3.5,
+          "aws_lambda_x86": 17.67,
+          "aws_lambda_arm64": 14.33,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 6.9,
+          "cloudflare_containers": 7.62,
+          "gcp_cloud_run_request_based": 3.33,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 10000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 74.32,
+          "azure_flex_fc1_scale_to_zero": 53.3,
+          "azure_aca_consumption": 7.0,
+          "aws_lambda_x86": 35.33,
+          "aws_lambda_arm64": 28.67,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 9.4,
+          "cloudflare_containers": 10.25,
+          "gcp_cloud_run_request_based": 6.65,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      }
+    ],
+    "wait_2000ms": [
+      {
+        "monthly_requests": 10000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 21.02,
+          "azure_flex_fc1_scale_to_zero": 0.0,
+          "azure_aca_consumption": 0.03,
+          "aws_lambda_x86": 0.34,
+          "aws_lambda_arm64": 0.27,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.01,
+          "gcp_cloud_run_request_based": 0.03,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 100000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 23.62,
+          "azure_flex_fc1_scale_to_zero": 2.6,
+          "azure_aca_consumption": 0.34,
+          "aws_lambda_x86": 3.35,
+          "aws_lambda_arm64": 2.69,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.08,
+          "gcp_cloud_run_request_based": 0.31,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 500000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 44.52,
+          "azure_flex_fc1_scale_to_zero": 23.5,
+          "azure_aca_consumption": 1.7,
+          "aws_lambda_x86": 16.77,
+          "aws_lambda_arm64": 13.43,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.38,
+          "gcp_cloud_run_request_based": 1.52,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 1000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 70.72,
+          "azure_flex_fc1_scale_to_zero": 49.7,
+          "azure_aca_consumption": 3.4,
+          "aws_lambda_x86": 33.53,
+          "aws_lambda_arm64": 26.87,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.75,
+          "gcp_cloud_run_request_based": 3.05,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 2000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 123.12,
+          "azure_flex_fc1_scale_to_zero": 102.1,
+          "azure_aca_consumption": 6.8,
+          "aws_lambda_x86": 67.07,
+          "aws_lambda_arm64": 53.73,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.4,
+          "cloudflare_containers": 6.5,
+          "gcp_cloud_run_request_based": 6.1,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 5000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 280.32,
+          "azure_flex_fc1_scale_to_zero": 259.3,
+          "azure_aca_consumption": 17.0,
+          "aws_lambda_x86": 167.67,
+          "aws_lambda_arm64": 134.33,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 6.9,
+          "cloudflare_containers": 8.75,
+          "gcp_cloud_run_request_based": 15.25,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 10000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 542.32,
+          "azure_flex_fc1_scale_to_zero": 521.3,
+          "azure_aca_consumption": 34.0,
+          "aws_lambda_x86": 335.33,
+          "aws_lambda_arm64": 268.67,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 9.4,
+          "cloudflare_containers": 12.5,
+          "gcp_cloud_run_request_based": 30.5,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      }
+    ],
+    "wait_5000ms": [
+      {
+        "monthly_requests": 10000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 21.02,
+          "azure_flex_fc1_scale_to_zero": 0.0,
+          "azure_aca_consumption": 0.08,
+          "aws_lambda_x86": 0.84,
+          "aws_lambda_arm64": 0.67,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.01,
+          "gcp_cloud_run_request_based": 0.07,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 100000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 31.42,
+          "azure_flex_fc1_scale_to_zero": 10.4,
+          "azure_aca_consumption": 0.79,
+          "aws_lambda_x86": 8.35,
+          "aws_lambda_arm64": 6.69,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.11,
+          "gcp_cloud_run_request_based": 0.7,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 500000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 83.52,
+          "azure_flex_fc1_scale_to_zero": 62.5,
+          "azure_aca_consumption": 3.95,
+          "aws_lambda_x86": 41.77,
+          "aws_lambda_arm64": 33.43,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 5.56,
+          "gcp_cloud_run_request_based": 3.51,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 1000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 148.72,
+          "azure_flex_fc1_scale_to_zero": 127.7,
+          "azure_aca_consumption": 7.9,
+          "aws_lambda_x86": 83.53,
+          "aws_lambda_arm64": 66.87,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.0,
+          "cloudflare_containers": 6.12,
+          "gcp_cloud_run_request_based": 7.03,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 2000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 279.12,
+          "azure_flex_fc1_scale_to_zero": 258.1,
+          "azure_aca_consumption": 15.8,
+          "aws_lambda_x86": 167.07,
+          "aws_lambda_arm64": 133.73,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 5.4,
+          "cloudflare_containers": 7.25,
+          "gcp_cloud_run_request_based": 14.05,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 5000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 670.32,
+          "azure_flex_fc1_scale_to_zero": 649.3,
+          "azure_aca_consumption": 39.5,
+          "aws_lambda_x86": 417.67,
+          "aws_lambda_arm64": 334.33,
+          "aws_fargate_x86_always_on": 36.04,
+          "aws_fargate_arm64_always_on": 28.84,
+          "cloudflare_workers_paid": 6.9,
+          "cloudflare_containers": 10.62,
+          "gcp_cloud_run_request_based": 35.12,
+          "gcp_cloud_run_instance_based": 52.56
+        }
+      },
+      {
+        "monthly_requests": 10000000,
+        "costs_usd": {
+          "azure_b1_always_on": 13.14,
+          "azure_aca_dedicated_always_on": 213.16,
+          "azure_flex_fc1_always_ready_1": 1322.32,
+          "azure_flex_fc1_scale_to_zero": 1301.3,
+          "azure_aca_consumption": 79.0,
+          "aws_lambda_x86": 835.34,
+          "aws_lambda_arm64": 668.67,
+          "aws_fargate_x86_always_on": 72.08,
+          "aws_fargate_arm64_always_on": 57.67,
+          "cloudflare_workers_paid": 9.4,
+          "cloudflare_containers": 16.25,
+          "gcp_cloud_run_request_based": 70.25,
+          "gcp_cloud_run_instance_based": 105.12
+        }
+      }
+    ]
+  },
+  "keep_alive_inflation_1m_2s": {
+    "nominal_1_00x": {
+      "azure_b1_always_on": 13.14,
+      "azure_aca_dedicated_always_on": 213.16,
+      "azure_flex_fc1_always_ready_1": 70.72,
+      "azure_flex_fc1_scale_to_zero": 49.7,
+      "azure_aca_consumption": 3.4,
+      "aws_lambda_x86": 33.53,
+      "aws_lambda_arm64": 26.87,
+      "aws_fargate_x86_always_on": 36.04,
+      "aws_fargate_arm64_always_on": 28.84,
+      "cloudflare_workers_paid": 5.0,
+      "cloudflare_containers": 5.75,
+      "gcp_cloud_run_request_based": 3.05,
+      "gcp_cloud_run_instance_based": 52.56
+    },
+    "empirical_4_35x": {
+      "azure_b1_always_on": 13.14,
+      "azure_aca_dedicated_always_on": 213.16,
+      "azure_flex_fc1_always_ready_1": 244.92,
+      "azure_flex_fc1_scale_to_zero": 223.9,
+      "azure_aca_consumption": 3.4,
+      "aws_lambda_x86": 145.2,
+      "aws_lambda_arm64": 116.2,
+      "aws_fargate_x86_always_on": 36.04,
+      "aws_fargate_arm64_always_on": 28.84,
+      "cloudflare_workers_paid": 5.0,
+      "cloudflare_containers": 5.75,
+      "gcp_cloud_run_request_based": 3.05,
+      "gcp_cloud_run_instance_based": 52.56
+    },
+    "empirical_5_49x": {
+      "azure_b1_always_on": 13.14,
+      "azure_aca_dedicated_always_on": 213.16,
+      "azure_flex_fc1_always_ready_1": 304.2,
+      "azure_flex_fc1_scale_to_zero": 283.18,
+      "azure_aca_consumption": 3.4,
+      "aws_lambda_x86": 183.2,
+      "aws_lambda_arm64": 146.6,
+      "aws_fargate_x86_always_on": 36.04,
+      "aws_fargate_arm64_always_on": 28.84,
+      "cloudflare_workers_paid": 5.0,
+      "cloudflare_containers": 5.75,
+      "gcp_cloud_run_request_based": 3.05,
+      "gcp_cloud_run_instance_based": 52.56
+    }
+  },
+  "nightly_rag_sync": {
+    "runs_per_month": 30,
+    "duration_seconds_per_run": 300,
+    "total_active_seconds_per_month": 9000,
+    "monthly_costs_usd": {
+      "azure_b1_always_on": 13.14,
+      "azure_aca_dedicated_always_on": 213.16,
+      "azure_flex_fc1_always_ready_1": 21.02,
+      "azure_flex_fc1_scale_to_zero": 0.0,
+      "azure_aca_consumption": 0.27,
+      "aws_lambda_arm64": 0.24,
+      "aws_fargate_arm64_always_on": 28.84,
+      "gcp_cloud_run_request_based": 0.26,
+      "cloudflare_containers": 5.09
+    }
+  }
+}

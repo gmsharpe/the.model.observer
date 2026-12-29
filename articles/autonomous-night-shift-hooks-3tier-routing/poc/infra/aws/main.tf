@@ -67,6 +67,14 @@ resource "aws_s3_bucket" "shift_handoffs" {
   force_destroy = true
 }
 
+resource "aws_s3_bucket_public_access_block" "shift_handoffs" {
+  bucket                  = aws_s3_bucket.shift_handoffs.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
 output "name_prefix" { value = local.name_prefix }
 output "ecs_cluster_name" { value = aws_ecs_cluster.night_shift.name }
 output "handoffs_bucket" { value = aws_s3_bucket.shift_handoffs.bucket }

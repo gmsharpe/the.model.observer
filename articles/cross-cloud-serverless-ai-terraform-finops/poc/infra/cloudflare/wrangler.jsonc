@@ -1,0 +1,36 @@
+{
+  // Companion Wrangler configuration for Cloudflare Workers + Containers + Workers Analytics Engine.
+  // Kept alongside main.tf because Cloudflare Containers rely on Workers + Durable Object bindings
+  // rather than standalone terraform-provider-cloudflare v5 resources.
+  // FinOps Guardrail: Containers bill $0.025/GB regional egress above 1 TB/mo in NA/EU—even to R2!
+  "name": "poc-serverless-ai-edge-gateway",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "r2_buckets": [
+    {
+      "binding": "RAG_CORPUS",
+      "bucket_name": "poc-cross-cloud-rag"
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "LLM_TOKEN_TELEMETRY",
+      "dataset": "llm_gateway_tokens"
+    }
+  ],
+  "containers": [
+    {
+      "class_name": "RagPdfContainer",
+      "image": "./Dockerfile.rag",
+      "max_instances": 5
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RAG_PDF_CONTAINER",
+        "class_name": "RagPdfContainer"
+      }
+    ]
+  }
+}

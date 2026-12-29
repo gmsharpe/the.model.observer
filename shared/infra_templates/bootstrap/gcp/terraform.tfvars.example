@@ -9,3 +9,9 @@ billing_account_id         = "000000-000000-000000"
 monthly_budget_alert_usd   = 25
 budget_warn_close_pct      = 70
 budget_warn_closer_pct     = 90
+# Optional: enable zero-secret GitHub Actions Workload Identity Federation
+enable_github_oidc         = false
+github_repository          = "your-org/your-repo"
+github_environment         = "live-cloud-poc"
+# Optional: auto-detected by poc-bootstrap.ps1 for GitHub immutable-subject repos
+github_oidc_sub_prefix     = ""
