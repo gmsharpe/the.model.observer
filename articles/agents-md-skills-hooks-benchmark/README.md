@@ -1,4 +1,4 @@
-# Your 610-Line CLAUDE.md Is Hurting Accuracy—and Costing 28.5% More
+# Why a 610-Line CLAUDE.md Hurts Accuracy and Costs 28.5% More
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

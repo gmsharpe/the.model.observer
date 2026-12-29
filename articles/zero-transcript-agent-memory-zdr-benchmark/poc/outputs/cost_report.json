@@ -1,0 +1,339 @@
+{
+  "poc_actual_execution_spend_usd": 0.0,
+  "execution_mode": "deterministic_local_replay",
+  "model_rates_per_1m_usd": {
+    "gpt-4o-mini": {
+      "input": 0.15,
+      "cached_input": 0.075,
+      "output": 0.6
+    },
+    "gpt-5-mini": {
+      "input": 0.25,
+      "cached_input": 0.03,
+      "output": 2.0
+    }
+  },
+  "model_unit_economics": {
+    "gpt-4o-mini": {
+      "raw_transcript_replay": {
+        "poc_120_turn_cost_usd": 0.01656,
+        "cost_per_1k_turns_usd": 0.138,
+        "cost_per_100k_turns_usd": 13.8,
+        "cost_per_1m_turns_usd": 138.0
+      },
+      "presidio_redacted_log": {
+        "poc_120_turn_cost_usd": 0.014796,
+        "cost_per_1k_turns_usd": 0.1233,
+        "cost_per_100k_turns_usd": 12.33,
+        "cost_per_1m_turns_usd": 123.3
+      },
+      "dense_vector_summary": {
+        "poc_120_turn_cost_usd": 0.01323,
+        "cost_per_1k_turns_usd": 0.1102,
+        "cost_per_100k_turns_usd": 11.02,
+        "cost_per_1m_turns_usd": 110.25
+      },
+      "continuation_schema_ttl15m": {
+        "poc_120_turn_cost_usd": 0.010998,
+        "cost_per_1k_turns_usd": 0.0917,
+        "cost_per_100k_turns_usd": 9.17,
+        "cost_per_1m_turns_usd": 91.65
+      }
+    },
+    "gpt-5-mini": {
+      "raw_transcript_replay": {
+        "poc_120_turn_cost_usd": 0.039804,
+        "cost_per_1k_turns_usd": 0.3317,
+        "cost_per_100k_turns_usd": 33.17,
+        "cost_per_1m_turns_usd": 331.7
+      },
+      "presidio_redacted_log": {
+        "poc_120_turn_cost_usd": 0.036864,
+        "cost_per_1k_turns_usd": 0.3072,
+        "cost_per_100k_turns_usd": 30.72,
+        "cost_per_1m_turns_usd": 307.2
+      },
+      "dense_vector_summary": {
+        "poc_120_turn_cost_usd": 0.034254,
+        "cost_per_1k_turns_usd": 0.2855,
+        "cost_per_100k_turns_usd": 28.55,
+        "cost_per_1m_turns_usd": 285.45
+      },
+      "continuation_schema_ttl15m": {
+        "poc_120_turn_cost_usd": 0.030534,
+        "cost_per_1k_turns_usd": 0.2545,
+        "cost_per_100k_turns_usd": 25.45,
+        "cost_per_1m_turns_usd": 254.45
+      }
+    }
+  },
+  "twelve_turn_session_trajectory": [
+    {
+      "turn": 1,
+      "raw_turn_input_tokens": 315,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 315,
+      "continuation_cumulative_input_tokens": 285,
+      "token_reduction_pct": 9.5
+    },
+    {
+      "turn": 2,
+      "raw_turn_input_tokens": 470,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 785,
+      "continuation_cumulative_input_tokens": 570,
+      "token_reduction_pct": 27.4
+    },
+    {
+      "turn": 3,
+      "raw_turn_input_tokens": 625,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 1410,
+      "continuation_cumulative_input_tokens": 855,
+      "token_reduction_pct": 39.4
+    },
+    {
+      "turn": 4,
+      "raw_turn_input_tokens": 780,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 2190,
+      "continuation_cumulative_input_tokens": 1140,
+      "token_reduction_pct": 47.9
+    },
+    {
+      "turn": 5,
+      "raw_turn_input_tokens": 935,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 3125,
+      "continuation_cumulative_input_tokens": 1425,
+      "token_reduction_pct": 54.4
+    },
+    {
+      "turn": 6,
+      "raw_turn_input_tokens": 1090,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 4215,
+      "continuation_cumulative_input_tokens": 1710,
+      "token_reduction_pct": 59.4
+    },
+    {
+      "turn": 7,
+      "raw_turn_input_tokens": 1245,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 5460,
+      "continuation_cumulative_input_tokens": 1995,
+      "token_reduction_pct": 63.5
+    },
+    {
+      "turn": 8,
+      "raw_turn_input_tokens": 1400,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 6860,
+      "continuation_cumulative_input_tokens": 2280,
+      "token_reduction_pct": 66.8
+    },
+    {
+      "turn": 9,
+      "raw_turn_input_tokens": 1555,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 8415,
+      "continuation_cumulative_input_tokens": 2565,
+      "token_reduction_pct": 69.5
+    },
+    {
+      "turn": 10,
+      "raw_turn_input_tokens": 1710,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 10125,
+      "continuation_cumulative_input_tokens": 2850,
+      "token_reduction_pct": 71.9
+    },
+    {
+      "turn": 11,
+      "raw_turn_input_tokens": 1865,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 11990,
+      "continuation_cumulative_input_tokens": 3135,
+      "token_reduction_pct": 73.9
+    },
+    {
+      "turn": 12,
+      "raw_turn_input_tokens": 2020,
+      "continuation_turn_input_tokens": 285,
+      "raw_cumulative_input_tokens": 14010,
+      "continuation_cumulative_input_tokens": 3420,
+      "token_reduction_pct": 75.6
+    }
+  ],
+  "storage_tco_monthly_tiers": [
+    1000,
+    10000,
+    100000,
+    500000,
+    1000000,
+    5000000
+  ],
+  "storage_tco_monthly_usd": {
+    "Azure Managed Redis (Balanced HA Floor)": {
+      "1000": 205.0,
+      "10000": 205.0,
+      "100000": 205.0,
+      "500000": 205.0,
+      "1000000": 205.0,
+      "5000000": 205.0
+    },
+    "Azure Burstable Postgres B1ms (+ Pod LRU)": {
+      "1000": 14.8,
+      "10000": 14.8,
+      "100000": 14.8,
+      "500000": 14.8,
+      "1000000": 14.8,
+      "5000000": 49.6
+    },
+    "AWS DynamoDB On-Demand (+ Native TTL)": {
+      "1000": 0.01,
+      "10000": 0.02,
+      "100000": 0.08,
+      "500000": 0.39,
+      "1000000": 0.77,
+      "5000000": 3.85
+    },
+    "Cloudflare Durable Objects / D1 (Workers Paid)": {
+      "1000": 5.0,
+      "10000": 5.0,
+      "100000": 5.04,
+      "500000": 5.17,
+      "1000000": 5.5,
+      "5000000": 8.1
+    }
+  },
+  "storage_savings_at_100k_turns": {
+    "redis_vs_postgres_b1ms_ratio": 13.9,
+    "redis_vs_dynamodb_ttl_ratio": 2562.5,
+    "annual_savings_postgres_vs_redis_usd": 2282.4
+  },
+  "cloud_compute_comparison": {
+    "title": "Monthly Infrastructure Cost Across Cloud Architectures",
+    "subtitle": "Workload profile: 850 ms wall time (2 ms active CPU), 1 vCPU, 1 GB RAM, concurrency=20",
+    "headers": [
+      "Architecture / Cloud",
+      "10,000 req/mo",
+      "100,000 req/mo",
+      "1,000,000 req/mo",
+      "Billing Behavior"
+    ],
+    "rows": [
+      [
+        "Azure Container Apps (Consumption)",
+        "$0.02/mo",
+        "$0.15/mo",
+        "$1.55/mo",
+        "Scale-to-zero HTTP/SSE containers; billing pauses at 0 replicas."
+      ],
+      [
+        "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "$32.80/mo",
+        "$32.80/mo",
+        "$32.80/mo",
+        "Zero cold start, but pays 24/7 idle floor unless scaled down."
+      ],
+      [
+        "AWS Lambda (x86 / ARM64 Equivalent)",
+        "$0.01/mo",
+        "$0.09/mo",
+        "$0.91/mo",
+        "Per-ms billing; 30-min timeout (re:Invent 2026); pair with Lambda MicroVMs/Durable Functions for stateful agents."
+      ],
+      [
+        "Google Cloud Run (CPU Allocated During Request)",
+        "$0.02/mo",
+        "$0.15/mo",
+        "$1.53/mo",
+        "Scale-to-zero containers with concurrent requests per instance (L4 GPU tier adds $0.0001867/GPU-sec + 4 vCPU/16 GiB floor)."
+      ],
+      [
+        "Cloudflare Workers (Standard Paid)",
+        "$5.00/mo",
+        "$5.03/mo",
+        "$5.34/mo",
+        "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!); strict 128 MB isolate RAM cap."
+      ],
+      [
+        "Cloudflare Containers (Active CPU + Wall Memory)",
+        "$5.00/mo",
+        "$5.04/mo",
+        "$5.45/mo",
+        "~648 ms median cold start; active CPU + wall RAM billing (explicitly destroy() to avoid sleepAfter memory tail)."
+      ],
+      [
+        "Vercel Fluid Compute (Active CPU + Provisioned Memory)",
+        "$0.01/mo",
+        "$0.08/mo",
+        "$0.80/mo",
+        "Concurrent Node instances; Active CPU pauses during LLM waits, but Provisioned Memory keeps metering across SSE stalls."
+      ],
+      [
+        "Vercel Sandbox (Firecracker MicroVM)",
+        "$0.00/mo",
+        "$0.03/mo",
+        "$0.32/mo",
+        "Firecracker microVMs; Active CPU pauses on idle, but Provisioned Memory ($0.0212/GB-hr) ticks while sandbox stays alive."
+      ],
+      [
+        "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)",
+        "$0.02/mo",
+        "$0.20/mo",
+        "$1.95/mo",
+        "gVisor sandboxes w/ optional GPU adjacency; watch 3x sandbox multiplier on max(requested, actual) resource reservation."
+      ]
+    ],
+    "footnote": "Excludes one-time free-tier allowances to show true marginal scaling economics (USD/month).",
+    "raw_usd": {
+      "Azure Container Apps (Consumption)": {
+        "10000": 0.02,
+        "100000": 0.15,
+        "1000000": 1.55
+      },
+      "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+        "10000": 32.8,
+        "100000": 32.8,
+        "1000000": 32.8
+      },
+      "AWS Lambda (x86 / ARM64 Equivalent)": {
+        "10000": 0.01,
+        "100000": 0.09,
+        "1000000": 0.91
+      },
+      "Google Cloud Run (CPU Allocated During Request)": {
+        "10000": 0.02,
+        "100000": 0.15,
+        "1000000": 1.53
+      },
+      "Cloudflare Workers (Standard Paid)": {
+        "10000": 5.0,
+        "100000": 5.03,
+        "1000000": 5.34
+      },
+      "Cloudflare Containers (Active CPU + Wall Memory)": {
+        "10000": 5.0,
+        "100000": 5.04,
+        "1000000": 5.45
+      },
+      "Vercel Fluid Compute (Active CPU + Provisioned Memory)": {
+        "10000": 0.01,
+        "100000": 0.08,
+        "1000000": 0.8
+      },
+      "Vercel Sandbox (Firecracker MicroVM)": {
+        "10000": 0.0,
+        "100000": 0.03,
+        "1000000": 0.32
+      },
+      "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": {
+        "10000": 0.02,
+        "100000": 0.2,
+        "1000000": 1.95
+      }
+    }
+  }
+}

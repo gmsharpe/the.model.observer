@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Hard vs. Soft Enterprise RAG Quality Filters: Fix 100% Zero Coverage</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Hard vs. Soft Enterprise RAG Quality Filters: Fix 100% Zero Coverage</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>ai-finops-classifiers-rag</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/hard-vs-soft-rag-quality-filtering-zero-coverage/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 1</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 0</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (1)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>PoC Walkthrough: Hard vs. Soft RAG Quality Filtering: Stopping Zero-Coverage Collapse</h1></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Architecture &amp; Single Source of Truth</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>This Single-Mechanism Deep Dive imports directly from the parent flagship PoC (<code>articles/medium-microsoft-classifiers-vs-llm-rag-audit/poc/</code>):</p>
+<ul>
+<li><code>app/corpus_generator.py</code> (<code>generate_rag_corpus</code>): Seeds <code>2,000</code> indexed chunks (<code>40</code> broad educational queries with noisy low-quality distractors + <code>20</code> sparse enterprise runbook queries with rare operational IDs like <code>sap_idoc</code>, <code>x12_837p</code>, <code>pcie_bar2</code>).</li>
+<li><code>app/rag_benchmark.py</code> (<code>_reciprocal_rank_fusion</code>, <code>run_rag_retrieval_audit</code>): Benchmarks all 7 strategies (BM25 <code>k=5/10</code>, Hybrid RRF <code>k=10</code>, Hard Binary Filter BM25/Hybrid, Soft Quality-Aware Fusion, and listwise LLM Reranker) measuring <code>NDCG@5</code>, broad/niche slices, zero-coverage rate, p95 latency, and <code>USD / 1,000 queries</code>.</li>
+<li><code>app/run_audit.py</code> (<code>--perturbation hard-filter-niche</code>): Emits structured JSON stdout and exits with status <code>2</code> proving <code>20/20</code> niche starvation under Hard Binary Filtering.</li>
+</ul>
+<ul>
+<li><code>assets/diagrams/hero_cover.png</code> &lt;- <code>outputs/rag_retrieval_results.json</code></li>
+<li><code>assets/diagrams/poc_setup_overview.png</code> &lt;- <code>render_blueprint.py</code></li>
+<li><code>assets/screenshots/poc_hard_filter_perturbation.png</code> &lt;- live <code>python app/run_audit.py --perturbation hard-filter-niche</code> (<code>exit 2</code>)</li>
+<li><code>assets/diagrams/excalidraw_hard_vs_soft_rag.png</code> &lt;- <code>render_excalidraw.py</code></li>
+<li><code>assets/charts/rag_alpha_pareto_sweep.png</code> &lt;- live <code>run_rag_retrieval_audit()</code> sweep across <code>alpha = 0.15..0.85</code></li>
+<li><code>assets/tables/rag_strategy_matrix.png</code> &lt;- <code>outputs/rag_retrieval_results.json</code></li>
+<li><code>assets/animations/soft_rag_fusion_walk.gif</code> &lt;- <code>render_animation.py</code> (<code>slate_blueprint</code>)</li>
+<li><code>assets/screenshots/poc_pytest_rag_pass.png</code> &lt;- live <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v</code></li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/soft_rag_fusion_walk.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/soft_rag_fusion_walk.gif" alt="soft_rag_fusion_walk.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>soft_rag_fusion_walk.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hard_vs_soft_mechanism.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hard_vs_soft_mechanism.png" alt="hard_vs_soft_mechanism.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hard_vs_soft_mechanism.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/rag_alpha_pareto_sweep.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/rag_alpha_pareto_sweep.png" alt="rag_alpha_pareto_sweep.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>rag_alpha_pareto_sweep.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/rag_strategy_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/rag_strategy_matrix.png" alt="rag_strategy_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>rag_strategy_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_hard_filter_perturbation.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_hard_filter_perturbation.png" alt="poc_hard_filter_perturbation.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_hard_filter_perturbation.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_rag_pass.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_rag_pass.png" alt="poc_pytest_rag_pass.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_rag_pass.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Hard vs. Soft RAG Quality Filtering: Stopping Zero-Coverage Collapse</h1>
+<blockquote><strong>Companion Spin-Off Study Guide (<code>hard-vs-soft-rag-quality-filtering-zero-coverage</code>)</strong>: Standalone <code>$0.00</code> Single-Mechanism Deep Dive derived from <code>medium-microsoft-classifiers-vs-llm-rag-audit</code>.</blockquote>
+<h2>Concept Dependency Map</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Relevance != Quality (0.989 Cosine Trap)] -&gt; [2. Index-Time Quality Classifier ($0/query)]
+                                                              │
+                                                              ▼
+[3. Hard Cutoff 20/20 Niche Starvation] -&gt; [4. BM25 0.60 RRF Anchor + Top-20 Soft Fusion]</code></pre></div>
+<h2>Topic 1: Why Hard Binary RAG Quality Filters Collapse on Enterprise Runbooks</h2>
+<ul>
+<li>Microsoft&#x27;s quality-aware RAG study (<code>Data Science + AI at Microsoft</code>) trained an InterpretML EBM teacher (<code>94%</code> F1) distilled into 66M DistilBERT (<code>84%</code> F1) to score document quality at index time (<code>$0</code> per query).</li>
+<li>On broad queries, hard binary filtering boosted BM25 <code>k=5</code> manual scores <code>+0.167</code> (<code>1.783 -&gt; 1.950</code>), shrinking <code>87.4%</code> to <code>+0.021</code> once semantic <code>k=10</code> ranking was active.</li>
+<li>In our <code>2,000</code>-chunk benchmark (<code>40</code> broad + <code>20</code> niche enterprise runbook queries like <code>sap_idoc</code>, <code>x12_837p</code>, <code>pcie_bar2</code>), Hard Binary Filtering (<code>P_quality &gt;= 0.60</code>) lifted broad Hybrid RRF <code>NDCG@5</code> (<code>+0.0980</code>) yet dropped <strong><code>20/20</code> (<code>100%</code>)</strong> terse enterprise queries to zero coverage—pulling overall <code>NDCG@5</code> down to <strong><code>0.4803</code></strong>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Hard binary quality gates throw away terse operational runbooks before retrieval even starts—boosting crowded broad topics while silently blacking out 100% of sparse enterprise queries.</li>
+</ul>
+</details>
+<h2>Topic 2: Supply-Adaptive Soft Quality-Aware Fusion + BM25 Lexical Anchoring</h2>
+<ul>
+<li>Instead of pre-retrieval deletion, pull the <strong>top-20</strong> candidates from weighted Hybrid RRF (<code>bm25_weight = 0.60</code> so low-rank dense embeddings never wash out rare IDs like <code>sap_idoc</code>) and re-rank via <code>0.55 * RRF_norm + 0.45 * P_quality</code>.</li>
+<li>On crowded broad topics, high-quality matches outrank noisy distractors (<code>0.6225 -&gt; 0.6725</code> broad <code>NDCG@5</code>); on sparse enterprise queries, the sole <code>0.44</code>-quality runbook stays Rank #1 (<code>0/20</code> zero-coverage, <code>0.8675</code> niche <code>NDCG@5</code>, <strong><code>0.7375</code> overall <code>NDCG@5</code></strong>).</li>
+<li>Runs in <strong><code>3.58 ms</code> p95</strong> at <strong><code>$0.00 / 1,000 queries</code></strong>—compared to <strong><code>943.67 ms</code> p95</strong> and <strong><code>$5.991 / 1,000 queries</code></strong> for listwise LLM reranking.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Blending pre-computed quality inside the top-20 hybrid candidates adapts automatically to query density—demoting junk when supply is rich while never starving sparse runbooks—for zero per-query API cost.</li>
+</ul>
+</details>
+<h2>Companion Spin-Off Status</h2>
+<ul>
+<li>This article <strong>IS</strong> Wave 2 Companion #2 (<code>ROI 86.0/100</code>, <code>Ship</code>, <code>free</code>, <em>Level Up Coding</em>) of parent flagship <code>medium-microsoft-classifiers-vs-llm-rag-audit</code>.</li>
+</ul></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <p>Review key contrast pairs and anchor numbers in <code>glossary.md</code>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/hard-vs-soft-rag-quality-filtering-zero-coverage/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Trigger the <code>20/20</code> Hard-Filter Zero-Coverage Collapse (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: When <code>P_quality &gt;= 0.60</code> is applied as a hard pre-retrieval cutoff across <code>40</code> broad queries and <code>20</code> terse enterprise runbooks, how many niche queries collapse to zero relevant hits?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation hard-filter-niche</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Confirm exit code <code>2</code>, <code>hard_filter_niche_zero_coverage_count: &quot;20/20&quot;</code>, <code>hard_filter_overall_ndcg_at_5: 0.4803</code>, and <code>soft_fusion_overall_ndcg_at_5: 0.7375</code> (<code>0/20</code> zero-coverage).</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Sweep <code>soft_fusion_alpha</code> &amp; Global Hard Cutoffs (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li>Open <code>poc/explore.ipynb</code> in local Jupyter or Google Colab.</li>
+<li>Run Cell 6 to sweep <code>soft_fusion_alpha</code> from <code>0.15</code> to <code>0.85</code>, watching over-weighted quality (<code>alpha = 0.15 -&gt; 13/20</code> zero-coverage) transition cleanly to <code>0/20</code> zero-coverage for every <code>alpha &gt;= 0.45</code> (<code>0.7375</code> overall / <code>0.8675</code> niche <code>NDCG@5</code> at <code>alpha = 0.55</code>).</li>
+<li>Run Cell 8 to sweep <code>hard_quality_threshold</code> from <code>0.60</code> down to <code>0.35</code>, proving that both <code>0.60</code> and <code>0.50</code> stay locked at <code>20/20</code> starvation and even <code>0.35</code> still drops <code>1/20</code> terse runbooks.</li>
+<li>Run <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v</code> to confirm <code>6 passed</code>.</li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Curated Learning Resources: Hard vs. Soft RAG Quality Filtering</h1>
+<h3>Practitioner Learning Articles (Medium)</h3>
+<ul>
+<li><a href="https://medium.com/data-science-at-microsoft/beyond-relevance-building-a-quality-aware-retrieval-layer-for-rag-0e22860ba54e" target="_blank" rel="noopener">Beyond Relevance: Building a Quality-Aware Retrieval Layer for RAG</a> — Shay Ben-Elazar (<a href="https://shaybenelazar.com" target="_blank" rel="noopener">shaybenelazar.com</a>), Rob Mauceri, and WPI leads <a href="https://www.linkedin.com/in/era-kalaja/" target="_blank" rel="noopener">Era Kalaja</a>, <a href="https://www.linkedin.com/in/mandar-nadkarni/" target="_blank" rel="noopener">Mandar Nadkarni</a>, and <a href="https://www.linkedin.com/in/dan-nguyen004/" target="_blank" rel="noopener">Dan Nguyen</a> (<a href="https://medium.com/data-science-at-microsoft" target="_blank" rel="noopener">Data Science + AI at Microsoft</a>): Index-time quality scoring via InterpretML EBM distilled into 66M DistilBERT.</li>
+<li><a href="https://medium.com/@roanmonteiro/semantic-caches-fail-where-nobody-looks-legal-and-illegal-scored-0-989-bd7fc61a8adc" target="_blank" rel="noopener">Semantic Caches Fail Where Nobody Looks: &quot;Legal&quot; and &quot;Illegal&quot; Scored 0.989</a> — Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>): Why dense cosine similarity cannot separate polarity or trustworthiness alone.</li>
+<li><a href="https://medium.com/@joe.njenga/claude-code-just-cut-mcp-context-bloat-by-46-9-51k-tokens-down-to-8-5k-with-new-tool-search-ddf9e905f734" target="_blank" rel="noopener">Claude Code Just Cut MCP Context Bloat by 46.9% (51K Tokens Down to 8.5K) With New Tool Search</a> — Joe Njenga (<a href="https://medium.com/@joe.njenga" target="_blank" rel="noopener">@joe.njenga</a>): Pre-generation context pruning to prevent token bloat before frontier inference.</li>
+<li><a href="https://medium.com/@kadircann.kara/replacing-cohere-with-a-decision-model-in-my-rag-reranker-3188d24d627b" target="_blank" rel="noopener">Replacing Cohere with a decision model in my RAG reranker</a> — Kadircan Kara (<a href="https://medium.com/@kadircann.kara" target="_blank" rel="noopener">@kadircann.kara</a>): Production 100K-chunk <code>pgvector + BM25 + RRF</code> latency comparison against external rerankers.</li>
+</ul>
+<h3>Secondary Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=MREiHgHgl0k" target="_blank" rel="noopener">The Science Behind InterpretML: Explainable Boosting Machine</a> — Microsoft Developer: Technical walkthrough of glass-box EBMs used as interpretable quality teachers.</li>
+<li><a href="https://www.youtube.com/watch?v=NLvQ5oj-Sg4" target="_blank" rel="noopener">Fine-Tuning DistilBERT for Emotion Recognition using HuggingFace</a> — Laxmi Kant | KGP Talkie: Practical walkthrough of fine-tuning a 66M DistilBERT sequence-classification model with Hugging Face.</li>
+</ul>
+<h3>Official Documentation &amp; Specifications</h3>
+<ul>
+<li><a href="https://interpret.ml/docs/ebm.html" target="_blank" rel="noopener">InterpretML: Explainable Boosting Machine (EBM) Documentation</a> — Microsoft InterpretML: Reference guide for cyclic gradient-boosted additive models.</li>
+<li><a href="https://www.sbert.net/docs/cross_encoder/pretrained_models.html" target="_blank" rel="noopener">Sentence-Transformers: Pretrained Cross-Encoders for Reranking</a> — UKPLab / Hugging Face: Speed vs. NDCG trade-offs for local neural rerankers.</li>
+<li><a href="https://www.nowpublishers.com/article/Details/INR-019" target="_blank" rel="noopener">The Probabilistic Relevance Framework: BM25 and Beyond</a> — Stephen Robertson &amp; Hugo Zaragoza: Canonical Okapi BM25 lexical retrieval reference.</li>
+<li><a href="https://aclanthology.org/2024.eacl-demo.16/" target="_blank" rel="noopener">RAGAS: Automated Evaluation of Retrieval Augmented Generation</a> — Shahul Es et al.: Faithfulness and Answer Relevancy RAG evaluation framework.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "hard-vs-soft-rag-quality-filtering-zero-coverage", "title": "Hard vs. Soft Enterprise RAG Quality Filters: Fix 100% Zero Coverage", "public_reader": true, "flashcards": [], "defense_qa": [], "readings": [], "labs_count": 2, "wt_count": 1, "calculators": [{"title": "Soft Quality-Aware RAG Fusion vs. LLM Reranker Cost & Score Simulator", "description": "Compare a terse niche enterprise runbook (high lexical rank, moderate quality score) against a noisy broad distractor under Hard Binary Filtering vs. Soft Quality-Aware Fusion (alpha * RRF_norm + (1 - alpha) * P_quality), plus monthly LLM reranker spend.", "sliders": [{"id": "alpha", "label": "Soft Fusion Relevance Weight (alpha)", "min": 0.15, "max": 0.85, "step": 0.05, "default": 0.55, "unit": ""}, {"id": "hard_cut", "label": "Hard Binary Quality Cutoff", "min": 0.35, "max": 0.8, "step": 0.05, "default": 0.6, "unit": ""}, {"id": "queries_k", "label": "Monthly RAG Queries (Thousands)", "min": 10, "max": 2000, "step": 10, "default": 500, "unit": "K queries/mo"}], "series": [{"label": "Niche Runbook Soft Score (RRF=1.0, Q=0.44)", "color": "#10b981", "format": "number", "expr": "alpha * 1.0 + (1.0 - alpha) * 0.44"}, {"label": "Noisy Broad Distractor Soft Score (RRF=0.80, Q=0.22)", "color": "#f59e0b", "format": "number", "expr": "alpha * 0.80 + (1.0 - alpha) * 0.22"}, {"label": "High-Quality Broad Match Soft Score (RRF=0.75, Q=0.88)", "color": "#0ea5e9", "format": "number", "expr": "alpha * 0.75 + (1.0 - alpha) * 0.88"}, {"label": "Monthly LLM-as-Reranker Cost ($5.991 / 1K Queries)", "color": "#ef4444", "format": "usd", "expr": "queries_k * 5.991"}], "insight_expr": "(0.44 < hard_cut ? 'HARD FILTER DROPS NICHE RUNBOOK (0.44 < ' + hard_cut.toFixed(2) + ') -> 100% zero-coverage!' : 'Hard cutoff (' + hard_cut.toFixed(2) + ') lets niche runbook through, but weakens broad quality filtering.') + ' Soft Fusion (alpha=' + alpha.toFixed(2) + ') keeps the niche runbook at ' + (alpha * 1.0 + (1.0 - alpha) * 0.44).toFixed(3) + ' and saves $' + Math.round(queries_k * 5.991).toLocaleString() + '/mo vs. listwise LLM reranking.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "captured_utc": "2026-12-23T01:02:41Z",
+  "assumptions": {
+    "turns_per_vu": 3,
+    "input_tokens_per_vu_per_wave": 4500,
+    "output_tokens_per_vu_per_wave": 1100,
+    "waves_per_ci_run": 6,
+    "ci_runs_per_month": 30,
+    "azure_ptu_rate_note": "Azure OpenAI PTU PAYG hourly rate modeled at $2.00/PTU-hr x 50-PTU minimum block."
+  },
+  "models": [
+    {
+      "key": "local_deterministic_sse_stub",
+      "label": "Local Deterministic SSE Stub ($0)"
+    },
+    {
+      "key": "gpt-4o-mini",
+      "label": "OpenAI GPT-4o-mini (Live API)"
+    },
+    {
+      "key": "gpt-4o",
+      "label": "OpenAI GPT-4o (Live API)"
+    },
+    {
+      "key": "claude-sonnet",
+      "label": "Anthropic Claude Sonnet (Live API)"
+    },
+    {
+      "key": "azure-ptu",
+      "label": "Azure OpenAI PTU (1-Hr Reservation)"
+    }
+  ],
+  "tiers": [
+    {
+      "vu_tier": 100,
+      "total_input_tokens_per_run": 2700000,
+      "total_output_tokens_per_run": 660000,
+      "costs_per_ci_run_usd": {
+        "local_deterministic_sse_stub": 0.0,
+        "gpt-4o-mini": 0.8,
+        "gpt-4o": 13.35,
+        "claude-sonnet": 18.0,
+        "azure-ptu": 100.0
+      },
+      "monthly_30_runs_usd": {
+        "local_deterministic_sse_stub": 0.0,
+        "gpt-4o-mini": 24.0,
+        "gpt-4o": 400.5,
+        "claude-sonnet": 540.0,
+        "azure-ptu": 3000.0
+      }
+    },
+    {
+      "vu_tier": 500,
+      "total_input_tokens_per_run": 13500000,
+      "total_output_tokens_per_run": 3300000,
+      "costs_per_ci_run_usd": {
+        "local_deterministic_sse_stub": 0.0,
+        "gpt-4o-mini": 4.0,
+        "gpt-4o": 66.75,
+        "claude-sonnet": 90.0,
+        "azure-ptu": 400.0
+      },
+      "monthly_30_runs_usd": {
+        "local_deterministic_sse_stub": 0.0,
+        "gpt-4o-mini": 120.0,
+        "gpt-4o": 2002.5,
+        "claude-sonnet": 2700.0,
+        "azure-ptu": 12000.0
+      }
+    },
+    {
+      "vu_tier": 1000,
+      "total_input_tokens_per_run": 27000000,
+      "total_output_tokens_per_run": 6600000,
+      "costs_per_ci_run_usd": {
+        "local_deterministic_sse_stub": 0.0,
+        "gpt-4o-mini": 8.01,
+        "gpt-4o": 133.5,
+        "claude-sonnet": 180.0,
+        "azure-ptu": 800.0
+      },
+      "monthly_30_runs_usd": {
+        "local_deterministic_sse_stub": 0.0,
+        "gpt-4o-mini": 240.3,
+        "gpt-4o": 4005.0,
+        "claude-sonnet": 5400.0,
+        "azure-ptu": 24000.0
+      }
+    }
+  ]
+}

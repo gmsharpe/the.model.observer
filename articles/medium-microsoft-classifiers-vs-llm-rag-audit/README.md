@@ -1,4 +1,4 @@
-# Classical Classifiers Beat LLMs 277x—Where Medium & Microsoft Break
+# DistilBERT & TF-IDF vs. LLMs: 277x Cheaper, Where Classifiers Break
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

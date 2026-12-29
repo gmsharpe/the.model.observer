@@ -1,0 +1,240 @@
+{
+  "benchmark_scope": {
+    "standard_shift_turns": 30,
+    "long_pauses_over_300s": 4,
+    "uncapped_extra_retries": 12,
+    "parallel_cold_fanout": 3,
+    "tier2_delta_tokens": 1400,
+    "local_poc_execution_cost_usd": 0.0,
+    "pricing_per_1m_tokens_usd": {
+      "haiku": {
+        "input": 1.0,
+        "output": 5.0
+      },
+      "sonnet": {
+        "input": 3.0,
+        "output": 15.0
+      },
+      "opus": {
+        "input": 15.0,
+        "output": 75.0
+      }
+    },
+    "cache_multipliers": {
+      "write_5m": 1.25,
+      "write_1h": 2.0,
+      "read": 0.1
+    }
+  },
+  "headline_deltas": {
+    "all_opus_vs_3tier_1h_multiplier": 17.44,
+    "dynamic_switch_vs_3tier_1h_multiplier": 9.61,
+    "savings_vs_all_opus_pct": 94.3,
+    "savings_vs_dynamic_switch_pct": 89.6,
+    "ttl_1h_vs_5m_savings_at_4_pauses_pct": 23.8,
+    "ttl_1h_vs_5m_delta_usd": 0.2938
+  },
+  "configurations": {
+    "all_opus_uncapped_loop": {
+      "config_key": "all_opus_uncapped_loop",
+      "display_name": "All-Opus Uncapped Loop",
+      "routing_label": "Single Opus thread",
+      "prefix_hygiene": "Bloated CLAUDE.md + ANSI logs",
+      "stop_cap_label": "Uncapped (42 turns)",
+      "ttl_label": "5m TTL (1.25x)",
+      "total_turns": 42,
+      "cold_writes": 5,
+      "cache_write_tokens": 492700,
+      "cache_read_tokens": 3397550,
+      "output_tokens": 27300,
+      "total_tokens": 3917550,
+      "cache_hit_ratio_pct": 87.3,
+      "cost_per_shift_usd": 16.3819,
+      "monthly_100_shifts_usd": 1638.19,
+      "projected_1k_shifts_usd": 16381.9,
+      "projected_100k_shifts_usd": 1638190.0,
+      "phases": [
+        {
+          "phase_name": "opus_monolith_uncapped",
+          "tier": "opus",
+          "ttl_mode": "5m",
+          "turns": 42,
+          "cold_writes": 5,
+          "cache_write_tokens": 492700,
+          "cache_read_tokens": 3397550,
+          "output_tokens": 27300,
+          "total_input_tokens": 3890250,
+          "cache_hit_ratio_pct": 87.3,
+          "cost_usd": 16.3819
+        }
+      ]
+    },
+    "dynamic_prefix_switch": {
+      "config_key": "dynamic_prefix_switch",
+      "display_name": "Dynamic Prefix + Mid-Run Switch",
+      "routing_label": "Mid-thread Sonnet/Opus switch",
+      "prefix_hygiene": "Top timestamp + 3x cold fan-out",
+      "stop_cap_label": "Cap = 3 (30 turns)",
+      "ttl_label": "5m TTL (busted)",
+      "total_turns": 30,
+      "cold_writes": 30,
+      "cache_write_tokens": 1486650,
+      "cache_read_tokens": 0,
+      "output_tokens": 16500,
+      "total_tokens": 1503150,
+      "cache_hit_ratio_pct": 0.0,
+      "cost_per_shift_usd": 9.0242,
+      "monthly_100_shifts_usd": 902.42,
+      "projected_1k_shifts_usd": 9024.2,
+      "projected_100k_shifts_usd": 902420.0,
+      "phases": [
+        {
+          "phase_name": "sonnet_dynamic_prefix_phase",
+          "tier": "sonnet",
+          "ttl_mode": "5m",
+          "turns": 24,
+          "cold_writes": 24,
+          "cache_write_tokens": 1286400,
+          "cache_read_tokens": 0,
+          "output_tokens": 13200,
+          "total_input_tokens": 1286400,
+          "cache_hit_ratio_pct": 0.0,
+          "cost_usd": 5.022
+        },
+        {
+          "phase_name": "opus_mid_thread_switch_phase",
+          "tier": "opus",
+          "ttl_mode": "5m",
+          "turns": 6,
+          "cold_writes": 6,
+          "cache_write_tokens": 200250,
+          "cache_read_tokens": 0,
+          "output_tokens": 3300,
+          "total_input_tokens": 200250,
+          "cache_hit_ratio_pct": 0.0,
+          "cost_usd": 4.0022
+        }
+      ]
+    },
+    "prefix_safe_3tier_5m_ttl": {
+      "config_key": "prefix_safe_3tier_5m_ttl",
+      "display_name": "Prefix-Safe 3-Tier (5m TTL)",
+      "routing_label": "Haiku -> Sonnet -> Opus",
+      "prefix_hygiene": "Static-first + HANDOFF.md tail",
+      "stop_cap_label": "Cap = 3 (30 turns)",
+      "ttl_label": "5m TTL (1.25x)",
+      "total_turns": 30,
+      "cold_writes": 7,
+      "cache_write_tokens": 173600,
+      "cache_read_tokens": 474150,
+      "output_tokens": 13620,
+      "total_tokens": 661370,
+      "cache_hit_ratio_pct": 73.2,
+      "cost_per_shift_usd": 1.2333,
+      "monthly_100_shifts_usd": 123.33,
+      "projected_1k_shifts_usd": 1233.3,
+      "projected_100k_shifts_usd": 123330.0,
+      "phases": [
+        {
+          "phase_name": "tier1_haiku_explorer",
+          "tier": "haiku",
+          "ttl_mode": "5m",
+          "turns": 10,
+          "cold_writes": 1,
+          "cache_write_tokens": 17900,
+          "cache_read_tokens": 127350,
+          "output_tokens": 3500,
+          "total_input_tokens": 145250,
+          "cache_hit_ratio_pct": 87.7,
+          "cost_usd": 0.0526
+        },
+        {
+          "phase_name": "tier2_sonnet_implementer",
+          "tier": "sonnet",
+          "ttl_mode": "5m",
+          "turns": 16,
+          "cold_writes": 5,
+          "cache_write_tokens": 143000,
+          "cache_read_tokens": 311400,
+          "output_tokens": 8320,
+          "total_input_tokens": 454400,
+          "cache_hit_ratio_pct": 68.5,
+          "cost_usd": 0.7545
+        },
+        {
+          "phase_name": "tier3_opus_reviewer",
+          "tier": "opus",
+          "ttl_mode": "5m",
+          "turns": 4,
+          "cold_writes": 1,
+          "cache_write_tokens": 12700,
+          "cache_read_tokens": 35400,
+          "output_tokens": 1800,
+          "total_input_tokens": 48100,
+          "cache_hit_ratio_pct": 73.6,
+          "cost_usd": 0.4262
+        }
+      ]
+    },
+    "prefix_safe_3tier_1h_ttl": {
+      "config_key": "prefix_safe_3tier_1h_ttl",
+      "display_name": "Prefix-Safe 3-Tier (1h TTL)",
+      "routing_label": "Haiku -> Sonnet -> Opus",
+      "prefix_hygiene": "Static-first + HANDOFF.md tail",
+      "stop_cap_label": "Cap = 3 (30 turns)",
+      "ttl_label": "1h TTL on Tier 2 (2.0x)",
+      "total_turns": 30,
+      "cold_writes": 3,
+      "cache_write_tokens": 65600,
+      "cache_read_tokens": 582150,
+      "output_tokens": 13620,
+      "total_tokens": 661370,
+      "cache_hit_ratio_pct": 89.9,
+      "cost_per_shift_usd": 0.9395,
+      "monthly_100_shifts_usd": 93.95,
+      "projected_1k_shifts_usd": 939.5,
+      "projected_100k_shifts_usd": 93950.0,
+      "phases": [
+        {
+          "phase_name": "tier1_haiku_explorer",
+          "tier": "haiku",
+          "ttl_mode": "5m",
+          "turns": 10,
+          "cold_writes": 1,
+          "cache_write_tokens": 17900,
+          "cache_read_tokens": 127350,
+          "output_tokens": 3500,
+          "total_input_tokens": 145250,
+          "cache_hit_ratio_pct": 87.7,
+          "cost_usd": 0.0526
+        },
+        {
+          "phase_name": "tier2_sonnet_implementer",
+          "tier": "sonnet",
+          "ttl_mode": "1h",
+          "turns": 16,
+          "cold_writes": 1,
+          "cache_write_tokens": 35000,
+          "cache_read_tokens": 419400,
+          "output_tokens": 8320,
+          "total_input_tokens": 454400,
+          "cache_hit_ratio_pct": 92.3,
+          "cost_usd": 0.4606
+        },
+        {
+          "phase_name": "tier3_opus_reviewer",
+          "tier": "opus",
+          "ttl_mode": "5m",
+          "turns": 4,
+          "cold_writes": 1,
+          "cache_write_tokens": 12700,
+          "cache_read_tokens": 35400,
+          "output_tokens": 1800,
+          "total_input_tokens": 48100,
+          "cache_hit_ratio_pct": 73.6,
+          "cost_usd": 0.4262
+        }
+      ]
+    }
+  }
+}

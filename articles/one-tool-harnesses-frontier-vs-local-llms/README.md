@@ -1,4 +1,4 @@
-# One-Tool Harnesses Cut Frontier AI Costs by 70%—Then Break Local Models
+# 24GB Local LLMs vs. Claude on One-Tool Harnesses: FreeHand & Pi
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

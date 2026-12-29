@@ -1,0 +1,293 @@
+{
+  "generated_by": "poc/app/zdr_continuation_and_prefix_check.py",
+  "seed": 20261216,
+  "actual_live_api_spend_usd": 0.0,
+  "elapsed_seconds": 4.434,
+  "zdr_continuation_strategy": {
+    "strategy_id": "zdr_continuation_slots",
+    "label": "ZDR Continuation Ring Buffer (`store: false`, 15m TTL)",
+    "store_flag": false,
+    "slot_ttl_seconds": 900,
+    "max_ring_slots": 48,
+    "final_active_slots": 42,
+    "zdr_http_400_cliff": {
+      "naive_previous_response_id_400_count": 59,
+      "zdr_continuation_400_count": 0
+    },
+    "anaphora_recall": {
+      "total_turns": 60,
+      "zdr_continuation_correct": 57,
+      "zdr_continuation_recall_pct": 95.0,
+      "stateless_no_slot_correct": 1,
+      "stateless_no_slot_recall_pct": 1.67,
+      "intentionally_excluded_freeform_prose_turns": 3
+    },
+    "corpus_probe_fidelity": {
+      "exact_id_recall_pct": 100.0,
+      "temporal_update_accuracy_pct": 100.0
+    },
+    "privacy_and_isolation": {
+      "checked_4gram_phrases": 545,
+      "raw_transcript_substrings_leaked": 0,
+      "stored_dense_embeddings_count": 0,
+      "vec2text_inversion_surface_pct": 0.0,
+      "baseline_embedded_chat_vec2text_risk_pct": 92.0,
+      "persisted_payload_bytes": 398758,
+      "zero_transcript_passed": true,
+      "cross_tenant_replay_blocked": true,
+      "ttl_15m_auto_expiry_verified": true
+    },
+    "cache_and_cost_usd": {
+      "frozen_prefix_tokens": 18544,
+      "avg_tail_tokens_per_turn": 811.8,
+      "prefix_hit_turn_rate_pct": 98.33,
+      "session_total_usd": 0.6519,
+      "per_1k_sessions_usd": 651.89,
+      "write_time_llm_extraction_usd": 0.0
+    },
+    "multicloud_ttl_store_finops": {
+      "assumptions": {
+        "turns_per_session": 60,
+        "ops_per_session": 120,
+        "sanitized_payload_kb": 1.5,
+        "slot_ttl_seconds": 900
+      },
+      "monthly_usd_by_store": {
+        "azure_managed_redis_ha": {
+          "1k": 200.0,
+          "10k": 200.0,
+          "100k": 200.0,
+          "1m": 200.0
+        },
+        "azure_postgres_b1ms_ttl": {
+          "1k": 15.0,
+          "10k": 15.0,
+          "100k": 15.0,
+          "1m": 28.0
+        },
+        "aws_dynamodb_ondemand_ttl": {
+          "1k": 0.08,
+          "10k": 0.79,
+          "100k": 7.88,
+          "1m": 78.75
+        },
+        "cloudflare_durable_objects_ttl": {
+          "1k": 5.02,
+          "10k": 5.19,
+          "100k": 6.86,
+          "1m": 23.56
+        }
+      }
+    }
+  },
+  "cross_provider_prefix_gate": {
+    "turns": 60,
+    "tail_input_tokens_per_turn": 340,
+    "output_tokens_per_turn": 480,
+    "providers": {
+      "openai": {
+        "clean": {
+          "provider": "openai",
+          "display_name": "OpenAI (prompt_cache_key)",
+          "mode": "clean",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 18375,
+          "floor_bypass_triggered": false,
+          "hit_turns": 59,
+          "miss_turns": 1,
+          "cache_hit_rate_pct": 98.33,
+          "first_diff_byte": null,
+          "session_total_usd": 0.656,
+          "per_1k_sessions_usd": 655.97
+        },
+        "volatile_timestamp": {
+          "provider": "openai",
+          "display_name": "OpenAI (prompt_cache_key)",
+          "mode": "volatile_timestamp",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 18393,
+          "floor_bypass_triggered": false,
+          "hit_turns": 0,
+          "miss_turns": 60,
+          "cache_hit_rate_pct": 0.0,
+          "first_diff_byte": 1111,
+          "session_total_usd": 3.098,
+          "per_1k_sessions_usd": 3097.95
+        },
+        "unsorted_tool_dict": {
+          "provider": "openai",
+          "display_name": "OpenAI (prompt_cache_key)",
+          "mode": "unsorted_tool_dict",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 18379,
+          "floor_bypass_triggered": false,
+          "hit_turns": 0,
+          "miss_turns": 60,
+          "cache_hit_rate_pct": 0.0,
+          "first_diff_byte": 47,
+          "session_total_usd": 3.0959,
+          "per_1k_sessions_usd": 3095.85
+        },
+        "short_prefix_floor": {
+          "provider": "openai",
+          "display_name": "OpenAI (prompt_cache_key)",
+          "mode": "short_prefix_floor",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 2135,
+          "floor_bypass_triggered": false,
+          "hit_turns": 59,
+          "miss_turns": 1,
+          "cache_hit_rate_pct": 98.33,
+          "first_diff_byte": null,
+          "session_total_usd": 0.3758,
+          "per_1k_sessions_usd": 375.83
+        }
+      },
+      "anthropic": {
+        "clean": {
+          "provider": "anthropic",
+          "display_name": "Anthropic (tools -> system -> messages)",
+          "mode": "clean",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 18361,
+          "floor_bypass_triggered": false,
+          "hit_turns": 59,
+          "miss_turns": 1,
+          "cache_hit_rate_pct": 98.33,
+          "first_diff_byte": null,
+          "session_total_usd": 0.887,
+          "per_1k_sessions_usd": 887.04
+        },
+        "volatile_timestamp": {
+          "provider": "anthropic",
+          "display_name": "Anthropic (tools -> system -> messages)",
+          "mode": "volatile_timestamp",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 18379,
+          "floor_bypass_triggered": false,
+          "hit_turns": 0,
+          "miss_turns": 60,
+          "cache_hit_rate_pct": 0.0,
+          "first_diff_byte": 1073,
+          "session_total_usd": 4.6285,
+          "per_1k_sessions_usd": 4628.48
+        },
+        "unsorted_tool_dict": {
+          "provider": "anthropic",
+          "display_name": "Anthropic (tools -> system -> messages)",
+          "mode": "unsorted_tool_dict",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 18365,
+          "floor_bypass_triggered": false,
+          "hit_turns": 0,
+          "miss_turns": 60,
+          "cache_hit_rate_pct": 0.0,
+          "first_diff_byte": 9,
+          "session_total_usd": 4.6253,
+          "per_1k_sessions_usd": 4625.33
+        },
+        "short_prefix_floor": {
+          "provider": "anthropic",
+          "display_name": "Anthropic (tools -> system -> messages)",
+          "mode": "short_prefix_floor",
+          "min_prefix_tokens": 1024,
+          "measured_prefix_tokens": 2121,
+          "floor_bypass_triggered": false,
+          "hit_turns": 59,
+          "miss_turns": 1,
+          "cache_hit_rate_pct": 98.33,
+          "first_diff_byte": null,
+          "session_total_usd": 0.5387,
+          "per_1k_sessions_usd": 538.7
+        }
+      },
+      "gemini": {
+        "clean": {
+          "provider": "gemini",
+          "display_name": "Gemini (4,096-token implicit floor)",
+          "mode": "clean",
+          "min_prefix_tokens": 4096,
+          "measured_prefix_tokens": 18361,
+          "floor_bypass_triggered": false,
+          "hit_turns": 59,
+          "miss_turns": 1,
+          "cache_hit_rate_pct": 98.33,
+          "first_diff_byte": null,
+          "session_total_usd": 0.4719,
+          "per_1k_sessions_usd": 471.86
+        },
+        "volatile_timestamp": {
+          "provider": "gemini",
+          "display_name": "Gemini (4,096-token implicit floor)",
+          "mode": "volatile_timestamp",
+          "min_prefix_tokens": 4096,
+          "measured_prefix_tokens": 18379,
+          "floor_bypass_triggered": false,
+          "hit_turns": 0,
+          "miss_turns": 60,
+          "cache_hit_rate_pct": 0.0,
+          "first_diff_byte": 38,
+          "session_total_usd": 1.6919,
+          "per_1k_sessions_usd": 1691.93
+        },
+        "unsorted_tool_dict": {
+          "provider": "gemini",
+          "display_name": "Gemini (4,096-token implicit floor)",
+          "mode": "unsorted_tool_dict",
+          "min_prefix_tokens": 4096,
+          "measured_prefix_tokens": 18365,
+          "floor_bypass_triggered": false,
+          "hit_turns": 0,
+          "miss_turns": 60,
+          "cache_hit_rate_pct": 0.0,
+          "first_diff_byte": 87627,
+          "session_total_usd": 1.6909,
+          "per_1k_sessions_usd": 1690.88
+        },
+        "short_prefix_floor": {
+          "provider": "gemini",
+          "display_name": "Gemini (4,096-token implicit floor)",
+          "mode": "short_prefix_floor",
+          "min_prefix_tokens": 4096,
+          "measured_prefix_tokens": 2121,
+          "floor_bypass_triggered": true,
+          "hit_turns": 0,
+          "miss_turns": 60,
+          "cache_hit_rate_pct": 0.0,
+          "first_diff_byte": null,
+          "session_total_usd": 0.4726,
+          "per_1k_sessions_usd": 472.58
+        }
+      }
+    },
+    "headline_inflation": {
+      "openai": {
+        "clean_per_1k_usd": 655.97,
+        "volatile_timestamp_per_1k_usd": 3097.95,
+        "unsorted_tool_dict_per_1k_usd": 3095.85,
+        "timestamp_inflation_x": 4.72,
+        "unsorted_tools_inflation_x": 4.72,
+        "short_prefix_hit_rate_pct": 98.33,
+        "short_prefix_floor_bypass": false
+      },
+      "anthropic": {
+        "clean_per_1k_usd": 887.04,
+        "volatile_timestamp_per_1k_usd": 4628.48,
+        "unsorted_tool_dict_per_1k_usd": 4625.33,
+        "timestamp_inflation_x": 5.22,
+        "unsorted_tools_inflation_x": 5.21,
+        "short_prefix_hit_rate_pct": 98.33,
+        "short_prefix_floor_bypass": false
+      },
+      "gemini": {
+        "clean_per_1k_usd": 471.86,
+        "volatile_timestamp_per_1k_usd": 1691.93,
+        "unsorted_tool_dict_per_1k_usd": 1690.88,
+        "timestamp_inflation_x": 3.59,
+        "unsorted_tools_inflation_x": 3.58,
+        "short_prefix_hit_rate_pct": 0.0,
+        "short_prefix_floor_bypass": true
+      }
+    }
+  }
+}

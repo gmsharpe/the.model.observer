@@ -1,0 +1,965 @@
+{
+  "captured_utc": "2026-12-23T01:06:26Z",
+  "benchmark": "ai_agent_otel_gen_ai_trace_and_eval_trajectory_lakehouse",
+  "environment": {
+    "python": "3.12.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "duckdb": "2.0.1",
+    "pyiceberg": "0.12.0",
+    "pyarrow": "22.0.0",
+    "local_spend_usd": 0.0
+  },
+  "schema_columns": [
+    "span_seq",
+    "trace_id",
+    "span_id",
+    "eval_run_id",
+    "gen_ai_system",
+    "gen_ai_request_model",
+    "gen_ai_operation_name",
+    "tool_name",
+    "gen_ai_usage_input_tokens",
+    "gen_ai_usage_cache_read_input_tokens",
+    "gen_ai_usage_cache_creation_input_tokens",
+    "gen_ai_usage_output_tokens",
+    "tool_latency_ms",
+    "eval_pass",
+    "event_ts"
+  ],
+  "cached_token_audit_receipt": {
+    "total_spans": 1000,
+    "normalized_prompt_tokens": 11452656,
+    "cache_read_tokens": 8323391,
+    "true_overall_cache_hit_pct": 72.68,
+    "openai_true_cache_hit_pct": 72.67,
+    "openai_double_counted_apparent_hit_pct": 42.09,
+    "normalized_cost_usd": 16.2813,
+    "buggy_double_counted_cost_usd": 26.6811,
+    "buggy_unmapped_cache_cost_usd": 36.6425,
+    "openai_normalized_cost_usd": 7.041,
+    "openai_double_counted_cost_usd": 17.4408,
+    "openai_double_count_overbill_pct": 147.7,
+    "blended_double_count_overbill_pct": 63.88,
+    "unmapped_cache_overbill_pct": 125.06
+  },
+  "batch_size_sweep": {
+    "10": {
+      "spans_per_commit": 10,
+      "commits": 100,
+      "total_spans": 1000,
+      "ducklake_inlined": {
+        "engine": "ducklake_inlined",
+        "commits": 100,
+        "total_write_s": 3.454,
+        "commit_latency": {
+          "mean_ms": 34.536,
+          "p50_ms": 34.041,
+          "p95_ms": 38.842,
+          "p99_ms": 44.416,
+          "max_ms": 64.884
+        },
+        "flush_ms": 88.437,
+        "rollup_query_pre_flush": {
+          "mean_ms": 23.656,
+          "p50_ms": 23.934,
+          "p95_ms": 27.309,
+          "p99_ms": 29.074,
+          "max_ms": 29.614
+        },
+        "rollup_query_post_flush": {
+          "mean_ms": 19.885,
+          "p50_ms": 19.823,
+          "p95_ms": 20.927,
+          "p99_ms": 23.436,
+          "max_ms": 24.189
+        },
+        "pre_flush_files": {
+          "total_files": 0,
+          "parquet_files": 0,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 0,
+          "parquet_bytes": 0,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_files": {
+          "total_files": 1,
+          "parquet_files": 1,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 41488,
+          "parquet_bytes": 41488,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 294912,
+          "snapshots": 102,
+          "catalog_data_file_rows": 0,
+          "catalog_column_stat_rows": 0,
+          "inlined_rows_remaining": 1000
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 294912,
+          "snapshots": 103,
+          "catalog_data_file_rows": 1,
+          "catalog_column_stat_rows": 15,
+          "inlined_rows_remaining": 0
+        },
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "ducklake_direct_parquet": {
+        "engine": "ducklake_direct_parquet",
+        "commits": 100,
+        "total_write_s": 3.491,
+        "commit_latency": {
+          "mean_ms": 34.912,
+          "p50_ms": 34.368,
+          "p95_ms": 38.057,
+          "p99_ms": 48.374,
+          "max_ms": 63.052
+        },
+        "flush_ms": 0.0,
+        "rollup_query_pre_flush": {
+          "mean_ms": 49.518,
+          "p50_ms": 48.801,
+          "p95_ms": 58.29,
+          "p99_ms": 62.632,
+          "max_ms": 63.556
+        },
+        "rollup_query_post_flush": {
+          "mean_ms": 49.518,
+          "p50_ms": 48.801,
+          "p95_ms": 58.29,
+          "p99_ms": 62.632,
+          "max_ms": 63.556
+        },
+        "pre_flush_files": {
+          "total_files": 100,
+          "parquet_files": 100,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 341706,
+          "parquet_bytes": 341706,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_files": {
+          "total_files": 100,
+          "parquet_files": 100,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 341706,
+          "parquet_bytes": 341706,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 229376,
+          "snapshots": 102,
+          "catalog_data_file_rows": 100,
+          "catalog_column_stat_rows": 1500,
+          "inlined_rows_remaining": 0
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 229376,
+          "snapshots": 102,
+          "catalog_data_file_rows": 100,
+          "catalog_column_stat_rows": 1500,
+          "inlined_rows_remaining": 0
+        },
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "pyiceberg_s3tables": {
+        "engine": "pyiceberg_s3tables",
+        "commits": 100,
+        "total_write_s": 8.044,
+        "commit_latency": {
+          "mean_ms": 80.439,
+          "p50_ms": 79.138,
+          "p95_ms": 111.407,
+          "p99_ms": 134.205,
+          "max_ms": 147.802
+        },
+        "compaction_rewrite_ms": 65.134,
+        "compacted_parquet_bytes": 35783,
+        "rollup_query_uncompacted": {
+          "mean_ms": 56.448,
+          "p50_ms": 55.75,
+          "p95_ms": 66.918,
+          "p99_ms": 69.711,
+          "max_ms": 70.293
+        },
+        "rollup_query_compacted": {
+          "mean_ms": 13.079,
+          "p50_ms": 12.996,
+          "p95_ms": 14.134,
+          "p99_ms": 14.424,
+          "max_ms": 14.489
+        },
+        "object_store": {
+          "total_files": 401,
+          "parquet_files": 100,
+          "manifest_avro_files": 200,
+          "metadata_json_files": 101,
+          "total_bytes": 6283513,
+          "parquet_bytes": 647215,
+          "metadata_bytes": 5636298,
+          "largest_metadata_json_bytes": 91150
+        },
+        "object_puts_per_commit": 4.01,
+        "metadata_to_data_byte_ratio_x": 8.71,
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "oltp_relational_postgres_proxy": {
+        "engine": "oltp_relational_postgres_proxy",
+        "commits": 100,
+        "total_write_s": 0.014,
+        "commit_latency": {
+          "mean_ms": 0.131,
+          "p50_ms": 0.109,
+          "p95_ms": 0.254,
+          "p99_ms": 0.276,
+          "max_ms": 0.349
+        },
+        "rollup_query": {
+          "mean_ms": 0.794,
+          "p50_ms": 0.814,
+          "p95_ms": 0.861,
+          "p99_ms": 0.889,
+          "max_ms": 0.896
+        },
+        "object_store_files": 0,
+        "row_store_db_bytes": 217088,
+        "projected_postgres_bytes_with_mvcc_btree": 293069,
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      }
+    },
+    "50": {
+      "spans_per_commit": 50,
+      "commits": 20,
+      "total_spans": 1000,
+      "ducklake_inlined": {
+        "engine": "ducklake_inlined",
+        "commits": 20,
+        "total_write_s": 0.903,
+        "commit_latency": {
+          "mean_ms": 45.168,
+          "p50_ms": 43.587,
+          "p95_ms": 47.671,
+          "p99_ms": 73.329,
+          "max_ms": 79.743
+        },
+        "flush_ms": 88.401,
+        "rollup_query_pre_flush": {
+          "mean_ms": 27.664,
+          "p50_ms": 25.982,
+          "p95_ms": 38.507,
+          "p99_ms": 41.392,
+          "max_ms": 42.018
+        },
+        "rollup_query_post_flush": {
+          "mean_ms": 23.752,
+          "p50_ms": 23.714,
+          "p95_ms": 25.337,
+          "p99_ms": 25.621,
+          "max_ms": 25.679
+        },
+        "pre_flush_files": {
+          "total_files": 0,
+          "parquet_files": 0,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 0,
+          "parquet_bytes": 0,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_files": {
+          "total_files": 1,
+          "parquet_files": 1,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 40904,
+          "parquet_bytes": 40904,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 286720,
+          "snapshots": 22,
+          "catalog_data_file_rows": 0,
+          "catalog_column_stat_rows": 0,
+          "inlined_rows_remaining": 1000
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 286720,
+          "snapshots": 23,
+          "catalog_data_file_rows": 1,
+          "catalog_column_stat_rows": 15,
+          "inlined_rows_remaining": 0
+        },
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "ducklake_direct_parquet": {
+        "engine": "ducklake_direct_parquet",
+        "commits": 20,
+        "total_write_s": 0.81,
+        "commit_latency": {
+          "mean_ms": 40.505,
+          "p50_ms": 39.069,
+          "p95_ms": 42.707,
+          "p99_ms": 62.675,
+          "max_ms": 67.667
+        },
+        "flush_ms": 0.0,
+        "rollup_query_pre_flush": {
+          "mean_ms": 28.934,
+          "p50_ms": 28.294,
+          "p95_ms": 33.671,
+          "p99_ms": 35.994,
+          "max_ms": 36.57
+        },
+        "rollup_query_post_flush": {
+          "mean_ms": 28.934,
+          "p50_ms": 28.294,
+          "p95_ms": 33.671,
+          "p99_ms": 35.994,
+          "max_ms": 36.57
+        },
+        "pre_flush_files": {
+          "total_files": 20,
+          "parquet_files": 20,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 99607,
+          "parquet_bytes": 99607,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_files": {
+          "total_files": 20,
+          "parquet_files": 20,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 99607,
+          "parquet_bytes": 99607,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 163840,
+          "snapshots": 22,
+          "catalog_data_file_rows": 20,
+          "catalog_column_stat_rows": 300,
+          "inlined_rows_remaining": 0
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 163840,
+          "snapshots": 22,
+          "catalog_data_file_rows": 20,
+          "catalog_column_stat_rows": 300,
+          "inlined_rows_remaining": 0
+        },
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "pyiceberg_s3tables": {
+        "engine": "pyiceberg_s3tables",
+        "commits": 20,
+        "total_write_s": 1.005,
+        "commit_latency": {
+          "mean_ms": 50.241,
+          "p50_ms": 49.973,
+          "p95_ms": 57.057,
+          "p99_ms": 84.232,
+          "max_ms": 91.026
+        },
+        "compaction_rewrite_ms": 17.157,
+        "compacted_parquet_bytes": 35353,
+        "rollup_query_uncompacted": {
+          "mean_ms": 25.599,
+          "p50_ms": 25.274,
+          "p95_ms": 29.508,
+          "p99_ms": 35.414,
+          "max_ms": 37.129
+        },
+        "rollup_query_compacted": {
+          "mean_ms": 12.736,
+          "p50_ms": 12.797,
+          "p95_ms": 13.439,
+          "p99_ms": 13.704,
+          "max_ms": 13.767
+        },
+        "object_store": {
+          "total_files": 81,
+          "parquet_files": 20,
+          "manifest_avro_files": 40,
+          "metadata_json_files": 21,
+          "total_bytes": 533547,
+          "parquet_bytes": 153719,
+          "metadata_bytes": 379828,
+          "largest_metadata_json_bytes": 19593
+        },
+        "object_puts_per_commit": 4.05,
+        "metadata_to_data_byte_ratio_x": 2.47,
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "oltp_relational_postgres_proxy": {
+        "engine": "oltp_relational_postgres_proxy",
+        "commits": 20,
+        "total_write_s": 0.008,
+        "commit_latency": {
+          "mean_ms": 0.336,
+          "p50_ms": 0.315,
+          "p95_ms": 0.435,
+          "p99_ms": 0.546,
+          "max_ms": 0.574
+        },
+        "rollup_query": {
+          "mean_ms": 0.794,
+          "p50_ms": 0.764,
+          "p95_ms": 0.919,
+          "p99_ms": 1.106,
+          "max_ms": 1.163
+        },
+        "object_store_files": 0,
+        "row_store_db_bytes": 217088,
+        "projected_postgres_bytes_with_mvcc_btree": 293069,
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      }
+    },
+    "250": {
+      "spans_per_commit": 250,
+      "commits": 4,
+      "total_spans": 1000,
+      "ducklake_inlined": {
+        "engine": "ducklake_inlined",
+        "commits": 4,
+        "total_write_s": 0.361,
+        "commit_latency": {
+          "mean_ms": 90.334,
+          "p50_ms": 82.174,
+          "p95_ms": 112.799,
+          "p99_ms": 117.002,
+          "max_ms": 118.052
+        },
+        "flush_ms": 86.933,
+        "rollup_query_pre_flush": {
+          "mean_ms": 27.367,
+          "p50_ms": 26.547,
+          "p95_ms": 30.865,
+          "p99_ms": 32.332,
+          "max_ms": 32.726
+        },
+        "rollup_query_post_flush": {
+          "mean_ms": 25.623,
+          "p50_ms": 25.128,
+          "p95_ms": 29.584,
+          "p99_ms": 30.604,
+          "max_ms": 30.828
+        },
+        "pre_flush_files": {
+          "total_files": 0,
+          "parquet_files": 0,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 0,
+          "parquet_bytes": 0,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_files": {
+          "total_files": 1,
+          "parquet_files": 1,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 40809,
+          "parquet_bytes": 40809,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 286720,
+          "snapshots": 6,
+          "catalog_data_file_rows": 0,
+          "catalog_column_stat_rows": 0,
+          "inlined_rows_remaining": 1000
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 286720,
+          "snapshots": 7,
+          "catalog_data_file_rows": 1,
+          "catalog_column_stat_rows": 15,
+          "inlined_rows_remaining": 0
+        },
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "ducklake_direct_parquet": {
+        "engine": "ducklake_direct_parquet",
+        "commits": 4,
+        "total_write_s": 0.339,
+        "commit_latency": {
+          "mean_ms": 84.661,
+          "p50_ms": 76.009,
+          "p95_ms": 106.08,
+          "p99_ms": 110.242,
+          "max_ms": 111.283
+        },
+        "flush_ms": 0.0,
+        "rollup_query_pre_flush": {
+          "mean_ms": 22.486,
+          "p50_ms": 22.768,
+          "p95_ms": 23.194,
+          "p99_ms": 23.619,
+          "max_ms": 23.752
+        },
+        "rollup_query_post_flush": {
+          "mean_ms": 22.486,
+          "p50_ms": 22.768,
+          "p95_ms": 23.194,
+          "p99_ms": 23.619,
+          "max_ms": 23.752
+        },
+        "pre_flush_files": {
+          "total_files": 4,
+          "parquet_files": 4,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 46659,
+          "parquet_bytes": 46659,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "post_flush_files": {
+          "total_files": 4,
+          "parquet_files": 4,
+          "manifest_avro_files": 0,
+          "metadata_json_files": 0,
+          "total_bytes": 46659,
+          "parquet_bytes": 46659,
+          "metadata_bytes": 0,
+          "largest_metadata_json_bytes": 0
+        },
+        "pre_flush_catalog": {
+          "catalog_bytes": 151552,
+          "snapshots": 6,
+          "catalog_data_file_rows": 4,
+          "catalog_column_stat_rows": 60,
+          "inlined_rows_remaining": 0
+        },
+        "post_flush_catalog": {
+          "catalog_bytes": 151552,
+          "snapshots": 6,
+          "catalog_data_file_rows": 4,
+          "catalog_column_stat_rows": 60,
+          "inlined_rows_remaining": 0
+        },
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "pyiceberg_s3tables": {
+        "engine": "pyiceberg_s3tables",
+        "commits": 4,
+        "total_write_s": 0.168,
+        "commit_latency": {
+          "mean_ms": 41.973,
+          "p50_ms": 46.357,
+          "p95_ms": 47.433,
+          "p99_ms": 47.451,
+          "max_ms": 47.456
+        },
+        "compaction_rewrite_ms": 14.469,
+        "compacted_parquet_bytes": 35622,
+        "rollup_query_uncompacted": {
+          "mean_ms": 18.777,
+          "p50_ms": 18.559,
+          "p95_ms": 20.538,
+          "p99_ms": 23.699,
+          "max_ms": 24.634
+        },
+        "rollup_query_compacted": {
+          "mean_ms": 14.41,
+          "p50_ms": 13.427,
+          "p95_ms": 18.257,
+          "p99_ms": 18.717,
+          "max_ms": 18.856
+        },
+        "object_store": {
+          "total_files": 17,
+          "parquet_files": 4,
+          "manifest_avro_files": 8,
+          "metadata_json_files": 5,
+          "total_bytes": 96273,
+          "parquet_bytes": 48789,
+          "metadata_bytes": 47484,
+          "largest_metadata_json_bytes": 5326
+        },
+        "object_puts_per_commit": 4.25,
+        "metadata_to_data_byte_ratio_x": 0.97,
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      },
+      "oltp_relational_postgres_proxy": {
+        "engine": "oltp_relational_postgres_proxy",
+        "commits": 4,
+        "total_write_s": 0.006,
+        "commit_latency": {
+          "mean_ms": 1.215,
+          "p50_ms": 1.235,
+          "p95_ms": 1.349,
+          "p99_ms": 1.354,
+          "max_ms": 1.355
+        },
+        "rollup_query": {
+          "mean_ms": 0.867,
+          "p50_ms": 0.827,
+          "p95_ms": 1.066,
+          "p99_ms": 1.13,
+          "max_ms": 1.148
+        },
+        "object_store_files": 0,
+        "row_store_db_bytes": 217088,
+        "projected_postgres_bytes_with_mvcc_btree": 293069,
+        "audit_summary": {
+          "total_spans": 1000,
+          "normalized_prompt_tokens": 11452656,
+          "cache_read_tokens": 8323391,
+          "true_overall_cache_hit_pct": 72.68,
+          "openai_true_cache_hit_pct": 72.67,
+          "openai_double_counted_apparent_hit_pct": 42.09,
+          "normalized_cost_usd": 16.2813,
+          "buggy_double_counted_cost_usd": 26.6811,
+          "buggy_unmapped_cache_cost_usd": 36.6425,
+          "openai_normalized_cost_usd": 7.041,
+          "openai_double_counted_cost_usd": 17.4408,
+          "openai_double_count_overbill_pct": 147.7,
+          "blended_double_count_overbill_pct": 63.88,
+          "unmapped_cache_overbill_pct": 125.06
+        }
+      }
+    }
+  },
+  "finops_1m_spans_monthly": {
+    "spans_per_month": 1000000,
+    "monthly_rollup_queries": 10000,
+    "retention_months": 12,
+    "measured_compacted_parquet_bytes_per_span": 41.49,
+    "measured_postgres_row_btree_bytes_per_span": 293.07,
+    "row_store_vs_parquet_compression_x": 7.06,
+    "hot_corpus_parquet_gb_12mo": 1.99,
+    "hot_corpus_postgres_gb_12mo": 14.07,
+    "by_batch_size": {
+      "10": {
+        "spans_per_commit": 10,
+        "monthly_commits": 100000,
+        "iceberg_monthly_puts": 401000,
+        "ducklake_inlined_monthly_puts": 200,
+        "put_reduction_x": 2005.0,
+        "stacks_monthly_usd": {
+          "ducklake_inlined_r2": {
+            "storage_usd": 0.03,
+            "api_usd": 0.0153,
+            "catalog_compute_usd": 0.246,
+            "total_usd": 0.29
+          },
+          "s3_tables_athena_duckdb": {
+            "storage_usd": 0.053,
+            "put_api_usd": 2.005,
+            "compaction_usd": 0.803,
+            "query_compute_usd": 0.243,
+            "total_usd": 3.1
+          },
+          "s3_glue_15x_athena_v3": {
+            "storage_usd": 0.046,
+            "put_get_api_usd": 4.005,
+            "glue_compaction_usd": 12.131,
+            "query_compute_usd": 0.477,
+            "total_usd": 16.66
+          },
+          "uncompacted_iceberg_r2": {
+            "storage_usd": 0.03,
+            "class_a_put_usd": 1.804,
+            "class_b_get_usd": 16.2,
+            "total_usd": 18.03
+          },
+          "postgres_oltp_neon": {
+            "storage_usd": 4.925,
+            "compute_usd": 9.54,
+            "api_usd": 0.0,
+            "total_usd": 14.46
+          }
+        }
+      },
+      "50": {
+        "spans_per_commit": 50,
+        "monthly_commits": 20000,
+        "iceberg_monthly_puts": 81000,
+        "ducklake_inlined_monthly_puts": 200,
+        "put_reduction_x": 405.0,
+        "stacks_monthly_usd": {
+          "ducklake_inlined_r2": {
+            "storage_usd": 0.03,
+            "api_usd": 0.0153,
+            "catalog_compute_usd": 0.246,
+            "total_usd": 0.29
+          },
+          "s3_tables_athena_duckdb": {
+            "storage_usd": 0.053,
+            "put_api_usd": 0.405,
+            "compaction_usd": 0.163,
+            "query_compute_usd": 0.243,
+            "total_usd": 0.86
+          },
+          "s3_glue_15x_athena_v3": {
+            "storage_usd": 0.046,
+            "put_get_api_usd": 2.405,
+            "glue_compaction_usd": 2.46,
+            "query_compute_usd": 0.477,
+            "total_usd": 5.39
+          },
+          "uncompacted_iceberg_r2": {
+            "storage_usd": 0.03,
+            "class_a_put_usd": 0.364,
+            "class_b_get_usd": 3.596,
+            "total_usd": 3.99
+          },
+          "postgres_oltp_neon": {
+            "storage_usd": 4.925,
+            "compute_usd": 9.54,
+            "api_usd": 0.0,
+            "total_usd": 14.46
+          }
+        }
+      },
+      "250": {
+        "spans_per_commit": 250,
+        "monthly_commits": 4000,
+        "iceberg_monthly_puts": 17000,
+        "ducklake_inlined_monthly_puts": 200,
+        "put_reduction_x": 85.0,
+        "stacks_monthly_usd": {
+          "ducklake_inlined_r2": {
+            "storage_usd": 0.03,
+            "api_usd": 0.0153,
+            "catalog_compute_usd": 0.246,
+            "total_usd": 0.29
+          },
+          "s3_tables_athena_duckdb": {
+            "storage_usd": 0.053,
+            "put_api_usd": 0.085,
+            "compaction_usd": 0.035,
+            "query_compute_usd": 0.243,
+            "total_usd": 0.42
+          },
+          "s3_glue_15x_athena_v3": {
+            "storage_usd": 0.046,
+            "put_get_api_usd": 0.885,
+            "glue_compaction_usd": 0.526,
+            "query_compute_usd": 0.477,
+            "total_usd": 1.93
+          },
+          "uncompacted_iceberg_r2": {
+            "storage_usd": 0.03,
+            "class_a_put_usd": 0.077,
+            "class_b_get_usd": 0.718,
+            "total_usd": 0.82
+          },
+          "postgres_oltp_neon": {
+            "storage_usd": 4.925,
+            "compute_usd": 9.54,
+            "api_usd": 0.0,
+            "total_usd": 14.46
+          }
+        }
+      }
+    }
+  },
+  "headline": {
+    "batch_10_pyiceberg_files": 401,
+    "batch_10_ducklake_inlined_pre_flush_files": 0,
+    "batch_10_ducklake_inlined_post_flush_files": 1,
+    "batch_10_ducklake_direct_parquet_files": 100,
+    "batch_10_iceberg_meta_to_data_byte_ratio_x": 8.71,
+    "batch_10_rollup_p50_ducklake_inlined_ms": 19.823,
+    "batch_10_rollup_p50_ducklake_pre_flush_ms": 23.934,
+    "batch_10_rollup_p50_pyiceberg_uncompacted_ms": 55.75,
+    "batch_10_rollup_p50_pyiceberg_compacted_ms": 12.996,
+    "batch_10_rollup_p50_oltp_sqlite_ms": 0.814,
+    "batch_10_iceberg_uncompacted_vs_ducklake_flushed_query_speedup_x": 2.81,
+    "batch_250_pyiceberg_files": 17,
+    "openai_double_count_overbill_pct": 147.7,
+    "openai_true_cache_hit_pct": 72.67,
+    "openai_double_counted_apparent_hit_pct": 42.09,
+    "unmapped_cache_overbill_pct": 125.06,
+    "finops_1m_spans_batch10_ducklake_r2_usd": 0.29,
+    "finops_1m_spans_batch10_s3_tables_usd": 3.1,
+    "finops_1m_spans_batch10_s3_glue_usd": 16.66,
+    "finops_1m_spans_batch10_r2_uncompacted_usd": 18.03,
+    "finops_1m_spans_batch10_postgres_oltp_usd": 14.46,
+    "finops_1m_spans_batch250_s3_tables_usd": 0.42
+  }
+}

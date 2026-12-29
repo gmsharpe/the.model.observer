@@ -1,4 +1,4 @@
-# Catch $32.35/mo Terraform NAT Traps Offline—Before terraform plan
+# Block $32.35/mo AWS NAT Gateways in CI With Terraform & OPA Rego v1
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

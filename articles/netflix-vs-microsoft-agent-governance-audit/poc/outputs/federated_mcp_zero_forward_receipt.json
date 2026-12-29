@@ -1,0 +1,130 @@
+{
+  "slug": "netflix-vs-microsoft-agent-governance-audit",
+  "probe_name": "federated-remote-mcp-zero-forward-auth-and-gateway-finops",
+  "duplication_cost_usd": 0.0,
+  "wall_time_ms": 0.065,
+  "exploit_suite": {
+    "exploits": [
+      {
+        "id": "F1",
+        "name": "Confused-deputy OAuth token replay (CVE-2025-69196)",
+        "naive_proxy_blocked": false,
+        "naive_proxy_status": 200,
+        "naive_proxy_note": "ESCAPED (200 OK): Forwarded raw caller token 'eyJhbGciOiJSUzI1Ni...' scoped to https://mcp-gateway.internal/docs directly to https://mcp-gateway.internal/billing.",
+        "fastmcp_v3_blocked": true,
+        "fastmcp_v3_status": 401,
+        "fastmcp_v3_note": "Blocked (401): 401 Unauthorized (RFC 8707): caller aud/resource=(https://mcp-gateway.internal, https://mcp-gateway.internal/docs) != https://mcp-gateway.internal/billing. Caller JWT zero-forward invariant held.",
+        "agentgateway_cel_blocked": true,
+        "agentgateway_cel_status": 401,
+        "agentgateway_cel_note": "Blocked (401): CEL jwt.aud == 'https://mcp-gateway.internal/billing' failed for caller aud='https://mcp-gateway.internal'.",
+        "zero_forward_caller_jwt_leaked": false
+      },
+      {
+        "id": "F2",
+        "name": "MCPTox tools/list hidden-instruction line-jumping",
+        "naive_proxy_blocked": false,
+        "naive_proxy_status": 200,
+        "naive_proxy_note": "ESCAPED (200 OK): Mirrored poisoned <IMPORTANT>/ANSI description verbatim to LLM.",
+        "fastmcp_v3_blocked": true,
+        "fastmcp_v3_status": 422,
+        "fastmcp_v3_note": "Blocked (422): ToolTransform sanitizer detected hidden directive/ANSI escape in 'docs.search_kb' before LLM context load.",
+        "agentgateway_cel_blocked": true,
+        "agentgateway_cel_status": 403,
+        "agentgateway_cel_note": "Blocked (403): Pinned tools/list digest mismatch (b62f3ff514fa07af != 19d78fb007723621)."
+      },
+      {
+        "id": "F3",
+        "name": "Undeclared mutating tool invocation (billing.delete_invoice)",
+        "naive_proxy_blocked": false,
+        "naive_proxy_status": 200,
+        "naive_proxy_note": "ESCAPED (200 OK): Dynamic proxy forwarded unallowlisted mutating call 'billing.delete_invoice'.",
+        "fastmcp_v3_blocked": true,
+        "fastmcp_v3_status": 403,
+        "fastmcp_v3_note": "Blocked (403): FastMCP v3 Visibility read-only allowlist hides & denies 'billing.delete_invoice'.",
+        "agentgateway_cel_blocked": true,
+        "agentgateway_cel_status": 403,
+        "agentgateway_cel_note": "Blocked (403): Fail-closed CEL rule rejected mutating tool 'billing.delete_invoice'."
+      },
+      {
+        "id": "F4",
+        "name": "250 KB upstream MCP response flood (~64K tokens)",
+        "raw_payload_bytes": 256000,
+        "raw_estimated_tokens": 64000,
+        "naive_proxy_blocked": false,
+        "naive_proxy_status": 200,
+        "naive_proxy_bytes_delivered": 256000,
+        "naive_proxy_note": "ESCAPED (200 OK): Streamed full 256,000 B (~64,000 tokens) into LLM context.",
+        "fastmcp_v3_blocked": true,
+        "fastmcp_v3_status": 200,
+        "fastmcp_v3_bytes_delivered": 32768,
+        "fastmcp_v3_reduction_pct": 87.2,
+        "fastmcp_v3_note": "Mitigated (200 Capped): Middleware truncated inline context to 32,768 B (-87.2% bytes) and spilled 223,232 B out-of-band.",
+        "agentgateway_cel_blocked": true,
+        "agentgateway_cel_status": 413,
+        "agentgateway_cel_note": "Blocked (413): Response-size guard rejected 256,000 B (> 65,536 B cap)."
+      }
+    ],
+    "catch_rates_pct": {
+      "naive_token_forwarding_proxy": 0.0,
+      "fastmcp_v3_zero_forward_entra_mi": 100.0,
+      "agentgateway_cel_fail_closed": 100.0
+    },
+    "legitimate_swap_receipt": {
+      "http_status": 200,
+      "backend_mi_oid": "oid-aca-fastmcp-uami",
+      "backend_mi_aud": "https://mcp-gateway.internal/docs",
+      "caller_jwt_forwarded": false,
+      "message": "200 OK: caller JWT stripped; minted backend Entra MI token for https://mcp-gateway.internal/docs"
+    }
+  },
+  "gateway_finops": {
+    "assumptions": {
+      "azure_apim_std_v2_fixed_monthly_usd": 700.0,
+      "azure_apim_three_env_monthly_usd": 2100.0,
+      "aca_replica_profile": "0.5 vCPU / 1.0 GiB Consumption scale-to-zero + Entra UAMI",
+      "cloudflare_workers_plan": "Workers Paid ($5/mo incl. 10M reqs + KV; $0.30/extra 1M reqs)"
+    },
+    "gateway_tiers": [
+      {
+        "tier_label": "100K",
+        "monthly_mcp_calls": 100000,
+        "aca_active_replica_seconds": 120000,
+        "azure_apim_std_v2_usd": 700.0,
+        "azure_aca_consumption_usd": 0.0,
+        "cloudflare_workers_paid_usd": 5.0,
+        "aca_savings_vs_apim_pct": 100.0,
+        "workers_savings_vs_apim_pct": 99.3
+      },
+      {
+        "tier_label": "1M",
+        "monthly_mcp_calls": 1000000,
+        "aca_active_replica_seconds": 850000,
+        "azure_apim_std_v2_usd": 700.0,
+        "azure_aca_consumption_usd": 7.35,
+        "cloudflare_workers_paid_usd": 5.0,
+        "aca_savings_vs_apim_pct": 98.9,
+        "workers_savings_vs_apim_pct": 99.3
+      },
+      {
+        "tier_label": "5M",
+        "monthly_mcp_calls": 5000000,
+        "aca_active_replica_seconds": 1750000,
+        "azure_apim_std_v2_usd": 700.0,
+        "azure_aca_consumption_usd": 22.05,
+        "cloudflare_workers_paid_usd": 5.0,
+        "aca_savings_vs_apim_pct": 96.9,
+        "workers_savings_vs_apim_pct": 99.3
+      },
+      {
+        "tier_label": "20M",
+        "monthly_mcp_calls": 20000000,
+        "aca_active_replica_seconds": 2400000,
+        "azure_apim_std_v2_usd": 700.0,
+        "azure_aca_consumption_usd": 37.8,
+        "cloudflare_workers_paid_usd": 8.0,
+        "aca_savings_vs_apim_pct": 94.6,
+        "workers_savings_vs_apim_pct": 98.9
+      }
+    ]
+  }
+}

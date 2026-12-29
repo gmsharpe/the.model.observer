@@ -19,7 +19,7 @@ Reproducible execution, telemetry capture, Medium visual asset generation, and `
 
 ## 2. Prerequisites
 
-- **OS & Shell**: Windows PowerShell 7+ (`pwsh`), macOS, or Linux. Run all commands below from the studio repository root (`d:\git-gms\replit-private`).
+- **OS & Shell**: Windows PowerShell 7+ (`pwsh`), macOS, or Linux. Run all commands below from the repository root.
 - **Python**: Python `3.12+` with `uv` (`>= 0.5`, recommended) or standard `python -m venv`.
 - **Core Python Dependencies** (pinned in `articles/fastmcp-code-mode-prompt-caching-benchmark/poc/requirements.txt`):
   - `fastmcp>=3.1.0` (`CodeMode` server transform) & `pydantic-monty>=0.2.0` (`MontySandboxProvider` resource-capped sandbox)
@@ -33,7 +33,7 @@ Reproducible execution, telemetry capture, Medium visual asset generation, and `
 ### Install Virtual Environment
 
 ```powershell
-# From workspace root: d:\git-gms\replit-private
+# From repository root
 uv venv articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv --python 3.12
 uv pip install --python articles/fastmcp-code-mode-prompt-caching-benchmark/poc/.venv/Scripts/python.exe `
   -r articles/fastmcp-code-mode-prompt-caching-benchmark/poc/requirements.txt
@@ -192,3 +192,29 @@ If you optionally copied and applied an ephemeral remote target template under `
 ```
 
 *(Substitute `-Provider gcp`, `aws`, or `azure` for whichever optional provider directory you initialized.)*
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf) · [`infra/cloudflare/main.tf`](./infra/cloudflare/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.20` (hard `--budget-cap-usd 0.75`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug fastmcp-code-mode-prompt-caching-benchmark
+python articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws", "cloudflare")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article fastmcp-code-mode-prompt-caching-benchmark -Provider $p -Action up
+}
+python articles/fastmcp-code-mode-prompt-caching-benchmark/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 0.75
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws", "cloudflare")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article fastmcp-code-mode-prompt-caching-benchmark -Provider $p -Action destroy -AutoApprove
+}
+```

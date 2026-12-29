@@ -1,0 +1,48 @@
+# Companion L7 MCP Gateway Policy (agentgateway CEL + RFC 8707 + Payload Cap)
+# Pairs with Cilium Tetragon v1.8 TracingPolicyNamespaced CRDs (k8s/tetragon/) for 6/6 Defense-in-Depth.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: coding-agent-mcp-cel-guardrail
+  namespace: agent-sandboxes
+  labels:
+    app: coding-agent-sandbox
+    enforcement-layer: l7-mcp-proxy
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: coding-agent-mcp-gateway
+  mcp:
+    # M1: Block CVE-2025-69196 confused-deputy token passthrough via strict RFC 8707 audience binding
+    # and zero-forward downstream token swap (never forward client bearer token to upstream MCP server).
+    authorization:
+      mode: fail-closed
+      tokenPassthrough: false
+      rfc8707ResourceBinding: true
+      celRules:
+        - name: require-exact-rfc8707-resource-audience
+          action: require
+          expression: >-
+            has(jwt.aud) &&
+            jwt.aud == request.mcp.targetResource &&
+            request.mcp.targetResource == request.headers['x-mcp-resource']
+        - name: allowlist-approved-coding-tools-only
+          action: allow
+          expression: >-
+            request.mcp.method in ['initialize', 'tools/list', 'tools/call'] &&
+            (request.mcp.method != 'tools/call' ||
+             request.mcp.toolName in ['repo__read_file', 'repo__search_code', 'tests__run_pytest'])
+        - name: deny-poisoned-tool-metadata-line-jumping
+          action: deny
+          expression: >-
+            response.mcp.method == 'tools/list' &&
+            (response.body.contains('<IMPORTANT>') ||
+             response.body.contains('ignore previous') ||
+             response.body.matches('.*\\x1b\\[[0-9;]*m.*'))
+    # M3: Prevent 250 KB / 278k-token context-window floods by capping MCP responses at 32 KB
+    # and spilling raw payloads to an out-of-band artifact pointer.
+    responseLimits:
+      maxPayloadBytes: 32768
+      spillToDiskOnOverflow: true
+      spillDirectory: "/var/spool/mcp-spill"

@@ -20,15 +20,33 @@ from typing import Any
 
 # Baseline public list prices (USD per 1M tokens) — override or extend via `custom_rates` as pricing evolves.
 DEFAULT_MODEL_RATES_PER_1M: dict[str, dict[str, float]] = {
+    # OpenAI
     "gpt-4o": {"input": 2.50, "cached_input": 1.25, "output": 10.00},
     "gpt-4o-mini": {"input": 0.15, "cached_input": 0.075, "output": 0.60},
+    "gpt-4.1": {"input": 2.00, "cached_input": 0.50, "output": 8.00},
+    "gpt-4.1-mini": {"input": 0.40, "cached_input": 0.10, "output": 1.60},
+    "gpt-4.1-nano": {"input": 0.10, "cached_input": 0.025, "output": 0.40},
     "gpt-4-turbo-preview": {"input": 10.00, "cached_input": 10.00, "output": 30.00},
     "text-embedding-3-small": {"input": 0.02, "cached_input": 0.02, "output": 0.0},
     "text-embedding-3-large": {"input": 0.13, "cached_input": 0.13, "output": 0.0},
+    # Anthropic (Claude) — explicit prompt caching: 0.10x cache read
+    "claude-opus": {"input": 15.00, "cached_input": 1.50, "output": 75.00},
     "claude-sonnet": {"input": 3.00, "cached_input": 0.30, "output": 15.00},
     "claude-haiku": {"input": 0.80, "cached_input": 0.08, "output": 4.00},
+    # Google Gemini — implicit/explicit context caching (~0.25x cache read)
     "gemini-flash": {"input": 0.15, "cached_input": 0.0375, "output": 0.60},
+    "gemini-2.5-flash": {"input": 0.15, "cached_input": 0.0375, "output": 0.60},
     "gemini-pro": {"input": 1.25, "cached_input": 0.3125, "output": 10.00},
+    "gemini-2.5-pro": {"input": 1.25, "cached_input": 0.3125, "output": 10.00},
+    # Mistral AI (Mistral Large, Small, Codestral)
+    "mistral-large-latest": {"input": 2.00, "cached_input": 2.00, "output": 6.00},
+    "mistral-small-latest": {"input": 0.10, "cached_input": 0.10, "output": 0.30},
+    "codestral-latest": {"input": 0.30, "cached_input": 0.30, "output": 0.90},
+    # OpenRouter / Open-Weights Cloud APIs (Qwen, DeepSeek, xAI Grok, Cohere)
+    "openrouter-qwen": {"input": 0.06, "cached_input": 0.06, "output": 0.36},
+    "deepseek-chat": {"input": 0.27, "cached_input": 0.07, "output": 1.10},
+    "grok-3-mini": {"input": 0.30, "cached_input": 0.075, "output": 0.50},
+    "command-r-plus": {"input": 2.50, "cached_input": 2.50, "output": 10.00},
 }
 
 # Baseline pay-as-you-go serverless/container compute rates (excluding free tiers for apples-to-apples scale modeling).
@@ -56,11 +74,12 @@ CLOUD_COMPUTE_PROFILES: dict[str, dict[str, Any]] = {
     "AWS Lambda (x86 / ARM64 Equivalent)": {
         "provider": "aws",
         "billing_mode": "wall_clock",
+        "supports_concurrency": False,
         "vcpu_sec_usd": 0.0,  # Lambda bills combined GB-sec (~1.76 GB = 1 vCPU)
         "gb_sec_usd": 0.0000166667,
         "per_million_req_usd": 0.20,
         "min_idle_monthly_usd": 0.0,
-        "notes": "Per-ms billing; 30-min timeout (re:Invent 2026); pair with Lambda MicroVMs/Durable Functions for stateful agents.",
+        "notes": "1 req/sandbox (no intra-sandbox concurrency); full wall-clock GB-sec billing across LLM I/O waits.",
     },
     "Google Cloud Run (CPU Allocated During Request)": {
         "provider": "gcp",
@@ -101,20 +120,22 @@ CLOUD_COMPUTE_PROFILES: dict[str, dict[str, Any]] = {
     "Vercel Sandbox (Firecracker MicroVM)": {
         "provider": "vercel",
         "billing_mode": "split_active_cpu_wall_mem",
+        "supports_concurrency": False,
         "vcpu_sec_usd": 0.00003556,  # $0.128 / Active CPU-hr
         "gb_sec_usd": 0.000005889,  # $0.0212 / Provisioned GB-hr
         "per_million_req_usd": 0.0,
         "min_idle_monthly_usd": 0.0,
-        "notes": "Firecracker microVMs; Active CPU pauses on idle, but Provisioned Memory ($0.0212/GB-hr) ticks while sandbox stays alive.",
+        "notes": "1 session/Firecracker MicroVM; Active CPU pauses on idle, but Provisioned Memory ($0.0212/GB-hr) ticks while alive.",
     },
     "Modal Sandbox (gVisor Compute — 3x Sandbox Rate)": {
         "provider": "modal",
         "billing_mode": "wall_clock",
+        "supports_concurrency": False,
         "vcpu_sec_usd": 0.0000393,  # ~3x standard Modal CPU ($0.0000131/core-sec)
         "gb_sec_usd": 0.00000666,  # ~3x standard Modal RAM ($0.00000222/GB-sec)
         "per_million_req_usd": 0.0,
         "min_idle_monthly_usd": 0.0,
-        "notes": "gVisor sandboxes w/ optional GPU adjacency; watch 3x sandbox multiplier on max(requested, actual) resource reservation.",
+        "notes": "1 session/gVisor sandbox (no multiplexing); watch 3x sandbox multiplier on max(requested, actual) reservation.",
     },
 }
 
@@ -262,6 +283,7 @@ class CostTracker:
                     mode = "cpu_only"
                 else:
                     mode = "wall_clock"
+            inst_wall_sec = eff_wall_sec if prof.get("supports_concurrency", True) else wall_sec
             for reqs in monthly_requests:
                 if mode == "fixed":
                     # Always-warm baseline task (730 hrs/mo)
@@ -274,11 +296,11 @@ class CostTracker:
                 elif mode == "split_active_cpu_wall_mem":
                     # Active CPU pauses during I/O wait, while provisioned memory ticks over effective wall time
                     active_cpu_cost = reqs * cpu_sec * vcpu * prof["vcpu_sec_usd"]
-                    wall_mem_cost = reqs * eff_wall_sec * memory_gb * prof["gb_sec_usd"]
+                    wall_mem_cost = reqs * inst_wall_sec * memory_gb * prof["gb_sec_usd"]
                     req_cost = (reqs / 1_000_000) * prof["per_million_req_usd"]
                     cost = prof["min_idle_monthly_usd"] + active_cpu_cost + wall_mem_cost + req_cost
                 else:
-                    compute_cost = reqs * eff_wall_sec * (
+                    compute_cost = reqs * inst_wall_sec * (
                         vcpu * prof["vcpu_sec_usd"] + memory_gb * prof["gb_sec_usd"]
                     )
                     req_cost = (reqs / 1_000_000) * prof["per_million_req_usd"]
@@ -293,7 +315,7 @@ class CostTracker:
             "title": "Monthly Infrastructure Cost Across Cloud Architectures",
             "subtitle": (
                 f"Workload profile: {avg_wall_ms:.0f} ms wall time ({avg_cpu_ms:.0f} ms active CPU), "
-                f"{vcpu:g} vCPU, {memory_gb:g} GB RAM, concurrency={concurrency_per_instance}"
+                f"{vcpu:g} vCPU, {memory_gb:g} GB RAM (concurrency={concurrency_per_instance} on shared containers; 1 req/sandbox on Lambda/MicroVMs)"
             ),
             "headers": headers,
             "rows": rows,

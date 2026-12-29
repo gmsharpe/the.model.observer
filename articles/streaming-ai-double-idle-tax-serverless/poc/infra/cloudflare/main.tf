@@ -115,3 +115,15 @@ output "ephemeral_metadata" {
   description = "Mandatory ephemeral governance metadata"
   value       = local.ephemeral_metadata
 }
+
+output "finops_tags" {
+  description = "Standardized 6-key FinOps attribution metadata exported to infra_cloudflare.json"
+  value = {
+    project     = "medium-poc"
+    article     = var.article_slug
+    cost_center = "the-model-observer"
+    wave        = "wave-a"
+    ephemeral   = "true"
+    managed_by  = "terraform"
+  }
+}

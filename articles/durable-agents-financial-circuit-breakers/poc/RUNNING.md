@@ -22,7 +22,8 @@ Reproduce the complete Track A (durable execution runtimes), Track B (in-memory 
 | :--- | :--- | :--- |
 | **`sqlite3` (Python stdlib, WAL + `synchronous=FULL`)** | Powers `A1` Pi Durable effect sandwich, `A2` DBOS step journal, `A3` Restate Virtual Object WAL, `A4` Temporal event history, `B4` co-journaled circuit-breaker ledger, and the append-only mock MCP idempotency audit table. | Yes |
 | **`hashlib` (Python stdlib SHA-256)** | Computes deterministic idempotency keys (`workflow_id + turn + tool + args`), loop-detection tool signatures, and exact byte-prefix KV-cache digests (`Tools -> System -> Messages`). | Yes |
-| **`pytest` (`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`)** | Executes both our 15-test PoC verification suite (`test_benchmark.py`) and out-of-band `PostToolUse` verification over `py_01`–`py_05` (`Arm C4`). | Yes |
+| **`pytest` (`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`)** | Executes both our 20-test PoC verification suite (`test_benchmark.py` + `test_pydantic_fastmcp_otel_breaker.py`) and out-of-band `PostToolUse` verification over `py_01`–`py_05` (`Arm C4`). | Yes |
+| **`pydantic` / `fastmcp` / `httpx`** | Powers the typed PydanticAI v2 `Capability` route/budget guard, real `fastmcp.server.middleware.Middleware.on_call_tool` short-circuiting, OTel/OpenInference 4-way normalizer (`pydantic-ai#4364` / `langfuse#13571`), and pooled `httpx.AsyncClient` loopback benchmark (`pydantic_fastmcp_otel_breaker.py`). | Yes |
 | **Node.js `>= 22` (`js_breaker_worker.mjs`)** | Runs Arm `B3` (`@monetisebg/circuit-breaker` semantics) in isolated OS processes so injected `SIGKILL` crashes physically wipe RAM accumulators. | Recommended (fallback included) |
 | **`shared/poc_tools/cost_tracker.py` (`CostTracker`)** | Records exact PoC spend (`$0.00` replay) and generates `poc/outputs/cost_report.json` + `assets/tables/arch_cost_comparison.json`. | Yes |
 | **`anthropic` / `boto3` / `opentelemetry-sdk`** | Optional live API smoke path (`--mode live-smoke` with free `models.list()` pre-flight) and optional live OTLP export. | Optional (`requirements.txt`) |
@@ -63,13 +64,18 @@ python articles/durable-agents-financial-circuit-breakers/poc/app/run_durable_be
 
 # Lab 3 — Prefix-Safe Tail Pruning & 4-Way OTel/ccusage Reconciliation (Track C)
 python articles/durable-agents-financial-circuit-breakers/poc/app/run_pruning_and_hooks.py --compare-pruning --reconcile-ccusage --mode replay
+
+# Lab 5 — PydanticAI v2 Capability + FastMCP v4 Middleware + OTel Cached-Token Double-Counting Fix ($0.00)
+python articles/durable-agents-financial-circuit-breakers/poc/app/pydantic_fastmcp_otel_breaker.py
 ```
+Outputs written by Lab 5:
+- `poc/outputs/pydantic_fastmcp_otel_receipt.json` (OTel `pydantic-ai#4364` / OpenInference `langfuse#13571` premature false-trip telemetry, CI SHA-256 prefix-hash drift gate, PydanticAI v2 `openai:` route guard, and legacy regex/`urllib` vs. FastMCP `on_call_tool` + pooled `httpx` latency & TCP socket parity)
 
 ### Step 3 — Run the `pytest` Verification Suite (Windows Fast Mode)
 ```powershell
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'; python -m pytest articles/durable-agents-financial-circuit-breakers/poc/app -q
 ```
-Expected result: `15 passed`.
+Expected result: `20 passed` (`15` core Track A/B/C tests + `5` PydanticAI v2 / FastMCP v4 / OTel normalization tests).
 
 ### Step 4 — Validate Ephemeral Terraform Stacks Offline (`$0.00`, Zero Credentials)
 ```powershell
@@ -99,4 +105,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-i
 
 # 3. Verify zero orphaned AWS resources carrying our ephemeral tag
 aws resourcegroupstaggingapi get-resources --tag-filters Key=article,Values=durable-agents-financial-circuit-breakers
+```
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf) · [`infra/cloudflare/main.tf`](./infra/cloudflare/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.25` (hard `--budget-cap-usd 0.75`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug durable-agents-financial-circuit-breakers
+python articles/durable-agents-financial-circuit-breakers/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws", "cloudflare")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider $p -Action up
+}
+python articles/durable-agents-financial-circuit-breakers/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 0.75
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws", "cloudflare")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article durable-agents-financial-circuit-breakers -Provider $p -Action destroy -AutoApprove
+}
 ```

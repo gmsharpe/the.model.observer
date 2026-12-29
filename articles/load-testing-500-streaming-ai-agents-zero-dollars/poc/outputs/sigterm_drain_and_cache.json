@@ -1,0 +1,361 @@
+{
+  "captured_utc": "2026-12-23T01:02:42Z",
+  "seed": 42,
+  "actual_poc_spend_usd": 0.0,
+  "elapsed_ms": 1268.23,
+  "mashup_checks_passed": 4,
+  "total_mashup_checks": 4,
+  "checks": [
+    {
+      "check_id": "M4-01",
+      "name": "FastAPI 0.135 Decorator Keepalive vs. Manual-Return Caveat (fastapi#15441)",
+      "decorator_pings": 7,
+      "manual_return_pings": 0,
+      "passed": true
+    },
+    {
+      "check_id": "M4-02",
+      "name": "Uvicorn SIGTERM event:reconnect + Last-Event-ID Zero-Token-Loss Wire Resume",
+      "checkpointed_id": 2,
+      "tokens_delivered": 4,
+      "passed": true
+    },
+    {
+      "check_id": "M4-03",
+      "name": "500-VU Cloud Run 10 s Cliff Survival (Naive vs. Coordinated Reconnect)",
+      "naive_sigkill_aborts": 367,
+      "coordinated_sigkill_aborts": 0,
+      "coordinated_drain_wall_s": 1.65,
+      "passed": true
+    },
+    {
+      "check_id": "M4-04",
+      "name": "O(1) ByteBudgetCache Eliminates 4-Worker Shallow sys.getsizeof Heap Blowup",
+      "shallow_4_workers_mb": 490.15,
+      "byte_budget_4_workers_mb": 32.0,
+      "heap_reduction_pct": 93.47,
+      "passed": true
+    }
+  ],
+  "asgi_wire_verification": {
+    "fastapi_has_native_sse_module": false,
+    "decorator_keepalive_pings_emitted": 7,
+    "manual_return_keepalive_pings_emitted": 0,
+    "fastapi_15441_caveat_reproduced": true,
+    "cache_control_no_cache": true,
+    "x_accel_buffering_no": true,
+    "readyz_status_during_sigterm": 503,
+    "reconnect_event_emitted": true,
+    "checkpointed_last_event_id": 2,
+    "tokens_before_sigterm": 2,
+    "tokens_after_last_event_id_resume": 2,
+    "total_tokens_delivered_without_loss": 4,
+    "zero_token_loss_verified": true
+  },
+  "sigterm_rolling_restart_sweep": {
+    "vu_count": 500,
+    "seed": 42,
+    "median_remaining_stream_s": 31.49,
+    "p95_remaining_stream_s": 138.98,
+    "platforms": [
+      {
+        "platform_id": "gcp_cloud_run_10s",
+        "label": "Google Cloud Run (10 s Hard SIGKILL Cliff)",
+        "provider": "gcp",
+        "grace_period_s": 10.0,
+        "grace_configurable": false,
+        "drain_notes": "Non-configurable 10 s SIGTERM->SIGKILL hard wall; un-drained SSE streams abort mid-turn.",
+        "vu_count": 500,
+        "naive_sigkill_aborts": 367,
+        "naive_survival_pct": 26.6,
+        "naive_deploy_drain_wall_s": 10.0,
+        "naive_extra_active_drain_vcpu_s": 20.0,
+        "coordinated_sigkill_aborts": 0,
+        "coordinated_reconnect_resumes": 500,
+        "coordinated_survival_pct": 100.0,
+        "coordinated_deploy_drain_wall_s": 1.65,
+        "lost_tokens_naive": 6606,
+        "lost_tokens_coordinated": 0
+      },
+      {
+        "platform_id": "azure_aca_default_30s",
+        "label": "Azure Container Apps (Default 30 s Grace)",
+        "provider": "azure",
+        "grace_period_s": 30.0,
+        "grace_configurable": true,
+        "drain_notes": "Default terminationGracePeriodSeconds=30 s still kills multi-turn agent streams >30 s.",
+        "vu_count": 500,
+        "naive_sigkill_aborts": 256,
+        "naive_survival_pct": 48.8,
+        "naive_deploy_drain_wall_s": 30.0,
+        "naive_extra_active_drain_vcpu_s": 60.0,
+        "coordinated_sigkill_aborts": 0,
+        "coordinated_reconnect_resumes": 500,
+        "coordinated_survival_pct": 100.0,
+        "coordinated_deploy_drain_wall_s": 1.65,
+        "lost_tokens_naive": 4608,
+        "lost_tokens_coordinated": 0
+      },
+      {
+        "platform_id": "aws_fargate_120s",
+        "label": "AWS Fargate (Max 120 s stopTimeout)",
+        "provider": "aws",
+        "grace_period_s": 120.0,
+        "grace_configurable": true,
+        "drain_notes": "ECS Fargate caps stopTimeout at 120 s; kills deep reasoning streams >120 s and slows deploys.",
+        "vu_count": 500,
+        "naive_sigkill_aborts": 43,
+        "naive_survival_pct": 91.4,
+        "naive_deploy_drain_wall_s": 120.0,
+        "naive_extra_active_drain_vcpu_s": 240.0,
+        "coordinated_sigkill_aborts": 0,
+        "coordinated_reconnect_resumes": 500,
+        "coordinated_survival_pct": 100.0,
+        "coordinated_deploy_drain_wall_s": 1.65,
+        "lost_tokens_naive": 774,
+        "lost_tokens_coordinated": 0
+      },
+      {
+        "platform_id": "azure_aca_tuned_3600s",
+        "label": "Azure Container Apps (Tuned 3,600 s Grace)",
+        "provider": "azure",
+        "grace_period_s": 3600.0,
+        "grace_configurable": true,
+        "drain_notes": "Avoids SIGKILL natively up to 3,600 s, but keeps draining pods on active vCPU + full RAM billing.",
+        "vu_count": 500,
+        "naive_sigkill_aborts": 0,
+        "naive_survival_pct": 100.0,
+        "naive_deploy_drain_wall_s": 164.49,
+        "naive_extra_active_drain_vcpu_s": 328.98,
+        "coordinated_sigkill_aborts": 0,
+        "coordinated_reconnect_resumes": 500,
+        "coordinated_survival_pct": 100.0,
+        "coordinated_deploy_drain_wall_s": 1.65,
+        "lost_tokens_naive": 0,
+        "lost_tokens_coordinated": 0
+      },
+      {
+        "platform_id": "cloudflare_workers_edge",
+        "label": "Cloudflare Workers (Edge Stateless SSE)",
+        "provider": "cloudflare",
+        "grace_period_s": null,
+        "grace_configurable": false,
+        "drain_notes": "Zero container SIGTERM drain hang; isolates stream edge SSE with Last-Event-ID (128 MB RAM cap).",
+        "vu_count": 500,
+        "naive_sigkill_aborts": 0,
+        "naive_survival_pct": 100.0,
+        "naive_deploy_drain_wall_s": 0.0,
+        "naive_extra_active_drain_vcpu_s": 0.0,
+        "coordinated_sigkill_aborts": 0,
+        "coordinated_reconnect_resumes": 0,
+        "coordinated_survival_pct": 100.0,
+        "coordinated_deploy_drain_wall_s": 0.0,
+        "lost_tokens_naive": 0,
+        "lost_tokens_coordinated": 0
+      }
+    ]
+  },
+  "cache_memory_benchmark": {
+    "container_budget_mb": 32.0,
+    "uvicorn_workers": 4,
+    "per_worker_budget_mb": 8.0,
+    "payload_count": 180,
+    "payload_size_range_kb": [
+      1,
+      4096
+    ],
+    "shallow_dict_shell_bytes": 184,
+    "heap_reduction_vs_shallow_pct": 93.47,
+    "glibc_allocator_note": "Pair ByteBudgetCache with mimalloc or jemalloc (LD_PRELOAD) in Linux containers to eliminate glibc arena fragmentation on small asyncio/SSL allocations (Shreehari Vaasistha L; BetterUp).",
+    "strategies": [
+      {
+        "strategy_id": "ttlcache_item_count_500",
+        "label": "TTLCache(maxsize=500) Item-Count Cap",
+        "reported_per_worker_mb": 0.0002,
+        "actual_per_worker_mb": 122.54,
+        "projected_4_workers_mb": 490.15,
+        "heap_amplification_vs_budget_x": 15.32,
+        "write_latency_p50_ms": 0.0015,
+        "write_latency_p99_ms": 0.0085,
+        "entries_retained": 180,
+        "oversized_rejected": 0,
+        "exceeds_container_budget": true,
+        "notes": "Counts entries (not bytes); 4 workers duplicate multi-MB RAG bursts -> container OOMKill."
+      },
+      {
+        "strategy_id": "ttlcache_shallow_sys_getsizeof",
+        "label": "TTLCache(maxsize=32MB, getsizeof=sys.getsizeof)",
+        "reported_per_worker_mb": 0.0316,
+        "actual_per_worker_mb": 122.54,
+        "projected_4_workers_mb": 490.15,
+        "shallow_underreport_ratio_x": 3879.5,
+        "heap_amplification_vs_budget_x": 15.32,
+        "write_latency_p50_ms": 0.0017,
+        "write_latency_p99_ms": 0.0055,
+        "entries_retained": 180,
+        "oversized_rejected": 0,
+        "exceeds_container_budget": true,
+        "notes": "sys.getsizeof(dict) returns only 184 B for multi-MB RAG dicts (>1,000x under-count)."
+      },
+      {
+        "strategy_id": "ttlcache_deep_graph_walk",
+        "label": "TTLCache(maxsize=32MB, getsizeof=deep_sizeof)",
+        "reported_per_worker_mb": 30.16,
+        "actual_per_worker_mb": 30.16,
+        "projected_4_workers_mb": 120.66,
+        "heap_amplification_vs_budget_x": 3.77,
+        "write_latency_p50_ms": 0.0457,
+        "write_latency_p99_ms": 0.3226,
+        "entries_retained": 55,
+        "oversized_rejected": 0,
+        "exceeds_container_budget": true,
+        "notes": "Recursive graph walk stalls the asyncio loop on every write and still multiplies 4x across workers."
+      },
+      {
+        "strategy_id": "byte_budget_cache_process_wide",
+        "label": "O(1) ByteBudgetCache (32 MB / 4 Workers)",
+        "reported_per_worker_mb": 8.0,
+        "actual_per_worker_mb": 8.0,
+        "projected_4_workers_mb": 32.0,
+        "heap_amplification_vs_budget_x": 1.0,
+        "write_latency_p50_ms": 0.0008,
+        "write_latency_p99_ms": 0.0058,
+        "entries_retained": 38,
+        "evictions": 112,
+        "oversized_rejected": 30,
+        "exceeds_container_budget": false,
+        "notes": "O(1) byte accounting on serialized bytes, worker-divided budget, rejects >25% single-item bursts."
+      }
+    ]
+  },
+  "four_cloud_drain_idle_economics": {
+    "assumptions": {
+      "vcpu_per_replica": 1.0,
+      "ram_gb_per_replica": 2.0,
+      "concurrency_per_replica": 50,
+      "active_hours_per_month": 220.0,
+      "idle_hours_per_month": 510.0,
+      "avg_two_turn_wall_ms": 2750.9,
+      "avg_active_cpu_ms": 28.0
+    },
+    "tiers": [
+      {
+        "concurrent_agents": 50,
+        "replicas_at_peak": 1,
+        "estimated_monthly_sessions": 14395289,
+        "monthly_usd": {
+          "azure_aca_consumption": 46.04,
+          "azure_aca_idle_memory_tax_usd": 11.02,
+          "aws_fargate_always_warm": 36.04,
+          "cloudflare_workers_paid": 17.38,
+          "cloudflare_containers": 21.34,
+          "gcp_cloud_run_request_based": 28.73,
+          "gcp_cloud_run_instance_based": 57.82
+        }
+      },
+      {
+        "concurrent_agents": 250,
+        "replicas_at_peak": 5,
+        "estimated_monthly_sessions": 71976444,
+        "monthly_usd": {
+          "azure_aca_consumption": 164.11,
+          "azure_aca_idle_memory_tax_usd": 11.02,
+          "aws_fargate_always_warm": 180.2,
+          "cloudflare_workers_paid": 66.9,
+          "cloudflare_containers": 86.7,
+          "gcp_cloud_run_request_based": 143.63,
+          "gcp_cloud_run_instance_based": 127.51
+        }
+      },
+      {
+        "concurrent_agents": 500,
+        "replicas_at_peak": 10,
+        "estimated_monthly_sessions": 143952888,
+        "monthly_usd": {
+          "azure_aca_consumption": 311.71,
+          "azure_aca_idle_memory_tax_usd": 11.02,
+          "aws_fargate_always_warm": 360.4,
+          "cloudflare_workers_paid": 128.8,
+          "cloudflare_containers": 168.4,
+          "gcp_cloud_run_request_based": 287.26,
+          "gcp_cloud_run_instance_based": 214.63
+        }
+      }
+    ],
+    "table_spec": {
+      "title": "4-Cloud Streaming Agent Drain & Monthly Idle Economics (50 / 250 / 500 Concurrent VUs)",
+      "subtitle": "1 vCPU / 2 GiB replicas (50 VUs/replica), 220 active hrs + 510 quiet hrs/mo, 2,751 ms wall / 28 ms active CPU (cost_tracker.py)",
+      "headers": [
+        "Cloud Platform & Billing Mode",
+        "Max SIGTERM Grace",
+        "50 VUs / Mo",
+        "250 VUs / Mo",
+        "500 VUs / Mo",
+        "Idle & Drain Sharp Edge"
+      ],
+      "rows": [
+        [
+          "Cloudflare Workers (CPU-Only)",
+          "Stateless Edge",
+          "$17.38",
+          "$66.90",
+          "$128.80",
+          "0 I/O-wait billing; 128 MB isolate RAM cap"
+        ],
+        [
+          "Cloudflare Containers (Active CPU+RAM)",
+          "Stateless + Destroy",
+          "$21.34",
+          "$86.70",
+          "$168.40",
+          "Active CPU only; wall RAM bills during streams"
+        ],
+        [
+          "Google Cloud Run (Request-Based)",
+          "10 s Hard Cliff",
+          "$28.73",
+          "$143.63",
+          "$287.26",
+          "Non-configurable 10 s SIGKILL; needs reconnect"
+        ],
+        [
+          "Google Cloud Run (Instance-Based)",
+          "10 s Hard Cliff",
+          "$57.82",
+          "$127.51",
+          "$214.63",
+          "$0 req fee; 10 s SIGKILL cliff still applies"
+        ],
+        [
+          "Azure Container Apps (Consumption)",
+          "30 s def / 3,600 s max",
+          "$46.04",
+          "$164.11",
+          "$311.71",
+          "Idle RAM never discounted; active vCPU on SSE"
+        ],
+        [
+          "AWS Fargate (Always-Warm Tasks)",
+          "30 s def / 120 s max",
+          "$36.04",
+          "$180.20",
+          "$360.40",
+          "24/7 idle floor; 120 s stopTimeout hard cap"
+        ]
+      ],
+      "footnote": "Computed via shared/poc_tools/cost_tracker.py rates (excludes one-time free-tier credits). Azure ACA idle memory tax on 1 warm 2 GiB replica = $11.02/mo even at 0 traffic."
+    }
+  },
+  "headline_summary": {
+    "cloud_run_10s_naive_aborts": 367,
+    "cloud_run_10s_naive_survival_pct": 26.6,
+    "fargate_120s_naive_aborts": 43,
+    "aca_3600s_naive_drain_wall_s": 164.49,
+    "coordinated_drain_wall_s": 1.65,
+    "coordinated_survival_pct": 100.0,
+    "shallow_cache_4w_mb": 490.15,
+    "shallow_underreport_ratio_x": 3879.5,
+    "byte_budget_4w_mb": 32.0,
+    "cache_heap_reduction_pct": 93.47
+  }
+}

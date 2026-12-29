@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Companion Lab & Calculator — Two Cloud Container Traps That Quietly 10x Your Serverless Bill</title>
+  <title>Interactive Companion Lab & Calculator — AWS NAT Gateways &amp; Cloudflare sleepAfter Can 10x Serverless Bills</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -270,7 +270,7 @@
   <header>
     <div class="header-top">
       <div class="title-group">
-        <h1>Interactive Companion Lab: Two Cloud Container Traps That Quietly 10x Your Serverless Bill</h1>
+        <h1>Interactive Companion Lab: AWS NAT Gateways &amp; Cloudflare sleepAfter Can 10x Serverless Bills</h1>
         <div class="meta-pills">
           <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>agent-harnesses-mcp</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/aws-nat-cloudflare-sleepafter-container-traps/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
         </div>
@@ -281,27 +281,27 @@
       </div>
     </div>
     <div class="progress-strip">
-      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
-      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 3</span></div>
-      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 1</span></div>
-      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 5</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
-    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (3)</button>
-    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (1)</button>
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (5)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
-    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (1)</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
     <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
   </nav>
 
   <main>
     <!-- TAB 1: GUIDED POC WALKTHROUGH -->
     <section id="tab-walkthrough" class="tab-pane active">
-      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Two Cloud Sandbox Traps That Quietly 10x Your Ephemeral Container Bill: AWS NAT Floors and Cloudflare sleepAfter</h1>
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: 4-Cloud Serverless Container Traps &amp; Offline Terraform CI Gate</h1>
 <hr/></div>
 <div class="lab-card" id="wt-card-0">
                       <div class="lab-header">
@@ -311,13 +311,16 @@
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>What This PoC Proves</strong>: <em>&lt;Summarize the core architectural comparison or benchmark question&gt;</em></li>
+<li><strong>What This PoC Proves</strong>: Default idle-container configurations across AWS, Cloudflare, Azure, and GCP inflate monthly ephemeral compute bills by <code>2.29x</code> to <code>149x</code>—and a deterministic <code>$0.00</code> offline HCL auditor catches all four clouds&#x27; traps in CI before <code>terraform apply</code>.</li>
 <li><strong>End-to-End Execution Flow</strong>:</li>
 </ul>
-<div class="code-card"><pre><code class="lang-text">  [Inputs / Fixtures] ──▶ [Core Harness / Cloud Stack] ──▶ [Verifier / CostTracker] ──▶ [poc/outputs/*.json] ──▶ [assets/*.png|.gif]</code></pre></div>
+<div class="code-card"><pre><code class="lang-text"></code></pre></div>
 <ul>
 <li><strong>Protocol &amp; Cloud Landmines to Watch For</strong>:</li>
-<li><em>&lt;Seeded from research sharp edges during <code>/article-research</code>&gt;</em></li>
+<li>AWS <code>aws_ecr_repository</code> requires <code>force_delete = true</code> (<code>force_destroy</code> fails schema validation).</li>
+<li>GCP <code>hashicorp/google ~&gt; 6.0</code> defaults <code>deletion_protection = true</code> on <code>google_cloud_run_v2_service</code>.</li>
+<li>Azure Container Apps Consumption never discounts idle memory (<code>$0.000003/GiB-s</code>), even though idle vCPU drops <code>87.5%</code>.</li>
+<li>Cloudflare Sandbox SDK <code>sleepAfter</code> defaults to <code>&quot;10m&quot;</code>, keeping RAM metering active without <code>finally { await sandbox.destroy(); }</code>.</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-1">
@@ -329,15 +332,14 @@
                       </div>
                       <div class="lab-body"><ul>
 <li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
-<li><em>&lt;Explain virtual environment, <code>.env.example</code>, optional <code>*.tfvars.example</code>, and non-obvious runtime env flags&gt;</em></li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code> avoids slow third-party pytest plugin discovery on Windows.</li>
+<li><code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code> keep optional Terraform validation fast and non-interactive.</li>
+<li>Zero cloud credentials or <code>.tfvars</code> secrets are needed for any PoC run or test.</li>
 <li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
 </ul>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  # Populated during /article-poc
-  python --version</code></pre></div>
-<ul>
-<li><strong>30-Second Setup Sanity Check</strong>:</li>
-<li><em>&lt;Quick command verifying imports/CLI readiness before running the full PoC&gt;</em></li>
-</ul></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  pytest --version</code></pre></div></div>
                     </div>
 <div class="lab-card" id="wt-card-2">
                       <div class="lab-header">
@@ -347,29 +349,33 @@
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run &amp; Tests</strong>:</li>
 </ul>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  # Populated during /article-poc</code></pre></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python app/cross_cloud_container_traps.py
+  pytest app/test_cross_cloud_traps.py -v</code></pre></div>
 <ul>
-<li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
-<li><em>&lt;Walk through each output file in <code>../outputs/</code> and point out the exact keys that prove or falsify the hypotheses&gt;</em></li>
+<li><strong>Step 2 — How to Read <code>../outputs/cross_cloud_container_traps.json</code></strong>:</li>
+<li><code>idle_floors_usd_mo</code>: Standing <code>$0</code>-traffic floors (<code>$65.65</code> AWS Warm+NAT, <code>$15.77</code>/<code>$23.65</code> Azure ACA, <code>$13.14</code>/<code>$52.56</code> GCP Cloud Run, <code>$5.00</code> Cloudflare Paid base).</li>
+<li><code>crossovers_runs_per_mo</code>: Exact breakeven volumes where Cloudflare + <code>destroy()</code> beats Azure ACA (<code>21,064</code>) and GCP Cloud Run (<code>21,600</code>).</li>
+<li><code>trap_multipliers</code>: Exact cost inflation ratios across <code>1k</code>, <code>10k</code>, and <code>100k</code> sessions/mo.</li>
+<li><code>offline_terraform_audit</code>: Confirms <code>6/6</code> trapped findings (<code>aws</code>, <code>azure</code>, <code>cloudflare</code>, <code>gcp</code>) and <code>0</code> hardened findings.</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-3">
                       <div class="lab-header">
                         <label class="check-row">
                           <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
-                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps &amp; What Broke</span>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps</span>
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>Stop 1 — <code>&lt;Entrypoint / Fixture Seeding&gt;</code></strong> (<code>../app/&lt;file&gt;.py</code>):</li>
-<li><em>What happens here</em>:</li>
-<li><em>Why we built it this way (instead of the naive way)</em>:</li>
-<li><strong>Stop 2 — <code>&lt;Core Mechanism / Guardrail / Sandbox&gt;</code></strong> (<code>../app/&lt;file&gt;.py</code>):</li>
-<li><em>What happens here &amp; the companion engineering notes debugging discovery</em>:</li>
-<li><strong>Stop 3 — <code>&lt;Verification &amp; CostTracker Telemetry&gt;</code></strong> (<code>../app/&lt;file&gt;.py</code>):</li>
-<li><em>How correctness and cent-level unit economics are metered</em>:</li>
+<li><strong>Stop 1 — Official Rate Cards &amp; Billing Equations</strong> (<code>../app/cross_cloud_container_traps.py</code>):</li>
+<li><code>compute_monthly_cost(...)</code> models all 9 cloud configurations plus <code>cloud_run_billable_sec(...)</code> for the <code>100 ms</code> rounding floor.</li>
+<li><strong>Stop 2 — Offline Terraform HCL FinOps Auditor</strong> (<code>../app/cross_cloud_container_traps.py</code>):</li>
+<li><code>audit_hcl_and_worker_text(...)</code> extracts resource blocks for <code>aws_nat_gateway</code>, <code>aws_ecs_service</code>, <code>cloudflare_workers_script</code>, <code>azurerm_container_app</code>, and <code>google_cloud_run_v2_service</code>, emitting structured <code>FinOpsFinding</code> diagnostics.</li>
+<li><strong>Stop 3 — Automated Regression Suite</strong> (<code>../app/test_cross_cloud_traps.py</code>):</li>
+<li>Verifies exact canonical dollar figures, undiscounted idle memory floors, <code>100 ms</code> rounding (<code>6.67x</code> on <code>15 ms</code>), and all 4 cloud audit rules against <code>../infra/fixtures/{trapped,hardened}/main.tf</code>.</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-4">
@@ -384,9 +390,118 @@
 </ul>
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
 <ul>
-<li><strong>Optional Live API / Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
-<li><em>&lt;Document live smoke caps and exact <code>poc-infra.ps1 -Action destroy</code> + zero-orphan verification commands&gt;</em></li>
-</ul></div>
+<li><strong>Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>The entire PoC runs offline at <code>$0.00</code> with zero cloud state to destroy; optional live companion deploys require <code>terraform destroy -auto-approve</code> confirming <code>deletion_protection = false</code> and <code>force_delete = true</code>.</li>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): AWS NAT Gateway vs. Cloudflare Workers sleepAfter: Fixing 10x Container Bills</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>aws-nat-cloudflare-sleepafter-container-traps</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws,cloudflare}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave A | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.15</code> | <strong>Hard Budget Cap</strong>: <code>$0.50</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Run live Terraform plan/apply diff on Zero-NAT vs enable_nat_trap=true ($32.85/mo) and Cloudflare explicit_destroy=true vs 300s sleepAfter tail.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Never leave enable_nat_trap=true applied overnight ($0.045/hr + $0.045/GB processing).</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>92</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_vpc.poc</code>, <code>aws_internet_gateway.poc</code>, <code>aws_subnet.public_a</code>, <code>aws_eip.nat_trap</code>, <code>aws_nat_gateway.nat_trap</code> (+2 more)</li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>nat_trap_enabled</code>, <code>ecs_cluster_name</code></li>
+<li><strong><code>CLOUDFLARE</code> Stack (<a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>, <code>70</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>cloudflare_r2_bucket.snapshots</code>, <code>cloudflare_workers_script.sleepafter_probe</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_cloudflare.json</code>): <code>name_prefix</code>, <code>worker_script_name</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug aws-nat-cloudflare-sleepafter-container-traps
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+<tr><td><strong>Cloudflare</strong></td><td><code>$env:CLOUDFLARE_API_TOKEN</code> + <code>account_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/cloudflare/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;cloudflare&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article aws-nat-cloudflare-sleepafter-container-traps -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article aws-nat-cloudflare-sleepafter-container-traps -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws,cloudflare `
+  --budget-cap-usd 0.50 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article aws-nat-cloudflare-sleepafter-container-traps -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=aws-nat-cloudflare-sleepafter-container-traps
+# Cloudflare zero-orphan check:
+npx wrangler deployments list` (verify `poc-aws-nat-cloudflare*` removed &amp; R2 emptied)
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
                     </div>
     </section>
 
@@ -424,6 +539,13 @@
               <div class="asset-caption"><code>sleepafter_tail_timeline.png</code></div>
             </div>
 <div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/four_cloud_idle_traps_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/four_cloud_idle_traps_comparison.png" alt="four_cloud_idle_traps_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>four_cloud_idle_traps_comparison.png</code></div>
+            </div>
+<div class="asset-card">
               <div class="asset-badge">Tables</div>
               <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
                 <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
@@ -452,44 +574,57 @@
               <div class="asset-caption"><code>poc_multicloud_terraform_validate.png</code></div>
             </div></div>
       </div>
-      <div class="panel"><h1>Self-Study Key Topics: Two Cloud Sandbox Traps That Quietly 10x Your Ephemeral Container Bill: AWS NAT Floors and Cloudflare sleepAfter</h1>
+      <div class="panel"><h1>Self-Study Key Topics: 4-Cloud Serverless Container Traps &amp; Offline Terraform FinOps Verification</h1>
 <hr/>
 <h2>Concept Dependency Map (Study in This Order)</h2>
-<div class="code-card"><pre><code class="lang-text">[1. Foundational Mechanism] ──▶ [2. Billing / Runtime Bottleneck] ──▶ [3. Architectural Crossover] ──▶ [4. Verification &amp; Guardrails]</code></pre></div>
+<div class="code-card"><pre><code class="lang-text">[1. Idle vs. Active Metering] ──▶ [2. 4-Cloud Idle Traps (NAT / sleepAfter / min=1)] ──▶ [3. 21.6k-Run Crossover] ──▶ [4. $0.00 Offline HCL CI Gate]</code></pre></div>
 <h2>Where Concepts Live in <code>../</code></h2>
 <div class="table-wrap"><table>
-<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
 <tbody>
-<tr><td><em>&lt;Core mechanism&gt;</em></td><td><code>../app/&lt;file&gt;.py</code></td><td><code>../outputs/&lt;file&gt;.json</code></td></tr>
+<tr><td>4-Cloud Cost Curves (<code>100</code>–<code>100k</code> runs/mo) &amp; Crossovers</td><td><code>../app/cross_cloud_container_traps.py</code></td><td><code>../outputs/cross_cloud_container_traps.json</code></td></tr>
+<tr><td>Offline Terraform HCL FinOps Auditor (6 Rules, 4 Clouds)</td><td><code>../app/cross_cloud_container_traps.py</code></td><td><code>../outputs/cross_cloud_container_traps.json</code></td></tr>
+<tr><td>Trapped vs. Hardened 4-Cloud Terraform Fixtures</td><td><code>../infra/fixtures/{trapped,hardened}/main.tf</code></td><td><code>../outputs/cross_cloud_container_traps.json</code></td></tr>
+<tr><td>Deterministic Pytest Regression Suite (<code>6/6</code> tests)</td><td><code>../app/test_cross_cloud_traps.py</code></td><td><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest</code></td></tr>
 </tbody>
 </table></div>
 <hr/>
-<h2>Topic 1: &lt;Major Subject / Mechanism&gt;</h2>
-<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> <em>(or <code>reach: ai-specialist</code>)</em> · <code>series_cluster: &lt;cluster-slug&gt;</code></blockquote>
+<h2>Topic 1: The Asymmetric Idle-Memory Pattern Across 4 Clouds</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
 <h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
 <ul>
-<li><em>Explain step-by-step how this mechanism executes at the protocol, compiler/runtime, token-cache, or infrastructure layer.</em></li>
+<li><strong>AWS ECS Fargate</strong>: Private-subnet blueprints provision a Managed NAT Gateway (<code>$0.045/hr</code> = <code>$32.85/mo</code>) plus a standing <code>desired_count = 1</code> ECS Service (<code>$32.80/mo</code>), creating a <code>$65.65/mo</code> fixed floor before a single task runs.</li>
+<li><strong>Cloudflare Containers</strong>: Active vCPU (<code>$0.000020/vCPU-s</code>) halts when idle, yet provisioned RAM (<code>$0.0000025/GiB-s</code>) bills continuously until <code>sleepAfter</code> expires (<code>300 s</code> modeled vs. <code>&quot;10m&quot;</code> SDK default), inflating <code>100k</code> runs <code>6.72x</code> (<code>$88.12</code> vs. <code>$13.12/mo</code>).</li>
+<li><strong>Azure Container Apps Consumption</strong>: Idle vCPU gets an <code>87.5%</code> discount (<code>$0.000024</code> -&gt; <code>$0.000003/vCPU-s</code>), <strong>but memory (<code>$0.000003/GiB-s</code>) receives zero idle discount</strong>—plus background traffic above <code>0.01 vCPU</code> or <code>1,000 B/s</code> flips the replica back to active vCPU rates.</li>
+<li><strong>Google Cloud Run v2</strong>: Pinned <code>min_instance_count = 1</code> with <code>cpu_idle = true</code> bills <code>$0.0000025/vCPU-s</code> + full undiscounted <code>$0.0000025/GiB-s</code> (<code>$13.14/mo</code> floor); flipping <code>cpu_idle = false</code> raises that floor to <code>$52.56/mo</code>. Sub-<code>100 ms</code> calls pay a <code>100 ms</code> rounding floor (<code>6.67x</code> on a <code>15 ms</code> probe).</li>
 </ul>
 <h3>2. Common Misconceptions</h3>
 <ul>
-<li><em>What do most developers or happy-path tutorials get wrong about this?</em></li>
+<li>Assuming &quot;serverless containers&quot; automatically cost <code>$0</code> at zero traffic without explicitly setting <code>min_replicas = 0</code>, <code>min_instance_count = 0</code>, <code>destroy()</code>, and removing NAT Gateways.</li>
+<li>Assuming idle vCPU discounts apply to container RAM on Azure Container Apps or Cloud Run.</li>
 </ul>
 <h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
 <ul>
-<li><em>When does this win, when does it lose, and what breaks under load or adversarial inputs?</em></li>
+<li>Scale-to-zero saves <code>5x–149x</code> at bursty traffic (<code>1k–10k</code> runs/mo), trading off cold-start latency (<code>1–12 s</code> depending on image size and platform).</li>
+<li>Zero-NAT public-subnet Fargate is safe ONLY for zero-secret, zero-ingress sandboxes; workloads needing allowlisted static egress IPs or private RDS peers still need VPC endpoints or NAT.</li>
 </ul>
 <h3>4. Theory vs. Measured PoC Reality</h3>
 <ul>
-<li><em>Connect the theory directly to exact numbers in <code>../outputs/</code> and bugs logged in `../the companion engineering notes.</em></li>
+<li>Exact receipts in <code>../outputs/cross_cloud_container_traps.json</code>:</li>
+<li><code>10k</code> runs/mo clean: Cloud Run <code>$3.13</code>, Azure ACA <code>$3.19</code>, Zero-NAT Fargate <code>$4.44</code>, Cloudflare + <code>destroy()</code> <code>$5.81</code>.</li>
+<li><code>10k</code> runs/mo trapped: Cloud Run <code>min=1</code> <code>$15.68</code> (<code>5.01x</code>), Azure <code>min=1</code> <code>$18.25</code> (<code>5.72x</code>), Cloudflare <code>300s</code> <code>$13.31</code> (<code>2.29x</code>), AWS Warm+NAT <code>$65.65</code> (<code>14.79x</code>).</li>
+<li><code>100k</code> runs/mo crossover: Cloudflare + <code>destroy()</code> (<code>$13.12</code>) beats Cloud Run (<code>$31.27</code>) above <code>~21,600</code> runs/mo and Azure ACA (<code>$31.86</code>) above <code>~21,064</code> runs/mo.</li>
 </ul>
 <h3>5. Visual Mental Models</h3>
 <ul>
-<li><em>Cross-link rendered <code>./assets/</code> diagrams, GIFs, equation cards, or charts that illustrate this topic.</em></li>
+<li><code>./assets/charts/four_cloud_idle_traps_comparison.png</code> — 4-cloud grouped bar chart comparing clean vs. trapped bills at <code>10k</code> and <code>100k</code>.</li>
+<li><code>./assets/tables/arch_cost_comparison.png</code> — 9-row 4-cloud monthly compute matrix (<code>100</code> to <code>100,000</code> runs/mo).</li>
+<li><code>./assets/animations/sleepafter_ram_meter.gif</code> — 4-step Cloudflare RAM tail accumulation meter.</li>
 </ul>
 <details>
 <summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
 <ul>
-<li><em>&lt;2-sentence crisp practitioner explanation verifying first-principles mastery.&gt;</em></li>
+<li>Every major serverless container cloud discounts or halts idle CPU, yet silently charges full freight for idle memory, NAT Gateways, or long keep-alive windows whenever a container lingers between requests. Enforcing scale-to-zero (<code>min_replicas = 0</code>, <code>min_instance_count = 0</code>, Zero-NAT <code>RunTask</code>, and <code>finally { await sandbox.destroy(); }</code>) in an offline Terraform CI gate eliminates <code>5x–149x</code> idle multipliers before deployment.</li>
 </ul>
 </details>
 <hr/></div>
@@ -519,19 +654,27 @@
       </div>
       <div class="panel">
         <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
-        <h1>Self-Study Glossary: Two Cloud Sandbox Traps That Quietly 10x Your Ephemeral Container Bill: AWS NAT Floors and Cloudflare sleepAfter</h1>
+        <h1>Self-Study Glossary: 4-Cloud Serverless Container Traps &amp; Offline Terraform FinOps Verification</h1>
 <h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
 <tbody>
-<tr><td><em>&lt;Primary crossover or headline delta&gt;</em></td><td><em><code>TBD in /article-poc</code></em></td><td><em>&lt;1-line intuition&gt;</em></td></tr>
+<tr><td>AWS Always-Warm + Managed NAT Floor</td><td><code>$65.65/mo</code> (<code>$32.85</code> NAT + <code>$32.80</code> task)</td><td>Fixed 24/7 floor at zero traffic (<code>14.8x</code> Zero-NAT <code>$4.44/mo</code> at <code>10k</code> runs/mo)</td></tr>
+<tr><td>Cloudflare <code>300s</code> <code>sleepAfter</code> Tail</td><td><code>$88.12/mo</code> vs. <code>$13.12/mo</code> (<code>6.72x</code> at <code>100k</code>)</td><td>Omitting <code>await sandbox.destroy()</code> bills container RAM <code>12.7x</code> longer than a <code>23.6s</code> job</td></tr>
+<tr><td>Azure Container Apps <code>min_replicas = 1</code> Floor</td><td><code>$15.77/mo</code> (<code>1 GiB</code>) / <code>$23.65/mo</code> (<code>2 GiB</code>)</td><td>Idle vCPU drops <code>87.5%</code>, yet idle memory stays <code>100%</code> billed (<code>5.72x</code> at <code>10k</code> runs/mo)</td></tr>
+<tr><td>GCP Cloud Run <code>min_instance_count = 1</code> Floor</td><td><code>$13.14/mo</code> (<code>cpu_idle=true</code>) / <code>$52.56/mo</code> (<code>false</code>)</td><td>Pinned instance bills full idle RAM (<code>5.01x</code> at <code>10k</code>); <code>100 ms</code> floor adds <code>6.67x</code> on <code>15 ms</code> calls</td></tr>
+<tr><td>Cross-Cloud Scale Crossover</td><td><code>~21,064</code> (vs. ACA) / <code>~21,600</code> (vs. Cloud Run)</td><td>Below <code>~21.6k</code> runs/mo Cloud Run/ACA win; above it Cloudflare + <code>destroy()</code> wins</td></tr>
+<tr><td>Offline Terraform HCL CI Gate</td><td><code>6/6</code> traps caught across 4 clouds; <code>0</code> hardened</td><td>Runs in <code>0.06 s</code> at <code>$0.00</code> before <code>terraform apply</code></td></tr>
 </tbody>
 </table></div>
 <h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
 <tbody>
-<tr><td><strong><code>&lt;Term A&gt;</code> vs. <code>&lt;Term B&gt;</code></strong></td><td><em>&lt;Structural/mathematical distinction&gt;</em></td><td><em>&lt;Cost, latency, or security consequence&gt;</em></td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>aws_nat_gateway</code> vs. <code>aws_internet_gateway</code></strong></td><td>NAT Gateway translates private-subnet egress at <code>$0.045/hr</code> (<code>$32.85/mo</code>) + <code>$0.045/GB</code>; Internet Gateway routes public-subnet egress at <code>$0/hr</code></td><td>Putting zero-secret ephemeral sandboxes behind NAT adds <code>$32.85/mo</code> standing rent per AZ</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Active vCPU Billing vs. Provisioned RAM Billing</strong></td><td>Cloudflare, Azure Container Apps, and Cloud Run throttle or discount idle vCPU while continuing to bill allocated RAM at full rate</td><td>Engineers see <code>0%</code> CPU graphs and assume bills are near <code>$0</code>, missing <code>$13–$88/mo</code> idle RAM charges</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Cloud Run <code>cpu_idle = true</code> vs. <code>cpu_idle = false</code></strong></td><td><code>cpu_idle = true</code> bills CPU/RAM only during active requests (plus idle tier if <code>min_instance_count &gt;= 1</code>); <code>false</code> bills 24/7 instance-based capacity</td><td>Setting <code>cpu_idle = false</code> on a <code>min_instance_count = 1</code> container jumps the floor from <code>$13.14</code> to <code>$52.56/mo</code></td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>ECR <code>force_delete</code> vs. <code>force_destroy</code></strong></td><td><code>aws_ecr_repository</code> accepts <code>force_delete = true</code> (<code>force_destroy</code> is S3-only and fails <code>terraform validate</code>)</td><td>Breaks automated ephemeral PoC teardown and CI validation scripts</td><td><code>reach: broad-swe</code></td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -562,27 +705,46 @@
               <div class="lab-header">
                 <label class="check-row">
                   <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
-                  <span class="lab-title">Lab 1: Baseline Replay &amp; Output Receipt Inspection (<code>~3 min</code>, <code>$0.00</code>)</span>
+                  <span class="lab-title">Lab 1: Run the 4-Cloud Cost Model &amp; Verify All 6 Pytest Checks (<code>~2 min</code>, <code>$0.00</code>)</span>
                 </label>
               </div>
               <div class="lab-body"><ol>
-<li><strong>Predict First</strong>: <em>Before inspecting <code>../outputs/</code>, which architectural variant or cost component do you expect to dominate?</em></li>
+<li><strong>Predict First</strong>: At <code>10,000</code> ephemeral runs/month (<code>23.6 s</code> wall, <code>1 vCPU / 1 GiB</code>), which cloud is cheapest—and how many times more expensive is <code>min_replicas = 1</code> on Azure Container Apps than <code>min_replicas = 0</code>?</li>
 <li><strong>Run From Companion Repo Root</strong>:</li>
 </ol>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   # Populate with exact $0.00 PoC replay or unit-test command during /article-poc
-   python --version</code></pre></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python app/cross_cloud_container_traps.py
+   pytest app/test_cross_cloud_traps.py -v</code></pre></div>
 <ol>
 <li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
 </ol>
 <ul>
-<li>Check <code>../outputs/</code> and trace the core seam in <code>../app/</code>.</li>
-</ul>
-<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
-<ul>
-<li><em>Toggle one guardrail, flag, or assumption (e.g., disable an optimization, remove a cleanup hook, or inject an adversarial input) and re-run to observe the exact failure or cost/latency regression firsthand—then restore it.</em></li>
+<li>Open <code>../outputs/cross_cloud_container_traps.json</code> and inspect <code>idle_floors_usd_mo</code>, <code>crossovers_runs_per_mo</code>, <code>trap_multipliers</code>, and <code>offline_terraform_audit</code>.</li>
 </ul>
 <ol>
-<li><strong>Reflection Prompt</strong>: <em>What number or failure mode differed most from your gut instinct?</em></li>
+<li><strong>Break It On Purpose (Perturbation Knob)</strong>:</li>
+</ol>
+<ul>
+<li>Open <code>../infra/fixtures/hardened/main.tf</code>, flip <code>min_replicas = 0</code> to <code>min_replicas = 1</code> inside <code>azurerm_container_app.sandbox_aca</code>, and re-run <code>pytest</code>. Watch <code>test_offline_terraform_hcl_auditor_catches_all_four_clouds</code> immediately fail with <code>FINOPS-AZ-001</code> (<code>$15.77–$23.65/mo</code> undiscounted idle RAM floor)—then restore <code>min_replicas = 0</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: Compare Azure&#x27;s <code>87.5%</code> idle vCPU discount against its <code>0%</code> idle memory discount—why does that single asymmetry trip up teams reading pricing summary cards?</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Inspect the <code>100 ms</code> Cloud Run Rounding Floor (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: If an agent harness fires <code>15 ms</code> webhook/tool pings to Cloud Run v2, how much extra billable duration does the <code>100 ms</code> rounding floor charge?</li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python -c &quot;import sys; sys.path.insert(0, &#x27;app&#x27;); from cross_cloud_container_traps import cloud_run_billable_sec; print(f&#x27;15ms billed as {cloud_run_billable_sec(0.015)*1000:.0f}ms ({cloud_run_billable_sec(0.015)/0.015:.2f}x)&#x27;)&quot;</code></pre></div>
+<ol>
+<li><strong>Reflection Prompt</strong>: When should you batch rapid tool calls into a single container invocation instead of dispatching per-call HTTP requests to Cloud Run?</li>
 </ol></div>
             </div>
     </section>
@@ -657,7 +819,17 @@
 <li><a href="https://developers.cloudflare.com/containers/pricing/" target="_blank" rel="noopener">Cloudflare Containers Pricing</a> — <em>Cloudflare</em>: Official Workers Paid (<code>$5/mo</code>) included pool (<code>25 GiB-hrs</code> RAM, <code>375 vCPU-mins</code> active CPU) and 10 ms overage rates (<code>$0.000020/active vCPU-sec</code>, <code>$0.0000025/GiB-sec</code> provisioned RAM).</li>
 <li><a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Workers Pricing</a> — <em>Cloudflare</em>: Official Workers Paid base (<code>$5/mo</code>, 10M requests included) and <code>+$0.30/1M</code> additional Worker request overage schedule.</li>
 <li><a href="https://developers.cloudflare.com/sandbox/sdk/api/lifecycle/" target="_blank" rel="noopener">Cloudflare Sandbox SDK: Lifecycle API</a> — <em>Cloudflare</em>: Official lifecycle specification for <code>sleepAfter</code> inactivity timeouts (default <code>&quot;10m&quot;</code>) and immediate teardown via <code>await sandbox.destroy()</code>.</li>
-<li><a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Google Cloud Run Pricing</a> — <em>Google Cloud</em>: Official Tier 1 (<code>us-central1</code>) request-based billing schedule (<code>$0.000024/vCPU-sec</code>, <code>$0.0000025/GiB-sec</code>, <code>$0.40/1M</code> requests).</li>
+<li><a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Google Cloud Run Pricing</a> — <em>Google Cloud</em>: Official Tier 1 (<code>us-central1</code>) request-based billing schedule (<code>$0.000024/vCPU-sec</code>, <code>$0.0000025/GiB-sec</code>, <code>$0.40/1M</code> requests, <code>100 ms</code> rounding floor) vs. instance-based billing.</li>
+<li><a href="https://cloud.google.com/run/docs/configuring/cpu-allocation" target="_blank" rel="noopener">Billing settings for services | Cloud Run</a> — <em>Google Cloud</em>: Documents <code>cpu_idle = false</code> instance-based billing vs. request-based CPU throttling.</li>
+<li><a href="https://cloud.google.com/blog/topics/developers-practitioners/graceful-shutdowns-cloud-run-deep-dive" target="_blank" rel="noopener">Graceful Shutdowns on Cloud Run: A Deep Dive</a> — <em>Ahmet Alp Balkan (Google Cloud)</em>: Details Cloud Run&#x27;s hard 10-second <code>SIGTERM</code> -&gt; <code>SIGKILL</code> shutdown contract.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/container-apps/billing" target="_blank" rel="noopener">Billing in Azure Container Apps</a> — <em>Microsoft Learn</em>: Official Consumption active vs. idle vCPU rates (<code>$0.000024</code> vs. <code>$0.000003/vCPU-s</code>), undiscounted memory, free grants, and <code>minReplicas</code> behavior.</li>
+<li><a href="https://azure.microsoft.com/en-us/pricing/details/container-apps/" target="_blank" rel="noopener">Azure Container Apps - Pricing</a> — <em>Microsoft Azure</em>: Official Consumption and Dedicated Workload Profiles rate card.</li>
+<li><a href="https://techcommunity.microsoft.com/blog/appsonazureblog/understanding-idle-usage-in-azure-container-apps/4419197" target="_blank" rel="noopener">Understanding Idle Usage in Azure Container Apps</a> — <em>Sam Cogan (Microsoft Tech Community)</em>: Proves idle memory GiB-s is never discounted and documents the <code>&gt;0.01 vCPU</code> / <code>&gt;1,000 B/s</code> active billing trigger.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/container-apps/scale-app" target="_blank" rel="noopener">Set scaling rules in Azure Container Apps</a> — <em>Microsoft Learn</em>: KEDA HTTP scaling and <code>minReplicas</code>/<code>maxReplicas</code> controls.</li>
+<li><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app" target="_blank" rel="noopener">Terraform Registry: azurerm_container_app</a> — <em>HashiCorp</em>: Terraform schema for <code>template.min_replicas = 0</code> on Azure Container Apps.</li>
+<li><a href="https://www.hashicorp.com/blog/terraform-azurerm-provider-5-0-now-generally-available" target="_blank" rel="noopener">Terraform AzureRM provider 5.0 now generally available</a> — <em>HashiCorp</em>: AzureRM v5.0 GA milestone alongside <a href="https://www.hashicorp.com/blog/terraform-aws-provider-6-0-now-generally-available" target="_blank" rel="noopener">AWS v6.0</a>, <a href="https://cloud.google.com/blog/products/management-tools/announcing-terraform-google-provider-6-0-0" target="_blank" rel="noopener">Google v6.0</a>, and <a href="https://github.com/cloudflare/terraform-provider-cloudflare/releases/tag/v5.30.0" target="_blank" rel="noopener">Cloudflare v5.30.0</a>.</li>
+<li><a href="https://medium.com/@simonmestdaghh/we-thought-it-was-nothing-then-our-azure-bill-jumped-67-overnight-5a5aa3d8e5d6" target="_blank" rel="noopener">We Thought It Was Nothing — Then Our Azure Bill Jumped 67% Overnight</a> — <em>Simon Mestdagh (<a href="https://medium.com/@simonmestdaghh" target="_blank" rel="noopener">@simonmestdaghh</a>)</em>: Traces overnight Azure Container Apps cost spikes back to Terraform commits.</li>
+<li><a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Demystifying Serverless Costs on Public Platforms (arXiv:2506.01283)</a> &amp; <a href="https://arxiv.org/abs/2509.03104" target="_blank" rel="noopener">The High Cost of Keeping Warm (arXiv:2509.03104)</a>: Peer-reviewed analyses of keep-warm overhead and duration rounding across public clouds.</li>
 <li><a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/cloud_run_v2_service" target="_blank" rel="noopener">Terraform Registry: google_cloud_run_v2_service</a> — <em>HashiCorp / Google Cloud</em>: Terraform resource for Cloud Run v2 services (backing Cloud Run Sandboxes with gVisor/microVM isolation) as an ephemeral scale-to-zero execution boundary for unsandboxed agent harnesses.</li>
 <li><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecs_task_definition" target="_blank" rel="noopener">Terraform Registry: aws_ecs_task_definition</a> — <em>HashiCorp / AWS</em>: Terraform resource for ECS task definitions (Fargate/EC2) used to enforce readonly_root_filesystem, linux_parameters, and scoped IAM task roles around bash-only coding agents.</li>
 </ul>
@@ -704,7 +876,7 @@
   </main>
 
   <script>
-    const DECK = {"slug": "aws-nat-cloudflare-sleepafter-container-traps", "title": "Two Cloud Container Traps That Quietly 10x Your Serverless Bill", "public_reader": true, "flashcards": [{"term": "<Term / Acronym>", "category": "Core Domain & Protocol Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Term / Billing Primitive>", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Metric / Estimator>", "category": "Evaluation, Security & Statistical Metrics", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "ai-specialist", "series_cluster": ""}], "defense_qa": [{"question": "<Skeptical question a staff engineer might ask in comments>", "answer_html": "<em>&lt;Concise, evidence-backed response citing <code>../</code> and <code>../research/sources.json</code>&gt;</em>"}], "readings": [{"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (Project Page)", "url": "https://microsoft.github.io/FreeHand/", "meta": "Microsoft Research* (`~10 min`)"}, {"title": "Claude Code Official Documentation", "url": "https://code.claude.com/docs", "meta": "Anthropic* (`~10 min`)"}, {"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (arXiv:2612.02442)", "url": "https://arxiv.org/abs/2612.02442", "meta": "Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Xinyi Zhao, Yurun Tian, Ji Li, Bohan Zhuang, Jihua Zhu, Chong Luo (Microsoft Research & collaborating universities)* (`~10 min`)"}, {"title": "HarnessTax: How Much Does the Harness Matter for Coding Agents? (arXiv:2612.05657)", "url": "https://arxiv.org/abs/2612.05657", "meta": "Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, Wei-Lin Chiang, Ion Stoica, Matei Zaharia (UC Berkeley Sky Computing Lab & LMArena/Arena AI)* (`~10 min`)"}, {"title": "microsoft/FreeHand GitHub Repository", "url": "https://github.com/microsoft/FreeHand", "meta": "Microsoft Research* (`~10 min`)"}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "Unit-Economics & Crossover Explorer (aws-nat-cloudflare-sleepafter-container-traps)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
+    const DECK = {"slug": "aws-nat-cloudflare-sleepafter-container-traps", "title": "AWS NAT Gateways & Cloudflare sleepAfter Can 10x Serverless Bills", "public_reader": true, "flashcards": [{"term": "Managed NAT (Network Address Translation) Gateway", "category": "Core Cloud Networking & Container Lifecycle Terms", "intuition": "A cloud-managed outbound router that lets private-subnet containers reach the internet without public IPs.", "definition": "AWS VPC regional gateway billed at `$0.045/hr` (`$32.85/mo` over `730 hrs`) plus `$0.045/GB` data processed.", "relevance": "Single-handedly creates half of the `$65.65/mo` idle floor on naive private-subnet Fargate sandboxes (`FINOPS-AWS-001`).", "contrast": "AWS Internet Gateway (`$0/hr` gateway fee), which pairs safely with public-subnet `RunTask` and a zero-ingress Security Group.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "`sleepAfter` Inactivity Tail (Cloudflare Containers)", "category": "Core Cloud Networking & Container Lifecycle Terms", "intuition": "How long a Cloudflare Container stays warm in memory after its last request before sleeping.", "definition": "Lifecycle parameter in Cloudflare Sandbox SDK (defaults to `\"10m\"`, modeled conservatively at `300 s`) during which provisioned RAM (`$0.0000025/GiB-s`) continues accruing even though active vCPU drops to zero.", "relevance": "Inflates `100k`-run spend `6.72x` (`$88.12` vs. `$13.12/mo`) unless capped (`sleepAfter <= 15s`) or closed via `finally { await sandbox.destroy(); }` (`FINOPS-CF-001`).", "contrast": "Active CPU billing (`$0.000020/vCPU-s`), which halts automatically when the container is waiting on I/O or idle.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Undiscounted Idle Memory (`min_replicas = 1` / `min_instance_count = 1`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Keeping one container warm cuts cold starts, but you still pay 100% sticker price for its RAM 24 hours a day.", "definition": "Azure Container Apps Consumption discounts idle vCPU `87.5%` (`$0.000024` -> `$0.000003/vCPU-s`) while charging `$0.000003/GiB-s` memory continuously (`$15.77/mo` at `1 GiB`, `$23.65/mo` at `2 GiB`); Cloud Run v2 similarly bills `$0.0000025/GiB-s` full idle memory plus `$0.0000025/vCPU-s` (`$13.14/mo`).", "relevance": "Turns `$3.13–$3.19/mo` `10k`-run workloads into `$15.68–$18.25/mo` (`5.01x–5.72x`), audited by `FINOPS-AZ-001` and `FINOPS-GCP-001`.", "contrast": "True KEDA / Cloud Run scale-to-zero (`min_replicas = 0` / `min_instance_count = 0`), which drops idle spend to `$0.00`.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Cloud Run `100 ms` Billing Granularity Floor", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Every request billed on Cloud Run rounds up to the next tenth of a second.", "definition": "Request-based Cloud Run billing rounds container execution duration upward in `100 ms` increments (`max(0.1, ceil(t / 0.1) * 0.1)`).", "relevance": "Negligible on `23.6 s` jobs, yet imposes a `6.67x` billing multiplier on `15 ms` micro-tool pings or webhook probes.", "contrast": "Cloudflare Containers' `10 ms` billing granularity.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Offline Terraform HCL FinOps CI Gate", "category": "Verification & Policy-as-Code Terms", "intuition": "A fast, `$0.00` static check that reads `.tf` files in pull requests and fails CI whenever an idle billing trap sneaks in.", "definition": "Deterministic parser (`poc/app/cross_cloud_container_traps.py`) inspecting `aws_nat_gateway`, `aws_ecs_service`, `cloudflare_workers_script`, `azurerm_container_app`, and `google_cloud_run_v2_service` blocks prior to `terraform apply`.", "relevance": "Catches `6/6` multi-cloud traps on `trapped/main.tf` and confirms `0` findings on `hardened/main.tf` in `0.06 s` with zero cloud credentials.", "contrast": "Live cloud cost alerts, which fire days after an idle NAT Gateway or warm replica has already burned budget.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}], "defense_qa": [{"question": "Don't Azure Container Apps and Google Cloud Run include monthly free tiers that wipe out a `$3/mo` bill anyway?", "answer_html": "Yes—both offer <code>180k vCPU-s</code>, <code>360k GiB-s</code>, and <code>2M</code> requests free per subscription/account, which helps hobby accounts. In real multi-service production subscriptions those free grants are already consumed by existing workloads, so marginal list rates give the only honest apples-to-apples cross-cloud comparison—and crucially, a single <code>min_replicas = 1</code> replica consumes <code>2.63M GiB-s/mo</code> (<code>7.3x</code> the entire free memory grant!)."}, {"question": "Why not just use OPA/Conftest on `terraform plan -json` instead of static HCL scanning?", "answer_html": "<code>terraform plan</code> requires live cloud credentials and API calls to refresh remote state. Static HCL inspection (<code>cross_cloud_container_traps.py</code>) runs in <code>0.06 s</code> with zero credentials on local developer laptops and forked PRs, catching <code>6/6</code> idle traps immediately; teams can pair it with OPA Rego v1 / Conftest on <code>terraform show -json</code> in authenticated CI pipelines for defense in depth."}], "readings": [{"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (Project Page)", "url": "https://microsoft.github.io/FreeHand/", "meta": "Microsoft Research* (`~10 min`)"}, {"title": "Claude Code Official Documentation", "url": "https://code.claude.com/docs", "meta": "Anthropic* (`~10 min`)"}, {"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (arXiv:2612.02442)", "url": "https://arxiv.org/abs/2612.02442", "meta": "Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Xinyi Zhao, Yurun Tian, Ji Li, Bohan Zhuang, Jihua Zhu, Chong Luo (Microsoft Research & collaborating universities)* (`~10 min`)"}, {"title": "HarnessTax: How Much Does the Harness Matter for Coding Agents? (arXiv:2612.05657)", "url": "https://arxiv.org/abs/2612.05657", "meta": "Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, Wei-Lin Chiang, Ion Stoica, Matei Zaharia (UC Berkeley Sky Computing Lab & LMArena/Arena AI)* (`~10 min`)"}, {"title": "microsoft/FreeHand GitHub Repository", "url": "https://github.com/microsoft/FreeHand", "meta": "Microsoft Research* (`~10 min`)"}], "labs_count": 2, "wt_count": 9, "calculators": [{"title": "4-Cloud Ephemeral Container FinOps & Crossover Explorer", "description": "Drag monthly ephemeral container volume (23.57s wall, 1.10s active CPU, 1 vCPU / 1 GiB RAM) to compare scale-to-zero configs against idle billing traps across AWS, Cloudflare, Azure, and GCP.", "sliders": [{"id": "volume", "label": "Monthly Ephemeral Sessions", "min": 100, "max": 100000, "step": 100, "default": 10000, "unit": " runs"}], "series": [{"label": "GCP Cloud Run v2 (min=0)", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.0003127"}, {"label": "Azure Container Apps (min_replicas=0)", "color": "#60a5fa", "format": "usd", "expr": "volume * 0.0003186"}, {"label": "AWS Fargate Zero-NAT RunTask", "color": "#a78bfa", "format": "usd", "expr": "volume * 0.0004439"}, {"label": "Cloudflare Containers (+ destroy())", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0000812"}, {"label": "Azure ACA (min_replicas=1 TRAP)", "color": "#f59e0b", "format": "usd", "expr": "volume * 11.785 * 0.000027 + Math.max(0, 2628000 - volume * 11.785) * 0.000006 + volume * 0.0000004"}, {"label": "Cloudflare (300s sleepAfter TRAP)", "color": "#fb7185", "format": "usd", "expr": "5.0 + volume * 0.0008312"}, {"label": "AWS Always-Warm + NAT GW (TRAP)", "color": "#ef4444", "format": "usd", "expr": "65.65 + Math.max(0, volume - 10000) * 0.0002941"}], "insight_expr": "volume >= 21600 ? 'Above ~21,600 runs/mo: Cloudflare + destroy() beats GCP Cloud Run, Azure ACA, and AWS Zero-NAT.' : 'Below ~21,600 runs/mo: GCP Cloud Run v2 ($' + (volume*0.0003127).toFixed(2) + ') and Azure ACA ($' + (volume*0.0003186).toFixed(2) + ') beat Cloudflare base.'"}]};
     const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
     if (!state.wtDone) state.wtDone = {};

@@ -43,10 +43,13 @@ pip install -r articles/agent-memory-vs-compaction-vs-rlms/poc/app/requirements.
 # 2. Run the full $0.00 deterministic 60-turn benchmark (all 5 arms + 32K..512K sweep)
 python articles/agent-memory-vs-compaction-vs-rlms/poc/app/run_benchmark.py --mode replay
 
-# 3. Run targeted arm subsets (e.g., Lab 1 cache-busting cliff)
+# 3. Run the $0.00 ZDR (`store: false`) continuation slots & cross-provider CI prefix-hash check
+python articles/agent-memory-vs-compaction-vs-rlms/poc/app/zdr_continuation_and_prefix_check.py
+
+# 4. Run targeted arm subsets (e.g., Lab 1 cache-busting cliff)
 python articles/agent-memory-vs-compaction-vs-rlms/poc/app/run_benchmark.py --mode replay --arms arm2a,arm2b
 
-# 4. Run the offline pytest suite (disable global pytest11 autoload for fast Windows runs)
+# 5. Run the complete 21-test offline pytest suite (disable global pytest11 autoload for fast Windows runs)
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
 python -m pytest articles/agent-memory-vs-compaction-vs-rlms/poc/app -q
 ```
@@ -55,6 +58,7 @@ python -m pytest articles/agent-memory-vs-compaction-vs-rlms/poc/app -q
 - `poc/outputs/benchmark_results.json` — Per-arm accuracy (`exact_id_recall_pct`, `temporal_update_accuracy_pct`, `multihop_f1_pct`), cache telemetry, P50/P75/P95 latency, compaction threshold sweep (`40K/80K/120K`), RLM ablations (`LocalREPL`, `DockerREPL`, `Parallel`, `SpecPTC`, `max_budget` overshoot), and `32K->512K` horizon crossover.
 - `poc/outputs/cost_report.json` — Studio `CostTracker` receipt + per-arm `1k / 100k / 1M` unit economics + AWS/GCP vLLM GPU break-even math.
 - `poc/outputs/prefix_cache_audit.json` — Per-turn SHA-256 byte-diff prefix stability proofs (Arm 1, Arm 2a, Arm 2b, Arm 3 `40K/80K/120K`).
+- `poc/outputs/zdr_and_prefix_check.json` — Zero-Transcript ZDR (`store: false`, 15-min TTL) continuation-slot receipts (anaphora recall, 0-leak audit, 4-store monthly FinOps) and cross-provider OpenAI/Anthropic/Gemini CI prefix-hash inflation matrix.
 - `assets/tables/arch_cost_comparison.json` — Cross-architecture & cross-cloud monthly cost table ready for `render_table.py`.
 
 ---
@@ -98,4 +102,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -File shared/infra_templates/poc-i
 # Zero-orphan verification checks
 aws resourcegroupstaggingapi get-resources --tag-filters Key=article,Values=agent-memory-vs-compaction-vs-rlms
 gcloud asset search-all-resources --query="labels.article:agent-memory-vs-compaction-vs-rlms"
+```
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf) · [`infra/gcp/main.tf`](./infra/gcp/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$1.20` (hard `--budget-cap-usd 3.00`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug agent-memory-vs-compaction-vs-rlms
+python articles/agent-memory-vs-compaction-vs-rlms/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws", "gcp")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article agent-memory-vs-compaction-vs-rlms -Provider $p -Action up
+}
+python articles/agent-memory-vs-compaction-vs-rlms/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 3.00
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws", "gcp")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article agent-memory-vs-compaction-vs-rlms -Provider $p -Action destroy -AutoApprove
+}
 ```

@@ -1,4 +1,4 @@
-# In-Memory Agent Circuit Breakers Reset on Crash—Burning +115.5% Over Cap
+# Temporal vs. DBOS, Restate & Pi Durable: AI Agent Budget Breakers
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

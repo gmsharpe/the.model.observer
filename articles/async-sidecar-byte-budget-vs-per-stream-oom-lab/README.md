@@ -1,4 +1,4 @@
-# Why Per-Stream Memory Caps Still OOM Async Sidecars (47 Crashes vs. 0)
+# Fix Envoy & Python Async Sidecar OOMs: Byte Budgets vs. Stream Caps
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

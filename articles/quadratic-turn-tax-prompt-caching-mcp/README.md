@@ -1,4 +1,4 @@
-# The Quadratic Turn Tax: Why 90% Cache Discounts Still Cost $1+ Per Run
+# Why 90% Claude Prompt Caching Still Costs $1+ Per MCP Agent Run
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

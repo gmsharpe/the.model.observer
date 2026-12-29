@@ -34,6 +34,7 @@ SHARED_POC_TOOLS = REPO_ROOT / "shared" / "poc_tools"
 if SHARED_POC_TOOLS.exists() and str(SHARED_POC_TOOLS) not in sys.path:
     sys.path.insert(0, str(SHARED_POC_TOOLS))
 
+from azure_aca_fastapi_sse_drain import run_azure_aca_fastapi_sse_benchmark  # noqa: E402
 from cost_tracker import CostTracker  # noqa: E402
 from occ_simulator import run_occ_discrete_event_simulation  # noqa: E402
 from pricing import (  # noqa: E402
@@ -187,6 +188,11 @@ def main() -> int:
             num_queries=40,
             seed=args.seed,
         )
+        aca_drain_res = run_azure_aca_fastapi_sse_benchmark(
+            num_sessions=500,
+            seeds=(args.seed, args.seed + 1, args.seed + 2),
+            write_output=True,
+        )
         ts_seam_res = _run_node_ts_seam_check()
 
         # Record representative simulated LLM + DB telemetry via CostTracker for cost_report.json
@@ -284,6 +290,7 @@ def main() -> int:
         "scenario_2_db_branching": branch_res,
         "scenario_3_occ_reliability": occ_res,
         "scenario_4_d1_scans": d1_res,
+        "scenario_5_azure_aca_fastapi_sse_drain": aca_drain_res["headline_receipts"],
         "ts_effect_seam_verification": ts_seam_res,
         "full_stack_100k_sessions_mo": full_stack_100k,
     }

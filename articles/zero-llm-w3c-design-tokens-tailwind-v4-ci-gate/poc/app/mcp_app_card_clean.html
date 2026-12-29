@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- MCP App Resource: ui://widgets/course-progress-card (text/html;profile=mcp-app) -->
+<!-- _meta.ui.csp: {"resourceDomains": ["https://assets.example.edu"], "connectDomains": []} -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Course Progress MCP App Card (Self-Repaired Clean Control)</title>
+  <link rel="stylesheet" href="https://assets.example.edu/theme/generated_theme.css" />
+  <style>
+    .mcp-widget-shell {
+      background-color: var(--color-semantic-surface);
+      color: var(--color-semantic-text-primary);
+      border-block-start: 3px solid var(--color-semantic-action);
+      padding-inline: var(--spacing-md);
+    }
+    .mcp-widget-title {
+      color: var(--color-semantic-text-primary);
+      font-family: var(--font-sans);
+    }
+  </style>
+</head>
+<body>
+  <section data-mcp-resource="ui://widgets/course-progress-card" class="mcp-widget-shell card">
+    <header class="mcp-widget-header">
+      <h2 class="mcp-widget-title">Course Progress Summary</h2>
+      <div role="status" aria-busy="true" class="animate-pulse">Syncing latest module checkpoints</div>
+      <button type="button" class="icon-btn" aria-label="Refresh course progress">Refresh</button>
+    </header>
+  </section>
+  <script type="module">
+    const HOST_ORIGIN = "https://host.example.edu";
+    export function syncProgress() {
+      window.parent.postMessage(
+        { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "refresh_gradebook" } },
+        HOST_ORIGIN
+      );
+    }
+  </script>
+</body>
+</html>

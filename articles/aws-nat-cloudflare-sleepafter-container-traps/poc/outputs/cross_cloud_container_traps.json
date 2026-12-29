@@ -1,0 +1,228 @@
+{
+  "schema_version": "2.0",
+  "workload_profile": {
+    "wall_sec": 23.57,
+    "active_cpu_sec": 1.1,
+    "vcpu": 1.0,
+    "mem_gib": 1.0,
+    "concurrency": 2,
+    "billing_month_hours": 730.0,
+    "tiers": [
+      100,
+      1000,
+      10000,
+      100000
+    ]
+  },
+  "idle_floors_usd_mo": {
+    "aws_fargate_warm_plus_nat": 65.65,
+    "azure_aca_min_replicas_1_normalized_1gib": 15.77,
+    "azure_aca_min_replicas_1_native_2gib": 23.65,
+    "gcp_cloud_run_min_instances_1_request_based": 13.14,
+    "gcp_cloud_run_min_instances_1_instance_based": 52.56,
+    "cloudflare_workers_paid_base": 5.0
+  },
+  "cloud_run_100ms_floor_probe": {
+    "short_call_actual_ms": 15.0,
+    "short_call_billed_ms": 100.0,
+    "rounding_multiplier": 6.67
+  },
+  "crossovers_runs_per_mo": {
+    "cloudflare_destroy_beats_gcp_cloud_run": 21600,
+    "cloudflare_destroy_beats_azure_aca": 21064
+  },
+  "trap_multipliers": {
+    "aws_nat_vs_zero_nat_1k": 149.2,
+    "aws_nat_vs_zero_nat_10k": 14.79,
+    "cloudflare_300s_vs_destroy_10k": 2.29,
+    "cloudflare_300s_vs_destroy_100k": 6.72,
+    "cloudflare_300s_vs_15s_100k": 5.22,
+    "azure_min1_vs_zero_1k": 50.06,
+    "azure_min1_vs_zero_10k": 5.72,
+    "gcp_min1_vs_zero_1k": 43.19,
+    "gcp_min1_vs_zero_10k": 5.01
+  },
+  "configurations": {
+    "gcp_cloud_run_scale_to_zero": {
+      "label": "GCP Cloud Run v2 (min=0, cpu_idle=true)",
+      "cloud": "gcp",
+      "is_trap": false,
+      "monthly_usd": {
+        "100": 0.03,
+        "1000": 0.31,
+        "10000": 3.13,
+        "100000": 31.27
+      },
+      "note": "Cheapest 100-10k; 100ms billing floor; set deletion_protection=false"
+    },
+    "azure_aca_scale_to_zero": {
+      "label": "Azure Container Apps (min_replicas=0)",
+      "cloud": "azure",
+      "is_trap": false,
+      "monthly_usd": {
+        "100": 0.03,
+        "1000": 0.32,
+        "10000": 3.19,
+        "100000": 31.86
+      },
+      "note": "Within 2% of Cloud Run; KEDA scale-to-zero avoids idle memory bill"
+    },
+    "aws_fargate_zero_nat": {
+      "label": "AWS ECS Fargate (Zero-NAT RunTask)",
+      "cloud": "aws",
+      "is_trap": false,
+      "monthly_usd": {
+        "100": 0.04,
+        "1000": 0.44,
+        "10000": 4.44,
+        "100000": 44.39
+      },
+      "note": "Public-subnet zero-ingress SG; $0 NAT GW; ECR force_delete=true"
+    },
+    "cloudflare_destroy": {
+      "label": "Cloudflare Containers (+ destroy())",
+      "cloud": "cloudflare",
+      "is_trap": false,
+      "monthly_usd": {
+        "100": 5.01,
+        "1000": 5.08,
+        "10000": 5.81,
+        "100000": 13.12
+      },
+      "note": "$5/mo base; cheapest above ~21.6k runs/mo via turn-end destroy()"
+    },
+    "cloudflare_sleepafter_15s": {
+      "label": "Cloudflare Containers (sleepAfter=15s)",
+      "cloud": "cloudflare",
+      "is_trap": false,
+      "monthly_usd": {
+        "100": 5.01,
+        "1000": 5.12,
+        "10000": 6.19,
+        "100000": 16.87
+      },
+      "note": "Explicit 15s sleepAfter cap; +29% at 100k vs immediate destroy()"
+    },
+    "gcp_cloud_run_min_instances_1_trap": {
+      "label": "GCP Cloud Run v2 (min_instances=1 TRAP)",
+      "cloud": "gcp",
+      "is_trap": true,
+      "monthly_usd": {
+        "100": 13.17,
+        "1000": 13.39,
+        "10000": 15.68,
+        "100000": 38.52
+      },
+      "note": "$13.14/mo idle floor (5.01x at 10k); $52.56/mo if cpu_idle=false"
+    },
+    "azure_aca_min_replicas_1_trap": {
+      "label": "Azure Container Apps (min_replicas=1 TRAP)",
+      "cloud": "azure",
+      "is_trap": true,
+      "monthly_usd": {
+        "100": 15.79,
+        "1000": 16.02,
+        "10000": 18.25,
+        "100000": 40.56
+      },
+      "note": "$15.77/mo idle floor (5.72x at 10k); RAM never discounted ($23.65 at 2GiB)"
+    },
+    "cloudflare_sleepafter_300s_trap": {
+      "label": "Cloudflare Containers (300s sleepAfter TRAP)",
+      "cloud": "cloudflare",
+      "is_trap": true,
+      "monthly_usd": {
+        "100": 5.08,
+        "1000": 5.83,
+        "10000": 13.31,
+        "100000": 88.12
+      },
+      "note": "Omitting destroy() inflates compute 2.29x at 10k and 6.72x at 100k"
+    },
+    "aws_fargate_warm_plus_nat_trap": {
+      "label": "AWS Fargate Always-Warm + NAT GW (TRAP)",
+      "cloud": "aws",
+      "is_trap": true,
+      "monthly_usd": {
+        "100": 65.65,
+        "1000": 65.65,
+        "10000": 65.65,
+        "100000": 92.12
+      },
+      "note": "$65.65/mo idle floor ($32.85 NAT + $32.80 task); 14.8x at 10k"
+    }
+  },
+  "offline_terraform_audit": {
+    "trapped_fixture_findings_count": 6,
+    "trapped_clouds_caught": [
+      "aws",
+      "azure",
+      "cloudflare",
+      "gcp"
+    ],
+    "trapped_findings": [
+      {
+        "rule_id": "FINOPS-AWS-001",
+        "cloud": "aws",
+        "severity": "HIGH",
+        "file": "main.tf",
+        "resource": "aws_nat_gateway.sandbox_nat",
+        "estimated_idle_floor_usd_mo": 32.85,
+        "message": "Managed NAT Gateway creates a $32.85/mo ($0.045/hr) idle floor at zero traffic.",
+        "remediation": "Remove aws_nat_gateway for zero-secret ephemeral tasks; use public-subnet RunTask with a zero-ingress, port-443-egress Security Group."
+      },
+      {
+        "rule_id": "FINOPS-AWS-002",
+        "cloud": "aws",
+        "severity": "HIGH",
+        "file": "main.tf",
+        "resource": "aws_ecs_service.sandbox_warm",
+        "estimated_idle_floor_usd_mo": 32.8,
+        "message": "Always-warm ECS Service (desired_count = 1) locks in ~$32.80/mo idle Fargate spend.",
+        "remediation": "Replace standing aws_ecs_service with on-demand ECS RunTask triggered per session (0 standing tasks)."
+      },
+      {
+        "rule_id": "FINOPS-CF-001",
+        "cloud": "cloudflare",
+        "severity": "HIGH",
+        "file": "main.tf",
+        "resource": "cloudflare_workers_script.sandbox_broker",
+        "estimated_idle_floor_usd_mo": 75.0,
+        "message": "Cloudflare sleepAfter='300s' (300s) leaves a long idle RAM tail without explicit destroy().",
+        "remediation": "Set sleepAfter <= 15s and wrap Worker broker invocations in try { ... } finally { await sandbox.destroy(); }."
+      },
+      {
+        "rule_id": "FINOPS-AZ-001",
+        "cloud": "azure",
+        "severity": "HIGH",
+        "file": "main.tf",
+        "resource": "azurerm_container_app.sandbox_aca",
+        "estimated_idle_floor_usd_mo": 15.77,
+        "message": "Azure Container App sets min_replicas = 1, locking in >=$15.77/mo (1 GiB) to $23.65/mo (2 GiB) because idle RAM is never discounted.",
+        "remediation": "Set template { min_replicas = 0 } so idle containers scale to zero between bursts."
+      },
+      {
+        "rule_id": "FINOPS-GCP-001",
+        "cloud": "gcp",
+        "severity": "HIGH",
+        "file": "main.tf",
+        "resource": "google_cloud_run_v2_service.sandbox_cr",
+        "estimated_idle_floor_usd_mo": 13.14,
+        "message": "Cloud Run v2 sets min_instance_count = 1 (or omits 0), creating a $13.14/mo idle floor with full undiscounted RAM.",
+        "remediation": "Set scaling { min_instance_count = 0 } for ephemeral burst workloads."
+      },
+      {
+        "rule_id": "FINOPS-GCP-002",
+        "cloud": "gcp",
+        "severity": "MEDIUM",
+        "file": "main.tf",
+        "resource": "google_cloud_run_v2_service.sandbox_cr",
+        "estimated_idle_floor_usd_mo": 52.56,
+        "message": "Cloud Run v2 enables cpu_idle = false (instance-based billing), raising a pinned 1 vCPU/1 GiB floor to $52.56/mo.",
+        "remediation": "Set resources { cpu_idle = true } unless background async work must execute between HTTP requests."
+      }
+    ],
+    "hardened_fixture_findings_count": 0,
+    "hardened_findings": []
+  }
+}

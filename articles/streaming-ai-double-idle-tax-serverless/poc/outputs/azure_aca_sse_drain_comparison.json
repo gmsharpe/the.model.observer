@@ -1,0 +1,268 @@
+{
+  "benchmark": "azure_aca_fastapi_0135_sse_sigterm_drain",
+  "article_slug": "streaming-ai-double-idle-tax-serverless",
+  "captured_utc": "2026-12-23T01:51:30Z",
+  "actual_run_cost_usd": 0.0,
+  "five_runtime_cost_curves": {
+    "workload_profile": {
+      "wall_s": 14.725,
+      "active_cpu_ms": 54.25,
+      "cpu_idle_pct": 99.63,
+      "container_shape": "1 vCPU / 2 GiB (ACA, Fargate, Cloud Run, Fluid 2 GB)"
+    },
+    "aca_idle_standby_floor_1vcpu_2gib": {
+      "idle_vcpu_usd_mo": 7.88,
+      "idle_memory_usd_mo": 15.77,
+      "total_idle_floor_usd_mo": 23.65,
+      "non_discounted_memory_share_pct": 66.67,
+      "aca_vs_workers_c_star_1m_s2z": 86.79
+    },
+    "curves": {
+      "c1": [
+        {
+          "monthly_sessions": 10000,
+          "concurrency": 1,
+          "cloudflare_workers_usd": 5.0,
+          "vercel_fluid_2gb_usd": 0.89,
+          "azure_aca_s2z_2gib_usd": 4.42,
+          "azure_aca_s2z_after_grant_usd": 0.0,
+          "azure_aca_min1_2gib_usd": 26.75,
+          "azure_aca_min1_idle_mem_usd": 14.88,
+          "azure_aca_min1_idle_vcpu_usd": 7.44,
+          "azure_aca_min1_idle_mem_share_pct": 66.67,
+          "aws_fargate_2gb_usd": 36.04,
+          "google_cloud_run_2gib_usd": 4.27
+        },
+        {
+          "monthly_sessions": 100000,
+          "concurrency": 1,
+          "cloudflare_workers_usd": 5.0,
+          "vercel_fluid_2gb_usd": 8.92,
+          "azure_aca_s2z_2gib_usd": 44.22,
+          "azure_aca_s2z_after_grant_usd": 38.77,
+          "azure_aca_min1_2gib_usd": 54.61,
+          "azure_aca_min1_idle_mem_usd": 6.93,
+          "azure_aca_min1_idle_vcpu_usd": 3.47,
+          "azure_aca_min1_idle_mem_share_pct": 66.67,
+          "aws_fargate_2gb_usd": 36.04,
+          "google_cloud_run_2gib_usd": 42.7
+        },
+        {
+          "monthly_sessions": 1000000,
+          "concurrency": 1,
+          "cloudflare_workers_usd": 5.49,
+          "vercel_fluid_2gb_usd": 89.24,
+          "azure_aca_s2z_2gib_usd": 442.15,
+          "azure_aca_s2z_after_grant_usd": 436.35,
+          "azure_aca_min1_2gib_usd": 442.15,
+          "azure_aca_min1_idle_mem_usd": 0.0,
+          "azure_aca_min1_idle_vcpu_usd": 0.0,
+          "azure_aca_min1_idle_mem_share_pct": 0.0,
+          "aws_fargate_2gb_usd": 201.94,
+          "google_cloud_run_2gib_usd": 427.02
+        }
+      ],
+      "c16": [
+        {
+          "monthly_sessions": 10000,
+          "concurrency": 16,
+          "cloudflare_workers_usd": 5.0,
+          "vercel_fluid_2gb_usd": 0.08,
+          "azure_aca_s2z_2gib_usd": 0.28,
+          "azure_aca_s2z_after_grant_usd": 0.0,
+          "azure_aca_min1_2gib_usd": 23.85,
+          "azure_aca_min1_idle_mem_usd": 15.71,
+          "azure_aca_min1_idle_vcpu_usd": 7.86,
+          "azure_aca_min1_idle_mem_share_pct": 66.67,
+          "aws_fargate_2gb_usd": 36.04,
+          "google_cloud_run_2gib_usd": 0.27
+        },
+        {
+          "monthly_sessions": 100000,
+          "concurrency": 16,
+          "cloudflare_workers_usd": 5.0,
+          "vercel_fluid_2gb_usd": 0.79,
+          "azure_aca_s2z_2gib_usd": 2.8,
+          "azure_aca_s2z_after_grant_usd": 0.0,
+          "azure_aca_min1_2gib_usd": 25.62,
+          "azure_aca_min1_idle_mem_usd": 15.22,
+          "azure_aca_min1_idle_vcpu_usd": 7.61,
+          "azure_aca_min1_idle_mem_share_pct": 66.67,
+          "aws_fargate_2gb_usd": 36.04,
+          "google_cloud_run_2gib_usd": 2.67
+        },
+        {
+          "monthly_sessions": 1000000,
+          "concurrency": 16,
+          "cloudflare_workers_usd": 5.49,
+          "vercel_fluid_2gb_usd": 7.95,
+          "azure_aca_s2z_2gib_usd": 28.01,
+          "azure_aca_s2z_after_grant_usd": 22.21,
+          "azure_aca_min1_2gib_usd": 43.38,
+          "azure_aca_min1_idle_mem_usd": 10.25,
+          "azure_aca_min1_idle_vcpu_usd": 5.12,
+          "azure_aca_min1_idle_mem_share_pct": 66.67,
+          "aws_fargate_2gb_usd": 36.04,
+          "google_cloud_run_2gib_usd": 26.69
+        }
+      ]
+    }
+  },
+  "rolling_deploy_survival": {
+    "sessions_per_seed": 500,
+    "seeds": [
+      20261216,
+      20261217,
+      20261218
+    ],
+    "proxy_idle_timeout_s": 60.0,
+    "runtimes": [
+      {
+        "id": "google_cloud_run",
+        "runtime": "Google Cloud Run (10 s Hard SIGKILL)",
+        "grace_period_s": 10.0,
+        "platform_mechanism": "Hard non-configurable 10 s SIGTERM -> SIGKILL",
+        "naive_uvicorn_survival_pct_mean": 30.93,
+        "naive_uvicorn_survival_pct_std": 2.23,
+        "naive_sigkill_drop_pct_mean": 69.07,
+        "naive_keepalive_15441_drop_pct_mean": 0.0,
+        "keepalive_only_survival_pct_mean": 30.93,
+        "fastapi_0135_reconnect_drain_survival_pct_mean": 100.0,
+        "natural_finish_within_drain_pct_mean": 21.67,
+        "clean_last_event_id_handoff_pct_mean": 78.33,
+        "naive_old_replica_hang_s_mean": 10.0,
+        "patched_old_replica_exit_s_mean": 8.5
+      },
+      {
+        "id": "azure_aca_default_30s",
+        "runtime": "Azure Container Apps (Default 30 s Grace)",
+        "grace_period_s": 30.0,
+        "platform_mechanism": "Default terminationGracePeriodSeconds = 30 s",
+        "naive_uvicorn_survival_pct_mean": 59.0,
+        "naive_uvicorn_survival_pct_std": 1.11,
+        "naive_sigkill_drop_pct_mean": 41.0,
+        "naive_keepalive_15441_drop_pct_mean": 0.0,
+        "keepalive_only_survival_pct_mean": 59.0,
+        "fastapi_0135_reconnect_drain_survival_pct_mean": 100.0,
+        "natural_finish_within_drain_pct_mean": 52.67,
+        "clean_last_event_id_handoff_pct_mean": 47.33,
+        "naive_old_replica_hang_s_mean": 30.0,
+        "patched_old_replica_exit_s_mean": 25.5
+      },
+      {
+        "id": "aws_fargate_120s",
+        "runtime": "AWS Fargate (120 s Max stopTimeout)",
+        "grace_period_s": 120.0,
+        "platform_mechanism": "ECS task stopTimeout ceiling = 120 s",
+        "naive_uvicorn_survival_pct_mean": 90.53,
+        "naive_uvicorn_survival_pct_std": 1.4,
+        "naive_sigkill_drop_pct_mean": 8.13,
+        "naive_keepalive_15441_drop_pct_mean": 1.33,
+        "keepalive_only_survival_pct_mean": 91.87,
+        "fastapi_0135_reconnect_drain_survival_pct_mean": 100.0,
+        "natural_finish_within_drain_pct_mean": 90.4,
+        "clean_last_event_id_handoff_pct_mean": 9.6,
+        "naive_old_replica_hang_s_mean": 120.0,
+        "patched_old_replica_exit_s_mean": 110.5
+      },
+      {
+        "id": "azure_aca_tuned_3600s",
+        "runtime": "Azure Container Apps (Tuned 3,600 s Grace)",
+        "grace_period_s": 3600.0,
+        "platform_mechanism": "Configurable terminationGracePeriodSeconds up to 3,600 s",
+        "naive_uvicorn_survival_pct_mean": 97.2,
+        "naive_uvicorn_survival_pct_std": 1.22,
+        "naive_sigkill_drop_pct_mean": 0.0,
+        "naive_keepalive_15441_drop_pct_mean": 2.8,
+        "keepalive_only_survival_pct_mean": 100.0,
+        "fastapi_0135_reconnect_drain_survival_pct_mean": 100.0,
+        "natural_finish_within_drain_pct_mean": 91.87,
+        "clean_last_event_id_handoff_pct_mean": 8.13,
+        "naive_old_replica_hang_s_mean": 178.3,
+        "patched_old_replica_exit_s_mean": 120.5
+      },
+      {
+        "id": "vercel_fluid_immutable",
+        "runtime": "Vercel Fluid Compute (Immutable Deploy)",
+        "grace_period_s": 300.0,
+        "platform_mechanism": "Immutable revision routing up to maxDuration (300-800 s)",
+        "naive_uvicorn_survival_pct_mean": 97.2,
+        "naive_uvicorn_survival_pct_std": 1.22,
+        "naive_sigkill_drop_pct_mean": 0.0,
+        "naive_keepalive_15441_drop_pct_mean": 2.8,
+        "keepalive_only_survival_pct_mean": 100.0,
+        "fastapi_0135_reconnect_drain_survival_pct_mean": 100.0,
+        "natural_finish_within_drain_pct_mean": 100.0,
+        "clean_last_event_id_handoff_pct_mean": 0.0,
+        "naive_old_replica_hang_s_mean": 178.3,
+        "patched_old_replica_exit_s_mean": 178.3
+      },
+      {
+        "id": "cloudflare_workers_edge",
+        "runtime": "Cloudflare Workers (Edge Isolate Drain)",
+        "grace_period_s": 300.0,
+        "platform_mechanism": "Zero-container V8 isolate drain (no SIGTERM cliff)",
+        "naive_uvicorn_survival_pct_mean": 97.2,
+        "naive_uvicorn_survival_pct_std": 1.22,
+        "naive_sigkill_drop_pct_mean": 0.0,
+        "naive_keepalive_15441_drop_pct_mean": 2.8,
+        "keepalive_only_survival_pct_mean": 100.0,
+        "fastapi_0135_reconnect_drain_survival_pct_mean": 100.0,
+        "natural_finish_within_drain_pct_mean": 100.0,
+        "clean_last_event_id_handoff_pct_mean": 0.0,
+        "naive_old_replica_hang_s_mean": 178.3,
+        "patched_old_replica_exit_s_mean": 178.3
+      }
+    ]
+  },
+  "loopback_wire_handoff_proof": {
+    "total_expected_tokens": 10,
+    "sigterm_injected_after_token": 4,
+    "naive_uvicorn_manual_sse": {
+      "pings_received": 0,
+      "tokens_delivered": 4,
+      "tokens_lost": 6,
+      "reconnect_frame_emitted": false,
+      "stream_completed_cleanly": false,
+      "token_continuity_pct": 40.0
+    },
+    "patched_fastapi_0135_last_event_id": {
+      "pings_received_total": 2,
+      "replica_1_tokens": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "reconnect_event_id": 4,
+      "replica_2_resumed_tokens": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tokens_delivered": 10,
+      "tokens_lost": 0,
+      "duplicate_tokens": 0,
+      "exact_sequence_match": true,
+      "stream_completed_cleanly": true,
+      "token_continuity_pct": 100.0
+    }
+  },
+  "headline_receipts": {
+    "aca_1m_c1_s2z_usd": 442.15,
+    "aca_1m_c16_s2z_usd": 28.01,
+    "aca_min1_idle_standby_usd_mo": 23.65,
+    "aca_min1_idle_memory_usd_mo": 15.77,
+    "aca_min1_non_discounted_mem_share_pct": 66.67,
+    "cloud_run_10s_naive_survival_pct": 30.93,
+    "aca_30s_naive_survival_pct": 59.0,
+    "fargate_120s_naive_survival_pct": 90.53,
+    "aca_3600s_naive_survival_pct": 97.2,
+    "patched_fastapi_0135_all_runtimes_survival_pct": 100.0,
+    "loopback_naive_token_continuity_pct": 40.0,
+    "loopback_patched_token_continuity_pct": 100.0
+  }
+}

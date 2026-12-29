@@ -1,4 +1,4 @@
-# Two Cloud Container Traps That Quietly 10x Your Serverless Bill
+# AWS NAT Gateways & Cloudflare sleepAfter Can 10x Serverless Bills
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

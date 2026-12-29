@@ -1,4 +1,4 @@
-# Catch 37 AI UI Smells and WCAG Bugs in 165 ms for $0 With W3C Tokens
+# Zero-LLM Tailwind v4 & W3C Token CI Gate for React 19 & MCP Apps PRs
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

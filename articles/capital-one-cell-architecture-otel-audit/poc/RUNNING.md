@@ -5,9 +5,9 @@ This PoC reproduces the blast-radius isolation, gang-scheduling contention, cros
 ## 1. Prerequisites, Compatible IDEs & Core Libraries
 
 - **Compatible IDEs / Dev Environments**: Any standard editor or terminal works (**VS Code**, **Cursor**, **PyCharm**, **GitHub Codespaces**, **Google Colab** via `explore.ipynb`, or plain `pwsh` / `bash` / `zsh`). Zero proprietary IDE lock-in.
-- **Required Runtime**: **Python 3.11+** (core simulation modules `app/cell_sim.py`, `app/otel_sim.py`, and `app/run_audit.py` use only the Python standard library).
+- **Required Runtime**: **Python 3.11+** (core simulation modules `app/cell_sim.py`, `app/otel_sim.py`, `app/run_audit.py`, and `app/azure_dcr_otel_genai_audit.py` use only the Python standard library).
 - **Optional CLIs & Packages**:
-  - `pytest>=8.0.0` — runs the 7 mathematical invariant tests in `tests/test_audit.py`.
+  - `pytest>=8.0.0` — runs the 11 mathematical and FinOps invariant tests in `tests/test_audit.py` and `tests/test_azure_dcr_otel_genai.py`.
   - `terraform>=1.6.0` — validates the `$0.00` offline AWS tagging baseline in `infra/aws/main.tf` (no AWS credentials required).
   - `matplotlib`, `pillow`, `nbformat`, `nbclient`, `ipykernel` — optional if exploring locally via `explore.ipynb` (`pip install -r requirements.txt`).
 
@@ -33,15 +33,18 @@ python app/run_audit.py --perturbation error-storm-5x --no-write
 # 3. Break-It-On-Purpose Perturbation B: Disable single-AZ zonal slot pinning (cross-AZ shuffle tax proof)
 python app/run_audit.py --perturbation unpinned-shuffle --no-write
 
-# 4. Run mathematical invariant test suite (Windows/Linux fast-start flag)
-PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v tests/test_audit.py
+# 4. Run Experiment 4: Cross-Cloud Azure Monitor DCR transformKql + GenAI Cached-Token Audit ($0.00)
+python app/azure_dcr_otel_genai_audit.py
+
+# 5. Run full mathematical & FinOps invariant test suite (Windows/Linux fast-start flag)
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v tests/
 ```
 
-PowerShell equivalent for step 4:
+PowerShell equivalent for step 5:
 
 ```powershell
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
-pytest -v tests/test_audit.py
+pytest -v tests/
 ```
 
 ## 4. Offline Terraform Validation (`$0.00`, Zero Cloud Credentials)
@@ -61,4 +64,30 @@ No billable AWS resources are created by default. If you ever run a local `terra
 
 ```bash
 CHECKPOINT_DISABLE=1 TF_IN_AUTOMATION=1 terraform -chdir=infra/aws destroy -auto-approve
+```
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.40` (hard `--budget-cap-usd 1.00`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug capital-one-cell-architecture-otel-audit
+python articles/capital-one-cell-architecture-otel-audit/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article capital-one-cell-architecture-otel-audit -Provider $p -Action up
+}
+python articles/capital-one-cell-architecture-otel-audit/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 1.00
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article capital-one-cell-architecture-otel-audit -Provider $p -Action destroy -AutoApprove
+}
 ```

@@ -12,7 +12,7 @@ This runbook executes the reproducible 4-arm coding-agent benchmark (`articles/a
 
 ## 1. Prerequisites
 
-Run all commands from the studio repository root (`d:\git-gms\replit-private` on Windows PowerShell `pwsh`, or POSIX equivalent):
+Run all commands from the repository root (`pwsh` on Windows, or POSIX equivalent):
 
 1. **Python `3.11+`** (harness orchestration, FastAPI/pytest security grading, `cost_tracker.py`, and `matplotlib`/`Pillow` visual renderers).
 2. **Git `2.43+`** (disposable local sandbox initialization and `git worktree` isolation for Arm D).
@@ -183,3 +183,29 @@ python shared/poc_tools/export_public_poc.py --slug "agents-md-claude-md-skills-
 ```
 
 Expected output: `Staged ... sanitized PoC file(s) at: ...\dist\public_pocs\agents-md-claude-md-skills-hooks-benchmark (0 secrets detected)`.
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.15` (hard `--budget-cap-usd 0.50`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug agents-md-claude-md-skills-hooks-benchmark
+python articles/agents-md-claude-md-skills-hooks-benchmark/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article agents-md-claude-md-skills-hooks-benchmark -Provider $p -Action up
+}
+python articles/agents-md-claude-md-skills-hooks-benchmark/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 0.50
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article agents-md-claude-md-skills-hooks-benchmark -Provider $p -Action destroy -AutoApprove
+}
+```

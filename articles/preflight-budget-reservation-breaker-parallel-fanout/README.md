@@ -1,4 +1,4 @@
-# Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out
+# Stop +722% AI Budget Overruns With Atomic Redis Lua Pre-Flight Leases
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- MCP App Resource: ui://widgets/course-progress-card (text/html;profile=mcp-app) -->
+<!-- _meta.ui.csp: {"resourceDomains": ["https://assets.example.edu"], "connectDomains": []} -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Course Progress MCP App Card (AI-Generated Slop Fixture)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .mcp-widget-shell {
+      background-color: #f3f4f6;
+      color: #9ca3af;
+      border-top: 3px solid #6366f1;
+    }
+    .aurora-header {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    }
+  </style>
+</head>
+<body>
+  <!-- Simulated React 19 MCP App rendered card with AI slop + WCAG + CSP defects -->
+  <section data-mcp-resource="ui://widgets/course-progress-card" class="mcp-widget-shell card">
+    <div class="aurora-header card">
+      <div class="kpi-card">
+        <span class="font-mono text-xs">01 // LIVE COURSE TELEMETRY</span>
+        <span class="inline-block h-2 w-2 rounded-full animate-pulse"></span>
+        <h2 style="color: #9ca3af; background-color: #f3f4f6; padding: 8px;">Supercharge your workflow with AI-powered magic</h2>
+        <button type="button" class="icon-btn" onclick="syncProgress()"></button>
+      </div>
+    </div>
+  </section>
+  <script type="module">
+    function syncProgress() {
+      window.parent.postMessage({ jsonrpc: "2.0", method: "tools/call", params: { name: "refresh_gradebook" } }, "*");
+    }
+  </script>
+</body>
+</html>

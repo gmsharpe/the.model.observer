@@ -1,0 +1,49 @@
+{
+  "protocol": "io.modelcontextprotocol/ui",
+  "spec_version": "2026-01-26",
+  "sdk_package": "@modelcontextprotocol/ext-apps@2.2.0",
+  "ai_sdk_package": "@ai-sdk/mcp@2.0.121",
+  "hardened_widget": {
+    "fixture_file": "poc/app/fixtures/mcp_app_iframe_card.html",
+    "resource_uri": "ui://pr-gate/eval-scorecard-card",
+    "mime_type": "text/html;profile=mcp-app",
+    "sandbox_attr": "allow-scripts",
+    "iframe_title": "PR Eval Promotion Scorecard",
+    "csp": {
+      "connectDomains": ["https://api.themodelobserver.internal"],
+      "resourceDomains": ["https://static.themodelobserver.internal"],
+      "frameDomains": []
+    },
+    "streaming_events": [
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 1, "payload": { "verdict": "RUNNING", "cases": 10 } },
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 2, "payload": { "verdict": "RUNNING", "cases": 20 } },
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 2, "payload": { "verdict": "RUNNING", "cases": 20 } },
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 3, "payload": { "verdict": "RUNNING", "cases": 30 } },
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 3, "payload": { "verdict": "RUNNING", "cases": 30 } },
+      { "type": "tool-output-available", "toolCallId": "call_eval_01", "chunkSeq": 4, "payload": { "verdict": "PROMOTE_NON_INFERIOR", "cases": 30 } }
+    ],
+    "dedup_enabled": true,
+    "screenshot_px": [1920, 1080],
+    "aria_snapshot": "- region \"Embedded MCP App Scorecard Container\":\n  - iframe \"PR Eval Promotion Scorecard\" [sandbox=\"allow-scripts\" src=\"ui://pr-gate/eval-scorecard-card\"]:\n    - region \"Eval Promotion Scorecard\" [data-tool-call-id=\"call_eval_01\"]:\n      - heading \"Paired CI Promotion Verdict: PROMOTE_NON_INFERIOR\" [level=2]\n      - status: \"BCa 95% CI [-0.0055, +0.0091] >= -0.020 margin (VCR $0.00)\"\n      - button \"Inspect Paired Diff\""
+  },
+  "broken_pr_candidate": {
+    "resource_uri": "https://untrusted-widget.example.com/card.html",
+    "mime_type": "text/html",
+    "sandbox_attr": "allow-scripts allow-same-origin allow-top-navigation",
+    "iframe_title": "",
+    "csp": {
+      "connectDomains": ["*"],
+      "resourceDomains": ["https://cdn.example.com", "'unsafe-eval'"],
+      "frameDomains": ["*"]
+    },
+    "streaming_events": [
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 1, "payload": { "verdict": "RUNNING", "cases": 10 } },
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 2, "payload": { "verdict": "RUNNING", "cases": 20 } },
+      { "type": "tool-input-partial", "toolCallId": "call_eval_01", "chunkSeq": 2, "payload": { "verdict": "RUNNING", "cases": 20 } },
+      { "type": "tool-output-available", "toolCallId": "call_eval_01", "chunkSeq": 3, "payload": { "verdict": "PROMOTE_NON_INFERIOR", "cases": 30 } }
+    ],
+    "dedup_enabled": false,
+    "screenshot_px": [1920, 1080],
+    "aria_snapshot": "- region \"Embedded MCP App Scorecard Container\":\n  - iframe \"\" [sandbox=\"allow-scripts allow-same-origin allow-top-navigation\"]:\n    - region \"Eval Promotion Scorecard\" [data-tool-call-id=\"call_eval_01\"]:\n      - heading \"Paired CI Promotion Verdict: RUNNING\" [level=2]\n    - region \"Eval Promotion Scorecard\" [data-tool-call-id=\"call_eval_01\"]:\n      - heading \"Paired CI Promotion Verdict: PROMOTE_NON_INFERIOR\" [level=2]"
+  }
+}

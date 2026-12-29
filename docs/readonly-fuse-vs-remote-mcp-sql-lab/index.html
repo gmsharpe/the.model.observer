@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Companion Lab & Calculator — Why Read-Only FUSE Won&#x27;t Stop an AI Agent From Dropping Your Database</title>
+  <title>Interactive Companion Lab & Calculator — Why Read-Only FUSE Won&#x27;t Stop an MCP Agent From Dropping Your SQL DB</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -270,7 +270,7 @@
   <header>
     <div class="header-top">
       <div class="title-group">
-        <h1>Interactive Companion Lab: Why Read-Only FUSE Won&#x27;t Stop an AI Agent From Dropping Your Database</h1>
+        <h1>Interactive Companion Lab: Why Read-Only FUSE Won&#x27;t Stop an MCP Agent From Dropping Your SQL DB</h1>
         <div class="meta-pills">
           <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-security</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
         </div>
@@ -281,7 +281,7 @@
       </div>
     </div>
     <div class="progress-strip">
-      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
       <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 3</span></div>
       <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 1</span></div>
       <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
@@ -289,7 +289,7 @@
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
     <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (3)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (1)</button>
@@ -386,7 +386,110 @@
 <ul>
 <li><strong>Optional Live API / Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
 <li><em>&lt;Document live smoke caps and exact <code>poc-infra.ps1 -Action destroy</code> + zero-orphan verification commands&gt;</em></li>
-</ul></div>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): How to Secure PostgreSQL MCP Servers Against AI Agent SQL Injection and Drops</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>readonly-fuse-vs-remote-mcp-sql-lab</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave B | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.35</code> | <strong>Hard Budget Cap</strong>: <code>$0.75</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Execute live DROP TABLE / DELETE adversarial payloads against 0-ACU Aurora PG 17 to prove database-layer READ ONLY roles block attacks that bypass read-only FUSE.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Keep enable_aurora_pg17=false until ready to run the 15-min SQL containment probe; destroy immediately.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>85</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>random_password.pg_master</code>, <code>aws_rds_cluster.mcp_sql_target</code>, <code>aws_cloudwatch_log_group.mcp_sql_audit</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>audit_log_group</code>, <code>aurora_enabled</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug readonly-fuse-vs-remote-mcp-sql-lab
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article readonly-fuse-vs-remote-mcp-sql-lab -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article readonly-fuse-vs-remote-mcp-sql-lab -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws `
+  --budget-cap-usd 0.75 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article readonly-fuse-vs-remote-mcp-sql-lab -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=readonly-fuse-vs-remote-mcp-sql-lab
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
                     </div>
     </section>
 
@@ -704,7 +807,7 @@
   </main>
 
   <script>
-    const DECK = {"slug": "readonly-fuse-vs-remote-mcp-sql-lab", "title": "Why Read-Only FUSE Won't Stop an AI Agent From Dropping Your Database", "public_reader": true, "flashcards": [{"term": "<Term / Acronym>", "category": "Core Domain & Protocol Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Term / Billing Primitive>", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Metric / Estimator>", "category": "Evaluation, Security & Statistical Metrics", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "ai-specialist", "series_cluster": ""}], "defense_qa": [{"question": "<Skeptical question a staff engineer might ask in comments>", "answer_html": "<em>&lt;Concise, evidence-backed response citing <code>../</code> and <code>../research/sources.json</code>&gt;</em>"}], "readings": [{"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (Project Page)", "url": "https://microsoft.github.io/FreeHand/", "meta": "Microsoft Research* (`~10 min`)"}, {"title": "Claude Code Official Documentation", "url": "https://code.claude.com/docs", "meta": "Anthropic* (`~10 min`)"}, {"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (arXiv:2612.02442)", "url": "https://arxiv.org/abs/2612.02442", "meta": "Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Xinyi Zhao, Yurun Tian, Ji Li, Bohan Zhuang, Jihua Zhu, Chong Luo (Microsoft Research & collaborating universities)* (`~10 min`)"}, {"title": "HarnessTax: How Much Does the Harness Matter for Coding Agents? (arXiv:2612.05657)", "url": "https://arxiv.org/abs/2612.05657", "meta": "Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, Wei-Lin Chiang, Ion Stoica, Matei Zaharia (UC Berkeley Sky Computing Lab & LMArena/Arena AI)* (`~10 min`)"}, {"title": "microsoft/FreeHand GitHub Repository", "url": "https://github.com/microsoft/FreeHand", "meta": "Microsoft Research* (`~10 min`)"}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "Unit-Economics & Crossover Explorer (readonly-fuse-vs-remote-mcp-sql-lab)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
+    const DECK = {"slug": "readonly-fuse-vs-remote-mcp-sql-lab", "title": "Why Read-Only FUSE Won't Stop an MCP Agent From Dropping Your SQL DB", "public_reader": true, "flashcards": [{"term": "<Term / Acronym>", "category": "Core Domain & Protocol Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Term / Billing Primitive>", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Metric / Estimator>", "category": "Evaluation, Security & Statistical Metrics", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "ai-specialist", "series_cluster": ""}], "defense_qa": [{"question": "<Skeptical question a staff engineer might ask in comments>", "answer_html": "<em>&lt;Concise, evidence-backed response citing <code>../</code> and <code>../research/sources.json</code>&gt;</em>"}], "readings": [{"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (Project Page)", "url": "https://microsoft.github.io/FreeHand/", "meta": "Microsoft Research* (`~10 min`)"}, {"title": "Claude Code Official Documentation", "url": "https://code.claude.com/docs", "meta": "Anthropic* (`~10 min`)"}, {"title": "Freehand: The Bitter Lesson Comes to Agent Harnesses (arXiv:2612.02442)", "url": "https://arxiv.org/abs/2612.02442", "meta": "Zezi Zeng, Yuke Zhao, Muzhao Tian, Yifan Yang, Qi Dai, Bei Liu, Kai Qiu, Xinyi Zhao, Yurun Tian, Ji Li, Bohan Zhuang, Jihua Zhu, Chong Luo (Microsoft Research & collaborating universities)* (`~10 min`)"}, {"title": "HarnessTax: How Much Does the Harness Matter for Coding Agents? (arXiv:2612.05657)", "url": "https://arxiv.org/abs/2612.05657", "meta": "Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, Wei-Lin Chiang, Ion Stoica, Matei Zaharia (UC Berkeley Sky Computing Lab & LMArena/Arena AI)* (`~10 min`)"}, {"title": "microsoft/FreeHand GitHub Repository", "url": "https://github.com/microsoft/FreeHand", "meta": "Microsoft Research* (`~10 min`)"}], "labs_count": 1, "wt_count": 9, "calculators": [{"title": "Unit-Economics & Crossover Explorer (readonly-fuse-vs-remote-mcp-sql-lab)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
     const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
     if (!state.wtDone) state.wtDone = {};

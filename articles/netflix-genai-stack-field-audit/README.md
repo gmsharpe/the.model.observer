@@ -1,4 +1,4 @@
-# Copying Netflix's GenAI Stack Costs Startups 5.1x More—Except on GPUs
+# Netflix GenAI Stack Audit: 5.1x Higher Startup Cost, Except on GPUs
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

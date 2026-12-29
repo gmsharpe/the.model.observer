@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Companion Lab & Calculator — Why Making Python 10x Faster Saves $0 on Google Cloud Run</title>
+  <title>Interactive Companion Lab & Calculator — AWS Lambda (1 ms) vs. Cloud Run (100 ms): Serverless Billing Math</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -270,9 +270,9 @@
   <header>
     <div class="header-top">
       <div class="title-group">
-        <h1>Interactive Companion Lab: Why Making Python 10x Faster Saves $0 on Google Cloud Run</h1>
+        <h1>Interactive Companion Lab: AWS Lambda (1 ms) vs. Cloud Run (100 ms): Serverless Billing Math</h1>
         <div class="meta-pills">
-          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>local-llm-economics</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/aws-lambda-1ms-vs-cloud-run-100ms-billing/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>cross-cloud-serverless-ai-terraform-finops, local-llm-economics</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/aws-lambda-1ms-vs-cloud-run-100ms-billing/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
         </div>
       </div>
       <div class="controls">
@@ -281,43 +281,46 @@
       </div>
     </div>
     <div class="progress-strip">
-      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
-      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 3</span></div>
-      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 1</span></div>
-      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 5</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (8)</button>
-    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (3)</button>
-    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (1)</button>
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (5)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
-    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (1)</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
     <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
   </nav>
 
   <main>
     <!-- TAB 1: GUIDED POC WALKTHROUGH -->
     <section id="tab-walkthrough" class="tab-pane active">
-      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: The Serverless Billing Granularity Cliff: Why Making Python 10x Faster Saves $0 on Cloud Run</h1>
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Cross-Cloud Serverless Billing Granularity (AWS Lambda 1 ms vs. Azure Flex 1 ms vs. Cloud Run 100 ms vs. Azure Container Apps 1 s)</h1>
 <hr/></div>
 <div class="lab-card" id="wt-card-0">
                       <div class="lab-header">
                         <label class="check-row">
                           <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
-                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Planned Hypotheses</span>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Hypotheses</span>
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>What This PoC Proves</strong>: <em>&lt;Summarize the core architectural comparison or benchmark question&gt;</em></li>
+<li><strong>What This PoC Proves</strong>: A 10x Python-to-Rust hot-path speedup (<code>50 ms -&gt; 5 ms</code>) reduces compute spend by <strong><code>90.0%</code></strong> on <code>1 ms</code>-metered runtimes (<strong>AWS Lambda ARM64</strong> and <strong>Azure Functions Flex Consumption FC1</strong>), yet saves <strong><code>$0.00</code> (<code>0.0%</code>)</strong> on sparse single-request (<code>c=1</code>) <strong>Google Cloud Run</strong> (<code>100 ms</code> floor) and <strong>Azure Container Apps</strong> (<code>1 s</code> floor + non-discounted idle RAM <code>$0.000003/GiB-s</code>).</li>
 <li><strong>End-to-End Execution Flow</strong>:</li>
 </ul>
-<div class="code-card"><pre><code class="lang-text">  [Inputs / Fixtures] ──▶ [Core Harness / Cloud Stack] ──▶ [Verifier / CostTracker] ──▶ [poc/outputs/*.json] ──▶ [assets/*.png|.gif]</code></pre></div>
+<div class="code-card"><pre><code class="lang-text"></code></pre></div>
 <ul>
-<li><strong>Protocol &amp; Cloud Landmines to Watch For</strong>:</li>
-<li><em>&lt;Seeded from research sharp edges during <code>/article-research</code>&gt;</em></li>
+<li><strong>Cloud Landmines to Watch For</strong>:</li>
+<li><strong>API Gateway surcharge</strong>: Routing <code>10M req/mo</code> through AWS REST API Gateway adds <code>$35.00/mo</code>, erasing <code>$6.00/mo</code> of Lambda Rust savings unless bypassed via an IAM Function URL.</li>
+<li><strong>Cloud Run <code>cpu_idle = false</code></strong>: Disabling request-based CPU throttling switches to 24/7 instance billing.</li>
+<li><strong>Azure Container Apps non-discounted idle memory</strong>: Setting <code>minReplicas = 1</code> discounts idle vCPU (<code>$0.000024 -&gt; $0.000003/vCPU-s</code>) yet bills full idle memory (<code>$0.000003/GiB-s</code>), creating an <code>$11.83/mo</code> zero-traffic floor (<code>66.7%</code> RAM) on a <code>0.5 vCPU / 1 GiB</code> replica.</li>
+<li><strong>Always-On App Service B1 timer cliff</strong>: Running low-volume APIs or timers on App Service <code>B1</code> costs <code>$13.14–$54.75/mo</code> flat versus <code>$0.00/mo</code> net on Azure Functions Flex Consumption (<code>FC1</code>, <code>100K GB-s</code> + <code>250K req</code> free grant).</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-1">
@@ -329,15 +332,13 @@
                       </div>
                       <div class="lab-body"><ul>
 <li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
-<li><em>&lt;Explain virtual environment, <code>.env.example</code>, optional <code>*.tfvars.example</code>, and non-obvious runtime env flags&gt;</em></li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents global third-party <code>pytest</code> plugins from slowing Windows test startup.</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Suppresses HashiCorp update pings and interactive prompts during offline Terraform validation.</li>
 <li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
 </ul>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  # Populated during /article-poc
-  python --version</code></pre></div>
-<ul>
-<li><strong>30-Second Setup Sanity Check</strong>:</li>
-<li><em>&lt;Quick command verifying imports/CLI readiness before running the full PoC&gt;</em></li>
-</ul></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  python -m pytest app/test_azure_serverless_granularity.py -v</code></pre></div></div>
                     </div>
 <div class="lab-card" id="wt-card-2">
                       <div class="lab-header">
@@ -347,12 +348,14 @@
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Benchmark</strong>:</li>
 </ul>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  # Populated during /article-poc</code></pre></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/azure_serverless_granularity_bench.py</code></pre></div>
 <ul>
-<li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
-<li><em>&lt;Walk through each output file in <code>../outputs/</code> and point out the exact keys that prove or falsify the hypotheses&gt;</em></li>
+<li><strong>Step 2 — Inspect <code>../outputs/four_runtime_granularity_receipt.json</code></strong>:</li>
+<li><code>headline_10m_50ms_to_5ms</code>: Confirms <code>90.0%</code> compute savings on AWS Lambda ARM64 (<code>$8.67 -&gt; $2.67</code>) and Azure FC1 (<code>$10.50 -&gt; $4.65</code> at <code>512 MB</code>; <code>$30.00 -&gt; $6.60</code> gross / <code>$27.30 -&gt; $3.90</code> net at <code>2048 MB</code>), vs. <code>0.0%</code> (<code>$0.00</code>) on Cloud Run <code>c=1</code> (<code>$30.50</code>) and ACA <code>c=1</code> (<code>$154.00</code>).</li>
+<li><code>headline_10m_120ms_to_5ms</code>: Proves <code>120 ms -&gt; 5 ms</code> drops Cloud Run <code>50.0%</code> (<code>200 ms -&gt; 100 ms</code>), while ACA (<code>1 s</code> floor) STILL saves <code>0.0%</code>.</li>
+<li><code>idle_tax_receipts</code>: Confirms ACA <code>minReplicas = 1</code> zero-traffic idle floor is <code>$11.83/mo</code> (<code>$7.88</code> RAM = <code>66.7%</code>, <code>$3.94</code> idle vCPU) versus Always-On App Service B1 (<code>$13.14–$54.75/mo</code>).</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-3">
@@ -363,13 +366,12 @@
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>Stop 1 — <code>&lt;Entrypoint / Fixture Seeding&gt;</code></strong> (<code>../app/&lt;file&gt;.py</code>):</li>
-<li><em>What happens here</em>:</li>
-<li><em>Why we built it this way (instead of the naive way)</em>:</li>
-<li><strong>Stop 2 — <code>&lt;Core Mechanism / Guardrail / Sandbox&gt;</code></strong> (<code>../app/&lt;file&gt;.py</code>):</li>
-<li><em>What happens here &amp; the companion engineering notes debugging discovery</em>:</li>
-<li><strong>Stop 3 — <code>&lt;Verification &amp; CostTracker Telemetry&gt;</code></strong> (<code>../app/&lt;file&gt;.py</code>):</li>
-<li><em>How correctness and cent-level unit economics are metered</em>:</li>
+<li><strong>Stop 1 — Rate Card &amp; Rounding Functions</strong> (<code>../app/azure_serverless_granularity_bench.py</code>):</li>
+<li>Implements <code>calc_aws_lambda_arm64</code> (<code>ceil(ms)</code>), <code>calc_azure_functions_fc1</code> (<code>ceil(ms)</code> + <code>100K GB-s</code> free grant), <code>calc_gcp_cloud_run</code> (<code>ceil(ms/100)*100</code>), and <code>calc_azure_container_apps</code> (<code>ceil(ms/1000)*1000</code> + <code>2,628,000 s/mo</code> <code>minReplicas</code> floor).</li>
+<li><strong>Stop 2 — Regression &amp; Rounding Assertions</strong> (<code>../app/test_azure_serverless_granularity.py</code>):</li>
+<li>Computes savings percentages from unrounded compute costs so rounding <code>$5.33</code> / <code>$0.53</code> never introduces a <code>90.1%</code> drift bug.</li>
+<li><strong>Stop 3 — Offline Azure Terraform Schema</strong> (<code>../infra/azure/main.tf</code>):</li>
+<li>Pairs <code>azurerm_service_plan</code> (<code>sku_name = &quot;FC1&quot;</code>) and <code>azurerm_function_app_flex_consumption</code> (<code>storage_authentication_type = &quot;UserAssignedIdentity&quot;</code>, <code>http_concurrency = 16</code>) beside <code>azurerm_container_app</code> (<code>min_replicas = var.aca_min_replicas</code>), validated offline on <code>hashicorp/azurerm v5.16.0</code>.</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-4">
@@ -384,9 +386,123 @@
 </ul>
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
 <ul>
-<li><strong>Optional Live API / Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
-<li><em>&lt;Document live smoke caps and exact <code>poc-infra.ps1 -Action destroy</code> + zero-orphan verification commands&gt;</em></li>
-</ul></div>
+<li><strong>Verified <code>$0.00</code> Teardown</strong>: Zero live cloud resources are provisioned during offline replay; if <code>poc/infra/azure/</code> is ever applied, destroy immediately with <code>terraform destroy -auto-approve</code>.</li>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): AWS Lambda (1 ms) vs. Cloud Run (100 ms): Serverless Billing Math</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>aws-lambda-1ms-vs-cloud-run-100ms-billing</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws,azure,gcp}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave A | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.25</code> | <strong>Hard Budget Cap</strong>: <code>$0.75</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Benchmark all 4 serverless billing granularities live: AWS Lambda (1 ms), Azure Functions Flex Consumption FC1 (1 ms), GCP Cloud Run (100 ms), and Azure ACA.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Cloud Run 100 ms billing floor at concurrency=1 and Azure ACA min_replicas=1 non-discounted idle RAM ($11.83-$15.77/mo).</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>102</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_ecr_repository.hotpath</code>, <code>aws_cloudwatch_log_group.hotpath</code>, <code>aws_iam_role.lambda_exec</code>, <code>aws_iam_role_policy_attachment.lambda_logs</code>, <code>aws_lambda_function.hotpath_1ms</code> (+1 more)</li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>ecr_repository_url</code>, <code>function_url</code></li>
+<li><strong><code>AZURE</code> Stack (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>, <code>146</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>azurerm_resource_group.poc</code>, <code>azurerm_user_assigned_identity.runtime</code>, <code>azurerm_storage_account.fc1</code>, <code>azurerm_storage_container.fc1_deploy</code>, <code>azurerm_service_plan.fc1</code>, <code>azurerm_function_app_flex_consumption.hotpath_fc1</code> (+2 more)</li>
+<li>Exported outputs (<code>poc/outputs/infra_azure.json</code>): <code>name_prefix</code></li>
+<li><strong><code>GCP</code> Stack (<a href="../infra/gcp/main.tf" target="_blank" rel="noopener">../infra/gcp/main.tf</a>, <code>95</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>google_artifact_registry_repository.hotpath</code>, <code>google_cloud_run_v2_service.hotpath_100ms</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_gcp.json</code>): <code>service_url</code>, <code>name_prefix</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug aws-lambda-1ms-vs-cloud-run-100ms-billing
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+<tr><td><strong>Azure</strong></td><td><code>az login</code> + <code>$env:ARM_SUBSCRIPTION_ID</code></td><td><code>../infra/azure/main.tf</code></td></tr>
+<tr><td><strong>Google Cloud</strong></td><td><code>gcloud auth application-default login</code> + <code>project_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/gcp/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;gcp&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article aws-lambda-1ms-vs-cloud-run-100ms-billing -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;gcp&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article aws-lambda-1ms-vs-cloud-run-100ms-billing -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws,azure,gcp `
+  --budget-cap-usd 0.75 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;gcp&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article aws-lambda-1ms-vs-cloud-run-100ms-billing -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=aws-lambda-1ms-vs-cloud-run-100ms-billing
+# Azure zero-orphan check:
+az group list --tag article=aws-lambda-1ms-vs-cloud-run-100ms-billing -o table
+# Google Cloud zero-orphan check:
+gcloud asset search-all-resources --query=&#x27;labels.article:aws-lambda-1ms-vs-cloud-run-100ms-billing&#x27;
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
                     </div>
     </section>
 
@@ -424,6 +540,13 @@
               <div class="asset-caption"><code>hero_cover.png</code></div>
             </div>
 <div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/four_runtime_granularity_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/four_runtime_granularity_comparison.png" alt="four_runtime_granularity_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>four_runtime_granularity_comparison.png</code></div>
+            </div>
+<div class="asset-card">
               <div class="asset-badge">Tables</div>
               <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
                 <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
@@ -452,44 +575,50 @@
               <div class="asset-caption"><code>poc_terraform_validate_aws_gcp.png</code></div>
             </div></div>
       </div>
-      <div class="panel"><h1>Self-Study Key Topics: The Serverless Billing Granularity Cliff: Why Making Python 10x Faster Saves $0 on Cloud Run</h1>
+      <div class="panel"><h1>Self-Study Key Topics: Cross-Cloud Serverless Billing Granularity (AWS, GCP, Azure)</h1>
 <hr/>
 <h2>Concept Dependency Map (Study in This Order)</h2>
-<div class="code-card"><pre><code class="lang-text">[1. Foundational Mechanism] ──▶ [2. Billing / Runtime Bottleneck] ──▶ [3. Architectural Crossover] ──▶ [4. Verification &amp; Guardrails]</code></pre></div>
+<div class="code-card"><pre><code class="lang-text">[1. Ceiling-Step Metering (1ms / 100ms / 1s)] ──▶ [2. Arrival Rate vs. Concurrency Packing] ──▶ [3. Warm Idle RAM Tax (ACA &amp; B1)] ──▶ [4. Multi-Cloud Terraform Knobs]</code></pre></div>
 <h2>Where Concepts Live in <code>../</code></h2>
 <div class="table-wrap"><table>
-<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
 <tbody>
-<tr><td><em>&lt;Core mechanism&gt;</em></td><td><code>../app/&lt;file&gt;.py</code></td><td><code>../outputs/&lt;file&gt;.json</code></td></tr>
+<tr><td>4-Runtime <code>1 ms / 100 ms / 1 s</code> Billing Engine</td><td><code>../app/azure_serverless_granularity_bench.py</code></td><td><code>../outputs/four_runtime_granularity_receipt.json</code></td></tr>
+<tr><td>Exact <code>90.0%</code> vs. <code>0.0%</code> &amp; Idle RAM Verification</td><td><code>../app/test_azure_serverless_granularity.py</code></td><td><code>6 passed in 0.07s</code> (<code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>)</td></tr>
+<tr><td>Azure <code>FC1</code> Scale-to-Zero vs. <code>ACA</code> <code>min_replicas</code> HCL</td><td><code>../infra/azure/main.tf</code></td><td><code>terraform validate</code> (<code>hashicorp/azurerm v5.16.0</code>) -&gt; Valid</td></tr>
 </tbody>
 </table></div>
 <hr/>
-<h2>Topic 1: &lt;Major Subject / Mechanism&gt;</h2>
-<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> <em>(or <code>reach: ai-specialist</code>)</em> · <code>series_cluster: &lt;cluster-slug&gt;</code></blockquote>
+<h2>Topic 1: The Three Billing Granularity Tiers (<code>1 ms</code> vs. <code>100 ms</code> vs. <code>1 s</code>)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: cross-cloud-serverless-ai-terraform-finops</code></blockquote>
 <h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
 <ul>
-<li><em>Explain step-by-step how this mechanism executes at the protocol, compiler/runtime, token-cache, or infrastructure layer.</em></li>
+<li><strong>1 ms meters (<code>AWS Lambda ARM64</code>, <code>Azure Functions Flex FC1</code>)</strong>: Duration rounds to <code>ceil(t_ms)</code>. Every millisecond shaved off a <code>50 ms</code> function lowers billed GB-seconds linearly, turning a 10x Rust speedup (<code>50 ms -&gt; 5 ms</code>) into an exact <code>90.0%</code> compute cut.</li>
+<li><strong>100 ms meter (<code>Google Cloud Run</code>, <code>c=1</code>)</strong>: Request-based billing rounds active container duration to <code>100 * ceil(t_ms / 100)</code>. Both <code>50 ms</code> and <code>5 ms</code> bill <code>100 ms</code> (<code>0.0%</code> saved); only crossing <code>100 ms</code> (e.g., <code>120 ms -&gt; 5 ms</code>) captures a partial <code>50.0%</code> drop (<code>200 ms -&gt; 100 ms</code>).</li>
+<li><strong>1 s meter (<code>Azure Container Apps Consumption</code>, <code>c=1</code>)</strong>: Active container execution rounds to <code>1,000 * ceil(t_ms / 1000)</code>. Both <code>50 ms -&gt; 5 ms</code> AND <code>120 ms -&gt; 5 ms</code> bill <code>1,000 ms</code>, leaving compute savings at <code>0.0%</code> (<code>$154.00/mo</code> flat at <code>10M</code> calls/mo).</li>
 </ul>
 <h3>2. Common Misconceptions</h3>
 <ul>
-<li><em>What do most developers or happy-path tutorials get wrong about this?</em></li>
+<li><em>&quot;All Azure serverless compute bills the same way.&quot;</em> False: <code>FC1</code> bills at <code>1 ms</code> granularity (<code>$10.50 -&gt; $4.65/mo</code> at <code>10M</code> calls on <code>512 MB</code>), whereas <code>ACA</code> bills at <code>1 s</code> granularity (<code>$154.00/mo</code> flat).</li>
+<li><em>&quot;Leaving <code>max_instance_request_concurrency = 80</code> guarantees concurrency packing.&quot;</em> False: at <code>10M req/mo</code> (<code>~3.9 RPS</code>), average inter-arrival time is <code>~259 ms</code>, so isolated requests still trigger <code>c=1</code> rounding.</li>
 </ul>
 <h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
 <ul>
-<li><em>When does this win, when does it lose, and what breaks under load or adversarial inputs?</em></li>
+<li>Setting <code>minReplicas = 1</code> on ACA eliminates cold starts but adds an <code>$11.83/mo</code> gross idle floor (<code>$7.88</code> non-discounted RAM + <code>$3.94</code> idle vCPU) on a <code>0.5 vCPU / 1 GiB</code> replica, corroborating Kondrashov et al. (<code>arXiv:2509.03104</code>).</li>
+<li>On <code>FC1</code>, using <code>instance_memory_in_mb = 2048</code> instead of <code>512</code> quadruples gross compute at <code>50 ms</code> (<code>$30.00</code> vs. <code>$10.50</code>), yet speeding up to <code>5 ms</code> drops <code>10M</code> monthly calls to <code>100,000 GB-s</code>, fitting <code>100%</code> inside the monthly free grant (<code>$3.90/mo</code> net!).</li>
 </ul>
 <h3>4. Theory vs. Measured PoC Reality</h3>
 <ul>
-<li><em>Connect the theory directly to exact numbers in <code>../outputs/</code> and bugs logged in `../the companion engineering notes.</em></li>
+<li>Verified directly in <code>../outputs/four_runtime_granularity_receipt.json</code> across <code>100K / 1M / 10M / 100M</code> calls/mo and <code>5 / 15 / 50 / 120 ms</code> latencies (<code>6/6</code> passing <code>pytest</code> assertions).</li>
 </ul>
 <h3>5. Visual Mental Models</h3>
 <ul>
-<li><em>Cross-link rendered <code>./assets/</code> diagrams, GIFs, equation cards, or charts that illustrate this topic.</em></li>
+<li>See <code>./assets/diagrams/billing_step_staircase.png</code> (<code>Figure 1</code>), <code>./assets/equations/serverless_granularity_roi_eq.png</code> (<code>Figure 2</code>), and <code>./assets/charts/four_runtime_granularity_comparison.png</code> (<code>Figure 8</code>).</li>
 </ul>
 <details>
 <summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
 <ul>
-<li><em>&lt;2-sentence crisp practitioner explanation verifying first-principles mastery.&gt;</em></li>
+<li>Cutting a <code>50 ms</code> endpoint to <code>5 ms</code> saves <code>90.0%</code> compute on <code>1 ms</code>-metered runtimes (AWS Lambda ARM64 and Azure Functions Flex <code>FC1</code>), but saves <code>$0.00</code> on sparse <code>100 ms</code>-floored Cloud Run or <code>1 s</code>-floored Azure Container Apps because both latencies land in the same minimum billing step. On Azure, keeping <code>minReplicas = 1</code> on ACA also adds an <code>$11.83/mo</code> idle floor driven <code>66.7%</code> by non-discounted RAM, nearly matching an always-on Linux App Service <code>B1</code> (<code>$13.14/mo</code>).</li>
 </ul>
 </details>
 <hr/></div>
@@ -519,19 +648,24 @@
       </div>
       <div class="panel">
         <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
-        <h1>Self-Study Glossary: The Serverless Billing Granularity Cliff: Why Making Python 10x Faster Saves $0 on Cloud Run</h1>
+        <h1>Self-Study Glossary: Cross-Cloud Serverless Billing Granularity (AWS Lambda, Azure Flex, Cloud Run, Azure Container Apps)</h1>
 <h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
 <tbody>
-<tr><td><em>&lt;Primary crossover or headline delta&gt;</em></td><td><em><code>TBD in /article-poc</code></em></td><td><em>&lt;1-line intuition&gt;</em></td></tr>
+<tr><td><strong>10x speedup (<code>50 ms -&gt; 5 ms</code>) compute savings</strong></td><td><strong><code>90.0%</code></strong> (Lambda &amp; Azure FC1) vs. <strong><code>0.0%</code></strong> (Cloud Run <code>c=1</code> &amp; Azure ACA <code>c=1</code>)</td><td>Coarse <code>100 ms</code> and <code>1 s</code> floors swallow sub-100 ms speedups on sparse traffic.</td></tr>
+<tr><td><strong>10M req/mo gross spend (<code>50 ms -&gt; 5 ms</code>)</strong></td><td>Lambda <code>$8.67 -&gt; $2.67</code>; Azure FC1 512MB <code>$10.50 -&gt; $4.65</code>; Cloud Run <code>$30.50</code> flat; ACA <code>$154.00</code> flat</td><td>Moving sparse Python to a <code>1 ms</code> meter beats optimizing code on a coarse floor.</td></tr>
+<tr><td><strong>ACA <code>minReplicas = 1</code> zero-traffic idle floor</strong></td><td><strong><code>$11.83/mo</code></strong> gross (<code>$7.88</code> non-discounted RAM = <code>66.7%</code> + <code>$3.94</code> idle vCPU)</td><td>Keeping one <code>0.5 vCPU / 1 GiB</code> ACA container warm nearly equals an always-on Linux App Service B1 (<code>$13.14/mo</code>).</td></tr>
+<tr><td><strong>Azure FC1 free grant vs. App Service B1</strong></td><td><strong><code>$0.00/mo</code></strong> net at <code>100K</code> calls/mo vs. <strong><code>$13.14–$54.75/mo</code></strong> App Service B1</td><td>Scale-to-zero <code>FC1</code> (<code>100K GB-s</code> + <code>250K req</code> free) eliminates the always-on B1 timer cliff.</td></tr>
 </tbody>
 </table></div>
 <h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
 <tbody>
-<tr><td><strong><code>&lt;Term A&gt;</code> vs. <code>&lt;Term B&gt;</code></strong></td><td><em>&lt;Structural/mathematical distinction&gt;</em></td><td><em>&lt;Cost, latency, or security consequence&gt;</em></td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Configured Concurrency (<code>80</code>) vs. Realized Concurrency (<code>c=1</code>)</strong></td><td>Configured concurrency is a container cap; realized concurrency depends on request arrival rate and overlap within a billing slice.</td><td>At <code>10M req/mo</code> (<code>~3.9 RPS</code>), isolated requests rarely overlap inside <code>100 ms</code>, leaving Cloud Run billed at <code>$30.50/mo</code> instead of <code>$6.65/mo</code>.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Azure Functions Flex (<code>FC1</code>, <code>1 ms</code>) vs. Azure Container Apps (<code>ACA</code>, <code>1 s</code>)</strong></td><td><code>FC1</code> bills on-demand execution in <code>1 ms</code> steps with scale-to-zero; <code>ACA</code> rounds active container time to <code>1 s</code> and bills non-discounted idle RAM when <code>minReplicas &gt;= 1</code>.</td><td>Deploying a sparse <code>50 ms</code> API on ACA with <code>minReplicas = 1</code> burns <code>$11.83/mo</code> idle plus <code>$154.00/mo</code> at <code>10M</code> calls with <code>0%</code> speedup savings.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Idle vCPU Discount vs. Non-Discounted Idle RAM (ACA)</strong></td><td>ACA drops idle vCPU 87.5% (<code>$0.000024 -&gt; $0.000003/vCPU-s</code>), but keeps memory at full <code>$0.000003/GiB-s</code> even while idle.</td><td>Engineers assume idle replicas are nearly free, then discover RAM drives <code>66.7%</code> of the zero-traffic bill.</td><td><code>reach: broad-swe</code></td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -562,27 +696,48 @@
               <div class="lab-header">
                 <label class="check-row">
                   <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
-                  <span class="lab-title">Lab 1: Baseline Replay &amp; Output Receipt Inspection (<code>~3 min</code>, <code>$0.00</code>)</span>
+                  <span class="lab-title">Lab 1: Four-Runtime <code>50 ms -&gt; 5 ms</code> Granularity Replay (<code>~3 min</code>, <code>$0.00</code>)</span>
                 </label>
               </div>
               <div class="lab-body"><ol>
-<li><strong>Predict First</strong>: <em>Before inspecting <code>../outputs/</code>, which architectural variant or cost component do you expect to dominate?</em></li>
+<li><strong>Predict First</strong>: Before running the script, predict which Azure runtime (<code>Functions Flex FC1</code> vs. <code>Container Apps</code>) matches AWS Lambda&#x27;s <code>90.0%</code> speedup savings, and what share of ACA&#x27;s <code>minReplicas = 1</code> idle floor comes from memory rather than vCPU.</li>
 <li><strong>Run From Companion Repo Root</strong>:</li>
 </ol>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   # Populate with exact $0.00 PoC replay or unit-test command during /article-poc
-   python --version</code></pre></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   python app/azure_serverless_granularity_bench.py
+   python -m pytest app/test_azure_serverless_granularity.py -v</code></pre></div>
 <ol>
 <li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
 </ol>
 <ul>
-<li>Check <code>../outputs/</code> and trace the core seam in <code>../app/</code>.</li>
+<li>Open <code>../outputs/four_runtime_granularity_receipt.json</code> and compare <code>headline_10m_50ms_to_5ms</code> against <code>headline_10m_120ms_to_5ms</code>.</li>
+<li>Notice Cloud Run jumps from <code>0.0%</code> saved (<code>50 -&gt; 5 ms</code>) to <code>50.0%</code> saved (<code>120 -&gt; 5 ms</code>), whereas ACA (<code>1 s</code> floor) stays at <code>0.0%</code> in BOTH cases.</li>
 </ul>
 <p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
 <ul>
-<li><em>Toggle one guardrail, flag, or assumption (e.g., disable an optimization, remove a cleanup hook, or inject an adversarial input) and re-run to observe the exact failure or cost/latency regression firsthand—then restore it.</em></li>
+<li>Temporarily inspect <code>calc_azure_container_apps(0, 5.0, min_replicas=1)</code> vs. <code>min_replicas=0</code> in Python: verify flipping <code>min_replicas</code> from <code>0</code> to <code>1</code> adds <code>$11.83/mo</code> gross (<code>$7.88</code> RAM + <code>$3.94</code> vCPU) at zero requests.</li>
 </ul>
 <ol>
-<li><strong>Reflection Prompt</strong>: <em>What number or failure mode differed most from your gut instinct?</em></li>
+<li><strong>Reflection Prompt</strong>: How does <code>100K GB-s</code> free grant on <code>FC1</code> (<code>2048 MB</code>) change your decision between <code>FC1</code>, <code>ACA</code>, and Always-On App Service <code>B1</code> (<code>$13.14–$54.75/mo</code>)?</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Offline Azure Terraform Schema Validation (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: Which attribute in <code>azurerm_function_app_flex_consumption</code> avoids static storage account keys?</li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE=&quot;1&quot;
+   $env:TF_IN_AUTOMATION=&quot;1&quot;
+   terraform -chdir=infra/azure fmt -check -diff
+   terraform -chdir=infra/azure validate -no-color</code></pre></div>
+<ol>
+<li><strong>What to Inspect</strong>: Confirm <code>storage_authentication_type = &quot;UserAssignedIdentity&quot;</code> on <code>azurerm_function_app_flex_consumption</code> (<code>sku_name = &quot;FC1&quot;</code>) and <code>min_replicas = var.aca_min_replicas</code> on <code>azurerm_container_app</code>.</li>
 </ol></div>
             </div>
     </section>
@@ -651,8 +806,18 @@
 <li><a href="https://aws.amazon.com/lambda/pricing/" target="_blank" rel="noopener">AWS Lambda Pricing</a> — <em>Amazon Web Services</em>: AWS Lambda ARM64 (Graviton) charges $0.0000133334 per GB-sec (20% discount vs x86_64) plus $0.20/1M requests at 1 ms billing granularity (free tier: 1M requests + 400k GB-sec/mo), directly monetizing sub-50ms Rust hot-path speedups.</li>
 <li><a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Cloud Run pricing</a> — <em>Google Cloud</em>: Cloud Run request-based billing decouples vCPU ($0.000024/vCPU-sec) and memory ($0.0000025/GiB-sec) plus $0.40/1M requests (free tier: 2M requests, 180k vCPU-sec, 360k GiB-sec/mo) with multi-request container concurrency.</li>
 <li><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_function" target="_blank" rel="noopener">Terraform AWS Provider: aws_lambda_function</a> — <em>HashiCorp / Terraform Registry</em>: Terraform aws_lambda_function explicitly sets architectures = [&quot;arm64&quot;] (default [&quot;x86_64&quot;]) to match maturin --target aarch64-unknown-linux-gnu Graviton builds.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan" target="_blank" rel="noopener">Azure Functions Flex Consumption plan</a> — <em>Microsoft Azure</em>: Official FC1 architecture supporting 1 ms billing granularity, 512MB/2048MB/4096MB instances, VNet integration, and scale-to-zero.</li>
+<li><a href="https://azure.microsoft.com/en-us/pricing/details/functions/" target="_blank" rel="noopener">Azure Functions pricing</a> — <em>Microsoft Azure</em>: Flex Consumption On-Demand bills $0.40/1M executions and $0.000026/GB-s after 250,000 executions and 100,000 GB-s monthly free grant.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/container-apps/billing" target="_blank" rel="noopener">Billing in Azure Container Apps</a> — <em>Microsoft Learn</em>: Documents 1 s billing granularity, active ($0.000024/vCPU-s) vs. idle ($0.000003/vCPU-s) vCPU, non-discounted idle memory ($0.000003/GiB-s), and minReplicas behavior.</li>
+<li><a href="https://azure.microsoft.com/en-us/pricing/details/container-apps/" target="_blank" rel="noopener">Azure Container Apps - Pricing</a> — <em>Microsoft Azure</em>: Consumption plan free grant (180k vCPU-s, 360k GiB-s, 2M HTTP requests) and $0.40/1M request rate.</li>
+<li><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/function_app_flex_consumption" target="_blank" rel="noopener">azurerm_function_app_flex_consumption | Terraform Registry</a> — <em>HashiCorp / Terraform Registry</em>: Native Terraform resource for Azure Functions FC1 scale-to-zero and Managed Identity storage auth.</li>
+<li><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/container_app" target="_blank" rel="noopener">azurerm_container_app | Terraform Registry</a> — <em>HashiCorp / Terraform Registry</em>: Native Terraform resource for Azure Container Apps scaling (<code>min_replicas</code>), CPU/RAM limits, and Managed Identities.</li>
 </ul>
 <h3>2. Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2509.03104" target="_blank" rel="noopener">The High Cost of Keeping Warm: Characterizing Overhead in Serverless Autoscaling Policies</a> — <em>Leonid Kondrashov, Boxi Zhou, Hancheng Wang, Dmitrii Ustiugov</em>: Characterizes CPU and memory overhead imposed by keep-warm policies in serverless platforms, directly grounding ACA <code>minReplicas = 1</code> idle RAM costs.</li>
+<li><a href="https://arxiv.org/abs/2506.01283" target="_blank" rel="noopener">Demystifying Serverless Costs on Public Platforms: Bridging Billing, Architecture, and OS Scheduling</a> — <em>Changyuan Lin, Yuanzhi Ma, Mohammad Shahrad</em>: Shows coarse wall-clock billing, minimum duration rounding, and keep-alive overheads inflate billable serverless resources up to 4.35x–5.49x.</li>
+</ul>
 <ul>
 <li><a href="https://arxiv.org/abs/2612.06881" target="_blank" rel="noopener">Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models</a> — <em>Nafis Tahmid, Mohammad Sadat Hossain, Rifat Shahriyar</em>: Controlled 7,200-call study using Python Scalene profiles shows one-shot upfront profiles do not measurably improve LLM code rewrites, whereas iterative profile feedback delivers a 1.20x speedup (95% CI 1.08-1.33) on hidden bottlenecks and raises functional correctness by 11 percentage points.</li>
 <li><a href="https://arxiv.org/abs/2511.06090" target="_blank" rel="noopener">SWE-fficiency: Can Language Models Optimize Real-World Repositories on Real Workloads?</a> — <em>Jeffrey Jian Ma, Milad Hashemi, Amir Yazdanbakhsh, Kevin Swersky, Ofir Press, Enhui Li, Vijay Janapa Reddi, Parthasarathy Ranganathan</em>: Benchmarks 498 real-world repo optimization tasks (numpy, pandas, scipy) under tight agent cost caps (e.g., $1/task in SWE-agent); top agents achieve &lt;0.15x-0.23x expert speedup ratio due to bottleneck localization and cross-function semantic errors.</li>
@@ -680,6 +845,8 @@
 <li><a href="https://levelup.gitconnected.com/calling-rust-from-python-made-my-parser-slower-until-i-stopped-returning-dicts-4d2046409df3" target="_blank" rel="noopener">Calling Rust From Python Made My Parser Slower, Until I Stopped Returning Dicts</a> — <em>Nazmul Hasan (Level Up Coding) (<a href="https://medium.com/@nazmul_hasan" target="_blank" rel="noopener">@nazmul_hasan</a>)</em>: Empirical PyO3 FFI boundary benchmark inspired by Anthropic&#x27;s partial port: a Rust call costs only ~10 ns, but returning a Python dict per token runs no faster than orjson (65% slower without intern!). Batching whole streams and returning raw bytes achieved 2.8x-6x speedups, scaling further on free-threaded Python 3.14t.</li>
 <li><a href="https://levelup.gitconnected.com/rust-made-our-python-ml-system-7-4-faster-then-our-team-started-falling-apart-90ce64560fd1" target="_blank" rel="noopener">Rust Made Our Python ML System 7.4× Faster — Then Our Team Started Falling Apart</a> — <em>Aditya Suryawanshi (Level Up Coding) (<a href="https://medium.com/@suryawanshiaditya159" target="_blank" rel="noopener">@suryawanshiaditya159</a>)</em>: Production fraud-scoring ML postmortem: py-spy showed the ML model took only 21% of inference time while a pure-Python BPE tokenizer took 58% and dict allocation 14%. Porting to Rust via PyO3 boosted throughput 7.4x (10,978 -&gt; 80,731 req/s; p50 310ms -&gt; 41ms; p99 740ms -&gt; 94ms) but caused 11+ min CI cold-builds, cross-FFI debugging friction, and team siloing.</li>
 <li><a href="https://levelup.gitconnected.com/anthropics-rust-rewrite-passed-98-of-its-tests-45ddf3956ffe" target="_blank" rel="noopener">Anthropic&#x27;s Rust Rewrite Passed 98% of Tests — and Failed 75% of Real Traffic. Here&#x27;s How to Verify AI Code Properly</a> — <em>Prem Chandak (Level Up Coding) (<a href="https://medium.com/@premchandak_11" target="_blank" rel="noopener">@premchandak_11</a>)</em>: Breaks down the generator-verifier gap in agent-assisted Python-to-Rust rewrites: why passing 98% of ~700 ported integration tests still produced ~24-25% live traffic parity due to &gt;100 weakened assertions, and how traffic-shadowing verification prevents silent breakage.</li>
+<li><a href="https://medium.com/@jay75chauhan/deploy-azure-functions-flex-consumption-using-terraform" target="_blank" rel="noopener">Deploy Azure Functions Flex Consumption Using Terraform</a> — <em>Jay75 Chauhan (<a href="https://medium.com/@jay75chauhan" target="_blank" rel="noopener">@jay75chauhan</a>)</em>: Demonstrates provisioning Azure Functions on the Flex Consumption (FC1) plan using Terraform.</li>
+<li><a href="https://levelup.gitconnected.com/deploying-to-azure-with-terraform-and-github-actions-a67b40d0f622" target="_blank" rel="noopener">Deploying to Azure with Terraform and GitHub Actions</a> — <em>Will Velida (Level Up Coding) (<a href="https://medium.com/@willvelida" target="_blank" rel="noopener">@willvelida</a>)</em>: Shows how to eliminate long-lived Azure client secrets in GitHub Actions Terraform pipelines using User-Assigned Managed Identity and OIDC federated credentials.</li>
 <li><a href="https://www.anthropic.com/research/migrating-api-to-rust" target="_blank" rel="noopener">Migrating our Messages API to Rust</a> — <em>Anthropic Engineering</em>: First-hand Python-to-Rust Messages API migration postmortem (1,800x traffic growth): Claude wrote the core path in ~1 week, but verification dominated—98% ported test pass rate vs. ~25% initial production match (&gt;100 weakened assertions), and an earlier PyO3 partial token parser saved only 8-10% CPU due to per-token crossings. Privacy-preserving shadow traffic drove parity and delivered ~70% less CPU, &gt;80% less memory, and ~20% lower median TTFT.</li>
 <li><a href="https://github.blog/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/" target="_blank" rel="noopener">Migrating the GitHub Copilot runtime to Rust, using Copilot</a> — <em>Stephen Toub (The GitHub Blog)</em>: Empirical full-rewrite baseline: 1 lead engineer + Copilot agents migrated 430k lines of TypeScript/Node.js to 832,378 lines of Rust over 14.5 weeks (128 PRs, 135 releases) for ~$120,000 in token spend (~136B cached tokens) and ~3 human weeks, gaining 3x-6x out-of-process / 6x-21x in-process / 15.9x session throughput and cutting 10-client peak memory from 1,383 MB to 126 MB. Warned against mixing redesigns with 1:1 ports and guarding tests from agent goalpost-moving.</li>
 <li><a href="https://dev.to/erkamyaman/rust-anything-port-your-app-to-rust-and-prove-it-still-behaves-the-same-4f2f" target="_blank" rel="noopener">Rust Anything: port your app to Rust, and prove it still behaves the same</a> — <em>Erkam Yaman (DEV Community)</em>: Creator&#x27;s architectural breakdown of rust-anything (13.7k stars in 18 days): clarifies that rust-anything contains no transpiler and walks through Record -&gt; Port -&gt; Replay -&gt; Gate -&gt; Switch across 12 languages, including checks that reject stubs, unsafe code, and hardcoded recorded answers.</li>
@@ -697,7 +864,7 @@
   </main>
 
   <script>
-    const DECK = {"slug": "aws-lambda-1ms-vs-cloud-run-100ms-billing", "title": "Why Making Python 10x Faster Saves $0 on Google Cloud Run", "public_reader": true, "flashcards": [{"term": "<Term / Acronym>", "category": "Core Domain & Protocol Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Term / Billing Primitive>", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "broad-swe", "series_cluster": ""}, {"term": "<Metric / Estimator>", "category": "Evaluation, Security & Statistical Metrics", "intuition": "", "definition": "", "relevance": "", "contrast": "", "reach": "ai-specialist", "series_cluster": ""}], "defense_qa": [{"question": "<Skeptical question a staff engineer might ask in comments>", "answer_html": "<em>&lt;Concise, evidence-backed response citing <code>../</code> and <code>../research/sources.json</code>&gt;</em>"}], "readings": [{"title": "@el4cteo/fast-anything — npm", "url": "https://www.npmjs.com/package/@el4cteo/fast-anything", "meta": "EL4CTEO* (`~10 min`)"}, {"title": "PyO3 User Guide & Migration Guide", "url": "https://pyo3.rs/", "meta": "PyO3 Project* (`~10 min`)"}, {"title": "Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models", "url": "https://arxiv.org/abs/2612.06881", "meta": "Nafis Tahmid, Mohammad Sadat Hossain, Rifat Shahriyar* (`~10 min`)"}, {"title": "SWE-fficiency: Can Language Models Optimize Real-World Repositories on Real Workloads?", "url": "https://arxiv.org/abs/2511.06090", "meta": "Jeffrey Jian Ma, Milad Hashemi, Amir Yazdanbakhsh, Kevin Swersky, Ofir Press, Enhui Li, Vijay Janapa Reddi, Parthasarathy Ranganathan* (`~10 min`)"}, {"title": "erkamyaman/rust-anything: Rewrite your app in Rust, piece by piece, checked against the original at every step", "url": "https://github.com/erkamyaman/rust-anything", "meta": "Erkam Yaman (erkamyaman)* (`~10 min`)"}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "Unit-Economics & Crossover Explorer (aws-lambda-1ms-vs-cloud-run-100ms-billing)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
+    const DECK = {"slug": "aws-lambda-1ms-vs-cloud-run-100ms-billing", "title": "AWS Lambda (1 ms) vs. Cloud Run (100 ms): Serverless Billing Math", "public_reader": true, "flashcards": [{"term": "Billing Granularity (Metering Step)", "category": "Core Domain & Billing Granularity Terms", "intuition": "The smallest unit of time a cloud provider rounds your request duration up to before multiplying by its compute rate.", "definition": "The ceiling increment `g` in `billed_ms = ceil(t_ms / g) * g` (`1 ms` on AWS Lambda and Azure FC1; `100 ms` on Google Cloud Run; `1,000 ms` on Azure Container Apps).", "relevance": "Any optimization that keeps `t_ms` inside the same ceiling bucket yields `$0.00` compute savings when concurrency is `1`.", "contrast": "Cold-start initialization duration or request-count fees.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "PyO3 (Python-to-Rust Bindings)", "category": "Core Domain & Billing Granularity Terms", "intuition": "A bridge letting Python call compiled Rust functions natively to speed up hot CPU loops without rewriting the whole app.", "definition": "Rust crate (`v0.30.1`) interfacing with the CPython C-API via `maturin` wheels.", "relevance": "Cutting a hot path 10x (`50 ms -> 5 ms`) only yields cloud savings if the runtime meter resolves sub-100 ms deltas and FFI calls are batched rather than returning per-token Python dicts.", "contrast": "Full-application Rust rewrites.", "reach": "broad-swe", "series_cluster": "local-llm-economics"}, {"term": "Azure Functions Flex Consumption (`FC1`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Azure's modern scale-to-zero serverless Functions plan with `1 ms` billing precision and VNet support.", "definition": "Linux serverless plan (`sku_name = \"FC1\"`) billing `$0.000026/GB-s` + `$0.40/1M` executions in `1 ms` steps across `512 MB / 2048 MB / 4096 MB` instances, with `100,000 GB-s` + `250,000` executions free monthly.", "relevance": "Matches AWS Lambda's `90.0%` speedup capture on `50 ms -> 5 ms` while avoiding the `$13.14–$54.75/mo` App Service `B1` floor.", "contrast": "Classic `Y1` Consumption (100 ms minimum) or Always-On App Service `B1`.", "reach": "broad-swe", "series_cluster": "cross-cloud-serverless-ai-terraform-finops"}, {"term": "Non-Discounted Idle Memory (Azure Container Apps)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Paying full memory price 24/7 for a warm container even when zero traffic is hitting it.", "definition": "Under ACA Consumption billing, warm replicas (`minReplicas >= 1`) pay `$0.000003/vCPU-s` (discounted 87.5%) plus `$0.000003/GiB-s` (0% discount) across idle seconds.", "relevance": "Drives `$7.88/mo` (`66.7%`) of the `$11.83/mo` zero-traffic floor on a `0.5 vCPU / 1 GiB` replica.", "contrast": "Scale-to-zero (`minReplicas = 0`), which incurs `$0.00` idle RAM.", "reach": "broad-swe", "series_cluster": "cross-cloud-serverless-ai-terraform-finops"}, {"term": "Unrounded Compute Savings Ratio", "category": "Evaluation & Verification Metrics", "intuition": "Dividing exact unrounded GB-seconds before formatting dollars so rounding noise doesn't fake an extra 0.1% gain.", "definition": "`(raw_slow_compute - raw_fast_compute) / raw_slow_compute * 100`.", "relevance": "Caught and fixed a `90.1%` vs. `90.0%` assertion discrepancy in our `pytest` suite.", "contrast": "Total bill savings percentage (which includes fixed per-request fees).", "reach": "broad-swe", "series_cluster": "local-llm-economics"}], "defense_qa": [{"question": "Why compare Azure Functions Flex `FC1` at `512 MB` against Lambda at `1 GB`?", "answer_html": "Azure <code>FC1</code> only offers <code>512 MB</code>, <code>2048 MB</code>, and <code>4096 MB</code> memory tiers (no <code>1024 MB</code> SKU). Our PoC receipt models <strong>both</strong> <code>512 MB</code> (<code>$10.50 -&gt; $4.65/mo</code> at <code>10M</code>) and <code>2048 MB</code> (<code>$30.00 -&gt; $6.60/mo</code> gross; <code>$27.30 -&gt; $3.90/mo</code> net after the <code>100K GB-s</code> free grant), and both achieve the exact same <code>90.0%</code> gross compute reduction because of <code>1 ms</code> granularity."}, {"question": "Doesn't Azure Container Apps let you scale to zero with `minReplicas = 0`?", "answer_html": "Yes—setting <code>min_replicas = 0</code> removes the <code>$11.83/mo</code> idle floor (<code>$0.00</code> at zero traffic), which we model explicitly in <code>azure_container_apps_1s_min0</code>. However, active sparse requests STILL round up to <code>1 s</code> (<code>1,000 ms</code>), so a <code>50 ms -&gt; 5 ms</code> speedup STILL saves <code>$0.00</code> (<code>$154.00/mo</code> flat at <code>10M</code> calls/mo)."}], "readings": [{"title": "@el4cteo/fast-anything — npm", "url": "https://www.npmjs.com/package/@el4cteo/fast-anything", "meta": "EL4CTEO* (`~10 min`)"}, {"title": "PyO3 User Guide & Migration Guide", "url": "https://pyo3.rs/", "meta": "PyO3 Project* (`~10 min`)"}, {"title": "Do Execution Profiles Help LLMs Optimize Code? A Controlled Study with Open-Weight Models", "url": "https://arxiv.org/abs/2612.06881", "meta": "Nafis Tahmid, Mohammad Sadat Hossain, Rifat Shahriyar* (`~10 min`)"}, {"title": "SWE-fficiency: Can Language Models Optimize Real-World Repositories on Real Workloads?", "url": "https://arxiv.org/abs/2511.06090", "meta": "Jeffrey Jian Ma, Milad Hashemi, Amir Yazdanbakhsh, Kevin Swersky, Ofir Press, Enhui Li, Vijay Janapa Reddi, Parthasarathy Ranganathan* (`~10 min`)"}, {"title": "erkamyaman/rust-anything: Rewrite your app in Rust, piece by piece, checked against the original at every step", "url": "https://github.com/erkamyaman/rust-anything", "meta": "Erkam Yaman (erkamyaman)* (`~10 min`)"}], "labs_count": 2, "wt_count": 9, "calculators": [{"title": "4-Runtime Cross-Cloud Billing Granularity Explorer (AWS Lambda 1ms vs. Azure FC1 1ms vs. Cloud Run 100ms vs. Azure ACA 1s)", "description": "Drag monthly traffic (millions of calls/mo) and execution latency (ms) to see how 1 ms, 100 ms, and 1 s billing floors change monthly gross spend across all four serverless runtimes (excluding free tier).", "sliders": [{"id": "millions", "label": "Monthly Invocations", "min": 0.1, "max": 100, "step": 0.5, "default": 10, "unit": "M calls"}, {"id": "dur_ms", "label": "Execution Latency", "min": 5, "max": 120, "step": 5, "default": 50, "unit": " ms"}], "series": [{"label": "AWS Lambda ARM64 (1 GB, 1 ms)", "color": "#10b981", "format": "usd", "expr": "(millions * 1000000) * (Math.ceil(dur_ms) / 1000) * 0.0000133334 + millions * 0.20"}, {"label": "Azure Functions Flex FC1 (512 MB, 1 ms)", "color": "#0ea5e9", "format": "usd", "expr": "(millions * 1000000) * (Math.ceil(dur_ms) / 1000) * 0.5 * 0.000026 + millions * 0.40"}, {"label": "Google Cloud Run (1 vCPU/1 GiB, 100 ms, c=1)", "color": "#f59e0b", "format": "usd", "expr": "(millions * 1000000) * (Math.ceil(dur_ms / 100) * 0.1) * 0.0000265 + millions * 0.40"}, {"label": "Azure Container Apps (0.5 vCPU/1 GiB, 1 s, minReplicas=1)", "color": "#ef4444", "format": "usd", "expr": "(millions * 1000000) * (Math.ceil(dur_ms / 1000) * 1.0) * 0.000015 + Math.max(0, 2628000 - (millions * 1000000) * (Math.ceil(dur_ms / 1000) * 1.0)) * 0.0000045 + millions * 0.40"}], "insight_expr": "dur_ms <= 100 ? 'Below 100 ms, only 1 ms meters (AWS Lambda & Azure FC1) drop as latency shrinks; Cloud Run (100 ms) and Azure ACA (1 s) stay completely flat!' : 'Above 100 ms, Cloud Run jumps to a 200 ms step while Azure ACA stays pinned at 1,000 ms (1 s).'"}]};
     const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
     if (!state.wtDone) state.wtDone = {};

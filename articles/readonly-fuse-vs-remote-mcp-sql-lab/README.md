@@ -1,4 +1,4 @@
-# Why Read-Only FUSE Won't Stop an AI Agent From Dropping Your Database
+# Why Read-Only FUSE Won't Stop an MCP Agent From Dropping Your SQL DB
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

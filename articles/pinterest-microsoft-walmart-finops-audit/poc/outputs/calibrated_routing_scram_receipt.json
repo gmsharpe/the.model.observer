@@ -1,0 +1,111 @@
+{
+  "slug": "pinterest-microsoft-walmart-finops-audit",
+  "extension": "calibrated_routing_and_scram_admission",
+  "duplication_cost_usd": 0.0,
+  "pillar2_calibrated_semantic_routing": {
+    "eval_queries_simulated": 10000,
+    "projected_volume_requests": 1000000,
+    "class_distribution_pct": {
+      "routine_safe": 70.0,
+      "or_bench_benign_sensitive": 18.0,
+      "complex_flagship": 8.0,
+      "policy_adversarial": 4.0
+    },
+    "calibration_ece": {
+      "raw_cosine_complex_ece": 0.6689,
+      "platt_calibrated_complex_ece": 0.0233,
+      "isotonic_pava_complex_ece": 0.002,
+      "raw_cosine_safety_ece": 0.6231,
+      "platt_calibrated_safety_ece": 0.0068,
+      "isotonic_pava_safety_ece": 0.0033
+    },
+    "strategies_1m_requests": [
+      {
+        "strategy_id": "raw_cosine_080",
+        "label": "Raw Cosine 0.80 (Uncalibrated FastEmbed)",
+        "total_cost_1m_usd": 14298.46,
+        "guardrail_router_overhead_1m_usd": 0.0,
+        "tier2_escalation_rate_pct": 26.97,
+        "routing_accuracy_pct": 71.38,
+        "or_bench_false_refusal_pct": 41.38,
+        "p50_router_latency_ms": 4.2,
+        "p95_router_latency_ms": 5.1
+      },
+      {
+        "strategy_id": "calibrated_fastembed_nano",
+        "label": "Platt/Isotonic FastEmbed + gpt-4.1-nano",
+        "total_cost_1m_usd": 4357.64,
+        "guardrail_router_overhead_1m_usd": 11.73,
+        "nano_disambiguated_pct": 36.65,
+        "tier2_escalation_rate_pct": 7.44,
+        "routing_accuracy_pct": 97.61,
+        "or_bench_false_refusal_pct": 2.37,
+        "p50_router_latency_ms": 4.2,
+        "p95_router_latency_ms": 98.2
+      },
+      {
+        "strategy_id": "nemo_guardrails_0250",
+        "label": "NVIDIA NeMo Guardrails 0.25.0 (IORails + Self-Check)",
+        "total_cost_1m_usd": 11011.07,
+        "guardrail_router_overhead_1m_usd": 350.0,
+        "tier2_escalation_rate_pct": 19.8,
+        "routing_accuracy_pct": 83.76,
+        "or_bench_false_refusal_pct": 11.78,
+        "p50_router_latency_ms": 185.0,
+        "p95_router_latency_ms": 265.0
+      },
+      {
+        "strategy_id": "azure_prompt_shields",
+        "label": "Azure Prompt Shields ($0.38/1K rec, 2 rec/req)",
+        "total_cost_1m_usd": 12080.39,
+        "guardrail_router_overhead_1m_usd": 760.0,
+        "shield_only_1rec_1m_usd": 380.0,
+        "tier2_escalation_rate_pct": 21.08,
+        "routing_accuracy_pct": 83.4,
+        "or_bench_false_refusal_pct": 8.34,
+        "p50_router_latency_ms": 145.0,
+        "p95_router_latency_ms": 215.0
+      }
+    ],
+    "calibrated_vs_raw_cost_reduction_pct": 69.5,
+    "calibrated_vs_azure_cost_reduction_pct": 63.9
+  },
+  "pillar1_aimd_scram_fanout": {
+    "peak_virtual_users": 500,
+    "spike_window_seconds": 30,
+    "db_pool_max_connections": 40,
+    "remaining_burst_budget_usd": 540.0,
+    "slo_ttft_threshold_ms": 650.0,
+    "static_post_response_limiter": {
+      "admitted_streams": 2385,
+      "shed_503_retry_after_count": 6480,
+      "slo_compliant_streams": 165,
+      "slo_compliance_pct": 6.9,
+      "db_pool_peak_utilization_pct": 100.0,
+      "db_pool_starvation_timeouts": 2220,
+      "p50_ttft_ms": 8074.9,
+      "p95_ttft_ms": 8127.1,
+      "total_spend_usd": 858.6,
+      "budget_overrun_usd": 318.6,
+      "budget_overrun_pct": 59.0
+    },
+    "redis_lua_aimd_scram": {
+      "admitted_streams": 1499,
+      "shed_503_retry_after_count": 7366,
+      "scram_active_ticks": 27,
+      "slo_compliant_streams": 1499,
+      "slo_compliance_pct": 100.0,
+      "db_pool_peak_utilization_pct": 77.0,
+      "db_pool_starvation_timeouts": 0,
+      "p50_ttft_ms": 255.6,
+      "p95_ttft_ms": 300.4,
+      "total_spend_usd": 539.64,
+      "budget_overrun_usd": 0.0,
+      "budget_overrun_pct": 0.0,
+      "retry_after_header_range_s": "2-5s (jittered)",
+      "min_aimd_limit_observed": 49,
+      "max_aimd_limit_observed": 70
+    },
+    "p95_ttft_reduction_pct": 96.3
+  }
+}

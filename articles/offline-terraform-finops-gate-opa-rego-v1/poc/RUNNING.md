@@ -95,3 +95,29 @@ Swap `tf_02` to `tf_07` to inspect the 6 GCP Cloud Run denials (`"Public unauthe
 ## 5. Teardown (`$0.00`)
 
 Zero cloud resources are provisioned and zero `.tfstate` files are written. Delete any scratch lab folder you created (`/tmp/tf02-lab`) and confirm `git status --short` is clean.
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.05` (hard `--budget-cap-usd 0.25`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug offline-terraform-finops-gate-opa-rego-v1
+python articles/offline-terraform-finops-gate-opa-rego-v1/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article offline-terraform-finops-gate-opa-rego-v1 -Provider $p -Action up
+}
+python articles/offline-terraform-finops-gate-opa-rego-v1/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 0.25
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article offline-terraform-finops-gate-opa-rego-v1 -Provider $p -Action destroy -AutoApprove
+}
+```

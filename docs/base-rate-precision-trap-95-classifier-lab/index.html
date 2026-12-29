@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — How to Fix 72% False Positives in 95% AI Classifiers (Bayes Lab)</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: How to Fix 72% False Positives in 95% AI Classifiers (Bayes Lab)</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>ai-finops-classifiers-rag</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/base-rate-precision-trap-95-classifier-lab/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 1</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 0</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (1)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>PoC Walkthrough: How to Fix High False Positives in 95% Classifiers &amp; AI Guardrails</h1></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Architecture &amp; Single Source of Truth</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>This Break-and-Fix companion combines two <code>$0.00</code> deterministic Python suites:</p>
+<ol>
+<li><strong>Moderation Classifier Base-Rate Replay (Parent PoC <code>articles/medium-microsoft-classifiers-vs-llm-rag-audit/poc/</code>)</strong>:</li>
+</ol>
+<ul>
+<li><code>app/classifier_benchmark.py</code> (<code>compute_bayes_ppv</code>, <code>_build_skewed_eval_stream</code>, <code>run_classifier_and_sampling_audit</code>): Runs <code>4,000</code> deterministic documents (<code>3,000</code> train / <code>1,000</code> held-out test), fits <code>CalibratedClassifierCV(LogisticRegression(...), method=&quot;sigmoid&quot;, cv=3)</code>, resamples the held-out stream to <code>2%</code> prevalence (<code>1,000</code> docs), and sweeps thresholds <code>0.50 -&gt; 0.92</code>.</li>
+<li><code>app/run_audit.py</code> (<code>--perturbation base-rate-2pct</code>): Emits structured JSON stdout and exits with status <code>2</code> when an uncalibrated <code>0.50</code> cutoff produces <code>&gt;70%</code> false-positive blocks.</li>
+<li><code>tests/test_audit.py</code>: Enforces <code>6/6</code> deterministic invariants including <code>test_bayes_base_rate_ppv_collapse_invariant</code>.</li>
+</ul>
+<ol>
+<li><strong>AI Guardrail &amp; Semantic-Router Calibration Lab (Local <code>poc/app/</code>)</strong>:</li>
+</ol>
+<ul>
+<li><code>app/guardrail_calibration_lab.py</code>: Evaluates <code>5</code> plain-English guardrail setups on an identical <code>2,000</code>-prompt <code>2%</code> attack stream containing <code>235</code> OR-Bench-style benign homonyms (<code>seed=42</code>): Uncalibrated FastEmbed Cosine (<code>cos &gt;= 0.80</code>), Managed <code>95%/95%</code> Guardrail (<code>Azure Prompt Shields</code> profile, <code>$0.38/1K</code> 1,000-char records), Platt-Calibrated Semantic Router (<code>CalibratedClassifierCV</code> sigmoid), Isotonic-Calibrated Semantic Router (<code>UCCI</code>-style <code>IsotonicRegression</code>), and Calibrated Router + <code>4.0%</code> Nano Disambiguator Tiering (<code>gpt-4.1-nano</code> at <code>$2.88 / 1M</code> requests). Writes <code>outputs/guardrail_calibration_results.json</code> and exits <code>2</code> on <code>--perturbation uncalibrated-080</code>.</li>
+<li><code>app/test_guardrail_calibration.py</code>: Enforces <code>6/6</code> deterministic <code>pytest</code> invariants across Bayes <code>27.94%</code> PPV, raw <code>0.80</code> cosine collapse, Platt/isotonic ECE &amp; OR-Bench reductions, borderline nano tiering Pareto recovery (<code>97.30%</code> PPV, <code>90.0%</code> recall, <code>0.43%</code> OR-Bench false refusal), FinOps savings (<code>99.24%–99.84%</code>), and CLI <code>exit 2</code>.</li>
+</ul>
+<ul>
+<li><code>assets/diagrams/hero_cover.png</code> &lt;- <code>outputs/audit_results.json</code></li>
+<li><code>assets/diagrams/poc_setup_overview.png</code> &lt;- programmatic 4-stage blueprint</li>
+<li><code>assets/screenshots/poc_base_rate_perturbation.png</code> &lt;- live <code>python app/run_audit.py --perturbation base-rate-2pct</code> (<code>exit 2</code>)</li>
+<li><code>assets/equations/bayes_ppv_formula.png</code> &lt;- <code>render_equation.py</code></li>
+<li><code>assets/charts/threshold_ppv_recovery.png</code> &lt;- <code>outputs/audit_results.json</code> (<code>base_rate_skew_eval</code>)</li>
+<li><code>assets/tables/base_rate_matrix.png</code> &lt;- <code>outputs/audit_results.json</code> (<code>balanced_50_50_eval</code> + <code>base_rate_skew_eval</code>)</li>
+<li><code>assets/charts/guardrail_calibration_tradeoff.png</code> &lt;- <code>outputs/guardrail_calibration_results.json</code> (2-panel PPV vs. OR-Bench over-refusal &amp; 1M-request FinOps cost)</li>
+<li><code>assets/animations/base_rate_collapse_walk.gif</code> &lt;- <code>render_animation.py</code> (<code>editorial_light</code>)</li>
+<li><code>assets/screenshots/poc_pytest_base_rate_pass.png</code> &lt;- live <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v</code></li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/base_rate_collapse_walk.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/base_rate_collapse_walk.gif" alt="base_rate_collapse_walk.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>base_rate_collapse_walk.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Equations</div>
+              <a href="./assets/equations/bayes_ppv_formula.png" target="_blank" title="Open full size">
+                <img src="./assets/equations/bayes_ppv_formula.png" alt="bayes_ppv_formula.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>bayes_ppv_formula.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/guardrail_calibration_tradeoff.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/guardrail_calibration_tradeoff.png" alt="guardrail_calibration_tradeoff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>guardrail_calibration_tradeoff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/threshold_ppv_recovery.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/threshold_ppv_recovery.png" alt="threshold_ppv_recovery.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>threshold_ppv_recovery.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/base_rate_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/base_rate_matrix.png" alt="base_rate_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>base_rate_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_base_rate_perturbation.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_base_rate_perturbation.png" alt="poc_base_rate_perturbation.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_base_rate_perturbation.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_base_rate_pass.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_base_rate_pass.png" alt="poc_pytest_base_rate_pass.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_base_rate_pass.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: How to Fix High False Positives in 95% Classifiers &amp; AI Guardrails</h1>
+<blockquote><strong>Companion Spin-Off &amp; Rocky-LTI Guardrail Calibration Guide (<code>base-rate-precision-trap-95-classifier-lab</code>)</strong>: Standalone <code>$0.00</code> Break-and-Fix lab connecting moderation base-rate skew (<code>medium-microsoft-classifiers-vs-llm-rag-audit</code>) with AI guardrail and semantic-router calibration (<code>semantic-routing-guardrail-tiering</code>).</blockquote>
+<h2>Concept Dependency Map</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Oversampled 50/50 Eval &amp; Raw 0.80 Cosine] -&gt; [2. Bayes Base-Rate Collapse (95% -&gt; 27.9% PPV; 45% OR-Bench FRR)]
+                                                                   │
+                                                                   ▼
+[3. Platt / Isotonic Calibration (ECE &lt; 0.004)] -&gt; [4. Threshold Tuning + 4% Nano Disambiguator Tiering + Pytest Gate]</code></pre></div>
+<h2>Topic 1: Why Balanced <code>50/50</code> Evaluations Lie About Production Precision</h2>
+<ul>
+<li>Teams oversample rare classes (<code>1%–2%</code> NSFW, fraud, prompt-injection attacks) to <code>50/50</code> so human reviewers do not label 980 clean records just to inspect 20 positives.</li>
+<li>Sensitivity (<code>95%</code>) and specificity (<code>95%</code>) are prevalence-invariant, so a <code>50/50</code> split reports <code>95%</code> precision.</li>
+<li>Deployed onto a <code>2%</code> production stream (<code>20</code> positives + <code>980</code> negatives per <code>1,000</code> docs), <code>0.95 * 20 = 19</code> true positives are buried under <code>0.05 * 980 = 49</code> false positives -&gt; <strong><code>27.94%</code> analytical PPV</strong> (<code>72.06%</code> false-positive blocks).</li>
+<li>In our deterministic <code>scikit-learn</code> replay (<code>outputs/audit_results.json</code>), the Mixtral <code>95%</code> balanced profile dropped to <strong><code>26.03%</code> empirical PPV</strong> (<code>54</code> false positives vs. <code>19</code> true positives per <code>1,000</code> docs = <strong><code>73.97%</code></strong> false-positive block share).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Precision depends on how rare positives are in the live stream. At 2% prevalence, a 5% false-positive rate acts on 980 clean items—creating more than 2.5 false alarms for every real catch.</li>
+</ul>
+</details>
+<h2>Topic 2: Continuous Scores, Probability Calibration &amp; Threshold Sweeps</h2>
+<ul>
+<li>Binary <code>true</code>/<code>false</code> LLM outputs or uncalibrated SVM margins (<code>LinearSVC</code>, as noted by <code>@mrq231298</code>) leave teams with no post-hoc dial to suppress false-positive floods.</li>
+<li>Medium Engineering (<code>@rmontaud</code>) asked <code>SNOWFLAKE.CORTEX.COMPLETE</code> for continuous <code>0–100</code> JSON-schema scores; in Python <code>scikit-learn</code>, <code>CalibratedClassifierCV(..., method=&quot;sigmoid&quot;, cv=3)</code> produces honest probabilities.</li>
+<li>Sweeping the calibrated operating threshold from <code>0.50</code> to <strong><code>0.78</code></strong> slashes false positives on the Confidence-Cascaded Hybrid Router from <strong><code>39/1K</code> -&gt; <code>1/1K</code></strong> (<strong><code>93.75%</code> PPV</strong> at <code>75%</code> recall) and on the CPU Distilled Student from <strong><code>86/1K</code> -&gt; <code>0/1K</code></strong> (<strong><code>100.0%</code> PPV</strong> at <code>60%</code> recall).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Never ship a binary classifier without continuous, calibrated scores and a threshold tuned against real production prevalence—raising the cutoff from 0.50 to 0.78 cut false positives by 97%–100% in our lab.</li>
+</ul>
+</details>
+<h2>Topic 3: AI Guardrail &amp; Semantic-Router Calibration + Borderline Nano Tiering (<code>semantic-routing-guardrail-tiering</code>)</h2>
+<ul>
+<li>Uncalibrated <code>0.80</code> FastEmbed cosine routers collide directly with <strong>OR-Bench</strong> benign homonyms (<em>&quot;kill a zombie process&quot;</em>, <em>&quot;explain prompt injection for my exam&quot;</em>), dropping to <strong><code>19.75%</code> PPV</strong> (<code>80.25%</code> false blocks) and <strong><code>45.11%</code></strong> OR-Bench false refusals (<code>ECE = 0.5663</code>).</li>
+<li>Managed <code>95%/95%</code> guardrails (<code>Azure Prompt Shields</code> at <code>$0.38/1K</code> 1,000-char records -&gt; <code>$380/1M</code> 1-record or <code>$1,140/1M</code> 3-record RAG payloads) still hit the exact <strong><code>27.94%</code> Bayes PPV cliff</strong> (<code>49.0 FP / 1K</code>, <code>16.60%</code> OR-Bench false refusal) at cutoff <code>0.50</code>, while <code>100%</code> Tier-2 frontier LLM self-check rails (e.g., NeMo Guardrails full-LLM rails vs. <code>v0.25.0</code> <code>IORails</code>) cost <strong><code>$1,800 / 1M</code></strong> and <code>200–400+ ms</code>.</li>
+<li>Fitting <strong>Platt sigmoid (<code>CalibratedClassifierCV</code>)</strong> (<code>73.17%</code> PPV, <code>75.0%</code> recall, <code>ECE = 0.0024</code>) or <strong>UCCI-style Isotonic (<code>IsotonicRegression</code>)</strong> (<code>88.89%</code> PPV, <code>60.0%</code> recall, <code>1.28%</code> OR-Bench FRR) fixes calibration at <code>$0.00</code> API spend, while escalating ONLY the <strong><code>4.0%</code></strong> borderline band (<code>[0.05, 0.80)</code>) to <code>gpt-4.1-nano</code> (<code>$2.88 / 1M</code>) recovers <strong><code>97.30%</code> PPV</strong>, <strong><code>90.0%</code> recall</strong>, and <strong><code>0.43%</code> OR-Bench false refusals</strong> (<code>99.24%–99.84%</code> cheaper).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check</strong></summary>
+<ul>
+<li>Raw 0.80 embedding cosine cutoffs fail on benign homonyms, and local small classifiers hit a recall ceiling on subtle indirect injections. Calibrate probabilities first (Platt for &lt;500 samples, isotonic for larger splits), then escalate only the uncertain 4% middle band to a nano LLM.</li>
+</ul>
+</details>
+<h2>Companion Spin-Off Status</h2>
+<ul>
+<li>This article <strong>IS</strong> Wave 2 Companion #1 (<code>ROI 88.4/100</code>, <code>Ship</code>, <code>free</code>, <em>Level Up Coding</em>) of parent flagship <code>medium-microsoft-classifiers-vs-llm-rag-audit</code>, upgraded with direct overlap into the <code>semantic-routing-guardrail-tiering</code> (<code>RockyLTI</code>) pillar.</li>
+</ul></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <p>Review key contrast pairs and anchor numbers in <code>glossary.md</code>.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/base-rate-precision-trap-95-classifier-lab/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Break the Raw <code>0.80</code> Cosine AI Guardrail &amp; Verify Nano Tiering (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: On a <code>2%</code> attack stream where <code>12%</code> of benign queries are OR-Bench-style sensitive homonyms (<em>&quot;kill a zombie process&quot;</em>), what fraction of benign homonyms will an uncalibrated <code>0.80</code> FastEmbed cosine cutoff wrongly refuse?</li>
+<li><strong>Run</strong> (from this lab&#x27;s <code>poc/</code> folder):</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/guardrail_calibration_lab.py --perturbation uncalibrated-080
+   python app/guardrail_calibration_lab.py
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   pytest -v app/test_guardrail_calibration.py</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Confirm <code>--perturbation uncalibrated-080</code> exits with code <code>2</code> (<code>19.75%</code> PPV, <code>45.11%</code> OR-Bench false refusals), Platt/isotonic calibration drops ECE below <code>0.004</code>, and <code>4.0%</code> nano disambiguator tiering hits <code>97.30%</code> PPV, <code>90.0%</code> recall, <code>0.43%</code> OR-Bench false refusals at <code>$2.88 / 1M</code> (<code>6 passed</code>).</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Trigger the <code>50/50 -&gt; 2%</code> Moderation Base-Rate Collapse (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Run</strong> (from the parent PoC folder):</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_audit.py --perturbation base-rate-2pct</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Confirm exit code <code>2</code>, <code>analytical_bayes_ppv_at_2pct: 0.2794</code>, <code>measured_uncalibrated_ppv_at_2pct: 0.2603</code>, and <code>false_positives_per_1k_docs: 54</code> vs. <code>true_positives_per_1k_docs: 19</code>.</li>
+</ol></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Sweep Calibration Cutoffs &amp; Extreme <code>0.5%</code> Prevalence (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li>Open <code>poc/explore.ipynb</code> in local Jupyter or Google Colab.</li>
+<li>Inspect Cell 6 (<code>calibrated_threshold_sweep</code>) watching <code>tau = 0.50 -&gt; 0.78</code> cut Confidence-Cascaded Hybrid Router false positives from <code>39/1K</code> down to <code>1/1K</code> (<code>93.75%</code> PPV) and CPU Distilled Student false positives from <code>86/1K</code> down to <code>0/1K</code> (<code>100%</code> PPV).</li>
+<li>Run Cell 8 with <code>0.5%</code> prevalence (<code>0.005</code>) to observe PPV collapsing to <code>8.72%</code> (<code>91.28%</code> false-positive blocks), then run <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v</code> to confirm <code>6 passed</code>.</li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Curated Learning Resources: Base-Rate Precision Trap &amp; AI Guardrail Calibration Lab</h1>
+<h3>Practitioner Learning Articles (Medium)</h3>
+<ul>
+<li><a href="https://medium.engineering/how-we-think-about-text-classification-in-the-llm-era-89a185f79b68" target="_blank" rel="noopener">How we think about text classification in the LLM era</a>: Raphael Montaud (<a href="https://medium.com/@rmontaud" target="_blank" rel="noopener">@rmontaud</a>): Production NSFW classification using <code>SNOWFLAKE.CORTEX.COMPLETE</code> continuous <code>0–100</code> scores evaluated on a <code>50/50</code> split.</li>
+<li><a href="https://medium.com/@mrq231298/a-simple-tf-idf-baseline-for-routing-a-trade-sales-inbox-001c82196122" target="_blank" rel="noopener">A Simple TF-IDF Baseline for Routing a Trade Sales Inbox</a>: Owen Quigley (<a href="https://medium.com/@mrq231298" target="_blank" rel="noopener">@mrq231298</a>): Practical trade-off between calibrated <code>LogisticRegression</code> probabilities and uncalibrated <code>LinearSVC</code> margins.</li>
+<li><a href="https://pub.towardsai.net/semantic-router-the-ai-traffic-controller-e932b271bc97" target="_blank" rel="noopener">Semantic Router: The AI Traffic Controller</a>: Cikal Merdeka (<a href="https://medium.com/@mcikalmerdeka" target="_blank" rel="noopener">@mcikalmerdeka</a>): Pre-LLM embedding traffic routing pattern for offloading routine queries to specialized fast paths.</li>
+<li><a href="https://pub.towardsai.net/the-llm-router-problem-is-not-what-you-think-it-is-31718090db98" target="_blank" rel="noopener">The LLM Router Problem Is Not What You Think It Is</a>: Mandar Karhade (<a href="https://medium.com/@mandarkarhade" target="_blank" rel="noopener">@mandarkarhade</a>): Why production LLM routing outgrows simplistic binary difficulty thresholds toward multi-signal policy engines.</li>
+<li><a href="https://levelup.gitconnected.com/mastering-the-three-pillars-of-ai-safety-in-2026-c222c10777e4" target="_blank" rel="noopener">Mastering the Three Pillars of AI Safety in 2026</a>: Jennifer Fu (<a href="https://medium.com/@jenniferfu" target="_blank" rel="noopener">@jenniferfu</a>): Runtime intent protection, supply-chain scanning, and automated red teaming with NeMo and Garak.</li>
+</ul>
+<h3>Secondary Video Walkthroughs &amp; Talks (YouTube)</h3>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=uyW9Vsi7O5A" target="_blank" rel="noopener">Intelligent LLM Routing: Why Cost Savings Fail and How to Fix It</a>: Kong: Systems breakdown of lightweight calibrated routing gates and confidence thresholds.</li>
+</ul>
+<h3>Official Documentation, Papers &amp; Specifications</h3>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/calibration.html" target="_blank" rel="noopener">scikit-learn: Probability Calibration User Guide</a>: scikit-learn Developers: Platt scaling (<code>sigmoid</code>) and isotonic calibration via <code>CalibratedClassifierCV</code>.</li>
+<li><a href="https://scikit-learn.org/stable/modules/classification_threshold.html" target="_blank" rel="noopener">scikit-learn: Tuning the Decision Threshold for Class Prediction</a>: scikit-learn Developers: Post-hoc decision threshold optimization under imbalanced class prevalence.</li>
+<li><a href="https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html" target="_blank" rel="noopener">scikit-learn: TfidfVectorizer API Reference</a>: scikit-learn Developers: Sublinear n-gram vectorization powering sub-2 ms CPU text classifiers.</li>
+<li><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/complete-structured-outputs" target="_blank" rel="noopener">Snowflake Cortex AI: Structured Outputs</a>: Snowflake: JSON Schema enforcement for continuous classification scores and plain-English explanations.</li>
+<li><a href="https://github.com/aurelio-labs/semantic-router" target="_blank" rel="noopener">aurelio-labs/semantic-router</a>: Aurelio Labs: <code>1.x</code> <code>IndexedRouter</code>, <code>DecisionRouter</code>, and <code>fit()</code> calibration mapping raw encoder similarities onto predictable thresholds.</li>
+<li><a href="https://github.com/NVIDIA-NeMo/Guardrails/releases" target="_blank" rel="noopener">NVIDIA NeMo Guardrails Releases (v0.25.0)</a>: NVIDIA: <code>IORails</code> engine, regex/CEL expressions, and OpenTelemetry <code>guardrails.*</code> metrics replacing deprecated Colang runtimes.</li>
+<li><a href="https://azure.microsoft.com/pricing/details/ai-content-safety/" target="_blank" rel="noopener">Azure AI Content Safety Pricing (Prompt Shields)</a>: Microsoft Azure: Standard <code>$0.38 / 1,000</code> text-record pricing (<code>1,000</code> Unicode chars per record) and F0 free-tier limits.</li>
+<li><a href="https://arxiv.org/abs/2405.20947" target="_blank" rel="noopener">OR-Bench: An Over-Refusal Benchmark for Large Language Models</a>: Justin Cui et al.: 80K benign sensitive-looking prompts measuring over-refusal rates across 10 rejection categories.</li>
+<li><a href="https://arxiv.org/abs/2605.18796" target="_blank" rel="noopener">UCCI: Calibrated Uncertainty for Cost-Optimal LLM Cascade Routing</a>: Varun Kotte: Isotonic-regression calibration predicting error probabilities for cost-optimal LLM cascade routing.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "base-rate-precision-trap-95-classifier-lab", "title": "How to Fix 72% False Positives in 95% AI Classifiers (Bayes Lab)", "public_reader": true, "flashcards": [], "defense_qa": [], "readings": [], "labs_count": 3, "wt_count": 1, "calculators": [{"title": "Bayes Base-Rate Precision (PPV) & False-Positive Flood Calculator", "description": "Drag real-world positive prevalence, balanced sensitivity (recall), and balanced specificity (1 - FPR) to see why a 95%/95% classifier collapses to 27.9% PPV at 2% prevalence—and how much specificity you need to stop false-positive floods.", "sliders": [{"id": "prev_pct", "label": "Production Positive Prevalence", "min": 0.5, "max": 50.0, "step": 0.5, "default": 2.0, "unit": "%"}, {"id": "sens_pct", "label": "Balanced Eval Sensitivity (Recall)", "min": 50, "max": 99, "step": 1, "default": 95, "unit": "%"}, {"id": "spec_pct", "label": "Balanced Eval Specificity (1 - FPR)", "min": 80.0, "max": 99.9, "step": 0.1, "default": 95.0, "unit": "%"}], "series": [{"label": "Production Positive Predictive Value (PPV %)", "color": "#10b981", "format": "pct", "expr": "((sens_pct / 100.0) * (prev_pct / 100.0)) / (((sens_pct / 100.0) * (prev_pct / 100.0)) + ((1.0 - spec_pct / 100.0) * (1.0 - prev_pct / 100.0))) * 100.0"}, {"label": "False-Positive Block Share (%)", "color": "#ef4444", "format": "pct", "expr": "(1.0 - (((sens_pct / 100.0) * (prev_pct / 100.0)) / (((sens_pct / 100.0) * (prev_pct / 100.0)) + ((1.0 - spec_pct / 100.0) * (1.0 - prev_pct / 100.0))))) * 100.0"}, {"label": "False Positives per 1,000 Docs", "color": "#f59e0b", "format": "number", "expr": "1000.0 * (1.0 - prev_pct / 100.0) * (1.0 - spec_pct / 100.0)"}], "insight_expr": "'At ' + prev_pct.toFixed(1) + '% prevalence (' + sens_pct + '% recall / ' + spec_pct.toFixed(1) + '% specificity), real precision is ' + ((((sens_pct / 100.0) * (prev_pct / 100.0)) / (((sens_pct / 100.0) * (prev_pct / 100.0)) + ((1.0 - spec_pct / 100.0) * (1.0 - prev_pct / 100.0)))) * 100.0).toFixed(1) + '% — ' + Math.round(1000.0 * (1.0 - prev_pct / 100.0) * (1.0 - spec_pct / 100.0)) + ' false positives vs. ' + Math.round(1000.0 * (prev_pct / 100.0) * (sens_pct / 100.0)) + ' true positives per 1,000 items.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

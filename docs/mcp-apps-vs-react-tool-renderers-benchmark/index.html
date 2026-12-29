@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — MCP Apps vs. React: Why 9.4 ms Iframes Break on Multi-Tool Azure SSE</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: MCP Apps vs. React: Why 9.4 ms Iframes Break on Multi-Tool Azure SSE</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>agent-harnesses-mcp</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 8</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (17)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (8)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: MCP Apps vs. Hardcoded React Tool Renderers</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: Quantifies the concrete runtime, reliability, security, and cloud billing trade-offs across three generative UI rendering configurations—(1) <strong>Hardcoded React 19 Tool Renderers</strong> (<code>hardcoded_react_renderers</code>), (2) <strong>Declarative JSON Component Catalog</strong> (<code>declarative_json_catalog</code>, <code>prefab-ui</code> / A2UI pattern), and (3) <strong>MCP Apps <code>ui://</code> Sandboxed Iframes</strong> (<code>mcp_apps_ui_iframe</code>, testing both <code>single_sandboxed_frame</code> and <code>double_sandboxed_proxy</code> per <code>ext-apps</code> Issue #716)—at <code>$0.00</code> local cost.</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [poc/data/rag_5turn_trace.json (22 SSE events, 5 turns)]
+        ├──▶ [poc/app/mcp_ui_server.py]           (Exact UTF-8 SSE wire bytes across 3 configs)
+        ├──▶ [poc/app/card_deduplicator.py]       (Naive vs. cardKey + splitMCPAppTools audit)
+        ├──▶ [poc/app/iframe_security_audit.py]   (6 nested SaaS/LMS CSP + CHIPS invariants)
+        └──▶ [poc/app/run_benchmark.py]           (Loopback Playwright Chromium 25-trial timing + CostTracker)</code></pre></div>
+<ul>
+<li><strong>Verified Hypotheses (Measured Receipts)</strong>:</li>
+</ul>
+<ol>
+<li><strong>Latency &amp; Payload Crossover</strong>: In live Chromium (<code>25</code> trials), native DOM (<code>hardcoded_react_renderers</code>: <code>0.3 ms</code> p50 / <code>0.4 ms</code> p95) and declarative catalogs (<code>declarative_json_catalog</code>: <code>0.3 ms</code> p50 / <code>0.4 ms</code> p95) tie at sub-millisecond mount latency; a single sandboxed MCP Apps frame adds <code>9.4 ms</code> p50 (<code>20.5 ms</code> p95), while a double-sandboxed proxy jumps to <code>52.0 ms</code> p50 (<code>57.3 ms</code> p95 — <code>5.53×</code> slower than single-frame). On the wire, 5-turn SSE payload grows from <code>4.92 KB</code> (Hardcoded React) -&gt; <code>6.71 KB</code> (<code>1.36×</code>, Declarative JSON) -&gt; <code>20.19 KB</code> (<code>4.10×</code>, MCP Apps <code>ui://</code>).</li>
+<li><strong>Multi-Turn Deduplication</strong>: Replaying <code>ui/notifications/tool-input-partial</code> and overlapping RAG calls naively spawns <code>22</code> cards for <code>7</code> logical artifacts (<code>15</code> duplicates, <code>68.2%</code> duplicate rate, <code>18</code> iframe remount flickers, <code>2,875</code> wasted schema tokens). Deterministic <code>(turn_id, tool_call_id, resource_uri)</code> <code>cardKey</code> deduplication plus <code>splitMCPAppTools</code> drives duplicates, flickers, and app-only LLM re-entries to <code>0</code>.</li>
+<li><strong>Embedded SaaS / LTI 1.3 Iframe Security</strong>: Naive embedded defaults fail <code>0/6</code> invariants; hardening with <code>sandbox=&quot;allow-scripts&quot;</code> (no <code>allow-same-origin</code> on same-origin <code>srcdoc</code>), explicit <code>frame-ancestors</code>, <code>_meta.ui.csp</code> HTTPS <code>connectDomains</code>, CHIPS <code>Partitioned</code> cookies, and origin-checked <code>postMessage</code> raises pass rate to <code>6/6</code>.</li>
+<li><strong>SSE Streaming Billing Cliff</strong>: Because <code>98.93%</code> of the <code>19.2 s</code> 5-turn session wall time is upstream I/O wait (<code>205 ms</code> active CPU), wall-clock <strong>Azure Container Apps (Consumption)</strong> climbs to <code>$51.88/mo</code> (<code>concurrency=1</code>) or <code>$13.00/mo</code> (<code>concurrency=4</code>) at <code>100,000</code> sessions/month, while CPU-only <strong>Cloudflare Workers (Standard Paid)</strong> stays flat at <code>$5.44/mo</code> (crossing below Azure ACA at <code>9,720</code> sessions/mo at <code>concurrency=1</code> and <code>39,809</code> sessions/mo at <code>concurrency=4</code>).</li>
+</ol></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>playwright</code> + Chromium: Runs the real loopback DOM and sandboxed <code>srcdoc</code> iframe hydration micro-benchmark without needing any external server.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents global third-party pytest plugins on Windows from slowing down or crashing local test discovery.</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Eliminates Terraform version-check network stalls and interactive prompts during offline validation.</li>
+<li>Zero API keys or <code>.env</code> files needed: The default replay track executes <code>100%</code> offline at <code>$0.00</code>.</li>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  python -m pytest -v tests/test_mcp_ui_benchmark.py</code></pre></div>
+<p>Expect <code>5 passed</code> in <code>~1.1s</code>.</p></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Benchmark</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/run_benchmark.py --trials 25</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Emitted JSON Receipts (<code>../outputs/</code>)</strong>:</li>
+<li><code>benchmark_results.json</code>: Check <code>measurement_mode == &quot;playwright_chromium&quot;</code>, <code>configurations.*.hydration_p50_ms</code> / <code>single_frame_hydration_p50_ms</code> / <code>double_proxy_hydration_p50_ms</code>, <code>sse_wire_kb_5turn</code>, <code>deduplication_summary</code>, <code>iframe_security_summary</code>, and <code>streaming_cost_summary</code>.</li>
+<li><code>dedup_audit.json</code>: Compare <code>comparison.naive_append_no_split</code> (<code>15</code> duplicates, <code>18</code> remount flickers, <code>2,875</code> wasted schema tokens) vs. <code>comparison.card_key_dedup_only</code> (<code>4</code> leaked app-only cards) vs. <code>comparison.card_key_plus_split_mcp_tools</code> (<code>0</code> duplicates, <code>0</code> flickers).</li>
+<li><code>iframe_security_audit.json</code>: Inspect each of the 6 controls (<code>IFR-01</code> through <code>IFR-06</code>) across <code>naive_embedded_default</code> (<code>0/6</code>), <code>hardened_single_sandbox</code> (<code>6/6</code>), and <code>hardened_double_proxy</code> (<code>6/6</code>).</li>
+<li><code>cost_report.json</code>: Inspect <code>session_profile.sse_io_idle_wait_pct</code> (<code>98.93%</code>), <code>cross_cloud_concurrency_1</code>, <code>cross_cloud_concurrency_4</code>, <code>break_even_sessions_per_month</code>, and <code>optional_azure_ai_search_serverless_usd</code>.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — <code>FastMCPUIEmitter</code> &amp; 5-Turn Trace Fixtures (<code>../app/mcp_ui_server.py</code>, <code>../data/rag_5turn_trace.json</code>)</strong>:</li>
+<li><code>build_ui_resource()</code> (lines 77–128) generates self-contained <code>text/html;profile=mcp-app</code> HTML widgets with inline JSON-RPC <code>ui/notifications/initialized</code> handshakes and <code>_meta.ui.csp</code>.</li>
+<li><code>emit_sse_event_bytes()</code> (lines 180–248) measures exact serialized UTF-8 SSE bytes across all three rendering configurations.</li>
+<li><strong>Stop 2 — Turn-Scoped <code>cardKey</code> Reducer &amp; <code>splitMCPAppTools</code> (<code>../app/card_deduplicator.py</code>)</strong>:</li>
+<li><code>split_mcp_app_tools()</code> (lines 42–74) separates the 3 model-visible RAG tools from the 4 app-only UI controls (<code>paginate_citations</code>, <code>filter_chart_series</code>, <code>sort_evidence_rows</code>, <code>expand_snippet_preview</code>), cutting <code>575</code> schema tokens/turn (<code>2,875</code> tokens across 5 turns).</li>
+<li><code>compute_card_key()</code> (lines 77–89) and <code>replay_streaming_reducer()</code> (lines 92–207) prove why <code>cardKey</code> alone still leaks <code>4</code> app-only re-entries unless paired with <code>splitMCPAppTools</code>.</li>
+<li><strong>Stop 3 — Nested SaaS/LMS Iframe CSP &amp; CHIPS Auditor (<code>../app/iframe_security_audit.py</code>)</strong>:</li>
+<li><code>evaluate_posture()</code> (lines 116–224) audits <code>IFR-01</code> through <code>IFR-06</code>, explicitly catching the <code>allow-scripts</code> + <code>allow-same-origin</code> same-origin <code>srcdoc</code> escape (<code>IFR-03</code>) and missing CHIPS <code>Partitioned</code> cookies (<code>IFR-01</code>).</li>
+<li><strong>Stop 4 — Live Loopback Chromium Harness &amp; <code>CostTracker</code> (<code>../app/run_benchmark.py</code>)</strong>:</li>
+<li><code>measure_browser_hydration_latency()</code> (lines 93–296) spins up an ephemeral <code>127.0.0.1:0</code> HTTP server (fixing the <code>about:blank</code> Playwright <code>TargetClosedError</code> logged in the companion engineering notes) and uses forced layout commit (<code>void stage.offsetHeight</code>) on native mounts to eliminate 60 Hz <code>rAF</code> quantization bias.</li>
+<li><code>compute_streaming_cost_model()</code> (lines 299–380) calls <code>CostTracker.compare_cloud_hosting(...)</code> at both <code>concurrency=1</code> and <code>concurrency=4</code> and derives exact closed-form break-even thresholds.</li>
+<li><strong>Stop 5 — Ephemeral Scale-to-Zero IaC (<code>../infra/azure/main.tf</code>, <code>../infra/cloudflare/main.tf</code>)</strong>:</li>
+<li>Azure Container Apps pins <code>min_replicas = 0</code> with <code>project = &quot;medium-poc&quot;</code>, <code>ephemeral = &quot;true&quot;</code> tags; Cloudflare Workers deploys <code>worker.js</code> injecting <code>frame-ancestors</code> and <code>SameSite=None; Secure; Partitioned</code> headers at the edge.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Optional Live Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Offline validation (zero credentials):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">    $env:CHECKPOINT_DISABLE=&quot;1&quot;; $env:TF_IN_AUTOMATION=&quot;1&quot;
+    terraform -chdir=infra/azure init -backend=false -input=false
+    terraform -chdir=infra/azure validate
+    terraform -chdir=infra/cloudflare init -backend=false -input=false
+    terraform -chdir=infra/cloudflare validate</code></pre></div>
+<ul>
+<li>Live teardown (if ever applied): <code>terraform -chdir=... destroy -auto-approve</code> followed by <code>az group list --tag article=mcp-apps-vs-react-tool-renderers-benchmark --output table</code> confirming zero orphaned resources (<code>$0.00</code>).</li>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): MCP Apps vs. React 19 Tool Renderers: Latency, Dedup, and SSE Cloud Cost</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>mcp-apps-vs-react-tool-renderers-benchmark</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{azure,cloudflare}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave B | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.35</code> | <strong>Hard Budget Cap</strong>: <code>$0.75</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Benchmark real multi-tool SSE chunking, iframe CSP/CHIPS headers, and cold starts across Azure Container Apps and Cloudflare Workers.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Azure Log Analytics ingestion ($2.30/GB) on verbose SSE debug logs; ACA min_replicas &gt;= 1 idle RAM.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AZURE</code> Stack (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>, <code>138</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>azurerm_resource_group.poc</code>, <code>azurerm_log_analytics_workspace.poc</code>, <code>azurerm_container_app_environment.poc</code>, <code>azurerm_container_app.mcp_sse_host</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_azure.json</code>): <code>resource_group_name</code>, <code>container_app_fqdn</code></li>
+<li><strong><code>CLOUDFLARE</code> Stack (<a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>, <code>70</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>cloudflare_workers_script.sse_edge_proxy</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_cloudflare.json</code>): <code>worker_name</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug mcp-apps-vs-react-tool-renderers-benchmark
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>Azure</strong></td><td><code>az login</code> + <code>$env:ARM_SUBSCRIPTION_ID</code></td><td><code>../infra/azure/main.tf</code></td></tr>
+<tr><td><strong>Cloudflare</strong></td><td><code>$env:CLOUDFLARE_API_TOKEN</code> + <code>account_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/cloudflare/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;azure&quot;, &quot;cloudflare&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article mcp-apps-vs-react-tool-renderers-benchmark -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;azure&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article mcp-apps-vs-react-tool-renderers-benchmark -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers azure,cloudflare `
+  --budget-cap-usd 0.75 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;azure&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article mcp-apps-vs-react-tool-renderers-benchmark -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# Azure zero-orphan check:
+az group list --tag article=mcp-apps-vs-react-tool-renderers-benchmark -o table
+# Cloudflare zero-orphan check:
+npx wrangler deployments list` (verify `poc-mcp-apps-vs-react-*` removed &amp; R2 emptied)
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/card_dedup_flow.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/card_dedup_flow.gif" alt="card_dedup_flow.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>card_dedup_flow.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/streaming_cost_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/streaming_cost_race.gif" alt="streaming_cost_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>streaming_cost_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_iframe_sandbox.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_iframe_sandbox.png" alt="excalidraw_iframe_sandbox.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_iframe_sandbox.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_hydration_vs_wire.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_hydration_vs_wire.png" alt="scenario_hydration_vs_wire.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_hydration_vs_wire.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_sse_idle_billing.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_sse_idle_billing.png" alt="scenario_sse_idle_billing.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_sse_idle_billing.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_mcp_apps_myth.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_mcp_apps_myth.png" alt="sketchnote_mcp_apps_myth.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_mcp_apps_myth.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cost_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cost_crossover.png" alt="cost_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/dedup_reliability_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/dedup_reliability_comparison.png" alt="dedup_reliability_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>dedup_reliability_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/hydration_latency_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/hydration_latency_comparison.png" alt="hydration_latency_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hydration_latency_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_benchmark_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_benchmark_output.png" alt="poc_benchmark_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_benchmark_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_break_it_failure.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_break_it_failure.png" alt="poc_break_it_failure.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_break_it_failure.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_receipt.png" alt="poc_pytest_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_receipt.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: MCP Apps vs. Hardcoded React Tool Renderers: Latency, Card Deduplication, and Streaming Cost Benchmark</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. 2026 MCP Apps Convergence] ──▶ [2. Multi-Tool Streaming &amp; cardKey Deduplication] ──▶ [3. Embedded Iframe CSP &amp; CHIPS] ──▶ [4. SSE Streaming Cloud Unit Economics]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td><em>3-Configuration Wire Emitter (<code>Hardcoded React</code>, <code>Declarative JSON</code>, <code>MCP Apps ui://</code>)</em></td><td><a href="../app/mcp_ui_server.py#L64-L270" target="_blank" rel="noopener"><code>mcp_ui_server.py</code></a></td><td><code>../outputs/benchmark_results.json</code> (<code>4.92</code> vs. <code>6.71</code> vs. <code>20.19 KB</code>)</td></tr>
+<tr><td><em>Live Chromium Hydration Harness (Single Frame vs. Double Proxy)</em></td><td><a href="../app/run_benchmark.py#L93-L296" target="_blank" rel="noopener"><code>run_benchmark.py</code></a></td><td><code>../outputs/benchmark_results.json</code> (<code>0.3</code> / <code>0.3</code> / <code>9.4</code> / <code>52.0 ms</code> p50)</td></tr>
+<tr><td><em>Turn-Scoped <code>cardKey</code> Reducer &amp; <code>splitMCPAppTools</code> Engine</em></td><td><a href="../app/card_deduplicator.py#L42-L207" target="_blank" rel="noopener"><code>card_deduplicator.py</code></a></td><td><code>../outputs/dedup_audit.json</code> (<code>15 -&gt; 0</code> duplicates, <code>18 -&gt; 0</code> flickers)</td></tr>
+<tr><td><em>Nested SaaS / LTI 1.3 CSP + CHIPS Policy Auditor</em></td><td><a href="../app/iframe_security_audit.py#L116-L224" target="_blank" rel="noopener"><code>iframe_security_audit.py</code></a></td><td><code>../outputs/iframe_security_audit.json</code> (<code>0/6 -&gt; 6/6</code> checks passed)</td></tr>
+<tr><td><em>Azure vs. Cloudflare vs. AWS Fargate SSE Streaming <code>CostTracker</code> Model</em></td><td><a href="../app/run_benchmark.py#L299-L380" target="_blank" rel="noopener"><code>run_benchmark.py</code></a> &amp; <a href="../infra/azure/main.tf" target="_blank" rel="noopener"><code>infra/</code></a></td><td><code>../outputs/cost_report.json</code> (<code>$5.44</code> vs. <code>$13.00</code>/<code>$51.88</code> @ 100k sessions)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: 2026 Protocol Convergence — Hardcoded React vs. MCP Apps (<code>ui://</code>) vs. Declarative Catalogs</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Hardcoded React 19 Renderer</strong>: <code>@ai-sdk/react</code> <code>useChat</code> streams tool invocation parts (<code>tool-call</code>, <code>tool-result</code>) over SSE directly into host-compiled React components. Zero iframe boundary, zero <code>postMessage</code> serialization, full host CSS/design-system inheritance.</li>
+<li><strong>MCP Apps (<code>ui://</code>)</strong>: Server declares <code>@mcp.tool(app=True)</code> (<code>FastMCPApp</code>) returning <code>_meta.ui.resourceUri</code> (<code>text/html;profile=mcp-app</code>). The host negotiates <code>io.modelcontextprotocol/ui</code>, fetches the HTML bundle (<code>readMCPAppResource</code>), and mounts it in a sandboxed iframe via <code>@mcp-ui/client</code> <code>&lt;AppRenderer /&gt;</code> + <code>@modelcontextprotocol/ext-apps</code> JSON-RPC over <code>postMessage</code>.</li>
+<li><strong>Declarative JSON Catalog</strong>: Server emits a structured JSON UI tree (<code>prefab-ui</code> / A2UI pattern) validated against a host component schema and rendered natively in React without shipping executable HTML/JS.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>Misconception</em>: &quot;You still need <code>remote-dom</code> or <code>ai/rsc</code> <code>streamUI</code> for generative UI.&quot;</li>
+<li><em>Reality</em>: Vercel paused <code>ai/rsc</code> <code>streamUI</code> in favor of <code>useChat</code> + <code>@ai-sdk/mcp</code>, and <code>@mcp-ui/client</code> v7.1.1 now wraps <code>@modelcontextprotocol/ext-apps</code> v2.2.0 <code>&lt;AppRenderer /&gt;</code>, relegating <code>remote-dom</code> to a legacy compatibility adapter.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Hardcoded React wins raw hydration latency and bundle simplicity when you own every tool, but forces a frontend deploy whenever an external MCP tool adds a visualization.</li>
+<li>MCP Apps decouples tool UI shipping from host deploys at the cost of extra SDK footprint (<code>698 KB</code> + <code>1.24 MB</code> unpacked), iframe boot latency, and CSP plumbing.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Live Chromium Hydration (<code>25</code> trials, <code>benchmark_results.json</code>)</strong>: <code>hardcoded_react_renderers</code> (<code>0.3 ms</code> p50 / <code>0.4 ms</code> p95) and <code>declarative_json_catalog</code> (<code>0.3 ms</code> p50 / <code>0.4 ms</code> p95) both mount sub-millisecond with zero iframe overhead. <code>mcp_apps_single_frame</code> mounts in <code>9.4 ms</code> p50 (<code>20.5 ms</code> p95 — comfortably inside a single 16.7 ms 60fps frame), while <code>mcp_apps_double_proxy</code> spikes to <code>52.0 ms</code> p50 (<code>57.3 ms</code> p95 — <code>5.53×</code> slower than single-frame).</li>
+<li><strong>5-Turn SSE Wire Overhead</strong>: <code>4.92 KB</code> (Hardcoded React) -&gt; <code>6.71 KB</code> (<code>1.36×</code>, Declarative JSON) -&gt; <code>20.19 KB</code> (<code>4.10×</code>, MCP Apps <code>ui://</code>).</li>
+<li><strong>Bundle Footprint</strong>: <code>148 KB</code> unpacked / <code>42 KB</code> gzipped (Hardcoded React) vs. <code>235 KB</code> / <code>68 KB</code> (Declarative JSON) vs. <code>1,938 KB</code> unpacked (<code>@mcp-ui/client</code> <code>698 KB</code> + <code>@modelcontextprotocol/ext-apps</code> <code>1,240 KB</code>) / <code>186 KB</code> gzipped host delta (MCP Apps).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Overview</a> · <a href="./assets/diagrams/scenario_hydration_vs_wire.png" target="_blank" rel="noopener">Hydration vs. Wire Scenario</a> · <a href="./assets/diagrams/sketchnote_mcp_apps_myth.png" target="_blank" rel="noopener">Myth vs. Reality Sketchnote</a> · <a href="./assets/charts/hydration_latency_comparison.png" target="_blank" rel="noopener">Hydration Latency Chart</a> · <a href="./assets/tables/benchmark_summary.png" target="_blank" rel="noopener">Benchmark Summary Table</a> · <a href="./assets/screenshots/poc_benchmark_output.png" target="_blank" rel="noopener">Live Benchmark Terminal Receipt</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Hardcoded React renderers give you instant native rendering when the host team owns every tool, whereas MCP Apps (<code>ui://</code>) trade a sandboxed iframe and <code>postMessage</code> bridge so external MCP servers can ship custom UIs safely without redeploying the host. Declarative JSON catalogs split the difference by letting the server compose layout from host-compiled components.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Multi-Tool Streaming Flicker &amp; Deterministic <code>cardKey</code> Deduplication</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>During multi-turn RAG execution, an LLM emits <code>ui/notifications/tool-input-partial</code> chunks while streaming arguments and may invoke overlapping retrieval or chart tools across steps.</li>
+<li>If a host derives React list keys from array position or mutates <code>resourceUri</code> per partial chunk, <code>&lt;AppRenderer /&gt;</code> tears down and remounts the iframe mid-stream—or appends duplicate cards for the same logical artifact.</li>
+<li>Production hosts pair <code>splitMCPAppTools</code> (keeping UI-local pagination/filter tools off the LLM&#x27;s tool list) with a deterministic turn-scoped <code>cardKey</code> reducer keyed on <code>(turnId, toolCallId, _meta.ui.resourceUri)</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>Misconception</em>: &quot;Single-turn tutorial demos (<code>useChat</code> -&gt; <code>&lt;AppRenderer /&gt;</code>) work unchanged in multi-step agent loops.&quot;</li>
+<li><em>Reality</em>: Single-turn weather/clock widgets never hit partial argument churn, overlapping tool calls, or UI-triggered tool re-entry.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Over-aggressive deduplication across turns can hide legitimate refreshed views if <code>turnId</code> is omitted from <code>cardKey</code>; keying strictly per <code>(turnId, toolCallId)</code> preserves turn history while updating partial chunks in place.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>5-Turn Multi-Tool Trace (<code>dedup_audit.json</code>, 22 SSE events, 7 logical cards)</strong>:</li>
+<li><strong>Naive array-append (no <code>cardKey</code>, no tool split)</strong>: <code>22</code> rendered cards (<code>15</code> duplicates, <code>68.2%</code> duplicate rate), <code>18</code> iframe remount flickers, <code>4</code> app-only LLM re-entries, and <code>2,875</code> wasted schema tokens across 5 turns.</li>
+<li><strong><code>cardKey</code> deduplication only (no <code>splitMCPAppTools</code>)</strong>: Eliminates all <code>18</code> remount flickers, yet still renders <code>11</code> cards (<code>4</code> duplicates, <code>36.4%</code> duplicate rate) and wastes <code>2,875</code> schema tokens because UI clicks re-enter the LLM loop.</li>
+<li><strong><code>cardKey</code> + <code>splitMCPAppTools</code></strong>: Exact <code>7/7</code> logical cards (<code>0</code> duplicates, <code>0.0%</code> rate), <code>0</code> remount flickers, <code>0</code> app-only LLM re-entries, and <code>2,875</code> schema tokens saved (<code>5,825 -&gt; 2,950</code> tokens across 5 turns).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/animations/card_dedup_flow.gif" target="_blank" rel="noopener">Animated <code>cardKey</code> + <code>splitMCPAppTools</code> Flow (GIF)</a> · <a href="./assets/charts/dedup_reliability_comparison.png" target="_blank" rel="noopener">Deduplication Reliability Chart</a> · <a href="./assets/screenshots/poc_break_it_failure.png" target="_blank" rel="noopener">Break-It-On-Purpose Terminal Receipt</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Streaming tool arguments (<code>tool-input-partial</code>) and multi-step agent loops will flicker or duplicate MCP App iframes unless each card is keyed deterministically by <code>(turnId, toolCallId, resourceUri)</code>. Separating app-local interactions via <code>splitMCPAppTools</code> stops the LLM from re-triggering the tool every time a user clicks a filter or page button.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Constrained Iframe Embedding (Enterprise SaaS &amp; LTI 1.3), CSP &amp; CHIPS</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>When an AI chat host is itself embedded inside a third-party enterprise SaaS portal or LTI 1.3 LMS iframe, browsers classify chat-host cookies as third-party and enforce <code>frame-ancestors</code> CSP.</li>
+<li>Inside that chat host, <code>ext-apps</code> Issue #716 relaxed the strict double-sandboxed iframe proxy requirement, allowing either single-frame or double-frame isolation—provided <code>allow-same-origin</code> is never combined with untrusted same-origin <code>srcdoc</code> and <code>_meta.ui.csp</code> (<code>connectDomains</code>, <code>resourceDomains</code>, <code>frameDomains</code>) enforces default-deny egress.</li>
+<li>Session state must use <strong>CHIPS</strong> (<code>SameSite=None; Secure; Partitioned</code>) or an explicit <code>postMessage</code> ephemeral token bridge rather than unpartitioned cookies.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>Misconception</em>: &quot;Setting <code>sandbox=&quot;allow-scripts allow-same-origin&quot;</code> makes external API calls and cookies work cleanly.&quot;</li>
+<li><em>Reality</em>: Combining <code>allow-scripts</code> and <code>allow-same-origin</code> on a same-origin <code>srcdoc</code> iframe allows untrusted widget scripts to strip their own sandbox attribute and read host <code>localStorage</code>/cookies.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Strict <code>sandbox=&quot;allow-scripts&quot;</code> isolates the widget safely, but requires all host communication and auth/API proxying to flow over JSON-RPC <code>postMessage</code> and declared <code>_meta.ui.csp</code> domains.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>6-Control Nested SaaS/LMS Security Audit (<code>iframe_security_audit.json</code>)</strong>:</li>
+<li><code>naive_embedded_default</code>: <strong><code>0/6</code> (<code>0.0%</code>)</strong> — fails CHIPS cookie (<code>IFR-01</code>), <code>frame-ancestors</code> (<code>IFR-02</code>), same-origin <code>srcdoc</code> sandbox escape (<code>IFR-03</code>), wildcard <code>_meta.ui.csp</code> (<code>IFR-04</code>), unverified <code>postMessage</code> (<code>IFR-05</code>), and nested handshake (<code>IFR-06</code>).</li>
+<li><code>hardened_single_sandbox</code> &amp; <code>hardened_double_proxy</code>: Both achieve <strong><code>6/6</code> (<code>100.0%</code>)</strong>, with single-sandbox saving <code>42.6 ms</code> median hydration (<code>9.4 ms</code> vs. <code>52.0 ms</code>) and 1 frame hop (<code>2</code> hops vs. <code>3</code> hops).</li>
+<li><strong>Perturbation Verification</strong>: Enabling <code>allow-same-origin</code> on <code>srcdoc</code> drops score to <code>5/6</code> (<code>IFR-03</code> critical failure); stripping CHIPS <code>Partitioned</code> drops score to <code>4/6</code> (<code>IFR-01</code> + <code>IFR-06</code> failure).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/excalidraw_iframe_sandbox.png" target="_blank" rel="noopener">Excalidraw Nested Iframe Trust Boundary</a> · <a href="./assets/screenshots/poc_pytest_receipt.png" target="_blank" rel="noopener">Verification Suite Receipt</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Embedding an MCP App chat host inside another SaaS or LTI 1.3 iframe creates a three-layer security boundary where unpartitioned cookies get dropped and <code>frame-ancestors</code> plus <code>_meta.ui.csp</code> block unannounced origins. Safe isolation pairs <code>sandbox=&quot;allow-scripts&quot;</code> (no same-origin leak) with CHIPS <code>Partitioned</code> cookies or <code>postMessage</code> token handshakes.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: SSE Streaming Unit Economics — Azure Container Apps vs. Cloudflare Workers</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Long-lived SSE streams spending 2–8 seconds waiting on upstream LLM tokens and RAG vector queries behave very differently across cloud meters:</li>
+<li><strong>Azure Container Apps (Consumption)</strong> bills wall-clock active vCPU (<code>$0.000024/vCPU-s</code>) + memory (<code>$0.000003/GB-s</code>) + <code>$0.40/1M</code> requests while connections remain open (though it scales to <code>$0</code> idle at 0 replicas).</li>
+<li><strong>Cloudflare Workers (Standard Paid)</strong> bills CPU-ms only (<code>$0.00002/CPU-s</code>) + <code>$0.30/1M</code> requests on a <code>$5/mo</code> base plan—meaning upstream SSE network wait time is unbilled, though workers hit a <code>128 MB</code> isolate memory cap and cannot run heavy Python MCP servers natively.</li>
+<li>Pairing with <strong>Azure AI Search Serverless</strong> (<code>~$0.24/CU-hr</code>, <code>$0.20/GB/mo</code>) eliminates idle vector DB spend but trades off live migration to Dedicated tiers.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>Misconception</em>: &quot;Scale-to-zero serverless containers only charge for CPU instructions, just like edge workers.&quot;</li>
+<li><em>Reality</em>: Wall-clock container platforms meter provisioned vCPU and GiB-seconds across the entire SSE stream lifetime unless concurrent requests share the replica efficiently.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Edge workers crush wall-clock containers on pure SSE proxy/routing economics, whereas Python FastMCP servers (<code>FastMCPApp</code>) require container compute (or hybrid edge SSE gateway + scale-to-zero backend).</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>SSE Idle-Wait Ratio (<code>cost_report.json</code>)</strong>: Across a 5-turn RAG session (<code>19,200 ms</code> wall time vs. <code>205 ms</code> active CPU), <strong><code>98.93%</code></strong> of wall time is pure upstream network I/O wait.</li>
+<li><strong>Monthly Infrastructure Spend (<code>1k</code> / <code>10k</code> / <code>100k</code> 5-turn sessions/mo)</strong>:</li>
+<li><strong>Cloudflare Workers (Standard Paid)</strong>: <code>$5.00</code> / <code>$5.04</code> / <strong><code>$5.44/mo</code></strong> (CPU-only billing ignores the 98.93% I/O stall).</li>
+<li><strong>Azure Container Apps (Consumption, concurrency=4)</strong>: <code>$0.13</code> / <code>$1.30</code> / <strong><code>$13.00/mo</code></strong> (scale-to-zero wins below <strong><code>39,809</code> sessions/mo</strong>).</li>
+<li><strong>Azure Container Apps (Consumption, concurrency=1)</strong>: <code>$0.52</code> / <code>$5.19</code> / <strong><code>$51.88/mo</code></strong> (Cloudflare Workers wins above <strong><code>9,720</code> sessions/mo</strong>).</li>
+<li><strong>AWS Fargate (Always-Warm 1 vCPU/1 GB)</strong>: <code>$32.80</code> / <code>$32.80</code> / <strong><code>$32.80/mo</code></strong> flat idle floor.</li>
+<li><strong>Optional Azure AI Search Serverless retrieval leg</strong>: <code>$0.47</code> / <code>$1.10</code> / <code>$7.40/mo</code> (2 GB corpus + <code>1.05 s</code> CU query/session).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/animations/streaming_cost_race.gif" target="_blank" rel="noopener">Animated SSE Streaming Cost Race (GIF)</a> · <a href="./assets/diagrams/scenario_sse_idle_billing.png" target="_blank" rel="noopener">SSE Idle-Wait Billing Scenario</a> · <a href="./assets/charts/cost_crossover.png" target="_blank" rel="noopener">Cloud Cost Crossover Chart</a> · <a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener">Cross-Cloud Table</a> · <a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener">Unit Economics Breakdown Table</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>When an AI chat stream stays open waiting on RAG and LLM tokens, wall-clock container platforms like Azure Container Apps meter vCPU and memory across the wait, whereas Cloudflare Workers only bill active CPU milliseconds. The practical sweet spot often pairs a lightweight edge SSE/auth layer with scale-to-zero backend tool execution.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: MCP Apps vs. Hardcoded React Tool Renderers: Latency, Card Deduplication, and Streaming Cost Benchmark</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>@mcp-ui/client</code> v7.1.1 + <code>@modelcontextprotocol/ext-apps</code> v2.2.0 footprint</td><td><code>1,938 KB</code> unpacked (<code>698 KB</code> + <code>1,240 KB</code>), <code>186 KB</code> gzipped host delta</td><td>Client dependency budget vs. <code>42 KB</code> gzipped for Hardcoded React 19 and <code>68 KB</code> for Declarative JSON Catalogs</td></tr>
+<tr><td>Live Chromium p50 / p95 Card Hydration (<code>25</code> trials)</td><td>Hardcoded <code>0.3 / 0.4 ms</code> · Declarative <code>0.3 / 0.4 ms</code> · MCP Single <code>9.4 / 20.5 ms</code> · MCP Double Proxy <code>52.0 / 57.3 ms</code></td><td>Single sandboxed iframe stays comfortably under one 60fps frame (<code>16.7 ms</code>), whereas a double proxy costs <code>5.53×</code> more (<code>52.0 ms</code>)</td></tr>
+<tr><td>5-Turn SSE Wire Overhead (<code>22</code> events)</td><td>Hardcoded <code>4.92 KB</code> (<code>1.0×</code>) · Declarative <code>6.71 KB</code> (<code>1.36×</code>) · MCP Apps <code>20.19 KB</code> (<code>4.10×</code>)</td><td>Shipping full <code>text/html;profile=mcp-app</code> bundles quadruples SSE wire bytes vs. raw tool JSON</td></tr>
+<tr><td>5-Turn Duplicate Card Rate (<code>7</code> logical cards)</td><td>Naive <code>68.2%</code> (<code>15</code> dupes, <code>18</code> flickers) -&gt; <code>cardKey</code> only <code>36.4%</code> (<code>4</code> dupes) -&gt; <code>cardKey</code> + <code>splitMCPAppTools</code> <code>0.0%</code> (<code>0</code> dupes, <code>2,875</code> tokens saved)</td><td>You need BOTH deterministic <code>cardKey</code> upserts AND <code>splitMCPAppTools</code> to eliminate duplicates and token waste</td></tr>
+<tr><td>Nested SaaS / LMS Iframe Security Audit</td><td>Naive <code>0/6</code> -&gt; Hardened Single/Double <code>6/6</code> (<code>allow-same-origin</code> drops to <code>5/6</code>; no CHIPS drops to <code>4/6</code>)</td><td>Unpartitioned cookies and <code>allow-same-origin</code> on <code>srcdoc</code> fail deterministically inside embedded iframes</td></tr>
+<tr><td>Azure Container Apps vs. Cloudflare Workers Crossover (<code>98.93%</code> SSE I/O wait)</td><td>Workers (<code>$5.44/mo</code> @ <code>100k</code>) beats Azure ACA above <strong><code>9,720</code> sessions/mo</strong> (<code>concurrency=1</code>, <code>$51.88</code>) or <strong><code>39,809</code> sessions/mo</strong> (<code>concurrency=4</code>, <code>$13.00</code>)</td><td>Scale-to-zero containers win low volume; CPU-only edge workers crush wall-clock containers at scale</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong>MCP Apps (<code>ui://</code>) vs. Declarative JSON Catalog (A2UI / <code>prefab-ui</code>)</strong></td><td>MCP Apps ships server-owned HTML/JS (<code>text/html;profile=mcp-app</code>) inside a sandboxed iframe; declarative catalogs ship structured JSON component trees rendered by host-compiled React components.</td><td>Choosing iframes for trivial cards adds hydration latency and CSP friction; choosing a static catalog for rich custom tools forces host rebuilds.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Single-Frame vs. Double-Iframe Sandbox (Issue #716)</strong></td><td>Double-iframe proxies load <code>ui://</code> HTML inside an outer cross-origin relay iframe before an inner sandboxed frame; Issue #716 permits compliant single-frame isolation without a mandatory double proxy.</td><td>Enabling <code>allow-same-origin</code> on a same-origin <code>srcdoc</code> leaks host cookies/<code>localStorage</code>, while nesting double iframes inside an LMS iframe complicates origin checks and resize messaging.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Model-Visible Tools vs. App-Only Tools (<code>splitMCPAppTools</code>)</strong></td><td>Model-visible tools appear in the LLM&#x27;s tool schema; app-only tools handle UI-local events (pagination, sorting, filtering) directly between widget and MCP server.</td><td>Exposing UI-local controls to the LLM bloats context tokens and causes the model to re-invoke tools mid-interaction, spawning duplicate cards.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>CHIPS <code>Partitioned</code> Cookies vs. <code>postMessage</code> Ephemeral Tokens</strong></td><td>CHIPS scopes third-party cookies to the top-level site (<code>SameSite=None; Secure; Partitioned</code>); <code>postMessage</code> passes short-lived bearer/session state explicitly between parent host and iframe.</td><td>Unpartitioned third-party cookies are silently dropped inside embedded SaaS/LTI 1.3 iframes, breaking auth and tool state unless partitioned or bridged.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Wall-Clock Billing (Azure Container Apps) vs. CPU-Only Billing (Cloudflare Workers)</strong></td><td>Azure Container Apps Consumption meters active/idle vCPU-s (<code>$0.000024/s</code>) + GiB-s (<code>$0.000003/s</code>) while an SSE stream stays open; Workers (<code>$0.00002/CPU-s</code> + <code>$5/mo</code> base) bill only active CPU-ms, not I/O wait time.</td><td>Long-lived SSE streams waiting on slow RAG retrieval keep container replicas metering wall-clock compute even when zero CPU work happens.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Live Chromium Hydration &amp; 5-Turn SSE Wire Overhead (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running headless Chromium, how much slower do you expect a double-sandboxed MCP Apps proxy iframe to hydrate compared to a single-sandboxed frame (<code>ext-apps</code> Issue #716) and a native host React DOM card?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/run_benchmark.py --trials 25</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/benchmark_results.json</code> (<code>configurations.*.hydration_p50_ms</code>, <code>single_frame_hydration_p50_ms</code>, <code>double_proxy_hydration_p50_ms</code>, and <code>sse_wire_kb_5turn</code>).</li>
+<li>Trace <code>measure_browser_hydration_latency()</code> in <code>../app/run_benchmark.py</code> to see why serving the harness from <code>127.0.0.1</code> instead of <code>about:blank</code> and using forced layout commit (<code>void stage.offsetHeight</code>) prevents 60 Hz <code>rAF</code> bias.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run <code>python app/run_benchmark.py --no-browser</code> and compare the fallback metrics against your live <code>playwright_chromium</code> measurements (then re-run without <code>--no-browser</code> to restore live Chromium receipts). Notice how real Chromium makes native DOM (<code>0.3 ms</code>) dramatically faster than naive estimates while exposing the <code>5.53×</code> jump from single-frame (<code>9.4 ms</code>) to double-proxy (<code>52.0 ms</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Did single-frame <code>srcdoc</code> (<code>9.4 ms</code>) surprise you by staying inside a single 60fps frame, or did the <code>52.0 ms</code> double-proxy penalty change how you think about Issue #716?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Multi-Turn Streaming Flicker, <code>cardKey</code> Deduplication &amp; <code>splitMCPAppTools</code> (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Across a 5-turn RAG session with 22 SSE events (<code>ui/notifications/tool-input-partial</code>, overlapping calls, and 4 UI-local button clicks) for 7 logical cards, how many duplicate cards will a naive array-append handler spawn—and will <code>cardKey</code> deduplication alone fix UI-local button clicks?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/card_deduplicator.py --no-write</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>comparison.naive_append_no_split</code>, <code>comparison.card_key_dedup_only</code>, and <code>comparison.card_key_plus_split_mcp_tools</code> in <code>../outputs/dedup_audit.json</code>.</li>
+<li>Trace <code>split_mcp_app_tools()</code> and <code>compute_card_key()</code> in <code>../app/card_deduplicator.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>First disable <em>only</em> <code>splitMCPAppTools</code>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/card_deduplicator.py --disable-tool-split --no-write</code></pre></div>
+<p>Observe exit code <code>2</code>, <code>4</code> leaked app-only cards (<code>36.4%</code> duplicate rate), and <code>2,875</code> wasted schema tokens across 5 turns even with <code>cardKey</code> enabled!</p>
+<ul>
+<li>Next disable <em>both</em> guardrails:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/card_deduplicator.py --disable-dedup --disable-tool-split --no-write</code></pre></div>
+<p>Observe <code>15</code> duplicate cards (<code>68.2%</code> duplicate rate) and <code>18</code> iframe remount flickers.</p>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why wasn&#x27;t <code>cardKey</code> deduplication alone enough to hit <code>0</code> duplicate cards without <code>splitMCPAppTools</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Nested SaaS / LTI 1.3 Iframe CSP, Sandbox Escape &amp; CHIPS Cookie Audit (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If you &quot;fix&quot; a broken MCP App iframe inside an embedded SaaS or LMS portal by adding <code>allow-same-origin</code> to <code>sandbox=&quot;allow-scripts&quot;</code>, or if you omit <code>Partitioned</code> on <code>Set-Cookie</code>, which specific browser security invariants fail?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/iframe_security_audit.py --no-write</code></pre></div>
+<p>Observe <code>naive_embedded_passed: &quot;0/6&quot;</code> vs. <code>hardened_single_sandbox_passed: &quot;6/6&quot;</code> and <code>hardened_double_proxy_passed: &quot;6/6&quot;</code>.</p>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>IFR-01</code> through <code>IFR-06</code> in <code>../outputs/iframe_security_audit.json</code> and <code>evaluate_posture()</code> in <code>../app/iframe_security_audit.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Trigger the critical same-origin <code>srcdoc</code> sandbox escape (<code>IFR-03</code>, drops to <code>5/6</code>, exit code <code>2</code>):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/iframe_security_audit.py --insecure-sandbox --no-write</code></pre></div>
+<ul>
+<li>Trigger third-party cookie blocking inside a nested LMS iframe (<code>IFR-01</code> + <code>IFR-06</code>, drops to <code>4/6</code>, exit code <code>2</code>):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/iframe_security_audit.py --disable-chips --no-write</code></pre></div>
+<ul>
+<li>Trigger wildcard <code>_meta.ui.csp</code> egress (<code>IFR-04</code>, drops to <code>5/6</code>, exit code <code>2</code>):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/iframe_security_audit.py --permissive-csp --no-write</code></pre></div>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>After seeing <code>IFR-03</code> fire, what 1-sentence guardrail would you add to your PR checklist for any <code>srcdoc</code> widget?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Offline Terraform Validation &amp; SSE Streaming Billing Cliff (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At <code>100,000</code> 5-turn streaming sessions/month (<code>19.2 s</code> wall time, <code>205 ms</code> active CPU), how much cheaper is CPU-only Cloudflare Workers than wall-clock Azure Container Apps (Consumption) at <code>concurrency=1</code> vs. <code>concurrency=4</code>?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE=&quot;1&quot;; $env:TF_IN_AUTOMATION=&quot;1&quot;
+   terraform -chdir=infra/azure validate
+   terraform -chdir=infra/cloudflare validate</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>break_even_sessions_per_month</code> and <code>cross_cloud_concurrency_1</code> / <code>cross_cloud_concurrency_4</code> in <code>../outputs/cost_report.json</code>.</li>
+<li>Open <code>interactive_study.html</code> and drag the <strong>Monthly 5-Turn Sessions</strong> and <strong>Container Concurrency</strong> sliders in the calculator widget.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Slide <strong>Container Concurrency</strong> from <code>4</code> down to <code>1</code> (simulating a blocking single-worker Python SSE process) and watch Azure Container Apps jump 4× from <code>$13.00/mo</code> to <code>$51.88/mo</code> at <code>100k</code> sessions while Cloudflare Workers stays flat at <code>$5.44/mo</code>—pulling the break-even crossover down from <code>39,809</code> to <code>9,720</code> sessions/month!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Record your 3-Bullet Mental-Model Shift in <code>notes.md</code> right after finishing Labs 1–4!</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: MCP Apps vs. Hardcoded React Tool Renderers: Latency, Card Deduplication, and Streaming Cost Benchmark</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>MCP Apps <code>io.modelcontextprotocol/ui</code> &amp; <code>ui://</code> resource MIME (<code>text/html;profile=mcp-app</code>)</td><td><a href="https://modelcontextprotocol.io/extensions/apps/overview" target="_blank" rel="noopener">MCP Apps Extension Overview</a></td><td>Capability negotiation, <code>_meta.ui.resourceUri</code>, JSON-RPC over <code>postMessage</code></td></tr>
+<tr><td><code>@mcp-ui/client</code> v7.1.1 (<code>698 KB</code>) bridges <code>&lt;AppRenderer /&gt;</code> to <code>@modelcontextprotocol/ext-apps</code> v2.2.0 (<code>1.24 MB</code>)</td><td><a href="https://mcpui.dev/guide/client/app-renderer" target="_blank" rel="noopener">MCP-UI Client AppRenderer &amp; MCP Apps Migration Guide</a></td><td>Migration from legacy <code>remote-dom</code> to <code>&lt;AppRenderer /&gt;</code></td></tr>
+<tr><td>Spec decoupled from mandating double-sandboxed iframe proxy</td><td><a href="https://github.com/modelcontextprotocol/ext-apps/issues/716" target="_blank" rel="noopener">spec: decouple rendering requirements from the double-sandboxed iframe architecture (Issue #716)</a></td><td>Single-frame vs. double-frame host isolation trade-offs</td></tr>
+<tr><td>AI SDK replaces paused <code>ai/rsc</code> <code>streamUI</code> with <code>useChat</code> + <code>@ai-sdk/mcp</code> (<code>v2.0.121</code>)</td><td><a href="https://ai-sdk.dev/docs/reference/ai-sdk-core/mcp-apps" target="_blank" rel="noopener">Vercel AI SDK Core: MCP Apps Reference</a></td><td><code>mcpAppClientCapabilities</code>, <code>splitMCPAppTools</code>, <code>readMCPAppResource</code></td></tr>
+<tr><td>Python servers emit MCP Apps via <code>@mcp.tool(app=True)</code>, <code>FastMCPApp</code>, and <code>prefab-ui</code></td><td><a href="https://gofastmcp.com/docs/apps/overview" target="_blank" rel="noopener">FastMCP Apps &amp; FastMCPApp Documentation</a></td><td><code>FastMCPApp</code>, <code>PrefabApp</code>, <code>fastmcp dev apps</code></td></tr>
+<tr><td>App-local UI actions should stay separate from model-visible tools</td><td><a href="https://medium.com/data-science-collective/stop-returning-json-start-shipping-ui-with-mcp-apps-9190c15a2e34" target="_blank" rel="noopener">Stop Returning JSON. Start Shipping UI with MCP Apps</a></td><td>Model-visible vs. UI-local tool split &amp; text fallback</td></tr>
+<tr><td>MCP Apps (&#x27;server holds the brush&#x27;) vs. A2UI (&#x27;host holds the palette&#x27;)</td><td><a href="https://medium.com/workday-engineering/mcp-apps-and-a2ui-the-two-architectures-that-will-define-generative-ui-for-enterprise-ai-agents-f22175863037" target="_blank" rel="noopener">MCP Apps and A2UI: The Two Architectures That Will Define Generative UI for Enterprise AI Agents</a></td><td>Enterprise 90/10 hybrid architecture comparison</td></tr>
+<tr><td>Default-deny <code>_meta.ui.csp</code> enforcement (<code>connectDomains</code>, <code>resourceDomains</code>, <code>frameDomains</code>)</td><td><a href="https://sunpeak.ai/blogs/mcp-app-csp-external-api-calls/" target="_blank" rel="noopener">MCP App CSP &amp; External API Calls</a></td><td>Declarative CSP domain allowlists inside MCP App hosts</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://modelcontextprotocol.io/extensions/apps/overview" target="_blank" rel="noopener">MCP Apps Extension Overview</a></strong> — <em>Model Context Protocol</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the canonical <code>2026-01-26</code> protocol contract that our PoC instruments.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>io.modelcontextprotocol/ui</code> capability negotiation, <code>_meta.ui.resourceUri</code>, and <code>ui/notifications/tool-input-partial</code>.</li>
+<li><strong>Active Reading Question</strong>: <em>Which message types fire multiple times during a streaming tool call, and how can a React host avoid remounting the iframe on every partial chunk?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://ai-sdk.dev/docs/reference/ai-sdk-core/mcp-apps" target="_blank" rel="noopener">Vercel AI SDK Core: MCP Apps Reference</a></strong> — <em>Vercel AI SDK Documentation</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Shows the TypeScript host primitives (<code>@ai-sdk/mcp</code> v2.0.121) replacing <code>ai/rsc</code> <code>streamUI</code>.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>mcpAppClientCapabilities</code>, <code>splitMCPAppTools</code>, and <code>readMCPAppResource</code>.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does separating app-only tools from model-visible tools reduce token burn and accidental duplicate card invocations?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://github.com/modelcontextprotocol/ext-apps/issues/716" target="_blank" rel="noopener">spec: decouple rendering requirements from the double-sandboxed iframe architecture (Issue #716)</a></strong> — <em>modelcontextprotocol/ext-apps Contributors</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains why hosts are no longer forced into a separate-origin double-iframe proxy—and what security invariants you still have to protect.</li>
+<li><strong>Exact Section to Focus On</strong>: Isolation requirements when <code>allow-same-origin</code> is omitted vs. enabled inside third-party embedded hosts.</li>
+<li><strong>Active Reading Question</strong>: <em>When the chat host itself sits inside an enterprise SaaS or LTI 1.3 LMS iframe, what breaks first in a double-sandboxed vs. single-sandboxed layout?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/workday-engineering/mcp-apps-and-a2ui-the-two-architectures-that-will-define-generative-ui-for-enterprise-ai-agents-f22175863037" target="_blank" rel="noopener">MCP Apps and A2UI: The Two Architectures That Will Define Generative UI for Enterprise AI Agents</a></strong> — <em>Samuel Weick (Workday Engineering)</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Frames the architectural spectrum between sandboxed MCP Apps iframes and declarative JSON component catalogs.</li>
+<li><strong>Exact Section to Focus On</strong>: Server-owned iframe UI vs. host-owned declarative catalog trade-offs.</li>
+<li><strong>Active Reading Question</strong>: <em>At what interaction complexity does an isolated <code>ui://</code> iframe justify its hydration latency over a declarative JSON catalog or hardcoded React renderer?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://blog.modelcontextprotocol.io/posts/2025-11-21-mcp-apps/" target="_blank" rel="noopener">MCP Apps: Extending servers with interactive user interfaces</a></strong> — <em>Model Context Protocol Core Maintainers</em> (<code>~8 min</code>): Original SEP-1865 design rationale for standardizing <code>ui://</code> embedded widgets across MCP clients.</li>
+<li><strong><a href="https://modelcontextprotocol.io/extensions/apps/overview" target="_blank" rel="noopener">MCP Apps Extension Overview</a></strong> — <em>Model Context Protocol</em> (<code>~10 min</code>): Stable <code>2026-01-26</code> protocol spec for capability negotiation, resource URIs, and JSON-RPC over <code>postMessage</code>.</li>
+<li><strong><a href="https://github.com/modelcontextprotocol/ext-apps/releases" target="_blank" rel="noopener">modelcontextprotocol/ext-apps Releases (v2.2.0)</a></strong> — <em>modelcontextprotocol (GitHub)</em> (<code>~5 min</code>): Official SDK changelog and reference <code>basic-host</code> implementation (<code>1.24 MB</code> unpacked).</li>
+<li><strong><a href="https://github.com/modelcontextprotocol/ext-apps/issues/716" target="_blank" rel="noopener">spec: decouple rendering requirements from the double-sandboxed iframe architecture (Issue #716)</a></strong> — <em>modelcontextprotocol/ext-apps Contributors</em> (<code>~10 min</code>): Specification decoupling rationale for single-frame vs. double-frame sandboxing.</li>
+<li><strong><a href="https://mcpui.dev/guide/client/app-renderer" target="_blank" rel="noopener">MCP-UI Client AppRenderer &amp; MCP Apps Migration Guide</a></strong> — <em>MCP-UI-Org</em> (<code>~8 min</code>): <code>@mcp-ui/client</code> v7.1.1 (<code>698 KB</code> unpacked) <code>&lt;AppRenderer /&gt;</code> and <code>@mcp-ui/server</code> v6.1.0 compatibility bridge.</li>
+<li><strong><a href="https://ai-sdk.dev/docs/reference/ai-sdk-core/mcp-apps" target="_blank" rel="noopener">Vercel AI SDK Core: MCP Apps Reference</a></strong> — <em>Vercel AI SDK Documentation</em> (<code>~10 min</code>): <code>@ai-sdk/mcp</code> v2.0.121 host wiring via <code>useChat</code> tool parts.</li>
+<li><strong><a href="https://gofastmcp.com/docs/apps/overview" target="_blank" rel="noopener">FastMCP Apps &amp; FastMCPApp Documentation</a></strong> — <em>Prefect / FastMCP</em> (<code>~10 min</code>): Python <code>@mcp.tool(app=True)</code>, <code>FastMCPApp</code>, <code>prefab-ui</code> (<code>PrefabApp</code>), and <code>fastmcp dev apps</code>.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2604.09577" target="_blank" rel="noopener">Generative UI: LLMs are Effective UI Generators</a></strong> — <em>Yaniv Leviathan et al. (Google Research)</em> (<code>~15 min</code>): PAGEN benchmark showing LLM UI synthesis quality vs. plain text (note: evaluates model output quality, not host iframe latency or streaming cost).</li>
+<li><strong><a href="https://arxiv.org/abs/2610.11123" target="_blank" rel="noopener">When Interfaces Speak: Data-Aware Generative UI Harness for Active Interaction</a></strong> — <em>Xiaolong Li et al.</em> (<code>~15 min</code>): Introduces GenUI-Harness and UI-Tau Bench for interactive multi-turn data-aware UIs.</li>
+<li><strong><a href="https://arxiv.org/abs/2612.18589" target="_blank" rel="noopener">REGENUI-BENCH: Evaluating Elicitation and Revision in Generative Interfaces</a></strong> — <em>Jinghan Yu et al.</em> (<code>~15 min</code>): Evaluates iterative UI constraint elicitation and revision across turns—highlighting why multi-turn UI updates matter for host state stability.</li>
+<li><strong><a href="https://arxiv.org/abs/2506.07672" target="_blank" rel="noopener">MCPWorld: A Unified Benchmarking Testbed for API, GUI, and Hybrid Computer Use Agents</a></strong> — <em>Yunhe Yan et al.</em> (<code>~12 min</code>): Hybrid API/GUI testbed over MCP servers.</li>
+</ul>
+<h3>Tier 3 — Security, CSP &amp; Host Runtime Mechanics</h3>
+<ul>
+<li><strong><a href="https://workos.com/blog/mcp-ui-a-technical-deep-dive-into-interactive-agent-interfaces" target="_blank" rel="noopener">MCP-UI: A Technical Deep Dive into Interactive Agent Interfaces</a></strong> — <em>WorkOS Engineering Blog</em> (<code>~12 min</code>): Host-guest <code>postMessage</code> trust boundaries and iframe sandboxing mechanics.</li>
+<li><strong><a href="https://sunpeak.ai/blogs/mcp-app-csp-external-api-calls/" target="_blank" rel="noopener">MCP App CSP &amp; External API Calls</a></strong> — <em>Sunpeak Engineering Blog</em> (<code>~8 min</code>): <code>_meta.ui.csp</code> (<code>connectDomains</code>, <code>resourceDomains</code>, <code>frameDomains</code>) allowlists and default-deny behavior.</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<ul>
+<li><strong><a href="https://medium.com/data-science-collective/stop-returning-json-start-shipping-ui-with-mcp-apps-9190c15a2e34" target="_blank" rel="noopener">Stop Returning JSON. Start Shipping UI with MCP Apps</a></strong> — <em>Andrii Tkachuk (<a href="https://medium.com/@andrii.tkachuk7" target="_blank" rel="noopener">@andrii.tkachuk7</a>)</em> (<code>~7 min</code>): Separating model-visible tools from UI-local controls and keeping plain-text fallbacks.</li>
+<li><strong><a href="https://wonderwhy-er.medium.com/mcp-apps-ai-just-got-a-frontend-and-we-built-one-cd1f6fc762f6" target="_blank" rel="noopener">MCP Apps: AI Just Got a Frontend — And We Built One</a></strong> — <em>Eduards Ruzga (<a href="https://medium.com/@wonderwhy-er" target="_blank" rel="noopener">@wonderwhy-er</a>)</em> (<code>~6 min</code>): Production MCP App frontend build lessons.</li>
+<li><strong><a href="https://kotrotsos.medium.com/i-built-an-mcp-app-in-30-minutes-here-is-every-step-107204f04cb7" target="_blank" rel="noopener">I Built an MCP App in 30 Minutes. Here Is Every Step.</a></strong> — <em>Marco Kotrotsos (<a href="https://medium.com/@kotrotsos" target="_blank" rel="noopener">@kotrotsos</a>)</em> (<code>~6 min</code>): Single-turn Customer Lookup MCP App walkthrough—illustrates the baseline toy pattern our 5-turn benchmark stress-tests.</li>
+<li><strong><a href="https://medium.com/@davidlfliang/guide-building-interactive-mcp-apps-for-chat-ui-39805a4606d1" target="_blank" rel="noopener">Guide — Building Interactive MCP Apps for Chat UI</a></strong> — <em>David Liang (<a href="https://medium.com/@davidlfliang" target="_blank" rel="noopener">@davidlfliang</a>)</em> (<code>~5 min</code>): Animated SVG clock <code>ui://</code> tutorial for desktop hosts.</li>
+<li><strong><a href="https://medium.com/@kenzic/mcp-ui-just-gave-mcp-a-frontend-aea0ebc02253" target="_blank" rel="noopener">MCP-UI Just Gave MCP a Frontend</a></strong> — <em>Chris McKenzie (<a href="https://medium.com/@kenzic" target="_blank" rel="noopener">@kenzic</a>)</em> (<code>~5 min</code>): Early pre-SEP-1865 <code>UIResourceRenderer</code> overview.</li>
+<li><strong><a href="https://levelup.gitconnected.com/mcp-apps-3703c3a1c4b2" target="_blank" rel="noopener">MCP Apps. Interactive UI for AI agents, explained…</a></strong> — <em>Plaban Nayak (<a href="https://medium.com/@nayakpplaban" target="_blank" rel="noopener">@nayakpplaban</a>)</em> (<code>~5 min</code>): High-level MCP Apps architecture explainer.</li>
+<li><strong><a href="https://pub.towardsai.net/mcp-apps-build-interactive-apps-directly-inside-your-ai-agents-chat-c571678099e3" target="_blank" rel="noopener">MCP Apps: Build Interactive Apps Directly Inside Your AI Agent&#x27;s Chat</a></strong> — <em>Muhammad Abdullah Shafat Mulkana</em> (<code>~6 min</code>): Introductory inline agent chat UI walkthrough.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "mcp-apps-vs-react-tool-renderers-benchmark", "title": "MCP Apps vs. React: Why 9.4 ms Iframes Break on Multi-Tool Azure SSE", "public_reader": true, "flashcards": [{"term": "MCP Apps (`io.modelcontextprotocol/ui`)", "category": "Core Domain & Protocol Terms", "intuition": "The official MCP extension allowing tools to return an interactive HTML/JS widget (`ui://`) that renders inline inside an AI chat thread.", "definition": "Capability negotiation (`io.modelcontextprotocol/ui`) binding tool responses (`_meta.ui.resourceUri`) to `text/html;profile=mcp-app` resources communicated over JSON-RPC `postMessage`.", "relevance": "Forms Configuration B of our three-way benchmark (`@modelcontextprotocol/ext-apps` v2.2.0 + `@mcp-ui/client` v7.1.1 `<AppRenderer />`).", "contrast": "Deprecated `application/vnd.mcp-ui.remote-dom` or paused Vercel `ai/rsc` `streamUI`.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Streaming Partial Input (`ui/notifications/tool-input-partial`)", "category": "Core Domain & Protocol Terms", "intuition": "Incremental JSON argument deltas streamed to a tool UI while the LLM is still generating tool parameters.", "definition": "MCP Apps JSON-RPC notification delivering partial tool arguments prior to final tool execution completion.", "relevance": "Primary trigger for iframe remount flicker and duplicate cards when hosts key UI state on unstable message indices instead of deterministic turn-scoped `cardKey` identifiers.", "contrast": "Final settled tool output (`readMCPAppResource`).", "reach": "ai-specialist", "series_cluster": "agent-harnesses-mcp"}, {"term": "Declarative Tool UI Catalog (`prefab-ui` / A2UI Pattern)", "category": "Core Domain & Protocol Terms", "intuition": "Instead of shipping raw HTML/JS in an iframe, the server sends a JSON blueprint of approved components that the host React app renders natively.", "definition": "Schema-constrained component serialization (`PrefabApp` / A2UI-style payload) mapped at runtime to a fixed client component registry.", "relevance": "Forms Configuration C of our benchmark, isolating the middle ground between zero-flexibility hardcoded React renderers and full iframe sandboxing.", "contrast": "Arbitrary HTML `ui://` iframes or raw LLM-authored unvalidated JSX.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Azure Container Apps (Consumption) Active vs. Idle Billing", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Serverless container scaling to zero replicas at rest, but charging wall-clock vCPU and memory seconds whenever an HTTP/SSE request keeps a replica active.", "definition": "Pay-per-second compute profile metering active vCPU (`$0.000024/vCPU-s`), idle vCPU (`$0.000003/vCPU-s`), GiB-s (`$0.000003/GiB-s`), and requests (`$0.40/1M`) past monthly free grants.", "relevance": "Long-lived SSE streams waiting on multi-tool RAG loops hold connections open, turning network wait time into billed container wall-clock time.", "contrast": "CPU-ms isolate billing on edge workers where network I/O wait is unbilled.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Cloudflare Workers CPU-Only Isolate Billing", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Edge JavaScript/Wasm runtime that bills only for CPU cycles spent executing code, not for seconds spent waiting on upstream LLM or search API streams.", "definition": "V8 isolate execution metered at `$0.02` per million CPU-ms (`$0.00002/CPU-s`) + `$0.30/1M` requests on the `$5/mo` Paid plan, constrained by a `128 MB` isolate memory cap.", "relevance": "Benchmarks the cost crossover when proxying long-lived streaming tool-UI traces vs. stateful Python/container workloads.", "contrast": "Cloudflare Containers (which bill active CPU + wall-clock memory while alive).", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Azure AI Search Serverless Compute Units (SCU)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Scale-to-zero hybrid search capacity billed per active compute-unit-hour rather than provisioned 24/7 replicas.", "definition": "Serverless search billing (`~$0.24/CU-hr`, `$0.20/GB/mo`, plus `~$1.00/1k` Semantic Ranker queries) with zero idle compute spend.", "relevance": "Models the retrieval cost leg paired with multi-turn RAG streaming UIs, noting the one-way architectural lock-in (cannot live-migrate Serverless to Dedicated tiers without reindexing).", "contrast": "Always-on Basic/Standard Azure AI Search partitions.", "reach": "ai-specialist", "series_cluster": "agent-harnesses-mcp"}, {"term": "Declarative Widget CSP (`_meta.ui.csp`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "A per-widget allowlist telling the AI chat host which external domains an MCP App iframe is allowed to fetch or embed.", "definition": "Metadata object containing `connectDomains`, `resourceDomains`, and `frameDomains` enforced by the host under default-deny CSP rules.", "relevance": "Prevents silent network failures and over-permissive egress when widgets render inside locked-down SaaS or LTI 1.3 parent frames.", "contrast": "Parent host `Content-Security-Policy: frame-ancestors` (which controls *who* can embed the chat host itself).", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Deterministic Turn-Scoped `cardKey` Deduplication", "category": "Evaluation, Security & Statistical Metrics", "intuition": "A stable composite identifier ensuring streaming deltas and repeated tool calls update an existing UI card in place instead of spawning duplicates.", "definition": "Idempotent reducer key derived from `(turnId, normalizedToolCallId, _meta.ui.resourceUri)` paired with `splitMCPAppTools` exclusion of app-local actions.", "relevance": "Eliminates the multi-tool flicker and duplicate card bug across 5-turn RAG replay traces.", "contrast": "Ephemeral React array index keys (`key={index}`).", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}], "defense_qa": [{"question": "Why benchmark `@mcp-ui/client` + `@modelcontextprotocol/ext-apps` when most teams already have React components in their app?", "answer_html": "When the host team owns every tool, hardcoded React 19 renderers win hands-down: <code>0.3 ms</code> p50 / <code>0.4 ms</code> p95 Chromium hydration, <code>42 KB</code> gzipped host delta, and <code>4.92 KB</code> across 5 SSE turns (<code>outputs/benchmark_results.json</code>). The reason to consider MCP Apps (<code>186 KB</code> gzipped host delta, <code>9.4 ms</code> p50 single-frame mount, <code>20.19 KB</code> SSE wire weight) is deployment decoupling: third-party or cross-team MCP servers can ship rich interactive widgets without waiting for a host frontend redeploy. Declarative JSON catalogs (<code>0.3 ms</code> p50, <code>68 KB</code> gzipped, <code>6.71 KB</code> wire) sit right in the middle for standardized enterprise cards."}, {"question": "Isn't `9.4 ms` iframe hydration negligible next to a `3,840 ms` LLM turn? Why measure Chromium hydration at all?", "answer_html": "That is the central empirical surprise of our benchmark. Single-sandboxed MCP Apps (<code>9.4 ms</code> p50, <code>20.5 ms</code> p95) stay inside a single 60fps display frame (<code>16.7 ms</code>), whereas a double-sandboxed proxy jumps <code>5.53x</code> to <code>52.0 ms</code> p50 (<code>57.3 ms</code> p95). Even more importantly, raw iframe boot time is NOT what breaks production: naive multi-turn streaming remounted iframes <code>18</code> times and spawned <code>15</code> duplicate cards (<code>68.2%</code> duplicate rate) across 5 turns (<code>outputs/dedup_audit.json</code>), and naive nested SaaS/LMS embedding failed <code>0/6</code> CSP/CHIPS checks (<code>outputs/iframe_security_audit.json</code>)."}, {"question": "Can't you just tune Azure Container Apps concurrency up to 20 or 50 instead of adding Cloudflare Workers?", "answer_html": "Higher container concurrency linearly divides Azure ACA&#x27;s wall-clock bill: moving from <code>concurrency=1</code> (<code>$51.88/mo</code> at <code>100k</code> sessions) to <code>concurrency=4</code> drops Azure ACA to <code>$13.00/mo</code> and shifts the Cloudflare Workers (<code>$5.44/mo</code>) break-even point from <code>9,720</code> to <code>39,809</code> sessions/month (<code>outputs/cost_report.json</code>). At very high concurrency (<code>c &gt;= 16</code>), container memory and Python worker count (not CPU) become the ceiling, whereas Cloudflare Workers decouples SSE I/O wait (<code>98.93%</code> of wall time) from compute billing completely while staying under a <code>128 MB</code> isolate cap."}, {"question": "Why does `sandbox=\"allow-scripts allow-same-origin\"` fail your security audit when tutorials recommend it for cookies?", "answer_html": "On a same-origin <code>srcdoc</code> iframe, combining <code>allow-scripts</code> and <code>allow-same-origin</code> lets untrusted widget JavaScript reach <code>window.frameElement</code>, strip its own <code>sandbox</code> attribute, and read host cookies or <code>localStorage</code> (<code>IFR-03</code> critical failure, dropping the audit from <code>6/6</code> to <code>5/6</code>). Safe single-frame isolation keeps <code>sandbox=&quot;allow-scripts&quot;</code> alone and bridges host state via origin-checked JSON-RPC <code>postMessage</code> plus CHIPS <code>SameSite=None; Secure; Partitioned</code> cookies on the chat-host boundary (<code>outputs/iframe_security_audit.json</code>)."}], "readings": [{"title": "MCP Apps Extension Overview", "url": "https://modelcontextprotocol.io/extensions/apps/overview", "meta": "Model Context Protocol* (`~10 min`)"}, {"title": "Vercel AI SDK Core: MCP Apps Reference", "url": "https://ai-sdk.dev/docs/reference/ai-sdk-core/mcp-apps", "meta": "Vercel AI SDK Documentation* (`~10 min`)"}, {"title": "spec: decouple rendering requirements from the double-sandboxed iframe architecture (Issue #716)", "url": "https://github.com/modelcontextprotocol/ext-apps/issues/716", "meta": "modelcontextprotocol/ext-apps Contributors* (`~10 min`)"}, {"title": "MCP Apps and A2UI: The Two Architectures That Will Define Generative UI for Enterprise AI Agents", "url": "https://medium.com/workday-engineering/mcp-apps-and-a2ui-the-two-architectures-that-will-define-generative-ui-for-enterprise-ai-agents-f22175863037", "meta": "Samuel Weick (Workday Engineering)* (`~15 min`)"}, {"title": "MCP Apps: Extending servers with interactive user interfaces", "url": "https://blog.modelcontextprotocol.io/posts/2025-11-21-mcp-apps/", "meta": "Model Context Protocol Core Maintainers* (`~8 min`): Original SEP-1865 design rationale for standardizing `ui://` embedded widgets across MCP clients."}, {"title": "MCP Apps Extension Overview", "url": "https://modelcontextprotocol.io/extensions/apps/overview", "meta": "Model Context Protocol* (`~10 min`): Stable `2026-01-26` protocol spec for capability negotiation, resource URIs, and JSON-RPC over `postMessage`."}, {"title": "modelcontextprotocol/ext-apps Releases (v2.2.0)", "url": "https://github.com/modelcontextprotocol/ext-apps/releases", "meta": "modelcontextprotocol (GitHub)* (`~5 min`): Official SDK changelog and reference `basic-host` implementation (`1.24 MB` unpacked)."}, {"title": "spec: decouple rendering requirements from the double-sandboxed iframe architecture (Issue #716)", "url": "https://github.com/modelcontextprotocol/ext-apps/issues/716", "meta": "modelcontextprotocol/ext-apps Contributors* (`~10 min`): Specification decoupling rationale for single-frame vs. double-frame sandboxing."}, {"title": "MCP-UI Client AppRenderer & MCP Apps Migration Guide", "url": "https://mcpui.dev/guide/client/app-renderer", "meta": "MCP-UI-Org* (`~8 min`): `@mcp-ui/client` v7.1.1 (`698 KB` unpacked) `<AppRenderer />` and `@mcp-ui/server` v6.1.0 compatibility bridge."}, {"title": "Vercel AI SDK Core: MCP Apps Reference", "url": "https://ai-sdk.dev/docs/reference/ai-sdk-core/mcp-apps", "meta": "Vercel AI SDK Documentation* (`~10 min`): `@ai-sdk/mcp` v2.0.121 host wiring via `useChat` tool parts."}, {"title": "FastMCP Apps & FastMCPApp Documentation", "url": "https://gofastmcp.com/docs/apps/overview", "meta": "Prefect / FastMCP* (`~10 min`): Python `@mcp.tool(app=True)`, `FastMCPApp`, `prefab-ui` (`PrefabApp`), and `fastmcp dev apps`."}, {"title": "Generative UI: LLMs are Effective UI Generators", "url": "https://arxiv.org/abs/2604.09577", "meta": "Yaniv Leviathan et al. (Google Research)* (`~15 min`): PAGEN benchmark showing LLM UI synthesis quality vs. plain text (note: evaluates model output quality, not host iframe latency or streaming cost)."}], "labs_count": 4, "wt_count": 9, "calculators": [{"title": "SSE Streaming Cloud Crossover Explorer (Azure ACA vs. Cloudflare Workers vs. AWS Fargate)", "description": "Driven directly by poc/outputs/cost_report.json (19.2 s 5-turn SSE wall time, 205 ms active CPU, 98.93% I/O idle wait). Drag Monthly Sessions and Container Concurrency to locate the exact billing crossover.", "sliders": [{"id": "sessions", "label": "Monthly 5-Turn RAG Sessions", "min": 1000, "max": 150000, "step": 1000, "default": 50000, "unit": " sessions/mo"}, {"id": "concurrency", "label": "Container Concurrent SSE Streams", "min": 1, "max": 10, "step": 1, "default": 4, "unit": " streams/replica"}, {"id": "wall_sec", "label": "5-Turn SSE Wall Duration", "min": 5, "max": 40, "step": 1, "default": 19, "unit": " sec"}], "series": [{"label": "Azure Container Apps (Consumption)", "color": "#2563eb", "format": "usd", "expr": "sessions * ((wall_sec / concurrency) * (0.000024 + 0.000003) + 0.0000004)"}, {"label": "Cloudflare Workers (Standard Paid)", "color": "#0d9488", "format": "usd", "expr": "5.0 + sessions * (0.205 * 0.00002 + 0.0000003)"}, {"label": "AWS Fargate (Always-Warm 1 vCPU/1GB)", "color": "#d97706", "format": "usd", "expr": "32.80"}], "insight_expr": "'Cloudflare Workers beats Azure ACA above ~' + Math.round(5.0 / Math.max(0.000001, ((wall_sec / concurrency) * 0.000027 + 0.0000004) - 0.0000044)).toLocaleString() + ' sessions/mo at concurrency=' + concurrency + '.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

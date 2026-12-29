@@ -55,10 +55,12 @@ locals {
   # Azure Container App names have a strict 32-character lowercase limit
   ca_name = substr("ca-${local.name_prefix}", 0, 32)
   common_tags = {
-    project    = "medium-poc"
-    article    = var.article_slug
-    ephemeral  = "true"
-    managed_by = "terraform"
+    project     = "medium-poc"
+    article     = var.article_slug
+    cost_center = "the-model-observer"
+    wave        = "wave-a"
+    ephemeral   = "true"
+    managed_by  = "terraform"
   }
 }
 

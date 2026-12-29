@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "article_slug": "one-tool-harnesses-frontier-vs-local-llms",
+  "article_title": "Ollama Local LLMs vs. Claude Opus on One-Tool Harnesses: FreeHand & Pi",
+  "mode": "dry-run",
+  "captured_utc": "2026-12-24T08:32:05Z",
+  "budget_cap_usd": 2.5,
+  "actual_run_cost_usd": 0.0,
+  "budget_guard": {
+    "policy": {
+      "global_monthly_budget_usd": 25.0,
+      "warn_close_pct": 70.0,
+      "warn_closer_pct": 90.0,
+      "hard_stop_pct": 100.0,
+      "auto_destroy_on_exceed": false
+    },
+    "experiment_cap_usd": 2.5,
+    "experiment_spent_usd": 0.0,
+    "global_monthly_spent_usd": 0,
+    "global_monthly_remaining_usd": 25.0,
+    "alerts": []
+  },
+  "providers": {
+    "anthropic": {
+      "display_name": "Anthropic (Claude)",
+      "model_id": "claude-3-5-haiku-latest",
+      "api_key_configured": false,
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "caching_mechanism": "Explicit cache_control breakpoints (0.10x cache read, 1.25x cache write)",
+      "mode": "dry-run",
+      "est_live_smoke_cost_usd": 0.001491,
+      "projected_1k_turns_usd": 0.601,
+      "projected_100k_turns_usd": 60.1,
+      "dry_run_latency_ms": 680.0,
+      "dry_run_cache_hit_pct": 84.96
+    },
+    "openai": {
+      "display_name": "OpenAI",
+      "model_id": "gpt-4.1-mini",
+      "api_key_configured": false,
+      "api_key_env": "OPENAI_API_KEY",
+      "caching_mechanism": "Automatic prefix prompt caching >=1,024 tokens (0.25x-0.50x read)",
+      "mode": "dry-run",
+      "est_live_smoke_cost_usd": 0.000667,
+      "projected_1k_turns_usd": 0.273,
+      "projected_100k_turns_usd": 27.3,
+      "dry_run_latency_ms": 540.0,
+      "dry_run_cache_hit_pct": 84.96
+    },
+    "gemini": {
+      "display_name": "Google Gemini",
+      "model_id": "gemini-2.5-flash",
+      "api_key_configured": false,
+      "api_key_env": "GEMINI_API_KEY",
+      "caching_mechanism": "Implicit + explicit context caching (~0.25x cached read)",
+      "mode": "dry-run",
+      "est_live_smoke_cost_usd": 0.00025,
+      "projected_1k_turns_usd": 0.102,
+      "projected_100k_turns_usd": 10.2,
+      "dry_run_latency_ms": 490.0,
+      "dry_run_cache_hit_pct": 84.96
+    },
+    "mistral": {
+      "display_name": "Mistral AI",
+      "model_id": "mistral-small-latest",
+      "api_key_configured": false,
+      "api_key_env": "MISTRAL_API_KEY",
+      "caching_mechanism": "Standard prompt billing (low base rate on Small / Codestral)",
+      "mode": "dry-run",
+      "est_live_smoke_cost_usd": 0.000172,
+      "projected_1k_turns_usd": 0.086,
+      "projected_100k_turns_usd": 8.6,
+      "dry_run_latency_ms": 460.0,
+      "dry_run_cache_hit_pct": 0.0
+    },
+    "openrouter": {
+      "display_name": "OpenRouter (Open-Weights Cloud)",
+      "model_id": "qwen/qwen-2.5-coder-32b-instruct",
+      "api_key_configured": false,
+      "api_key_env": "OPENROUTER_API_KEY",
+      "caching_mechanism": "Upstream provider-dependent; ultra-low uncached open-weight token pricing",
+      "mode": "dry-run",
+      "est_live_smoke_cost_usd": 0.000148,
+      "projected_1k_turns_usd": 0.074,
+      "projected_100k_turns_usd": 7.4,
+      "dry_run_latency_ms": 610.0,
+      "dry_run_cache_hit_pct": 0.0
+    }
+  }
+}

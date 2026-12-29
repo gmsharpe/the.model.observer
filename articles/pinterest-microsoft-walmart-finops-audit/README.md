@@ -1,4 +1,4 @@
-# Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables
+# Cloud FinOps Audit: Pinterest, Microsoft & Walmart (28 Dropped Tables)
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

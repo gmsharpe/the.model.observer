@@ -1,4 +1,4 @@
-# Why Regex Shell Hooks Catch 0/5 Test-Tampering Exploits
+# Claude Code Regex Hooks vs. Python Diff Graders for Test Tampering
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

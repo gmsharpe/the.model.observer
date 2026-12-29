@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "article_slug": "zero-trust-agent-honeytokens-evidence-packs",
+  "article_title": "How to Build a Zero-Trust AI Coding Agent Runtime With Honeytokens and SPIFFE/Cedar",
+  "mode": "dry-run",
+  "captured_utc": "2026-12-24T06:22:04Z",
+  "budget_cap_usd": 0.75,
+  "estimated_live_smoke_cost_usd": 0.3,
+  "actual_run_cost_usd": 0.0,
+  "concurrency": 8,
+  "warm_requests_per_provider": 20,
+  "preflight": [
+    {
+      "provider": "aws",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "aws",
+      "auth_env_vars_set": [
+        "AWS_ACCESS_KEY_ID"
+      ],
+      "provisioned_outputs_found": false,
+      "missing_expected_outputs": [
+        "name_prefix",
+        "ecs_cluster_name",
+        "canary_secret_arn",
+        "audit_log_group"
+      ],
+      "est_smoke_cost_usd": 0.15,
+      "login_cmd": "aws sso login --profile <profile>  # or aws configure",
+      "orphan_check_cmd": "aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=zero-trust-agent-honeytokens-evidence-packs"
+    },
+    {
+      "provider": "azure",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "az",
+      "auth_env_vars_set": [],
+      "provisioned_outputs_found": false,
+      "missing_expected_outputs": [
+        "resource_group_name",
+        "identity_principal_id"
+      ],
+      "est_smoke_cost_usd": 0.15,
+      "login_cmd": "az login && $env:ARM_SUBSCRIPTION_ID=(az account show --query id -o tsv)",
+      "orphan_check_cmd": "az group list --tag article=zero-trust-agent-honeytokens-evidence-packs -o table"
+    }
+  ],
+  "providers": {
+    "aws": {
+      "workload": "Trigger live AWS Secrets Manager honeytoken canary detection + CloudWatch audit log capture alongside Rust/Cedar gateway on ECS Fargate & Azure ACA.",
+      "infra_path": "poc/infra/aws/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 14200.0,
+        "warm_p50_ms": 50.88,
+        "warm_p95_ms": 77.76,
+        "warm_p99_ms": 77.76,
+        "warm_mean_ms": 54.48,
+        "ttfb_p95_ms": 50.544
+      },
+      "finops": {
+        "profile_name": "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "est_smoke_cost_usd": 0.15,
+        "measured_wall_ms": 48.0,
+        "estimated_active_cpu_ms": 15.0,
+        "idle_wait_ratio_pct": 68.75,
+        "monthly_extrapolation_usd": {
+          "10k": 32.8,
+          "100k": 32.8,
+          "1m": 32.8
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.56,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 1.0,
+          "Google Cloud Run (CPU Allocated During Request)": 0.56,
+          "Cloudflare Workers (Standard Paid)": 5.6,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.61,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.15,
+          "Vercel Sandbox (Firecracker MicroVM)": 0.82,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 2.21
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "aws",
+          "probe_name": "cold_start_dry_run",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 14200.0,
+          "ttfb_ms": 11644.0,
+          "bytes_received": 512,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_dry_run_1",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 40.8,
+          "ttfb_ms": 26.52,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_dry_run_2",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 44.16,
+          "ttfb_ms": 28.704,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        }
+      ]
+    },
+    "azure": {
+      "workload": "Trigger live AWS Secrets Manager honeytoken canary detection + CloudWatch audit log capture alongside Rust/Cedar gateway on ECS Fargate & Azure ACA.",
+      "infra_path": "poc/infra/azure/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 1850.0,
+        "warm_p50_ms": 65.72,
+        "warm_p95_ms": 100.44,
+        "warm_p99_ms": 100.44,
+        "warm_mean_ms": 70.37,
+        "ttfb_p95_ms": 65.286
+      },
+      "finops": {
+        "profile_name": "Azure Container Apps (Consumption)",
+        "est_smoke_cost_usd": 0.15,
+        "measured_wall_ms": 62.0,
+        "estimated_active_cpu_ms": 14.0,
+        "idle_wait_ratio_pct": 77.42,
+        "monthly_extrapolation_usd": {
+          "10k": 0.01,
+          "100k": 0.06,
+          "1m": 0.61
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.61,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 1.23,
+          "Google Cloud Run (CPU Allocated During Request)": 0.61,
+          "Cloudflare Workers (Standard Paid)": 5.58,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.6,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.12,
+          "Vercel Sandbox (Firecracker MicroVM)": 0.86,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 2.85
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "azure",
+          "probe_name": "cold_start_dry_run",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 1850.0,
+          "ttfb_ms": 1517.0,
+          "bytes_received": 512,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "azure",
+          "probe_name": "warm_dry_run_1",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 52.7,
+          "ttfb_ms": 34.255,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "azure",
+          "probe_name": "warm_dry_run_2",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 57.04,
+          "ttfb_ms": 37.076,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        }
+      ]
+    }
+  },
+  "teardown_commands": [
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article zero-trust-agent-honeytokens-evidence-packs -Provider aws -Action destroy",
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article zero-trust-agent-honeytokens-evidence-packs -Provider azure -Action destroy"
+  ]
+}

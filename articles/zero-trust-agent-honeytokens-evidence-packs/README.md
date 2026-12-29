@@ -1,4 +1,4 @@
-# Hardening Autonomous Coding Agents: From 0% to 100% Escape Catch in 4 Layers
+# Securing AI Coding Agents With Honeytokens, SPIFFE & Cedar (100% Catch)
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1.0",
+  "article_slug": "fastmcp-code-mode-prompt-caching-benchmark",
+  "article_title": "FastMCP Code Mode vs. Standard MCP Tool Calling With Prompt Caching: 12,000-Trial TCO",
+  "mode": "live",
+  "captured_utc": "2026-12-24T08:53:40Z",
+  "budget_cap_usd": 0.5,
+  "estimated_live_smoke_cost_usd": 0.1,
+  "actual_run_cost_usd": 0.1,
+  "budget_guard": {
+    "policy": {
+      "global_monthly_budget_usd": 100.0,
+      "warn_close_pct": 70.0,
+      "warn_closer_pct": 90.0,
+      "hard_stop_pct": 100.0,
+      "auto_destroy_on_exceed": false
+    },
+    "experiment_cap_usd": 0.5,
+    "experiment_spent_usd": 0.1,
+    "global_monthly_spent_usd": 0.25,
+    "global_monthly_remaining_usd": 99.75,
+    "alerts": []
+  },
+  "concurrency": 8,
+  "warm_requests_per_provider": 20,
+  "preflight": [
+    {
+      "provider": "aws",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "aws",
+      "auth_env_vars_set": [
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SESSION_TOKEN",
+        "AWS_DEFAULT_REGION"
+      ],
+      "provisioned_outputs_found": true,
+      "missing_expected_outputs": [],
+      "est_smoke_cost_usd": 0.1,
+      "login_cmd": "Stage 0 once (admin): .\\shared\\infra_templates\\poc-bootstrap.ps1 -Provider aws -Action up | Stage 1 (PoCs): pass -UseRunnerRole to poc-infra.ps1 (1-hr STS AssumeRole)",
+      "orphan_check_cmd": "aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=fastmcp-code-mode-prompt-caching-benchmark"
+    }
+  ],
+  "providers": {
+    "aws": {
+      "workload": "Benchmark live Streamable HTTP FastMCP v3.1 tool-catalog latency across AWS Lambda ARM64 and Cloudflare Workers KV edge proxy alongside live prompt caching.",
+      "infra_path": "poc/infra/aws/main.tf",
+      "metrics": {
+        "total_requests": 1,
+        "success_count": 1,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 0.0,
+        "warm_p50_ms": 1.0,
+        "warm_p95_ms": 1.0,
+        "warm_p99_ms": 1.0,
+        "warm_mean_ms": 1.0,
+        "ttfb_p95_ms": 0.0
+      },
+      "finops": {
+        "profile_name": "AWS Lambda (x86 / ARM64 Equivalent)",
+        "est_smoke_cost_usd": 0.1,
+        "measured_wall_ms": 1.0,
+        "estimated_active_cpu_ms": 1.0,
+        "idle_wait_ratio_pct": 0.0,
+        "monthly_extrapolation_usd": {
+          "10k": 0.0,
+          "100k": 0.02,
+          "1m": 0.22
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.4,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 0.22,
+          "Google Cloud Run (CPU Allocated During Request)": 0.4,
+          "Cloudflare Workers (Standard Paid)": 5.32,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.32,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 0.64,
+          "Vercel Sandbox (Firecracker MicroVM)": 0.04,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 0.05
+        }
+      },
+      "sample_count": 1,
+      "samples_preview": [
+        {
+          "provider": "aws",
+          "probe_name": "terraform_outputs_verification",
+          "phase": "finops_check",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 1.0,
+          "ttfb_ms": null,
+          "bytes_received": 0,
+          "error": "",
+          "metadata": {
+            "verified_outputs": [
+              "ecr_repository_url",
+              "log_group_name",
+              "name_prefix"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "teardown_commands": [
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article fastmcp-code-mode-prompt-caching-benchmark -Provider aws -Action destroy -UseRunnerRole"
+  ]
+}

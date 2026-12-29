@@ -1,0 +1,77 @@
+terraform {
+  required_version = ">= 1.6.0"
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
+  }
+  # Local gitignored .tfstate for zero-bootstrap ephemeral PoCs
+}
+
+provider "azurerm" {
+  features {
+    resource_group {
+      prevent_deletion_if_contains_resources = false
+    }
+  }
+}
+
+variable "article_slug" {
+  description = "Kebab-case Medium article slug for tagging and naming"
+  type        = string
+  default     = "instacart-expedia-ai-oncall-log-triage-audit"
+}
+
+variable "location" {
+  description = "Azure region for ephemeral PoC resources"
+  type        = string
+  default     = "westus2"
+}
+
+resource "random_id" "suffix" {
+  byte_length = 3
+}
+
+locals {
+  name_prefix = "poc-${substr(var.article_slug, 0, min(16, length(var.article_slug)))}-${random_id.suffix.hex}"
+  common_tags = {
+    project     = "medium-poc"
+    article     = var.article_slug
+    cost_center = "the-model-observer"
+    wave        = "wave-a"
+    ephemeral   = "true"
+    managed_by  = "terraform"
+  }
+}
+
+# Dedicated 1-RG-per-PoC ensures clean 1-command $0 teardown
+resource "azurerm_resource_group" "poc" {
+  name     = "rg-${local.name_prefix}"
+  location = var.location
+  tags     = local.common_tags
+}
+
+resource "azurerm_log_analytics_workspace" "storm" {
+  name                = "law-${local.name_prefix}"
+  location            = azurerm_resource_group.poc.location
+  resource_group_name = azurerm_resource_group.poc.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+  tags                = local.common_tags
+}
+
+resource "azurerm_container_app_environment" "storm" {
+  name                       = "cae-${local.name_prefix}"
+  location                   = azurerm_resource_group.poc.location
+  resource_group_name        = azurerm_resource_group.poc.name
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.storm.id
+  tags                       = local.common_tags
+}
+
+output "resource_group_name" { value = azurerm_resource_group.poc.name }
+output "log_analytics_workspace_id" { value = azurerm_log_analytics_workspace.storm.id }

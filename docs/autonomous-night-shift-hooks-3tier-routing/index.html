@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Claude Code Hooks vs. All-Opus Loops: How to Cut Agent Costs 9.6x</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Claude Code Hooks vs. All-Opus Loops: How to Cut Agent Costs 9.6x</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>agent-harnesses-mcp</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/autonomous-night-shift-hooks-3tier-routing/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 9</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 4</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (16)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (9)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (4)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: How to Build an Autonomous Night-Shift Coding Loop With Exit-Code-2 Stop Hooks and 3-Tier Model Routing (Without a Cold-Cache 10x Bill)</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Measured Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>:</li>
+</ul>
+<ol>
+<li><strong>Hypothesis H1 (Exit-Code-2 vs. Exit-Code-1 &amp; ANSI Hygiene)</strong>: Replacing exit-code-<code>1</code> hook scripts with exit-code-<code>2</code> <code>PreToolUse</code> / <code>PostToolUse</code> / <code>Stop</code> hooks blocks <code>9/9</code> security/hygiene probes (<code>0</code> silent fail-opens vs. <code>6</code> silent fail-opens under exit <code>1</code>), cuts colored <code>pytest</code>/<code>ruff</code> stderr from <code>1,837</code> to <code>352</code> tokens (<strong><code>-80.8%</code></strong>), and halts persistent failures after <code>3</code> retries (<code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3</code>) by appending <code>ESCALATED_BLOCKER</code> to <code>HANDOFF.md</code>.</li>
+<li><strong>Hypothesis H2 (KV-Prefix Preservation &amp; 3-Tier Isolation)</strong>: Pinning static <code>Tools -&gt; System -&gt; Skills</code> prefixes and isolating <code>haiku</code> (10 turns, <code>$0.05</code>), <code>sonnet</code> (16 turns, <code>$0.46</code>), and <code>opus</code> (4 turns, <code>$0.43</code>) via tail-appended <code>HANDOFF.md</code> achieves <strong><code>89.9%</code></strong> cache hit rate at <strong><code>$0.94</code>/shift</strong>—<strong><code>9.61x</code> cheaper</strong> than dynamic-prefix mid-run switching (<code>$9.02</code>, <code>0.0%</code> cache hits) and <strong><code>17.44x</code> cheaper</strong> than an uncapped all-<code>opus</code> loop (<code>$16.38</code>).</li>
+<li><strong>Hypothesis H3 (<code>5m</code> vs. <code>1h</code> Prompt-Cache TTL Crossover)</strong>: Accounting for per-turn incremental checkpoint writes (<code>1.25x</code> vs. <code>2.0x</code>), <code>5m</code> TTL wins at <code>0</code> long pauses (<code>$0.86</code> vs. <code>$0.94</code>), but <strong><code>1h</code> TTL pulls ahead starting at just <code>1</code> integration pause <code>&gt;300s</code></strong> (<code>$0.94</code> vs. <code>$0.96</code>, widening to <code>$0.94</code> vs. <code>$1.23</code> at <code>4</code> pauses—a <strong><code>23.8%</code></strong> savings).</li>
+</ol>
+<ul>
+<li><strong>Verified End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Drop-In app/.claude/settings.json + Hook Kit]
+        ├── PreToolUse  (exit 2: block .env/.pem/root .diff/force-push/unpinned pip)
+        ├── PostToolUse (exit 2: ruff --color never / AST fallback + plugin-isolated pytest -&gt; 352 tok)
+        └── Stop        (exit 2 up to CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3 -&gt; ESCALATED_BLOCKER)
+               │
+               ▼
+  [3-Tier Subagent Roster (app/agents/*.md) &amp; Prefix-Safe HANDOFF.md]
+        (haiku read-only $0.05 ──▶ sonnet 1h-TTL builder $0.46 ──▶ opus diff reviewer $0.43)
+               │
+               ▼
+  [hook_audit.py + shift_simulator.py + CostTracker] ──▶ [poc/outputs/*.json] ──▶ [assets/*.png|.gif]</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><strong>Python <code>3.12+</code> &amp; <code>pytest</code></strong>: Core stdlib-first hook runtime and 15-test automated suite (<code>$0.00</code>, zero API keys).</li>
+<li><strong><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code></strong>: Prevents global <code>pytest11</code> plugins on Windows/CI from adding tens of seconds to child <code>PostToolUse</code> verification runs.</li>
+<li><strong><code>NO_COLOR=1</code> &amp; <code>--color never</code></strong>: Eliminates ANSI escape codes that otherwise inflate hook <code>stderr</code> token count.</li>
+<li><strong><code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3</code></strong>: Bounds consecutive exit-code-<code>2</code> <code>Stop</code> retries so a broken test cannot loop all night.</li>
+<li><strong>Optional <code>ruff</code></strong>: Used automatically by <code>post_tool_preflight.py</code> when installed; otherwise falls back deterministically to the built-in Python AST/style pre-flight scanner (<code>run_builtin_python_preflight()</code>).</li>
+</ul>
+<ul>
+<li><strong>Step-by-Step Setup Commands (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python --version
+  pip install -r requirements.txt</code></pre></div>
+<ul>
+<li><strong>30-Second Setup Sanity Check</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  pytest -v tests/test_hooks_and_simulator.py
+  # Expect: 15 passed in ~3.3s</code></pre></div></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  python app/hook_audit.py
+  python app/shift_simulator.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read <code>../outputs/</code> JSON Receipts</strong>:</li>
+<li><code>../outputs/hook_audit.json</code>: Look at <code>summary.pre_tool_probes_passed</code> (<code>&quot;9/9&quot;</code>), <code>summary.silent_fail_open_count</code> (<code>0</code>), <code>summary.ansi_raw_tokens</code> (<code>1837</code>) vs. <code>summary.ansi_compacted_tokens</code> (<code>352</code>, <code>-80.8%</code>), <code>summary.stop_blocks_before_halt</code> (<code>3</code>), and <code>summary.dynamic_prefix_invalidated_tokens</code> (<code>18200</code>).</li>
+<li><code>../outputs/shift_simulation.json</code>: Inspect <code>configurations.&lt;name&gt;.cost_per_shift_usd</code> (<code>$16.38</code>, <code>$9.02</code>, <code>$1.23</code>, <code>$0.94</code>) and <code>headline_deltas</code> (<code>9.61x</code> vs. dynamic switch, <code>17.44x</code> vs. all-Opus uncapped).</li>
+<li><code>../outputs/cache_crossover.json</code>: Check <code>breakeven_pauses_over_300s</code> (<code>1</code>) and <code>pause_sweep[0..6]</code> to see <code>5m</code> (<code>$0.8607 -&gt; $1.4196</code>) crossing above <code>1h</code> (<code>$0.9395</code> flat).</li>
+<li><code>../outputs/cost_report.json</code>: Standard <code>CostTracker</code> ledger detailing all <code>30</code> turn events (<code>$0.939455</code> total: <code>$0.0526</code> Haiku + <code>$0.4606</code> Sonnet + <code>$0.4262</code> Opus).</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Steps &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Exit-Code-2 Policy &amp; ANSI Compaction (<code>../app/hooks/common.py</code> &amp; <code>pre_tool_guard.py</code>)</strong>:</li>
+<li><code>common.py</code> (<code>L16-L95</code>) defines <code>EXIT_ALLOW=0</code>, <code>EXIT_NON_BLOCKING_ERROR=1</code>, <code>EXIT_BLOCK_FEEDBACK=2</code>, <code>strip_ansi()</code>, and <code>compact_diagnostic(max_tokens=360)</code>.</li>
+<li><code>pre_tool_guard.py</code> (<code>L103-L162</code>) evaluates file/shell rules and exposes <code>--legacy-exit1-bug</code> (<code>HOOK_EXIT_MODE=legacy_exit1</code>) so readers can see exit <code>1</code> fail open firsthand.</li>
+<li><strong>Stop 2 — Zero-LLM Pre-Flight &amp; Missing-<code>ruff</code> Fallback (<code>../app/hooks/post_tool_preflight.py</code>)</strong>:</li>
+<li>Real build-journal catch (the companion engineering notes Entry 1): when <code>ruff</code> wasn&#x27;t on Windows PATH, an unconditional shell call would raise <code>FileNotFoundError</code> and exit <code>1</code> (failing open!). <code>evaluate_post_tool_preflight()</code> (<code>L119-L202</code>) checks <code>shutil.which(&quot;ruff&quot;)</code> and falls back cleanly to <code>run_builtin_python_preflight()</code> (stdlib <code>ast</code> scan).</li>
+<li><strong>Stop 3 — Stop-Hook Circuit Breaker (<code>../app/hooks/stop_shift_gate.py</code>)</strong>:</li>
+<li><code>evaluate_stop_gate()</code> (<code>L85-L157</code>) tracks consecutive exit-<code>2</code> blocks in <code>.shift_stop_state.json</code>, forcing self-repair while <code>prior_blocks &lt; block_cap</code> (<code>3</code>), then appending <code>ESCALATED_BLOCKER</code> to <code>HANDOFF.md</code> and exiting <code>0</code> cleanly on attempt <code>4</code>.</li>
+<li><strong>Stop 4 — Prefix Linter &amp; 3-Tier Subagent Roster (<code>../app/handoff.py</code> &amp; <code>../app/agents/*.md</code>)</strong>:</li>
+<li><code>validate_prefix_hygiene()</code> (<code>L125-L163</code>) catches any dynamic segment placed ahead of static <code>Tools -&gt; System -&gt; Skills</code> blocks (<code>18,200</code> tokens invalidated by one 24-token timestamp).</li>
+<li><code>load_subagent_roster()</code> (<code>L202-L244</code>) verifies <code>haiku</code> and <code>opus</code> hold zero mutating tools while <code>sonnet</code> owns scoped edits.</li>
+<li><strong>Stop 5 — Incremental Checkpoint Cache Simulator (<code>../app/shift_simulator.py</code>)</strong>:</li>
+<li><code>simulate_phase()</code> (<code>L137-L216</code>) models warm <code>0.1x</code> reads + new-turn <code>1.25x</code>/<code>2.0x</code> delta writes + post-pause cold rewrites, instrumented via <code>shared/poc_tools/cost_tracker.py</code> (<code>build_cost_tracker_rates()</code>).</li>
+<li><code>../explore.ipynb</code> imports directly from <code>app/</code> (zero duplicated math) and passed <code>notebook_tools.py execute</code> + <code>audit --require-executed</code> with <code>0</code> issues.</li>
+</ul></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 16 Visuals From PoC Telemetry &amp; Live Commands</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Verified <code>$0.00</code> Local Cleanup</strong>:</li>
+<li>Zero cloud infrastructure provisioned (<code>cloud_providers: []</code>). All temporary audit directories clean up automatically via <code>tempfile.TemporaryDirectory</code> / pytest <code>tmp_path</code>.</li>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): Claude Code Hooks vs. All-Opus Loops: How to Cut Agent Costs 9.6x</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>autonomous-night-shift-hooks-3tier-routing</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave A | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.20</code> | <strong>Hard Budget Cap</strong>: <code>$0.75</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Verify ephemeral AWS ECS Fargate night-shift worker container startup, S3 handoff persistence, and CloudWatch cost telemetry at $0.00 idle.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Always launch via RunTask (ephemeral) rather than an always-on ECS Service.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>70</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_ecr_repository.night_shift</code>, <code>aws_cloudwatch_log_group.night_shift</code>, <code>aws_ecs_cluster.night_shift</code>, <code>aws_s3_bucket.shift_handoffs</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>ecs_cluster_name</code>, <code>handoffs_bucket</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug autonomous-night-shift-hooks-3tier-routing
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article autonomous-night-shift-hooks-3tier-routing -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article autonomous-night-shift-hooks-3tier-routing -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws `
+  --budget-cap-usd 0.75 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article autonomous-night-shift-hooks-3tier-routing -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=autonomous-night-shift-hooks-3tier-routing
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/hook_exit2_loop.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/hook_exit2_loop.gif" alt="hook_exit2_loop.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hook_exit2_loop.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/shift_cost_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/shift_cost_race.gif" alt="shift_cost_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>shift_cost_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_3tier_shift_timeline.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_3tier_shift_timeline.png" alt="scenario_3tier_shift_timeline.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_3tier_shift_timeline.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_prefix_cache_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_prefix_cache_cliff.png" alt="scenario_prefix_cache_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_prefix_cache_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_exit_code_2.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_exit_code_2.png" alt="sketchnote_exit_code_2.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_exit_code_2.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cache_ttl_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cache_ttl_crossover.png" alt="cache_ttl_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cache_ttl_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/shift_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/shift_cost_comparison.png" alt="shift_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>shift_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/guardrail_diff.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/guardrail_diff.png" alt="guardrail_diff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>guardrail_diff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/shift_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/shift_comparison.png" alt="shift_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>shift_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_break_exit1_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_break_exit1_output.png" alt="poc_break_exit1_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_break_exit1_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_hook_audit_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_hook_audit_output.png" alt="poc_hook_audit_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_hook_audit_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_suite_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_suite_output.png" alt="poc_pytest_suite_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_suite_output.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: How to Build an Autonomous Night-Shift Coding Loop With Exit-Code-2 Stop Hooks and 3-Tier Model Routing (Without a Cold-Cache 10x Bill)</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Exit-Code-2 Lifecycle Hooks] ──▶ [2. KV-Prefix Ordering &amp; TTL Cliffs] ──▶ [3. Isolated 3-Tier Subagents + HANDOFF.md] ──▶ [4. Stop Caps &amp; File-Read Denials]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File</th><th>Verified Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td><code>PreToolUse</code> path/git guard &amp; <code>.claudeignore</code> gap fix</td><td><a href="../app/hooks/pre_tool_guard.py" target="_blank" rel="noopener">pre_tool_guard.py</a></td><td><a href="../outputs/hook_audit.json" target="_blank" rel="noopener">hook_audit.json</a> (<code>9/9</code> probes blocked, <code>0</code> silent fail-opens)</td></tr>
+<tr><td><code>PostToolUse</code> zero-LLM pre-flight (<code>--color never</code> + exit <code>2</code>)</td><td><a href="../app/hooks/post_tool_preflight.py" target="_blank" rel="noopener">post_tool_preflight.py</a></td><td><a href="../outputs/hook_audit.json" target="_blank" rel="noopener">hook_audit.json</a> (<code>1,837 -&gt; 352</code> tokens, <code>-80.8%</code>)</td></tr>
+<tr><td><code>Stop</code> hook + <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code> breaker</td><td><a href="../app/hooks/stop_shift_gate.py" target="_blank" rel="noopener">stop_shift_gate.py</a></td><td><a href="../outputs/hook_audit.json" target="_blank" rel="noopener">hook_audit.json</a> (<code>3</code> exit-2 repairs -&gt; attempt 4 exits <code>0</code>)</td></tr>
+<tr><td><code>HANDOFF.md</code> validator &amp; 3-tier subagent definitions</td><td><a href="../app/handoff.py" target="_blank" rel="noopener">handoff.py</a>, <a href="../app/agents/tier1_haiku_explorer.md" target="_blank" rel="noopener">agents/</a></td><td><a href="../outputs/shift_simulation.json" target="_blank" rel="noopener">shift_simulation.json</a> (<code>89.9%</code> cache hit ratio)</td></tr>
+<tr><td>Prompt-cache TTL &amp; 3-tier shift-cost simulator</td><td><a href="../app/shift_simulator.py" target="_blank" rel="noopener">shift_simulator.py</a></td><td><a href="../outputs/cache_crossover.json" target="_blank" rel="noopener">cache_crossover.json</a>, <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Exit-Code-2 Lifecycle Hooks &amp; Zero-LLM Pre-Flight Compaction</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Claude Code executes shell commands registered under <code>PreToolUse</code>, <code>PostToolUse</code>, and <code>Stop</code> in <code>.claude/settings.json</code>, passing a JSON payload over <code>stdin</code> describing the tool name, arguments, or turn state.</li>
+<li>Process exit status controls runtime behavior: exit <code>0</code> permits the action; exit <code>1</code> is treated as a <strong>non-blocking</strong> script error; only <strong>exit <code>2</code></strong> (or explicit JSON <code>permissionDecision: &quot;deny&quot;</code> on <code>PreToolUse</code>) hard-blocks execution and pipes <code>stderr</code> back into the model&#x27;s next turn for immediate self-correction.</li>
+<li>Running fast, zero-LLM deterministic checks (<code>ruff check --color never</code> or built-in AST fallback + <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>) inside <code>PostToolUse</code> compacts errors strictly below <code>400</code> tokens before the agent edits the next file.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Writing <code>Never push to main</code> or <code>Always run ruff</code> in <code>CLAUDE.md</code> is enough.&quot;</em> In long multi-turn shifts, advisory prose suffers instruction drift; only runtime hooks enforce invariants deterministically.</li>
+<li><em>&quot;Any non-zero exit code blocks Claude Code.&quot;</em> Returning <code>1</code> from a linter script silently fails open—letting broken code slip past <code>PostToolUse</code> and <code>Stop</code>.</li>
+<li><em>&quot;Default terminal color helps readability.&quot;</em> ANSI escape codes inflate <code>stderr</code> token count and pollute diagnostic lines fed back to the LLM.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Over-broad <code>PostToolUse</code> hooks that run an entire slow <code>pytest</code> suite on every file edit stall velocity and risk crossing the <code>300s</code> prompt-cache cliff; keep <code>PostToolUse</code> fast (<code>&lt;5s</code> lint/targeted checks) and reserve full integration suites for <code>Stop</code> or CI gates.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Live subprocess audit (<a href="../outputs/hook_audit.json" target="_blank" rel="noopener">hook_audit.json</a>) confirmed <code>9/9</code> <code>PreToolUse</code> probes passed under exit code <code>2</code> vs. <code>6</code> silent fail-opens under <code>--break-exit1</code>.</li>
+<li>Stripping ANSI escape sequences and boilerplate from a realistic 2-failure + 3-lint colored log reduced <code>stderr</code> from <strong><code>1,837</code> tokens to <code>352</code> tokens (<code>-80.8%</code>)</strong>, staying strictly under the <code>400</code>-token budget.</li>
+<li>Real build-journal catch (the companion engineering notes): because <code>ruff</code> wasn&#x27;t on global Windows <code>PATH</code>, <code>post_tool_preflight.py</code> detects <code>shutil.which(&quot;ruff&quot;)</code> and falls back to stdlib <code>ast</code> scanning so a missing binary never crashes with exit code <code>1</code>.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener">PoC Setup Overview Blueprint</a></li>
+<li><a href="./assets/diagrams/sketchnote_exit_code_2.png" target="_blank" rel="noopener">Whiteboard Sketchnote: Exit Code 1 vs. Exit Code 2</a></li>
+<li><a href="./assets/animations/hook_exit2_loop.gif" target="_blank" rel="noopener">Animated CLI Replay: Stop Hook Exit-2 Loop &amp; Cap=3</a></li>
+<li><a href="./assets/screenshots/poc_hook_audit_output.png" target="_blank" rel="noopener">Live Terminal Receipt: Hardened Hook Audit</a> &amp; <a href="./assets/screenshots/poc_break_exit1_output.png" target="_blank" rel="noopener">Exit-1 Fail-Open Proof</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Exit code <code>2</code> turns a local Python or Bash script into a hard circuit breaker that blocks a Claude Code tool call or turn exit and hands clean <code>stderr</code> diagnostics directly back to the agent to fix. Running <code>ruff --color never</code> (or an AST fallback) and plugin-isolated <code>pytest</code> inside <code>PostToolUse</code> catches trivial defects deterministically without spending extra frontier reasoning turns.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: KV-Prefix Ordering, 5-Minute vs. 1-Hour TTL Cliffs &amp; Parallel Cache Races</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Anthropic prompt caching matches prefixes <strong>byte-for-byte</strong> in the strict order <code>Tools -&gt; System -&gt; Messages</code>. A cache hit costs <strong><code>0.1x</code></strong> of base input rate and resets the TTL; a cache miss costs <strong><code>1.25x</code></strong> (<code>5m</code> TTL) or <strong><code>2.0x</code></strong> (<code>1h</code> TTL).</li>
+<li>Inserting dynamic metadata (<code>datetime.now()</code>, <code>git status</code>, changing line counts) anywhere above stable instructions invalidates every downstream cached token on every turn—turning warm <code>0.1x</code> reads into continuous <code>1.25x</code> writes.</li>
+<li>Cache entries are also scoped per model ID and populated asynchronously: switching models mid-thread or launching <code>N</code> parallel subagents before the first turn warms the shared prefix triggers <code>N</code> concurrent <code>1.25x</code> cold-cache writes.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Adding prompt caching automatically cuts my bill by 90%.&quot;</em> If dynamic state sits near the top of the prompt or test runs pause longer than <code>300s</code>, you pay <code>1.25x</code> <strong>more</strong> than uncached input on repeated writes.</li>
+<li><em>&quot;5-minute TTL is always cheaper than 1-hour TTL.&quot;</em> When integration tests or builds exceed <code>300s</code>, a single <code>2.0x</code> <code>1h</code> write plus <code>0.1x</code> reads quickly undercuts repeated <code>1.25x</code> cold rewrites.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Pinning static tool schemas, <code>AGENTS.md</code>, and <code>SKILL.md</code> listings first while appending <code>HANDOFF.md</code> and diffs strictly at the tail maximizes prefix reuse—at the cost of requiring automated prefix linting (<code>validate_prefix_hygiene()</code>) in CI.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>A single 24-token top-of-prompt timestamp invalidated <strong><code>18,200</code> downstream static tokens</strong> every turn in <code>hook_audit.json</code>, collapsing <code>dynamic_prefix_switch</code> to <strong><code>0.0%</code> cache hits</strong> and <strong><code>$9.02</code>/shift</strong> (<code>9.61x</code> our <code>$0.94</code> prefix-safe 3-tier shift).</li>
+<li>In <code>cache_crossover.json</code> (modeling turn-by-turn incremental delta writes), <code>5m</code> TTL wins at <code>0</code> pauses (<code>$0.86</code> vs. <code>$0.94</code>), but <strong><code>1h</code> TTL breaks even at just <code>1</code> pause <code>&gt;300s</code></strong> (<code>$0.94</code> vs. <code>$0.96</code>) and saves <strong><code>23.8%</code></strong> (<code>$0.94</code> vs. <code>$1.23</code>) at <code>4</code> pauses.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_prefix_cache_cliff.png" target="_blank" rel="noopener">Scenario Graphic: Why One Top Timestamp Triggers a 9.6x Cold-Cache Bill</a></li>
+<li><a href="./assets/charts/cache_ttl_crossover.png" target="_blank" rel="noopener">Chart: 1-Hour Cache TTL Beats 5-Minute TTL After Just 1 Long Test Pause</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Prompt caching only pays off when everything at the top of your <code>Tools -&gt; System -&gt; Messages</code> prefix stays byte-identical across turns and finishes within the TTL window. Any top-of-prompt timestamp, mid-thread model switch, or <code>&gt;300s</code> test pause downgrades <code>0.1x</code> reads into <code>1.25x</code> cold writes.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: 3-Tier Subagent Model Routing &amp; <code>HANDOFF.md</code> Shift Continuity</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Rather than switching models inside one shared context (which busts KV prefixes), Claude Code custom subagents (<code>.claude/agents/*.md</code>) isolate each role in its own context window with an explicit <code>model</code> (<code>haiku</code>, <code>sonnet</code>, <code>opus</code>) and tool allowlist.</li>
+<li>Following Anthropic&#x27;s shift-worker handoff pattern, Tier 1 (<code>haiku</code>) explores the repo read-only and compacts logs into <code>HANDOFF.md</code>; Tier 2 (<code>sonnet</code>) executes scoped edits inside a clean implementation prefix; Tier 3 (<code>opus</code>) reviews only the compacted diff and test receipts.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Multi-agent routing always saves money.&quot;</em> Unconstrained multi-agent loops consume <code>10–15x</code> more tokens if each subagent re-reads the entire repository instead of consuming a compact <code>HANDOFF.md</code> slice.</li>
+<li><em>&quot;Giving every subagent <code>Bash</code> and <code>Write</code> makes them more autonomous.&quot;</em> Unrestricted explorers hallucinate premature edits; read-only tool allowlists keep <code>haiku</code> and <code>opus</code> safe and fast.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>For trivial 1–2 file fixes (<code>&lt;5</code> turns), a single <code>sonnet</code> loop with deterministic hooks beats 3-tier orchestration; 3-tier handoffs pay off once exploration/log volume exceeds implementation context.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Measured per-tier spend in <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a> (<code>$0.94</code> total across 30 turns):</li>
+<li>Tier 1 (<code>haiku</code>, 10 turns, read-only): <strong><code>$0.0526</code></strong> (<code>5.6%</code> of shift cost, <code>87.7%</code> hit rate)</li>
+<li>Tier 2 (<code>sonnet</code>, 16 turns, <code>1h</code> TTL): <strong><code>$0.4606</code></strong> (<code>49.0%</code> of shift cost, <code>92.3%</code> hit rate)</li>
+<li>Tier 3 (<code>opus</code>, 4 turns, read-only review): <strong><code>$0.4262</code></strong> (<code>45.4%</code> of shift cost, <code>73.6%</code> hit rate)</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/diagrams/scenario_3tier_shift_timeline.png" target="_blank" rel="noopener">Scenario Graphic: 30-Turn Night Shift Across Three Isolated Model Tiers</a></li>
+<li><a href="./assets/animations/shift_cost_race.gif" target="_blank" rel="noopener">Animated Cost Race: 30-Turn Cold-Cache Cost Race</a></li>
+<li><a href="./assets/tables/shift_comparison.png" target="_blank" rel="noopener">Scorecard Table: 30-Turn Night-Shift Economics Across Four Harness Configurations</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Three-tier routing saves money only when each model runs in its own isolated subagent context (<code>haiku</code> read-only scout, <code>sonnet</code> implementer, <code>opus</code> final reviewer) passing a compact <code>HANDOFF.md</code> forward. That captures the <code>15x</code> Haiku-vs-Opus price spread without polluting the builder&#x27;s prefix or triggering mid-thread cache invalidations.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Circuit Breakers (<code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code>) &amp; File-Read Denials</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-harnesses-mcp</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>An autonomous <code>Stop</code> hook (&quot;Ralph loop&quot;) forces the agent to keep working whenever verification fails—which turns into an infinite overnight spend loop if an external flake or impossible requirement keeps tests red.</li>
+<li>Tracking consecutive <code>Stop</code> blocks and honoring <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code> ensures the loop halts cleanly after <code>N</code> retries (e.g., <code>3</code>), recording exact blocker diagnostics in <code>HANDOFF.md</code>.</li>
+<li>Separately, because <code>.claudeignore</code> does not exist and <code>.gitignore</code> only filters search UI pickers, pairing <code>.claude/settings.json</code> <code>permissions.deny</code> <code>Read(...)</code> patterns with <code>PreToolUse</code> path guards prevents secret leaks and root scratch-file pollution.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Putting <code>.env</code> or <code>scratch/</code> in <code>.gitignore</code> keeps Claude from reading them.&quot;</em> Agents can still invoke <code>Read</code> or <code>Bash</code> directly on gitignored paths unless explicitly denied.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Setting <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code> too low (<code>1</code>) halts recoverable lint/import fixes prematurely; setting it too high (<code>&gt;5</code>) burns budget on stuck loops. <code>3</code> retries balances self-healing against bounded risk.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <code>shift_simulation.json</code>, removing the <code>Stop</code> retry cap on an all-Opus loop (<code>+12</code> runaway red-test turns) pushed shift cost to <strong><code>$16.38</code></strong> (<code>17.44x</code> our bounded <code>$0.94</code> shift).</li>
+<li>In <code>hook_audit.json</code>, <code>stop_shift_gate.py</code> returned exit <code>2</code> on attempts <code>1–3</code> and tripped cleanly to exit <code>0</code> + <code>ESCALATED_BLOCKER</code> on attempt <code>4</code>, while <code>pre_tool_guard.py</code> blocked <code>.env</code>, <code>.pem</code>, root <code>.diff</code>, <code>test_invariants_locked.py</code>, <code>git push --force</code>, and unpinned <code>pip install</code> (<code>9/9</code> probes).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><a href="./assets/tables/guardrail_diff.png" target="_blank" rel="noopener">Before vs. After Guardrails Table</a></li>
+<li><a href="./assets/screenshots/poc_pytest_suite_output.png" target="_blank" rel="noopener">Live Pytest Verification Receipt (15/15 Passed)</a></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Autonomous <code>Stop</code> hooks need a hard retry cap (<code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code>) so red tests escalate to <code>HANDOFF.md</code> instead of burning API budget till morning. Similarly, <code>.gitignore</code> never blocks explicit file reads—only <code>settings.json</code> <code>permissions.deny</code> <code>Read</code> rules and <code>PreToolUse</code> guards enforce real boundaries.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: How to Build an Autonomous Night-Shift Coding Loop With Exit-Code-2 Stop Hooks and 3-Tier Model Routing (Without a Cold-Cache 10x Bill)</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC / Sources</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>Prompt-cache multipliers (<code>5m</code> write / <code>1h</code> write / read)</td><td><code>1.25x</code> / <code>2.0x</code> / <code>0.1x</code> (Anthropic spec)</td><td>Cache hits cost 10% of input rate; cold writes cost 25%–100% extra</td></tr>
+<tr><td>Dynamic-prefix penalty (30-turn Sonnet)</td><td><code>$0.52</code> static vs. <code>$4.28</code> dynamic (<code>8.2x</code>, <code>@sohail_saifi</code>)</td><td>One top-of-prompt timestamp destroys every downstream cache hit</td></tr>
+<tr><td>Haiku vs. Opus token cost spread</td><td><code>~15x</code> (<code>@roanmonteiro</code>)</td><td>Use Haiku for read-only repo exploration, never Opus</td></tr>
+<tr><td>Multi-agent token inflation (unconstrained)</td><td><code>10x–15x</code> (Anthropic Research)</td><td>Uncompacted multi-agent loops burn budget via duplicate context</td></tr>
+<tr><td>Context-bloat penalty (<code>AGENTS.md</code>)</td><td><code>~3%</code> lower pass rate, <code>&gt;20%</code> higher cost (<code>arXiv:2602.11988</code>)</td><td>Strip obvious directory prose; keep only non-discoverable landmines</td></tr>
+<tr><td>Autonomous night-shift PoC dollar delta</td><td><code>$0.94</code> (3-tier <code>1h</code> TTL) vs. <code>$1.23</code> (<code>5m</code>) vs. <code>$9.02</code> (dynamic switch, <code>9.61x</code>) vs. <code>$16.38</code> (all-Opus uncapped, <code>17.44x</code>)</td><td>Measured 30-turn shift costs across 4 pauses <code>&gt;300s</code> in <code>poc/outputs/shift_simulation.json</code></td></tr>
+<tr><td>ANSI stderr compaction &amp; Stop cap</td><td><code>1,837 -&gt; 352</code> tokens (<code>-80.8%</code>), <code>3</code> exit-2 blocks -&gt; <code>exit 0</code> halt</td><td>Measured live subprocess hook receipts in <code>poc/outputs/hook_audit.json</code></td></tr>
+<tr><td><code>5m</code> vs. <code>1h</code> TTL exact break-even</td><td><strong><code>1</code> pause <code>&gt;300s</code></strong> (<code>$0.9395</code> vs. <code>$0.9572</code>)</td><td>Measured incremental checkpoint crossover in <code>poc/outputs/cache_crossover.json</code></td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>Exit Code 1</code> vs. <code>Exit Code 2</code> (Hooks)</strong></td><td>Exit <code>1</code> is treated as a non-blocking hook error; exit <code>2</code> hard-blocks execution and pipes <code>stderr</code> back into Claude&#x27;s context</td><td>Linters or <code>Stop</code> checks exiting <code>1</code> silently let broken code pass or finish the shift without self-repair</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>5-Minute TTL (1.25x)</code> vs. <code>1-Hour TTL (2.0x)</code></strong></td><td><code>5m</code> TTL refreshes on each hit within <code>300s</code>; <code>1h</code> TTL survives <code>&gt;5m</code> test/build pauses at a higher initial write premium</td><td>Running <code>&gt;5m</code> integration suites on <code>5m</code> TTL causes repeated <code>1.25x</code> cold-cache rewrites every turn</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong><code>.gitignore</code> vs. <code>settings.json</code> <code>Read</code> Deny</strong></td><td><code>.gitignore</code> hides paths from fuzzy search/<code>@</code>-pickers; <code>permissions.deny</code> <code>Read(...)</code> + <code>PreToolUse</code> blocks explicit tool reads</td><td>Agents still read <code>.env</code>, root scratch files, or <code>.diff</code> dumps if you rely on <code>.gitignore</code> alone</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Mid-Run Model Switch vs. Isolated Subagent Handoff</strong></td><td>Switching models inside one conversation invalidates the model-scoped KV prefix; spawning an isolated subagent starts a scoped context with a static prefix</td><td>Mid-thread switching forces full cold-cache writes on the active history</td><td><code>reach: ai-specialist</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/autonomous-night-shift-hooks-3tier-routing/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Exit-Code-2 Hard Blocks vs. Exit-Code-1 Silent Fail-Open (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: If a <code>PreToolUse</code> hook catches <code>Read(.env)</code> and exits with standard Python error status <code>1</code> instead of <code>2</code>, does Claude Code block the read or allow it through?</li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python app/hook_audit.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/hook_audit.json</code> -&gt; <code>summary.pre_tool_probes_passed</code> (<code>&quot;9/9&quot;</code>), <code>summary.silent_fail_open_count</code> (<code>0</code>), and <code>summary.ansi_compacted_tokens</code> (<code>352</code>, down <code>-80.8%</code> from <code>1,837</code>).</li>
+<li>Trace <code>evaluate_pre_tool_use()</code> in <code>../app/hooks/pre_tool_guard.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run the exact same audit with the legacy exit-code-<code>1</code> flag:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/hook_audit.py --break-exit1 --no-write</code></pre></div>
+<ul>
+<li>Observe <code>&quot;pre_tool_probes_passed&quot;</code> collapse from <code>&quot;9/9&quot;</code> to <code>&quot;3/9&quot;</code>, <code>&quot;silent_fail_open_count&quot;</code> spike to <code>6</code>, and <code>&quot;legacy_blocks_claude_code&quot;: false</code>—proving all 6 secret/destructive probes silently slip past exit code <code>1</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>How many existing CI/linter scripts in your own repos exit <code>1</code> on failure—and what would silently ship if wired directly into <code>.claude/settings.json</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Stop-Hook Circuit Breaker (<code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP</code>) (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: When an integration test stays red overnight and <code>CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3</code>, what exit code should attempt <code>3</code> return vs. attempt <code>4</code>?</li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   pytest -v tests/test_hooks_and_simulator.py -k &quot;stop_shift_gate&quot;</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>stop_circuit_breaker.attempts</code> in <code>../outputs/hook_audit.json</code>: attempts <code>1–3</code> return <code>exit_code: 2</code> (<code>block_self_repair</code>), while attempt <code>4</code> returns <code>exit_code: 0</code> (<code>halt_cap_reached</code>) and appends <code>ESCALATED_BLOCKER</code> to <code>HANDOFF.md</code>.</li>
+<li>Trace <code>evaluate_stop_gate()</code> in <code>../app/hooks/stop_shift_gate.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Re-run <code>hook_audit.py</code> with <code>--stop-block-cap 0 --no-write</code> (disabling the circuit breaker):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/hook_audit.py --stop-block-cap 0 --no-write</code></pre></div>
+<ul>
+<li>Observe <code>&quot;stop_blocks_before_halt&quot;: 5</code> and <code>&quot;stop_escalated_to_handoff&quot;: false</code>—the loop never halts and keeps retrying indefinitely.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>What retry cap (2, 3, or 5) fits your slowest flaky test suite without burning an overnight budget?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: 5-Minute vs. 1-Hour Cache TTL Break-Even &amp; Cold-Cache Cliff (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: How many <code>&gt;300s</code> integration pauses does a 16-turn Sonnet implementation phase need before paying <code>2.0x</code> upfront for a <code>1h</code> TTL beats paying <code>1.25x</code> for a <code>5m</code> TTL?</li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   python app/shift_simulator.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/cache_crossover.json</code> (<code>breakeven_pauses_over_300s: 1</code>) and <code>../outputs/shift_simulation.json</code> (<code>$0.94</code> for 3-tier <code>1h</code> TTL vs. <code>$1.23</code> for <code>5m</code> TTL vs. <code>$9.02</code> for dynamic-prefix switching vs. <code>$16.38</code> for all-Opus uncapped).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Sweep zero long pauses vs. six long pauses without overwriting published receipts:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/shift_simulator.py --long-pauses 0 --no-write
+     python app/shift_simulator.py --long-pauses 6 --no-write</code></pre></div>
+<ul>
+<li>Observe <code>5m</code> TTL beating <code>1h</code> TTL at <code>0</code> pauses (<code>$0.86</code> vs. <code>$0.94</code>), then degrading to <code>$1.42</code> at <code>6</code> pauses while <code>1h</code> TTL remains locked at <code>$0.94</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which surprised you more—that <code>1h</code> TTL breaks even after just ONE <code>&gt;300s</code> pause, or that a single 24-token top timestamp invalidates <code>18,200</code> static tokens every turn?</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: How to Build an Autonomous Night-Shift Coding Loop With Exit-Code-2 Stop Hooks and 3-Tier Model Routing (Without a Cold-Cache 10x Bill)</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Exit code <code>2</code> hard-blocks tool/turn completion and feeds <code>stderr</code> back to Claude (exit <code>1</code> does not)</td><td><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference - Claude Code Docs</a></td><td>Hook exit codes (<code>0</code>, <code>2</code>, other) &amp; <code>PreToolUse</code> <code>permissionDecision</code></td></tr>
+<tr><td>Isolated subagents accept frontmatter <code>model</code> (<code>haiku</code>/<code>sonnet</code>/<code>opus</code>) and tool allowlists</td><td><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents - Claude Code Docs</a></td><td>Custom subagent YAML frontmatter &amp; isolated context windows</td></tr>
+<tr><td>Prompt caching charges <code>1.25x</code> (<code>5m</code> write), <code>2.0x</code> (<code>1h</code> write), and <code>0.1x</code> read hit</td><td><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching - Claude Platform Docs</a></td><td>Pricing table &amp; strict <code>Tools -&gt; System -&gt; Messages</code> prefix order</td></tr>
+<tr><td>Top-of-prompt dynamic timestamps turn <code>$0.52</code> cached 30-turn Sonnet runs into <code>$4.28</code></td><td><a href="https://medium.com/@sohail_saifi/prompt-caching-only-cuts-agent-costs-when-your-prompt-order-is-right-9e50f6633caa" target="_blank" rel="noopener">Prompt Caching Only Cuts Agent Costs When Your Prompt Order Is Right</a></td><td>30-turn Sonnet cost comparison &amp; parallel cold-cache race trap</td></tr>
+<tr><td><code>ruff</code> / linter <code>PostToolUse</code> hooks need exit code <code>2</code> and <code>--color never</code></td><td><a href="https://medium.com/@nandanpriyadarshi/your-claude-code-ruff-hook-needs-exit-code-2-and-color-never-4cea5553ffdf" target="_blank" rel="noopener">Your Claude Code Ruff Hook Needs Exit Code 2 (And --color never)</a></td><td><code>stderr</code> ANSI escape pollution vs. clean self-correction</td></tr>
+<tr><td><code>.claudeignore</code> does not exist; <code>.gitignore</code> does not block direct <code>Read</code> calls</td><td><a href="https://medium.com/coding-beauty/claudeignore-is-not-real-e1e5ab0c5c17" target="_blank" rel="noopener">.claudeignore Doesn&#x27;t Exist. This Is How You Actually Ignore Files with Claude Code</a></td><td><code>settings.json</code> <code>permissions.deny</code> <code>Read(...)</code> pattern</td></tr>
+<tr><td>Long-running agents rely on shift-worker progress files across context windows</td><td><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Effective harnesses for long-running agents</a></td><td>Initializer + incremental coding agent handoff artifact</td></tr>
+<tr><td>Bloated repo context files cut pass rates <code>~3%</code> and raise inference cost <code>&gt;20%</code></td><td><a href="https://arxiv.org/abs/2602.11988" target="_blank" rel="noopener">Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?</a></td><td>Pass rate &amp; token-cost delta vs. minimal repo instructions</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference - Claude Code Docs</a></strong> — <em>Anthropic (Claude Code Docs)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary specification for <code>PreToolUse</code>, <code>PostToolUse</code>, and <code>Stop</code> hook JSON payloads, timeouts, and exit-code-<code>2</code> blocking semantics.</li>
+<li><strong>Exact Section to Focus On</strong>: Hook lifecycle events, JSON <code>stdin</code> schema, and exit code <code>2</code> vs. non-blocking exit codes.</li>
+<li><strong>Active Reading Question</strong>: <em>What happens to <code>stdout</code> vs. <code>stderr</code> when a <code>Stop</code> hook exits with code <code>1</code> compared to exit code <code>2</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching - Claude Platform Docs</a></strong> — <em>Anthropic (Claude Platform Docs)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Defines the exact <code>1.25x</code> (<code>5m</code>), <code>2.0x</code> (<code>1h</code>), and <code>0.1x</code> (read) multipliers plus byte-for-byte prefix invalidation rules.</li>
+<li><strong>Exact Section to Focus On</strong>: Cache lifetime (<code>5m</code> vs. <code>1h</code>), prefix ordering (<code>Tools -&gt; System -&gt; Messages</code>), and model-scoped cache keys.</li>
+<li><strong>Active Reading Question</strong>: <em>How many <code>&gt;300s</code> test-suite pauses does it take in a 30-turn shift before a <code>2.0x</code> 1-hour cache write becomes cheaper than repeated <code>1.25x</code> 5-minute writes?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://medium.com/@sohail_saifi/prompt-caching-only-cuts-agent-costs-when-your-prompt-order-is-right-9e50f6633caa" target="_blank" rel="noopener">Prompt Caching Only Cuts Agent Costs When Your Prompt Order Is Right</a></strong> — <em>Sohail Saifi (<a href="https://medium.com/@sohail_saifi" target="_blank" rel="noopener">@sohail_saifi</a>)</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Concrete 30-turn cost breakdown (<code>$3.45</code> uncached vs. <code>$0.52</code> static prefix vs. <code>$4.28</code> dynamic-timestamp cache thrash) and parallel subagent cache-race warning.</li>
+<li><strong>Exact Section to Focus On</strong>: Prompt prefix layout and parallel subagent launch timing.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does launching three parallel subagents on turn 1 before warming the shared prefix multiply cache-write spend?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener">Effective harnesses for long-running agents</a></strong> — <em>Anthropic Research</em> (<code>~13 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the shift-worker <code>HANDOFF</code>/progress-file architecture for reliable multi-window autonomous runs.</li>
+<li><strong>Exact Section to Focus On</strong>: Structured progress state, clean git commit hygiene, and one-feature-at-a-time incremental verification.</li>
+<li><strong>Active Reading Question</strong>: <em>Which fields belong in a deterministic <code>HANDOFF.md</code> artifact so the next shift never has to re-read the entire codebase?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents - Claude Code Docs</a></strong> — <em>Anthropic (Claude Code Docs)</em> (<code>~8 min</code>): Isolated subagent context windows, per-role tool restrictions, and <code>model</code> frontmatter routing (<code>haiku</code>/<code>sonnet</code>/<code>opus</code>).</li>
+<li><strong><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener">Agent Skills - Claude Platform Docs</a></strong> — <em>Anthropic (Claude Platform Docs)</em> (<code>~7 min</code>): Progressive disclosure for on-demand skills so static startup prefixes stay small.</li>
+<li><strong><a href="https://agentskills.io/home" target="_blank" rel="noopener">Agent Skills Open Standard Specification</a></strong> — <em>Agent Skills (agentskills.io / AAIF)</em> (<code>~8 min</code>): <code>~100</code>-token frontmatter, <code>&lt;500</code>-line <code>SKILL.md</code> body, and deferred <code>scripts/</code> / <code>references/</code> packaging.</li>
+<li><strong><a href="https://github.com/agentskills/agentskills" target="_blank" rel="noopener">agentskills/agentskills: Specification and documentation for Agent Skills</a></strong> — <em>agentskills (GitHub)</em> (<code>~5 min</code>): Canonical open specification repository under the Agentic AI Foundation.</li>
+<li><strong><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a></strong> — <em>Anthropic Research</em> (<code>~12 min</code>): Simplicity-first harness design explaining why multi-agent systems often burn <code>~10–15x</code> more tokens without tight scoping.</li>
+<li><strong><a href="https://github.com/anthropics/claude-code/issues/64606" target="_blank" rel="noopener">Skill description budget silently truncates routing information, causing skill routing failures (Issue #64606)</a></strong> — <em>Anthropic (<code>anthropics/claude-code</code> GitHub)</em> (<code>~4 min</code>): Shows why skill catalogs must stay lean or risk silent metadata drops.</li>
+<li><strong><a href="https://github.com/anthropics/claude-code/issues/57941" target="_blank" rel="noopener">skillListingBudgetFraction is calculated against a fixed ~200K baseline, not the model&#x27;s actual context window (Issue #57941)</a></strong> — <em>Anthropic (<code>anthropics/claude-code</code> GitHub)</em> (<code>~4 min</code>): Confirms the <code>1%</code> skill-listing cap tracks a <code>~200K</code> baseline regardless of 1M-context models.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2602.11988" target="_blank" rel="noopener">Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?</a></strong> — <em>Thibaud Gloaguen et al. (ETH Zurich)</em> (<code>~15 min</code>): Shows LLM-generated repo context files lower pass rates <code>~3%</code> while inflating cost <code>&gt;20%</code>—motivating minimal static instructions + <code>HANDOFF.md</code>.</li>
+<li><strong><a href="https://arxiv.org/abs/2602.12670" target="_blank" rel="noopener">SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks</a></strong> — <em>Xiangyi Li et al.</em> (<code>~15 min</code>): Proves curated, focused skills boost pass rates by <code>+16.6</code> percentage points and narrow capability gaps for smaller/cheaper models.</li>
+<li><strong><a href="https://arxiv.org/abs/2607.01456" target="_blank" rel="noopener">From Anatomy to Smells: An Empirical Study of SKILL.md in Agent Skills</a></strong> — <em>David Boram Hong et al.</em> (<code>~10 min</code>): Catalogs maintainability smells in community skill definitions.</li>
+<li><strong><a href="https://arxiv.org/abs/2610.04008" target="_blank" rel="noopener">SkillScriptBench: Benchmarking Self-Evolution of Executable Agent Skill Packages Beyond Markdown</a></strong> — <em>Yuxuan Liu et al.</em> (<code>~10 min</code>): Demonstrates why executable verification scripts must co-evolve alongside Markdown guidance.</li>
+<li><strong><a href="https://arxiv.org/abs/2610.35215" target="_blank" rel="noopener">SkillLifeBench: Benchmarking Security Across the Lifecycle of Agent Skills</a></strong> — <em>Chenxu Zhang et al.</em> (<code>~10 min</code>): Evaluates lifecycle vulnerabilities, reinforcing why <code>PreToolUse</code> hooks beat Markdown-only trust.</li>
+<li><strong><a href="https://arxiv.org/abs/2602.12430" target="_blank" rel="noopener">Agent Skills for Large Language Models: Architecture, Acquisition, Security, and the Path Forward</a></strong> — <em>Renjun Xu &amp; Yang Yan</em> (<code>~10 min</code>): Survey on <code>SKILL.md</code> packaging and MCP ecosystem boundaries.</li>
+</ul>
+<h3>Tier 3 — Practitioner Deep Dives &amp; Operational Mechanics</h3>
+<ul>
+<li><strong><a href="https://medium.com/@the.gigi/claude-code-deep-dive-hooked-8492c9b5c9fb" target="_blank" rel="noopener">Claude Code Deep Dive - Hooked!</a></strong> — <em>Gigi Sayfan (<a href="https://medium.com/@the.gigi" target="_blank" rel="noopener">@the.gigi</a>)</em> (<code>~12 min</code>): Practical patterns for wiring <code>settings.json</code> hook timeouts, <code>claude --debug</code>, and piped JSON <code>stdin</code> unit tests.</li>
+<li><strong><a href="https://medium.com/@PopovOnline/from-claude-md-to-hooks-how-to-make-ai-agents-actually-follow-rules-ae33ff76e768" target="_blank" rel="noopener">From CLAUDE.md to Hooks: How to Make AI Agents Actually Follow Rules</a></strong> — <em>Ilia Popov (<a href="https://medium.com/@PopovOnline" target="_blank" rel="noopener">@PopovOnline</a>)</em> (<code>~8 min</code>): Three-layer compliance model separating explanation, reminders, and deterministic hook/CI gates.</li>
+<li><strong><a href="https://medium.com/@roanmonteiro/claude-code-subagent-model-routing-stop-paying-for-opus-on-haiku-work-ee76dc32cb88" target="_blank" rel="noopener">Tokens matter: Claude Code Subagent Model Routing: Stop Paying for Opus on Haiku Work</a></strong> — <em>Roan Brasil Monteiro (<a href="https://medium.com/@roanmonteiro" target="_blank" rel="noopener">@roanmonteiro</a>)</em> (<code>~8 min</code>): Subagent model precedence and <code>haiku</code>/<code>sonnet</code>/<code>opus</code> role mapping (<code>~15x</code> Haiku-to-Opus price spread).</li>
+<li><strong><a href="https://medium.com/@nandanpriyadarshi/your-claude-code-ruff-hook-needs-exit-code-2-and-color-never-4cea5553ffdf" target="_blank" rel="noopener">Your Claude Code Ruff Hook Needs Exit Code 2 (And --color never)</a></strong> — <em>Nandan Priyadarshi (<a href="https://medium.com/@nandanpriyadarshi" target="_blank" rel="noopener">@nandanpriyadarshi</a>)</em> (<code>~5 min</code>): Exact failure mode of exit code <code>1</code> and ANSI color codes in <code>PostToolUse</code> linter hooks.</li>
+<li><strong><a href="https://medium.com/coding-beauty/claudeignore-is-not-real-e1e5ab0c5c17" target="_blank" rel="noopener">.claudeignore Doesn&#x27;t Exist. This Is How You Actually Ignore Files with Claude Code</a></strong> — <em>Tari Ibaba (<a href="https://medium.com/@tariibaba" target="_blank" rel="noopener">@tariibaba</a>, Coding Beauty)</em> (<code>~6 min</code>): Concrete <code>settings.json</code> <code>permissions.deny</code> <code>Read(...)</code> configuration closing <code>.gitignore</code> blind spots.</li>
+<li><strong><a href="https://levelup.gitconnected.com/delete-80-of-agents-md-it-is-making-llm-3-stupider-and-20-costlier-722a43244830" target="_blank" rel="noopener">Delete 80% of AGENTS.md. It is making LLM 3% Stupider and 20% Costlier</a></strong> — <em>Mandar Karhade, MD, PhD (<a href="https://medium.com/@AiDocTakes" target="_blank" rel="noopener">@AiDocTakes</a>, Level Up Coding)</em> (<code>~6 min</code>): Practical checklist for stripping discoverable repo prose down to non-obvious landmines.</li>
+<li><strong><a href="https://medium.com/data-science-collective/claude-md-vs-agents-md-vs-skill-md-which-file-owns-what-in-2026-13859378f56a" target="_blank" rel="noopener">CLAUDE.md vs AGENTS.md vs SKILL.md: Which File Owns What in 2026</a></strong> — <em>Anubhav (Data Science Collective)</em> (<code>~7 min</code>): File-ownership split across always-on rules, cross-tool specs, and on-demand skills.</li>
+<li><strong><a href="https://medium.com/google-cloud/the-hidden-cost-of-skills-in-ai-coding-agents-6f555710b267" target="_blank" rel="noopener">The Hidden Cost of Skills in AI Coding Agents</a></strong> — <em>Daniel Strebel (Google Cloud)</em> (<code>~6 min</code>): Variance-reduction vs. token/maintenance cost trade-offs for agent recipes.</li>
+<li><strong><a href="https://medium.com/@stawils/more-agents-more-tools-worse-results-the-2026-evidence-for-radical-simplification-7bad6c1858a5" target="_blank" rel="noopener">More Agents, More Tools, Worse Results: The 2026 Evidence for Radical Simplification</a></strong> — <em>Suleiman Tawil (<a href="https://medium.com/@stawils" target="_blank" rel="noopener">@stawils</a>)</em> (<code>~8 min</code>): Synthesis showing why lean tool primitives beat bloated multi-agent toolbelts.</li>
+</ul>
+<h3>Tier 4 — Video Walkthroughs (YouTube)</h3>
+<ul>
+<li><strong><a href="https://www.youtube.com/watch?v=mbrRvCIs57o" target="_blank" rel="noopener">How Claude Code Skills Work (&amp; How to Install Them)</a></strong> — <em>Tyler Germain | AI for Creators (YouTube)</em> (<code>~12 min</code>): Visual walkthrough of <code>SKILL.md</code> folder structure, YAML frontmatter discovery, and progressive loading.</li>
+<li><strong><a href="https://www.youtube.com/watch?v=Lek_CzR0gG8" target="_blank" rel="noopener">Git Worktrees with Claude Code</a></strong> — <em>NextWork (YouTube)</em> (<code>~10 min</code>): Hands-on demo of parallel Claude Code branch isolation across linked Git worktrees.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "autonomous-night-shift-hooks-3tier-routing", "title": "Claude Code Hooks vs. All-Opus Loops: How to Cut Agent Costs 9.6x", "public_reader": true, "flashcards": [{"term": "Exit-Code-2 Lifecycle Hook", "category": "Core Domain & Protocol Terms", "intuition": "A hard stop sign that not only blocks an AI agent's action or turn completion, but hands the exact error message back so the agent fixes it immediately.", "definition": "A Claude Code `PreToolUse`, `PostToolUse`, or `Stop` command configured in `.claude/settings.json` that returns process exit status `2` (or structured JSON `permissionDecision: \"deny\"`), aborting the action and injecting `stderr` into the model context.", "relevance": "Forms the deterministic backbone of our night-shift hook kit—turning advisory rules into non-bypassable runtime checks.", "contrast": "Exit code `1` (non-blocking hook script error) or Markdown instructions in `CLAUDE.md` (advisory only).", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`", "category": "Core Domain & Protocol Terms", "intuition": "A circuit breaker that stops an overnight \"Ralph loop\" from spinning forever on a failing test.", "definition": "A bounded retry counter environment variable / hook state threshold limiting how many consecutive times a `Stop` hook may return exit code `2` before allowing the turn to terminate cleanly with an escalated blocker note.", "relevance": "Prevents runaway overnight API bills when a dependency or test suite remains persistently red.", "contrast": "Hook execution timeout (`settings.json` `timeout`, which bounds a single script run in seconds rather than total loop iterations).", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "`HANDOFF.md` Shift-Worker Contract", "category": "Core Domain & Protocol Terms", "intuition": "A crisp shift-change notepad that lets the next model tier pick up work in seconds without re-reading the whole repository.", "definition": "A structured, deterministic state artifact persisted across context windows and subagent tiers containing completed tasks, verified test receipts, modified file paths, and open blockers—placed strictly at the dynamic tail of prompts.", "relevance": "Preserves continuity between `haiku`, `sonnet`, and `opus` tiers without sharing mutable transcripts or invalidating static prefixes.", "contrast": "Unbounded conversation history or sprawling `CLAUDE.md` documentation.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "Zero-LLM Pre-Flight Script", "category": "Core Domain & Protocol Terms", "intuition": "Let cheap deterministic tools (`ruff`, `pytest`, `git status`) find syntax and lint bugs before paying a frontier LLM to look at them.", "definition": "A local CLI verification script invoked inside `PostToolUse` or `Stop` hooks (with `--color never` and disabled plugin autoloading) that compacts failures to concise plain text before injecting `stderr` into the LLM loop.", "relevance": "Eliminates wasted reasoning turns and keeps `stderr` compact so context windows stay lean.", "contrast": "LLM-as-a-judge verification, which adds latency, variance, and token spend on every check.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "KV Prefix Cache Invalidation", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Changing a single character near the top of your prompt forces the LLM provider to re-pay full write price for everything that follows.", "definition": "Breaking the byte-for-byte prefix match across Anthropic's `Tools -> System -> Messages` cache hierarchy (e.g., via dynamic timestamps, reordered tool schemas, or mid-run model switches), downgrading `0.1x` cache reads into `1.25x` (`5m`) or `2.0x` (`1h`) cache writes.", "relevance": "Explains how an expected `$0.52` 30-turn shift silently becomes a `$4.28+` cold-cache bill.", "contrast": "Total context window size (`200K` / `1M` tokens), which governs capacity rather than prefix reuse pricing.", "reach": "ai-specialist", "series_cluster": "agent-harnesses-mcp"}, {"term": "Parallel Subagent Cold-Cache Race", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Launching three identical workers at the exact same millisecond makes all three pay the cold-cache setup fee simultaneously.", "definition": "Concurrent subagent dispatch against an unprimed shared prompt prefix before the first request completes and populates the KV cache entry, resulting in `N` parallel `1.25x` cache writes instead of `1` write + `(N-1)` `0.1x` reads.", "relevance": "Drives the hidden cost spike in naive parallel `--worktree` or subagent fan-out pipelines.", "contrast": "Serialized warm-prefix subagent execution or intentional per-tier isolated prefixes.", "reach": "ai-specialist", "series_cluster": "agent-harnesses-mcp"}, {"term": "3-Tier Subagent Model Routing", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Hire a fast scout for reading files, a solid builder for writing code, and a senior architect only for the final review.", "definition": "Assigning distinct `model` frontmatter tiers (`haiku` read-only explorer/compactor, `sonnet` scoped implementer, `opus` bounded reviewer) to isolated Claude Code subagents with least-privilege tool allowlists.", "relevance": "Captures the `~15x` token price spread between `haiku` and `opus` while preserving each subagent's own stable KV prefix.", "contrast": "Mid-conversation model switching inside a single thread, which breaks prefix cache reuse.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}, {"term": "5m-vs-1h Cache TTL Break-Even", "category": "Evaluation, Security & Statistical Metrics", "intuition": "The exact number of long test pauses where paying more up front for a 1-hour cache saves money over re-buying 5-minute caches.", "definition": "The threshold count of `>300s` inter-turn pauses per shift where one `2.0x` (`1h` TTL) cache write plus `0.1x` reads costs less than `k` repeated `1.25x` (`5m` TTL) cold rewrites.", "relevance": "Quantified in `poc/outputs/cache_crossover.json` so engineers know when slow integration suites justify `1h` TTL.", "contrast": "Static token-count pricing without TTL expiration modeling.", "reach": "ai-specialist", "series_cluster": "agent-harnesses-mcp"}, {"term": "ANSI Token Inflation", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Invisible terminal color codes from `pytest` or `ruff` secretly chew up LLM tokens and clutter error feedback.", "definition": "Extra subword tokens and diagnostic parsing noise injected into hook `stderr` when CLI tools emit ANSI escape sequences (e.g., `\\x1b[31m`) instead of running with `--color never` / `NO_COLOR=1`.", "relevance": "Measured directly in `poc/outputs/hook_audit.json` as part of our `PostToolUse` pre-flight compaction check.", "contrast": "Deliberate structured JSON telemetry emitted to `stdout` for hook protocol decisions.", "reach": "broad-swe", "series_cluster": "agent-harnesses-mcp"}], "defense_qa": [{"question": "Why not just use one big prompt with `CLAUDE.md` rules and skip hooks + subagents altogether?", "answer_html": "ETH Zurich&#x27;s empirical evaluation (<code>arXiv:2602.11988</code>) shows bloated repo context files lower pass rates <code>~3%</code> while raising cost <code>&gt;20%</code>, and advisory Markdown fails silently under long-session drift. Deterministic exit-code-<code>2</code> hooks enforce hard invariants at <code>$0</code> extra prompt tokens (<code>9/9</code> probes blocked, <code>-80.8%</code> stderr tokens) while <code>haiku</code>/<code>sonnet</code>/<code>opus</code> subagents keep noisy exploration out of the implementer&#x27;s KV prefix."}, {"question": "Doesn't spawning 3 subagents cost MORE tokens than a single-agent loop because Anthropic says multi-agent setups use 10–15x tokens?", "answer_html": "Unconstrained multi-agent swarms that duplicate full repo histories or race on cold caches do burn <code>10–15x</code> tokens (<code>$9.02</code>/shift in our <code>dynamic_prefix_switch</code> simulation). By pinning static prefixes, limiting Tier 1 (<code>haiku</code>) to read-only exploration (<code>$0.05</code>) that emits a compact <code>HANDOFF.md</code>, and reserving <code>opus</code> solely for 4 diff-review turns (<code>$0.43</code>), 3-tier routing lands at <strong><code>$0.94</code>/shift</strong> (<code>89.9%</code> cache hits)."}, {"question": "If I already have `.gitignore`, why do I need `settings.json` `permissions.deny` `Read(...)` and `PreToolUse` hooks?", "answer_html": "As documented in Coding Beauty&#x27;s analysis of <code>.claudeignore</code> (<code>sources.json</code>), Claude Code has no <code>.claudeignore</code> file and <code>.gitignore</code> only filters fuzzy <code>@</code>-pickers—explicit <code>Read</code> or shell tool calls still access gitignored <code>.env</code> files, scratch artifacts, or large diffs unless blocked via <code>permissions.deny</code> and <code>PreToolUse</code> exit-code-<code>2</code> guards (<code>9/9</code> probes verified in <code>hook_audit.json</code>)."}, {"question": "Isn't `1h` prompt-cache TTL (`2.0x` write) overpriced if my tests only take 45 seconds?", "answer_html": "Yes—at <code>0</code> pauses <code>&gt;300s</code>, our incremental checkpoint simulator (<code>poc/outputs/cache_crossover.json</code>) confirms <code>5m</code> TTL (<code>$0.8607</code>) beats <code>1h</code> TTL (<code>$0.9395</code>) by <code>$0.0788</code> per shift because <code>2.0x</code> applies to every turn&#x27;s new incremental delta tokens as well. Upgrade Tier 2 to <code>1h</code> TTL only when integration suites, Docker builds, or human approvals trigger at least <code>1</code> pause longer than 5 minutes (<code>$0.9395</code> vs. <code>$0.9572</code> at <code>1</code> pause, widening to <code>23.8%</code> savings at <code>4</code> pauses)."}], "readings": [{"title": "Hooks reference - Claude Code Docs", "url": "https://code.claude.com/docs/en/hooks", "meta": "Anthropic (Claude Code Docs)* (`~12 min`)"}, {"title": "Prompt caching - Claude Platform Docs", "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", "meta": "Anthropic (Claude Platform Docs)* (`~10 min`)"}, {"title": "Prompt Caching Only Cuts Agent Costs When Your Prompt Order Is Right", "url": "https://medium.com/@sohail_saifi/prompt-caching-only-cuts-agent-costs-when-your-prompt-order-is-right-9e50f6633caa", "meta": "Sohail Saifi ([@sohail_saifi](https://medium.com/@sohail_saifi))* (`~10 min`)"}, {"title": "Effective harnesses for long-running agents", "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents", "meta": "Anthropic Research* (`~13 min`)"}, {"title": "Create custom subagents - Claude Code Docs", "url": "https://code.claude.com/docs/en/sub-agents", "meta": "Anthropic (Claude Code Docs)* (`~8 min`): Isolated subagent context windows, per-role tool restrictions, and `model` frontmatter routing (`haiku`/`sonnet`/`opus`)."}, {"title": "Agent Skills - Claude Platform Docs", "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview", "meta": "Anthropic (Claude Platform Docs)* (`~7 min`): Progressive disclosure for on-demand skills so static startup prefixes stay small."}, {"title": "Agent Skills Open Standard Specification", "url": "https://agentskills.io/home", "meta": "Agent Skills (agentskills.io / AAIF)* (`~8 min`): `~100`-token frontmatter, `<500`-line `SKILL.md` body, and deferred `scripts/` / `references/` packaging."}, {"title": "agentskills/agentskills: Specification and documentation for Agent Skills", "url": "https://github.com/agentskills/agentskills", "meta": "agentskills (GitHub)* (`~5 min`): Canonical open specification repository under the Agentic AI Foundation."}, {"title": "Building effective agents", "url": "https://www.anthropic.com/research/building-effective-agents", "meta": "Anthropic Research* (`~12 min`): Simplicity-first harness design explaining why multi-agent systems often burn `~10–15x` more tokens without tight scoping."}, {"title": "Skill description budget silently truncates routing information, causing skill routing failures (Issue #64606)", "url": "https://github.com/anthropics/claude-code/issues/64606", "meta": "Anthropic (`anthropics/claude-code` GitHub)* (`~4 min`): Shows why skill catalogs must stay lean or risk silent metadata drops."}, {"title": "skillListingBudgetFraction is calculated against a fixed ~200K baseline, not the model's actual context window (Issue #57941)", "url": "https://github.com/anthropics/claude-code/issues/57941", "meta": "Anthropic (`anthropics/claude-code` GitHub)* (`~4 min`): Confirms the `1%` skill-listing cap tracks a `~200K` baseline regardless of 1M-context models."}, {"title": "Evaluating AGENTS.md: Are Repository-Level Context Files Helpful for Coding Agents?", "url": "https://arxiv.org/abs/2602.11988", "meta": "Thibaud Gloaguen et al. (ETH Zurich)* (`~15 min`): Shows LLM-generated repo context files lower pass rates `~3%` while inflating cost `>20%`—motivating minimal static instructions + `HANDOFF.md`."}], "labs_count": 3, "wt_count": 9, "calculators": [{"title": "Monthly Night-Shift Spend Across Harness Configurations", "description": "Compare 30-turn night-shift API bills across monthly shift volume and >300s test pauses (calibrated directly from poc/outputs/shift_simulation.json & cache_crossover.json).", "sliders": [{"id": "shifts_per_month", "label": "Night Shifts / Month", "min": 10, "max": 500, "step": 10, "default": 100, "unit": " shifts"}, {"id": "pauses_over_300s", "label": "Integration Pauses >300s per Shift", "min": 0, "max": 6, "step": 1, "default": 4, "unit": " pauses"}], "series": [{"label": "Prefix-Safe 3-Tier (1h TTL)", "color": "#10b981", "format": "usd", "expr": "shifts_per_month * 0.9395"}, {"label": "Prefix-Safe 3-Tier (5m TTL)", "color": "#38bdf8", "format": "usd", "expr": "shifts_per_month * (0.8607 + pauses_over_300s * 0.0932)"}, {"label": "Dynamic Prefix + Mid-Run Switch", "color": "#f59e0b", "format": "usd", "expr": "shifts_per_month * 9.0242"}, {"label": "All-Opus Uncapped Loop", "color": "#f43f5e", "format": "usd", "expr": "shifts_per_month * (13.40 + pauses_over_300s * 0.7455)"}], "insight_expr": "pauses_over_300s === 0 ? 'At 0 pauses >300s, 5m TTL saves $' + (shifts_per_month * 0.0788).toFixed(2) + '/mo over 1h TTL.' : 'At ' + pauses_over_300s + ' pause(s) >300s, 1h TTL saves $' + (shifts_per_month * ((0.8607 + pauses_over_300s * 0.0932) - 0.9395)).toFixed(2) + '/mo vs 5m TTL and $' + (shifts_per_month * (9.0242 - 0.9395)).toFixed(2) + '/mo vs cold-cache switching!'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

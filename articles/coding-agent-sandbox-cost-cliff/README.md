@@ -1,4 +1,4 @@
-# Your Coding Agent Sandbox Sits Idle 77% of the Time—Stop Paying for It
+# Cloudflare vs. AWS Coding Agent Sandbox: Why It Sits Idle 77%
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

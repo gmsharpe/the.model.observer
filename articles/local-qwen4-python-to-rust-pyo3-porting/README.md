@@ -1,4 +1,4 @@
-# Can a Local 24GB Model Rewrite Your Slow 5% in PyO3 0.30 Rust?
+# Can Local 24GB Qwen4 Rewrite Your Slow 5% in PyO3 0.30 Rust?
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Companion Lab & Calculator — Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</title>
+  <title>Interactive Companion Lab & Calculator — Cloud FinOps Audit: Pinterest, Microsoft &amp; Walmart (28 Dropped Tables)</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -270,9 +270,9 @@
   <header>
     <div class="header-top">
       <div class="title-group">
-        <h1>Interactive Companion Lab: Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables</h1>
+        <h1>Interactive Companion Lab: Cloud FinOps Audit: Pinterest, Microsoft &amp; Walmart (28 Dropped Tables)</h1>
         <div class="meta-pills">
-          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>ai-finops, cloud-finops</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/pinterest-microsoft-walmart-finops-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>ai-finops, cloud-finops, semantic-routing</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/pinterest-microsoft-walmart-finops-audit/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
         </div>
       </div>
       <div class="controls">
@@ -281,20 +281,20 @@
       </div>
     </div>
     <div class="progress-strip">
-      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
-      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 5</span></div>
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 7</span></div>
       <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
-      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (11)</button>
-    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (5)</button>
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (12)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (7)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
-    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (1)</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
     <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
   </nav>
 
@@ -336,11 +336,12 @@
 <li><strong>Step-by-Step Setup Commands (From PoC Root)</strong>:</li>
 </ul>
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
-  python app/finops_triad_audit.py</code></pre></div>
+  python app/finops_triad_audit.py
+  python app/calibrated_routing_and_scram_audit.py</code></pre></div>
 <ul>
 <li><strong>30-Second Setup Sanity Check</strong>:</li>
 </ul>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest app/test_finops_triad_audit.py -q</code></pre></div></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest app/ -v</code></pre></div></div>
                     </div>
 <div class="lab-card" id="wt-card-2">
                       <div class="lab-header">
@@ -359,6 +360,7 @@
 <li><code>pillar1_pinterest_pools.inflight_concurrency_overrun[3]</code>: confirms 20 parallel calls spend <code>$37.00</code> against <code>$4.50</code> cap (<code>+722.2%</code> overrun) vs. <code>$3.70</code> (<code>$0.00</code> overrun) with pre-flight breaker.</li>
 <li><code>pillar2_microsoft_portfolio.prefix_cache_sweep</code>: confirms <code>54.4%</code> uncached win shrinking to <code>13.7%</code> at <code>80%</code> cache reuse (<code>$6.087</code> vs. <code>$7.056</code>) and <code>7.67%</code> defect-escape break-even at <code>70%</code> reuse.</li>
 <li><code>pillar3_walmart_bigquery</code>: confirms <code>28/80</code> (<code>35.0%</code>) live static tables dropped by verbatim SQL (<code>0</code> patched) and <code>8/16</code> (<code>50%</code>) physical-billing scenarios misclassified.</li>
+<li><code>../outputs/calibrated_routing_scram_receipt.json</code>: confirms Platt/isotonic PAVA drops complexity/safety ECE from <code>0.6689</code>/<code>0.6231</code> to <code>0.0020</code>/<code>0.0033</code>, cutting 1M-request cost <code>-69.5%</code> (<code>$14,298.46 -&gt; $4,357.64</code>) and OR-Bench false refusals from <code>41.38%</code> to <code>2.37%</code>; confirms Redis Lua + AIMD/SCRAM <code>503 Retry-After</code> cuts 500-VU p95 TTFT <code>-96.3%</code> (<code>8,127.1 ms -&gt; 300.4 ms</code>) with <code>0</code> DB timeouts and <code>$0.00</code> budget overrun.</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-3">
@@ -375,6 +377,8 @@
 <li>Sweeps shared prefix reuse from <code>0%</code> to <code>85%</code>, explicitly modeling <code>prev_tier is None and t == 0</code> cold write for warm single-<code>LARGE</code> and <code>cache_reuse_frac * 0.5</code> partial within-stage reuse after cross-tier cache busts.</li>
 <li><strong>Stop 3 — <code>audit_walmart_bigquery_sql_in_sqlite()</code></strong> (<code>../app/finops_triad_audit.py</code>):</li>
 <li>Seeds 200 synthetic BigQuery metadata rows (120 active, 28 static reference, 52 abandoned) in <code>:memory:</code> <code>sqlite3</code>, executes verbatim vs. read-guarded cleanup SQL, and evaluates the 16-cell compression × churn matrix with <code>14.0 * daily_churn</code> physical retention.</li>
+<li><strong>Stop 4 — <code>simulate_calibrated_semantic_routing()</code> &amp; <code>simulate_aimd_scram_fanout()</code></strong> (<code>../app/calibrated_routing_and_scram_audit.py</code>):</li>
+<li>Fits Newton-Raphson Platt scaling and PAVA isotonic calibration on 10,000 imbalanced prompts, benchmarks <code>1M</code>-request cost and OR-Bench false refusals against raw <code>0.80</code> cosine, NeMo Guardrails <code>0.25.0</code>, and Azure Prompt Shields (<code>$0.38/1K</code> text records), and contrasts static post-response limiting against Redis Lua pre-flight holds + AIMD/SCRAM <code>503 Retry-After</code> shedding under a <code>500</code>-VU fan-out spike.</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-4">
@@ -390,7 +394,122 @@
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
 <ul>
 <li><strong>Teardown Verification</strong>: Zero cloud resources provisioned (<code>cloud_providers: []</code>) — teardown cost is <code>$0.00</code>.</li>
-</ul></div>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): Auditing Big Tech Cloud FinOps Playbooks: Shared Pools, Azure Routing, and BigQuery SQL</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>pinterest-microsoft-walmart-finops-audit</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws,azure,gcp}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave B | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.50</code> | <strong>Hard Budget Cap</strong>: <code>$1.25</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Live-verify all 3 Big Tech FinOps pillars: AWS Valkey Lua shared pools, Azure ACA calibrated semantic router, and GCP BigQuery time-travel forensics.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Keep enable_valkey_serverless=false until ready to run the 15-min burst test; ACA min_replicas=0.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>87</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_vpc.poc</code>, <code>aws_subnet.sub_a</code>, <code>aws_elasticache_serverless_cache.shared_pool</code>, <code>aws_s3_bucket.audit_receipts</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>receipts_bucket</code></li>
+<li><strong><code>AZURE</code> Stack (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>, <code>103</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>azurerm_resource_group.poc</code>, <code>azurerm_log_analytics_workspace.poc</code>, <code>azurerm_container_app_environment.poc</code>, <code>azurerm_container_app.model_router</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_azure.json</code>): <code>resource_group_name</code>, <code>service_url</code></li>
+<li><strong><code>GCP</code> Stack (<a href="../infra/gcp/main.tf" target="_blank" rel="noopener">../infra/gcp/main.tf</a>, <code>62</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>google_bigquery_dataset.walmart_forensics</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_gcp.json</code>): <code>dataset_id</code>, <code>name_prefix</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug pinterest-microsoft-walmart-finops-audit
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+<tr><td><strong>Azure</strong></td><td><code>az login</code> + <code>$env:ARM_SUBSCRIPTION_ID</code></td><td><code>../infra/azure/main.tf</code></td></tr>
+<tr><td><strong>Google Cloud</strong></td><td><code>gcloud auth application-default login</code> + <code>project_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/gcp/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;gcp&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article pinterest-microsoft-walmart-finops-audit -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;gcp&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article pinterest-microsoft-walmart-finops-audit -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws,azure,gcp `
+  --budget-cap-usd 1.25 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;gcp&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article pinterest-microsoft-walmart-finops-audit -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=pinterest-microsoft-walmart-finops-audit
+# Azure zero-orphan check:
+az group list --tag article=pinterest-microsoft-walmart-finops-audit -o table
+# Google Cloud zero-orphan check:
+gcloud asset search-all-resources --query=&#x27;labels.article:pinterest-microsoft-walmart-finops-audit&#x27;
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
                     </div>
     </section>
 
@@ -449,6 +568,13 @@
               <div class="asset-caption"><code>cache_and_burst_cliffs.png</code></div>
             </div>
 <div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/calibrated_routing_and_scram.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/calibrated_routing_and_scram.png" alt="calibrated_routing_and_scram.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>calibrated_routing_and_scram.png</code></div>
+            </div>
+<div class="asset-card">
               <div class="asset-badge">Tables</div>
               <a href="./assets/tables/claim_vs_reality.png" target="_blank" title="Open full size">
                 <img src="./assets/tables/claim_vs_reality.png" alt="claim_vs_reality.png" loading="lazy"/>
@@ -488,7 +614,9 @@
 <tr><td>Pinterest V1 vs. V2 Shared Pools &amp; Burst Breaker</td><td><code>../app/finops_triad_audit.py</code> (<code>simulate_inflight_burst</code>, <code>simulate_pinterest_shared_pools</code>)</td><td><code>../outputs/audit_results.json</code> (<code>pillar1_pinterest_pools</code>)</td></tr>
 <tr><td>Microsoft 3-Tier Router vs. <code>0.10x</code> Prefix Cache</td><td><code>../app/finops_triad_audit.py</code> (<code>compare_cached_vs_routed_session</code>, <code>simulate_microsoft_portfolio_cache_counterfactual</code>)</td><td><code>../outputs/audit_results.json</code> (<code>pillar2_microsoft_portfolio</code>)</td></tr>
 <tr><td>Walmart SQLite BigQuery Cleanup &amp; Churn Matrix</td><td><code>../app/finops_triad_audit.py</code> (<code>audit_walmart_bigquery_sql_in_sqlite</code>)</td><td><code>../outputs/audit_results.json</code> (<code>pillar3_walmart_bigquery</code>)</td></tr>
-<tr><td>Automated Invariant Verification</td><td><code>../app/test_finops_triad_audit.py</code> (3 tests)</td><td><code>../outputs/cost_report.json</code> (<code>$0.00</code> local replay)</td></tr>
+<tr><td>Automated Invariant Verification</td><td><code>../app/test_finops_triad_audit.py</code> + <code>test_calibrated_routing_and_scram.py</code> (5 tests)</td><td><code>../outputs/cost_report.json</code> (<code>$0.00</code> local replay)</td></tr>
+<tr><td>Calibrated FastEmbed + Nano Semantic Routing</td><td><code>../app/calibrated_routing_and_scram_audit.py</code> (<code>fit_platt_scaler</code>, <code>fit_isotonic_pava</code>, <code>simulate_calibrated_semantic_routing</code>)</td><td><code>../outputs/calibrated_routing_scram_receipt.json</code> (<code>pillar2_calibrated_semantic_routing</code>)</td></tr>
+<tr><td>500-VU Redis Lua + AIMD/SCRAM <code>503</code> Shedding</td><td><code>../app/calibrated_routing_and_scram_audit.py</code> (<code>simulate_aimd_scram_fanout</code>)</td><td><code>../outputs/calibrated_routing_scram_receipt.json</code> (<code>pillar1_aimd_scram_fanout</code>)</td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -579,6 +707,20 @@
 <ul>
 <li>See <code>./assets/diagrams/scenario_walmart_churn_flip.png</code> and <code>./assets/tables/claim_vs_reality.png</code>.</li>
 </ul>
+<hr/>
+<h2>Topic 4: Calibrated Semantic Routing &amp; 500-VU AIMD/SCRAM Fan-Out Admission</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: semantic-routing</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Under imbalanced query mixes (70% routine, 18% benign sensitive OR-Bench, 8% complex Tier-2, 4% policy), raw bi-encoder cosine scores cluster tightly (<code>ECE = 0.6689</code> complexity / <code>0.6231</code> safety). Fitting Newton-Raphson Platt scaling and PAVA isotonic regression maps scores to calibrated probabilities (<code>ECE &lt;= 0.0233</code>), letting FastEmbed route confident traffic in <code>4.2 ms</code> (<code>$0.00</code>) while escalating only the uncertain middle band (<code>36.65%</code>) to <code>gpt-4.1-nano</code> (<code>$11.73/1M</code> total requests).</li>
+<li>At the admission seam, atomic Redis Lua pre-flight reservations prevent spend overrun, while Netflix-style AIMD (<code>+2</code> / <code>0.75x</code>) + SCRAM <code>503 Retry-After</code> shedding caps active SSE streams before they saturate bounded <code>asyncpg</code> database pools.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Routing (<code>1M</code> requests)</strong>: Calibrated FastEmbed + <code>gpt-4.1-nano</code> (<code>$4,357.64</code>, <code>2.37%</code> OR-Bench false refusals, <code>97.61%</code> accuracy) beats raw <code>0.80</code> cosine (<code>$14,298.46</code>, <code>41.38%</code> FR), NVIDIA NeMo Guardrails <code>0.25.0</code> (<code>$11,011.07</code>, <code>11.78%</code> FR), and Azure Prompt Shields (<code>$12,080.39</code>, <code>8.34%</code> FR at <code>$0.38/1K</code> records × 2 records/req).</li>
+<li><strong>500-VU Fan-Out</strong>: Static post-response limiting collapses p95 TTFT to <code>8,127.1 ms</code> with <code>2,220</code> DB timeouts and <code>+$318.60</code> overrun; Redis Lua + AIMD/SCRAM holds <code>300.4 ms</code> p95 TTFT (<code>-96.3%</code>), <code>0</code> DB timeouts (<code>77.0%</code> peak pool), <code>100%</code> SLO compliance across <code>1,499</code> streams, and <code>$0.00</code> overrun.</li>
+<li>See <code>./assets/charts/calibrated_routing_and_scram.png</code>.</li>
+</ul>
 <hr/></div>
     </section>
 
@@ -617,6 +759,8 @@
 <tr><td><strong>Defect-Escape Break-Even (<code>70%</code> Cache Reuse)</strong></td><td><code>7.67%</code> (<code>$2.01 / $26.20</code>)</td><td>At <code>$2.01</code> saved per task and <code>$26.20</code> per escaped defect, a <code>7.67%</code> higher escape rate from generating <code>17</code> vs. <code>41</code> tests erases all routing savings.</td></tr>
 <tr><td><strong>Walmart Cleanup False-Positive <code>DROP</code> Rate</strong></td><td><code>35.0%</code> (<code>28 / 80</code> tables)</td><td>Omitting SQL #4&#x27;s 180-day <code>JOBS_BY_PROJECT</code> read join flags 28 actively queried static lookup tables for deletion; restoring <code>LEFT JOIN</code> cuts false drops to <code>0</code>.</td></tr>
 <tr><td><strong>BigQuery Churn Billing Flip Boundary</strong></td><td><code>8 / 16</code> (<code>50%</code>) misclassified</td><td>Physical billing wins only when compression <code>&gt; 2 * (1 + 14 * daily_churn)</code>; at <code>4x</code> compression + <code>35%</code> churn, true physical cost is <code>$5,900/mo</code> vs. <code>$1,000/mo</code> estimated (<code>$2,000/mo</code> logical).</td></tr>
+<tr><td><strong>Calibrated FastEmbed + Nano 1M-Req Cost</strong></td><td><code>$4,357.64</code> (<code>-69.5%</code> vs. raw <code>0.80</code>)</td><td>Platt + isotonic PAVA calibration cuts safety ECE <code>0.6231 -&gt; 0.0033</code> and OR-Bench false refusals <code>41.38% -&gt; 2.37%</code>, beating NeMo <code>0.25.0</code> (<code>$11,011.07</code>) and Azure Prompt Shields (<code>$12,080.39</code>).</td></tr>
+<tr><td><strong>500-VU Redis Lua + AIMD/SCRAM p95 TTFT</strong></td><td><code>300.4 ms</code> (<code>-96.3%</code> vs. static)</td><td>Atomic pre-flight holds + adaptive AIMD/SCRAM <code>503 Retry-After</code> shedding eliminate all <code>2,220</code> DB pool timeouts (<code>77.0%</code> peak DB pool vs. <code>100%</code>) and hold budget overrun at <code>$0.00</code>.</td></tr>
 </tbody>
 </table></div>
 <h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
@@ -627,6 +771,8 @@
 <tr><td><strong>Uncached Model Routing vs. Prefix-Cached Single Model</strong></td><td>Model routing cuts per-token base rates by hopping across tiers; prefix caching cuts repeated input token costs <code>90%</code> (<code>0.10x</code>) within a single model&#x27;s KV cache.</td><td>Switching tiers inside a shared coding thread invalidates model-scoped prefix caches, shrinking a <code>54.4%</code> uncached win down to <code>13.7%</code> at <code>80%</code> reuse.</td><td><code>reach: ai-specialist</code></td></tr>
 <tr><td><strong>Write Staleness (<code>__TABLES__</code>) vs. Read Activity (<code>JOBS_BY_PROJECT</code>)</strong></td><td>Write staleness tracks the last <code>INSERT</code>/<code>UPDATE</code>/<code>MERGE</code>; read activity tracks <code>SELECT</code> queries executed against a table.</td><td>Static lookup tables (countries, SKU mappings, fiscal calendars) are rarely rewritten yet read every hour—write-only <code>DROP</code> scripts delete live dependencies.</td><td><code>reach: broad-swe</code></td></tr>
 <tr><td><strong>Active Physical Bytes vs. Total Billable Physical Bytes</strong></td><td><code>active_physical_bytes</code> stores current compressed blocks; BigQuery physical billing also charges <code>time_travel_physical_bytes</code> (7d) + <code>fail_safe_physical_bytes</code> (7d) at <code>$0.04/GiB-mo</code>.</td><td>High-churn CDC/DML tables accumulate <code>14x</code> daily modified blocks in retention, flipping <code>4x</code>-compressed datasets from <code>$1,000/mo</code> estimated to <code>$5,900/mo</code> billed.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Raw Cosine Similarity vs. Calibrated Posterior Probability</strong></td><td>Raw encoder cosine scores sit in a compressed range that ignores class priors; Platt/isotonic calibration maps raw scores to true empirical probabilities (<code>ECE &lt; 0.025</code>).</td><td>A raw <code>0.80</code> cosine cutoff under 70/18/8/4 class imbalance triggers <code>41.38%</code> OR-Bench false refusals and <code>26.97%</code> Tier-2 over-escalations (<code>$14,298.46/1M</code>).</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>Static Concurrency Limit vs. Adaptive AIMD / SCRAM <code>503</code> Shedding</strong></td><td>Static limits admit requests up to a fixed ceiling regardless of DB pool latency; AIMD shrinks concurrency multiplicatively on latency/pool pressure and SCRAM sheds excess at the edge with <code>503 Retry-After</code>.</td><td>Under a 500-VU fan-out spike, static limiting causes <code>2,220</code> async DB pool timeouts (<code>8,127.1 ms</code> p95 TTFT) while AIMD/SCRAM holds <code>0</code> timeouts (<code>300.4 ms</code> p95 TTFT).</td><td><code>reach: broad-swe</code></td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -673,6 +819,23 @@
 <li><strong>Lived-Note Reflection</strong>: Which of the three traps (in-flight burst overrun, cache-busting model switches, or unguarded <code>DROP TABLE</code> cleanup SQL) feels most dangerous in real production orgs?</li>
 </ol></div>
             </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Stress-Test Raw <code>0.80</code> Cosine Calibration &amp; 500-VU AIMD/SCRAM Shedding (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: Under a 70/18/8/4 query-class mix, what fraction of benign sensitive-looking OR-Bench prompts get falsely refused by a raw <code>0.80</code> cosine cutoff vs. Platt/isotonic-calibrated FastEmbed + <code>gpt-4.1-nano</code>?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/calibrated_routing_and_scram_audit.py</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Check <code>poc/outputs/calibrated_routing_scram_receipt.json</code> -&gt; <code>or_bench_false_refusal_pct</code> (<code>41.38%</code> raw vs. <code>2.37%</code> calibrated+nano), <code>total_cost_1m_usd</code> (<code>$14,298.46</code> -&gt; <code>$4,357.64</code>), and <code>p95_ttft_ms</code> (<code>8,127.1 ms</code> static vs. <code>300.4 ms</code> Redis Lua + AIMD/SCRAM with <code>0</code> DB timeouts).</li>
+<li><strong>Verify</strong>: Run <code>$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest app/ -v</code> to confirm all <code>5/5</code> invariants pass.</li>
+</ol></div>
+            </div>
     </section>
 
     <!-- TAB 6: READING PATH & PERSONAL NOTES -->
@@ -688,6 +851,9 @@
 <tr><td>Model-scoped <code>0.10x</code> prompt-cache reads shrink multi-tier routing gains when tiers switch mid-session</td><td><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching Documentation</a></td><td>Prefix matching rules, TTL windows, and <code>0.10x</code> cached input pricing</td></tr>
 <tr><td>Walmart SQL #4 protects static reference tables via <code>JOBS_BY_PROJECT</code>, but Monthly Cleanup drops that join and physical billing omits time-travel/fail-safe</td><td><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">A Practical Playbook for BigQuery Cost Forensics — Part 1</a> (<a href="https://medium.com/@nahian.sunny" target="_blank" rel="noopener">@nahian.sunny</a>)</td><td>SQL #1 Part C, SQL #4, SQL #5, and Monthly Cleanup Script</td></tr>
 <tr><td>BigQuery physical storage bills <code>active_physical_bytes</code>, <code>time_travel_physical_bytes</code> (7d), and <code>fail_safe_physical_bytes</code> (7d) at <code>$0.04/GiB-mo</code></td><td><a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">Google Cloud BigQuery Pricing</a> &amp; <a href="https://cloud.google.com/bigquery/docs/information-schema-table-storage" target="_blank" rel="noopener"><code>INFORMATION_SCHEMA.TABLE_STORAGE</code></a></td><td>Storage pricing table and physical-byte column definitions</td></tr>
+<tr><td>Raw <code>0.80</code> cosine routing thresholds misfire under class imbalance; Platt/isotonic calibration + <code>gpt-4.1-nano</code> cuts 1M cost <code>-69.5%</code> and OR-Bench false refusals <code>41.38% -&gt; 2.37%</code></td><td><a href="https://github.com/aurelio-labs/semantic-router" target="_blank" rel="noopener">aurelio-labs/semantic-router</a>, <a href="https://arxiv.org/abs/2605.18796" target="_blank" rel="noopener">UCCI (<code>arXiv:2605.18796</code>)</a>, <a href="https://arxiv.org/abs/2405.20947" target="_blank" rel="noopener">OR-Bench (<code>arXiv:2405.20947</code>)</a></td><td><code>fit()</code> calibration docs, isotonic cascade routing, and OR-Bench false-refusal categories</td></tr>
+<tr><td>Managed guardrail overhead: NeMo Guardrails <code>0.25.0</code> <code>IORails</code> + LLM self-check vs. Azure Prompt Shields (<code>$0.38/1K</code> text records)</td><td><a href="https://github.com/NVIDIA-NeMo/Guardrails/releases" target="_blank" rel="noopener">NVIDIA NeMo Guardrails Releases</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection" target="_blank" rel="noopener">Azure AI Content Safety Prompt Shields</a></td><td><code>0.25.0</code> <code>IORails</code> migration notes and Prompt Shields 1K-char text-record billing rules</td></tr>
+<tr><td>Atomic Redis Lua pre-flight holds + adaptive AIMD/SCRAM <code>503 Retry-After</code> shedding prevent 500-VU DB starvation and latency collapse</td><td><a href="https://github.com/Netflix/concurrency-limits" target="_blank" rel="noopener">Netflix/concurrency-limits</a> &amp; <a href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94" target="_blank" rel="noopener">Keeping Netflix Reliable Using Prioritized Load Shedding</a> (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</td><td>TCP-AIMD concurrency control and gateway prioritized load-shedding principles</td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -718,11 +884,17 @@
 </ul>
 <hr/>
 <h2>Deep-Dive Tiers</h2>
-<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<h3>Tier 1 — Official Specifications, Papers &amp; Open-Source Libraries</h3>
 <ul>
 <li><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener">Anthropic Prompt Caching Documentation</a> — Prefix matching, model scoping, and <code>0.10x</code> cached input read pricing.</li>
 <li><a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">Google Cloud BigQuery Pricing</a> — Active vs. long-term logical (<code>$0.02</code>/<code>$0.01</code>) and physical (<code>$0.04</code>/<code>$0.02</code>) GiB-month billing rules.</li>
 <li><a href="https://cloud.google.com/bigquery/docs/information-schema-table-storage" target="_blank" rel="noopener">BigQuery <code>INFORMATION_SCHEMA.TABLE_STORAGE</code> Views</a> — Exact column definitions for <code>active_physical_bytes</code>, <code>time_travel_physical_bytes</code>, and <code>fail_safe_physical_bytes</code>.</li>
+<li><a href="https://github.com/aurelio-labs/semantic-router" target="_blank" rel="noopener">aurelio-labs/semantic-router</a> — <code>1.x</code> <code>IndexedRouter</code> and <code>fit()</code> score-to-probability calibration for semantic routing.</li>
+<li><a href="https://arxiv.org/abs/2605.18796" target="_blank" rel="noopener">UCCI: Calibrated Uncertainty for Cost-Optimal LLM Cascade Routing (<code>arXiv:2605.18796</code>)</a> — Isotonic-regression probability calibration for cost-optimal LLM cascades.</li>
+<li><a href="https://arxiv.org/abs/2405.20947" target="_blank" rel="noopener">OR-Bench: An Over-Refusal Benchmark for Large Language Models (<code>arXiv:2405.20947</code>)</a> — 80K benign sensitive-looking prompts measuring false-refusal rates.</li>
+<li><a href="https://github.com/NVIDIA-NeMo/Guardrails/releases" target="_blank" rel="noopener">NVIDIA NeMo Guardrails Releases (<code>0.25.0</code>)</a> — <code>IORails</code> engine, regex/CEL checks, and OpenTelemetry <code>guardrails.*</code> metrics.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection" target="_blank" rel="noopener">Microsoft Azure AI Content Safety: Prompt Shields Documentation</a> — Managed Prompt Shields architecture and <code>$0.38/1K</code> text-record unit billing.</li>
+<li><a href="https://github.com/Netflix/concurrency-limits" target="_blank" rel="noopener">Netflix/concurrency-limits</a> — TCP-inspired adaptive concurrency control (AIMD, Vegas, Gradient2).</li>
 <li><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python <code>sqlite3</code> Standard Library Documentation</a> — Zero-dependency embedded SQL engine used to mirror BigQuery metadata schemas locally for <code>$0.00</code>.</li>
 </ul>
 <h3>Tier 2 — Technical Video Walkthroughs &amp; Talks (YouTube)</h3>
@@ -736,12 +908,15 @@
 <li><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a> by <a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a> — Rolling 28-day team budget pools, individual guardrails, and post-response metering.</li>
 <li><a href="https://medium.com/data-science-at-microsoft/a-model-portfolio-for-cost-efficient-ai-across-the-software-development-lifecycle-f33295b38d80" target="_blank" rel="noopener">A Model Portfolio for cost-efficient AI across the software development lifecycle</a> by <a href="https://medium.com/@praveenkumarsidda" target="_blank" rel="noopener">@praveenkumarsidda</a> in <a href="https://medium.com/data-science-at-microsoft" target="_blank" rel="noopener">Data Science + AI at Microsoft</a> — Multi-tier <code>TINY</code>/<code>MID</code>/<code>LARGE</code> SDLC gateway routing and quality trade-offs.</li>
 <li><a href="https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4" target="_blank" rel="noopener">A Practical Playbook for BigQuery Cost Forensics — Part 1</a> by <a href="https://medium.com/@nahian.sunny" target="_blank" rel="noopener">@nahian.sunny</a> — Native BigQuery <code>INFORMATION_SCHEMA</code> queries for stale tables and physical-vs-logical storage sizing.</li>
+<li><a href="https://pub.towardsai.net/the-llm-router-problem-is-not-what-you-think-it-is-31718090db98" target="_blank" rel="noopener">The LLM Router Problem Is Not What You Think It Is</a> by <a href="https://medium.com/@mandarkarhade" target="_blank" rel="noopener">@mandarkarhade</a> — Multi-signal Boolean policy engines beyond binary easy/hard difficulty routers.</li>
+<li><a href="https://pub.towardsai.net/semantic-router-the-ai-traffic-controller-e932b271bc97" target="_blank" rel="noopener">Semantic Router: The AI Traffic Controller</a> by <a href="https://medium.com/@mcikalmerdeka" target="_blank" rel="noopener">@mcikalmerdeka</a> — Pre-LLM embedding traffic control for offloading routine queries.</li>
+<li><a href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94" target="_blank" rel="noopener">Keeping Netflix Reliable Using Prioritized Load Shedding</a> by <a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a> — Prioritized edge load shedding before retry storms trigger cascading outages.</li>
 </ul></div>
     </section>
   </main>
 
   <script>
-    const DECK = {"slug": "pinterest-microsoft-walmart-finops-audit", "title": "Three Big Tech FinOps Playbooks Had Silent Bugs—One Dropped 28 Live Tables", "public_reader": true, "flashcards": [{"term": "Rolling 28-Day Shared Budget Pool", "category": "Core Domain & Protocol Terms", "intuition": "One team-wide AI spending pool with higher per-engineer safety caps that roll forward day by day instead of resetting on the 1st of the month.", "definition": "Entitlements ledger summing org spend over `[d-27, d]` UTC alongside an individual rolling ceiling (`sum(guardrails) > team_pool`).", "relevance": "Cut escalation tickets `-95.2%` (`400 -> 19`) in `simulate_pinterest_shared_pools()`, replicating Pinterest's `-85%` rollout.", "contrast": "Fixed monthly personal buckets (V1), which strand unused budget (`$7,585.68` in our PoC) while forcing power users to file tickets.", "reach": "broad-swe", "series_cluster": "ai-finops"}, {"term": "Model-Scoped Prompt Prefix Cache (`0.10x` Read Multiplier)", "category": "Core Domain & Protocol Terms", "intuition": "Reusing the already-computed KV state of an identical system prompt and conversation history at 90% off input pricing—but only if you stay on the same model.", "definition": "Provider-side KV cache keyed on exact token prefix and model endpoint, billing cached input tokens at `0.10x` base input rate.", "relevance": "Compresses Microsoft's `54.4%` uncached routing win to `13.7%` at `80%` shared prefix reuse in `compare_cached_vs_routed_session()`.", "contrast": "Semantic response caching (which caches entire answers by embedding similarity rather than exact token prefixes).", "reach": "ai-specialist", "series_cluster": "ai-finops"}, {"term": "Pre-Flight Token-Reservation Circuit Breaker", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Putting a temporary hold on your credit card before launching each parallel subagent so concurrent workers cannot spend the same remaining dollar 20 times.", "definition": "Atomic admission controller reserving `estimated_call_cost_usd` against `remaining_guardrail_usd` before upstream LLM dispatch, reconciling actual usage on response.", "relevance": "Reduces 20-call concurrent burst spend from `$37.00` (`+722.2%` overrun) to `$3.70` (`$0.00` overrun) in `simulate_inflight_burst()`.", "contrast": "Post-response spend metering or passive budget-alert webhooks (which fire only after tokens are billed).", "reach": "broad-swe", "series_cluster": "ai-finops"}, {"term": "BigQuery Time-Travel & Fail-Safe Physical Bytes", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Deleted or overwritten data blocks kept in BigQuery's 7-day undo buffer plus 7-day disaster-recovery buffer—free under logical billing, billed at `$0.04/GiB-mo` under physical billing.", "definition": "`time_travel_physical_bytes` and `fail_safe_physical_bytes` columns in `INFORMATION_SCHEMA.TABLE_STORAGE`, billed at active physical storage rates on datasets opted into physical storage billing.", "relevance": "Causes `8/16` (`50%`) physical-vs-logical misclassifications in `audit_walmart_bigquery_sql_in_sqlite()` when omitted.", "contrast": "`active_physical_bytes` alone (which reflects only the live snapshot after DML overwrites).", "reach": "broad-swe", "series_cluster": "cloud-finops"}, {"term": "Defect-Escape Break-Even Delta", "category": "Evaluation, Security & Statistical Metrics", "intuition": "How tiny an increase in bugs slipping past tests wipes out every dollar you saved by routing code generation to a cheaper model.", "definition": "`per_task_routing_savings_usd / single_escaped_defect_cost_usd`, expressing the maximum tolerable defect-escape probability increase before routing goes net-negative.", "relevance": "At `70%` prefix reuse (`$2.01` saved/task) and `$26.20` modeled triage+repair cost, a `7.67%` escape delta erases 100% of routing savings.", "contrast": "Unit-test pass rate on synthetic acceptance checks (both Microsoft runs passed `9/9` checks despite `41` vs. `17` generated tests).", "reach": "ai-specialist", "series_cluster": "ai-finops"}], "defense_qa": [{"question": "Isn't a 50-engineer Python/SQLite simulation too synthetic to critique production Big Tech playbooks?", "answer_html": "The audit does not dispute Pinterest&#x27;s, Microsoft&#x27;s, or Walmart&#x27;s production wins—it reproduces all three (<code>-95.2%</code> escalations, <code>54.4%</code> uncached routing win, and SQL #4&#x27;s static-table protection) and tests structural boundary invariants that follow directly from provider pricing docs (<code>0.10x</code> model-scoped prompt caching, BigQuery&#x27;s 14-day time-travel + fail-safe billing) and verbatim SQL predicates (<code>WHERE days_since_write &gt; 180</code> without <code>LEFT JOIN last_queried</code>)."}, {"question": "Can't you reduce BigQuery's time-travel window from 7 days to 2 days to rescue physical storage?", "answer_html": "Yes, lowering <code>max_time_travel_hours</code> to 48 hours trims time-travel from 7 days to 2 days, but Google Cloud&#x27;s 7-day fail-safe window is non-configurable (<code>9</code> days total retention instead of <code>14</code>). At <code>4x</code> compression and <code>35%</code> daily churn, <code>(1 + 9 * 0.35) = 4.15x</code> physical multiplier still pushes true physical billing to <code>$4,150/mo</code>—over <code>2x</code> more expensive than <code>$2,000/mo</code> logical billing."}], "readings": [{"title": "Shared Pools, Individual Limits: How Pinterest Budgets AI Tools", "url": "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae", "meta": "Tan Wang / [@Pinterest_Engineering](https://medium.com/@Pinterest_Engineering)* (`~12 min`)"}, {"title": "A Model Portfolio for cost-efficient AI across the software development lifecycle", "url": "https://medium.com/data-science-at-microsoft/a-model-portfolio-for-cost-efficient-ai-across-the-software-development-lifecycle-f33295b38d80", "meta": "Praveen Sidda ([@praveenkumarsidda](https://medium.com/@praveenkumarsidda))* (`~15 min`)"}, {"title": "A Practical Playbook for BigQuery Cost Forensics — Part 1", "url": "https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4", "meta": "S M Nahian Al Sunny ([@nahian.sunny](https://medium.com/@nahian.sunny))* (`~12 min`)"}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "Unit-Economics & Crossover Explorer (pinterest-microsoft-walmart-finops-audit)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
+    const DECK = {"slug": "pinterest-microsoft-walmart-finops-audit", "title": "Cloud FinOps Audit: Pinterest, Microsoft & Walmart (28 Dropped Tables)", "public_reader": true, "flashcards": [{"term": "Rolling 28-Day Shared Budget Pool", "category": "Core Domain & Protocol Terms", "intuition": "One team-wide AI spending pool with higher per-engineer safety caps that roll forward day by day instead of resetting on the 1st of the month.", "definition": "Entitlements ledger summing org spend over `[d-27, d]` UTC alongside an individual rolling ceiling (`sum(guardrails) > team_pool`).", "relevance": "Cut escalation tickets `-95.2%` (`400 -> 19`) in `simulate_pinterest_shared_pools()`, replicating Pinterest's `-85%` rollout.", "contrast": "Fixed monthly personal buckets (V1), which strand unused budget (`$7,585.68` in our PoC) while forcing power users to file tickets.", "reach": "broad-swe", "series_cluster": "ai-finops"}, {"term": "Model-Scoped Prompt Prefix Cache (`0.10x` Read Multiplier)", "category": "Core Domain & Protocol Terms", "intuition": "Reusing the already-computed KV state of an identical system prompt and conversation history at 90% off input pricing—but only if you stay on the same model.", "definition": "Provider-side KV cache keyed on exact token prefix and model endpoint, billing cached input tokens at `0.10x` base input rate.", "relevance": "Compresses Microsoft's `54.4%` uncached routing win to `13.7%` at `80%` shared prefix reuse in `compare_cached_vs_routed_session()`.", "contrast": "Semantic response caching (which caches entire answers by embedding similarity rather than exact token prefixes).", "reach": "ai-specialist", "series_cluster": "ai-finops"}, {"term": "Pre-Flight Token-Reservation Circuit Breaker", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Putting a temporary hold on your credit card before launching each parallel subagent so concurrent workers cannot spend the same remaining dollar 20 times.", "definition": "Atomic admission controller reserving `estimated_call_cost_usd` against `remaining_guardrail_usd` before upstream LLM dispatch, reconciling actual usage on response.", "relevance": "Reduces 20-call concurrent burst spend from `$37.00` (`+722.2%` overrun) to `$3.70` (`$0.00` overrun) in `simulate_inflight_burst()`.", "contrast": "Post-response spend metering or passive budget-alert webhooks (which fire only after tokens are billed).", "reach": "broad-swe", "series_cluster": "ai-finops"}, {"term": "BigQuery Time-Travel & Fail-Safe Physical Bytes", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Deleted or overwritten data blocks kept in BigQuery's 7-day undo buffer plus 7-day disaster-recovery buffer—free under logical billing, billed at `$0.04/GiB-mo` under physical billing.", "definition": "`time_travel_physical_bytes` and `fail_safe_physical_bytes` columns in `INFORMATION_SCHEMA.TABLE_STORAGE`, billed at active physical storage rates on datasets opted into physical storage billing.", "relevance": "Causes `8/16` (`50%`) physical-vs-logical misclassifications in `audit_walmart_bigquery_sql_in_sqlite()` when omitted.", "contrast": "`active_physical_bytes` alone (which reflects only the live snapshot after DML overwrites).", "reach": "broad-swe", "series_cluster": "cloud-finops"}, {"term": "Defect-Escape Break-Even Delta", "category": "Evaluation, Security & Statistical Metrics", "intuition": "How tiny an increase in bugs slipping past tests wipes out every dollar you saved by routing code generation to a cheaper model.", "definition": "`per_task_routing_savings_usd / single_escaped_defect_cost_usd`, expressing the maximum tolerable defect-escape probability increase before routing goes net-negative.", "relevance": "At `70%` prefix reuse (`$2.01` saved/task) and `$26.20` modeled triage+repair cost, a `7.67%` escape delta erases 100% of routing savings.", "contrast": "Unit-test pass rate on synthetic acceptance checks (both Microsoft runs passed `9/9` checks despite `41` vs. `17` generated tests).", "reach": "ai-specialist", "series_cluster": "ai-finops"}, {"term": "Platt Scaling & Isotonic PAVA (Pool-Adjacent-Violators) Calibration", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Translating an embedding model's raw similarity score (like `0.80`) into an honest probability (like \"there is an 80% chance this query actually needs a frontier model\") calibrated to your real traffic mix.", "definition": "Post-hoc probability calibration fitting either a parametric logistic curve (`sigmoid(a*s + b)` via Newton-Raphson Platt scaling) or a non-parametric monotonic step function (PAVA isotonic regression) on a held-out validation split to minimize Expected Calibration Error (ECE).", "relevance": "Cuts safety ECE from `0.6231` to `0.0033` and powers FastEmbed + `gpt-4.1-nano` disambiguation to slash 1M-request routing spend `-69.5%` (`$14,298.46 -> $4,357.64`) and OR-Bench false refusals from `41.38%` to `2.37%`.", "contrast": "Tuning a single uncalibrated cosine threshold by hand on a balanced toy dataset.", "reach": "ai-specialist", "series_cluster": "semantic-routing"}, {"term": "AIMD (Additive-Increase / Multiplicative-Decrease) & SCRAM `503 Retry-After` Shedding", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Dynamically dialing down how many parallel AI streams your gateway lets in the moment database waits rise—and immediately telling excess callers \"try again in 2–5 seconds\" instead of letting everyone time out together.", "definition": "TCP-congestion-inspired adaptive concurrency loop (`+2` on healthy ticks, `0.75x` on p95 TTFT or DB pool breach) paired with atomic pre-flight Redis Lua budget holds and immediate edge HTTP `503 Service Unavailable` + jittered `Retry-After` shedding.", "relevance": "Prevents DB pool starvation (`0` timeouts vs. `2,220`), cuts 500-VU p95 TTFT `-96.3%` (`8,127.1 ms -> 300.4 ms`), and holds burst budget overrun at `$0.00` in `simulate_aimd_scram_fanout()`.", "contrast": "Static RPS rate limiters or post-response budget alerts (which ignore long-lived SSE stream occupancy and DB pool wait times).", "reach": "broad-swe", "series_cluster": "ai-finops"}], "defense_qa": [{"question": "Isn't a 50-engineer Python/SQLite simulation too synthetic to critique production Big Tech playbooks?", "answer_html": "The audit does not dispute Pinterest&#x27;s, Microsoft&#x27;s, or Walmart&#x27;s production wins—it reproduces all three (<code>-95.2%</code> escalations, <code>54.4%</code> uncached routing win, and SQL #4&#x27;s static-table protection) and tests structural boundary invariants that follow directly from provider pricing docs (<code>0.10x</code> model-scoped prompt caching, BigQuery&#x27;s 14-day time-travel + fail-safe billing) and verbatim SQL predicates (<code>WHERE days_since_write &gt; 180</code> without <code>LEFT JOIN last_queried</code>)."}, {"question": "Can't you reduce BigQuery's time-travel window from 7 days to 2 days to rescue physical storage?", "answer_html": "Yes, lowering <code>max_time_travel_hours</code> to 48 hours trims time-travel from 7 days to 2 days, but Google Cloud&#x27;s 7-day fail-safe window is non-configurable (<code>9</code> days total retention instead of <code>14</code>). At <code>4x</code> compression and <code>35%</code> daily churn, <code>(1 + 9 * 0.35) = 4.15x</code> physical multiplier still pushes true physical billing to <code>$4,150/mo</code>—over <code>2x</code> more expensive than <code>$2,000/mo</code> logical billing."}], "readings": [{"title": "Shared Pools, Individual Limits: How Pinterest Budgets AI Tools", "url": "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae", "meta": "Tan Wang / [@Pinterest_Engineering](https://medium.com/@Pinterest_Engineering)* (`~12 min`)"}, {"title": "A Model Portfolio for cost-efficient AI across the software development lifecycle", "url": "https://medium.com/data-science-at-microsoft/a-model-portfolio-for-cost-efficient-ai-across-the-software-development-lifecycle-f33295b38d80", "meta": "Praveen Sidda ([@praveenkumarsidda](https://medium.com/@praveenkumarsidda))* (`~15 min`)"}, {"title": "A Practical Playbook for BigQuery Cost Forensics — Part 1", "url": "https://medium.com/walmartglobaltech/a-practical-playbook-for-bigquery-cost-forensics-part-1-whats-in-your-project-3fad89bd05e4", "meta": "S M Nahian Al Sunny ([@nahian.sunny](https://medium.com/@nahian.sunny))* (`~12 min`)"}], "labs_count": 2, "wt_count": 9, "calculators": [{"title": "Unit-Economics & Crossover Explorer (pinterest-microsoft-walmart-finops-audit)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
     const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
     if (!state.wtDone) state.wtDone = {};

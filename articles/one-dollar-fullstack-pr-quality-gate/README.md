@@ -1,4 +1,4 @@
-# The $1 Full-Stack PR Quality Gate: Zero-LLM Anti-Slop Checks Plus Batched Playwright MCP
+# Playwright MCP + Zero-LLM CI: Cutting AI PR Review From $8.25 to $0.26
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

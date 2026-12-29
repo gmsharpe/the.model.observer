@@ -36,10 +36,12 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project   = "medium-poc"
-      Article   = var.article_slug
-      Ephemeral = "true"
-      ManagedBy = "terraform"
+      project     = "medium-poc"
+      article     = var.article_slug
+      cost_center = "the-model-observer"
+      wave        = "wave-a"
+      ephemeral   = "true"
+      managed_by  = "terraform"
     }
   }
 }

@@ -99,3 +99,29 @@ If you provisioned either optional ephemeral cloud stack, tear it down immediate
 aws resourcegroupstaggingapi get-resources --tag-filters Key=article,Values=local-qwen4-python-to-rust-pyo3-porting
 gcloud asset search-all-resources --query='labels.article:local-qwen4-python-to-rust-pyo3-porting'
 ```
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf) · [`infra/gcp/main.tf`](./infra/gcp/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.20` (hard `--budget-cap-usd 0.50`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug local-qwen4-python-to-rust-pyo3-porting
+python articles/local-qwen4-python-to-rust-pyo3-porting/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws", "gcp")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider $p -Action up
+}
+python articles/local-qwen4-python-to-rust-pyo3-porting/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 0.50
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws", "gcp")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article local-qwen4-python-to-rust-pyo3-porting -Provider $p -Action destroy -AutoApprove
+}
+```

@@ -51,10 +51,12 @@ provider "aws" {
 
   default_tags {
     tags = {
-      project   = "medium-poc"
-      article   = var.article_slug
-      ephemeral = "true"
-      ManagedBy = "terraform"
+      project     = "medium-poc"
+      article     = var.article_slug
+      cost_center = "the-model-observer"
+      wave        = "wave-a"
+      ephemeral   = "true"
+      managed_by  = "terraform"
     }
   }
 }
@@ -71,9 +73,12 @@ resource "random_password" "aurora_master" {
 locals {
   name_prefix = "poc-dit-${random_id.suffix.hex}"
   common_tags = {
-    project   = "medium-poc"
-    article   = var.article_slug
-    ephemeral = "true"
+    project     = "medium-poc"
+    article     = var.article_slug
+    cost_center = "the-model-observer"
+    wave        = "wave-a"
+    ephemeral   = "true"
+    managed_by  = "terraform"
   }
 }
 

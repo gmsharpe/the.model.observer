@@ -1,0 +1,222 @@
+{
+  "audit": "nested_saas_lms_iframe_security",
+  "naive_embedded_passed": "0/6",
+  "hardened_single_sandbox_passed": "6/6",
+  "hardened_double_proxy_passed": "6/6",
+  "active_target_passed": "6/6",
+  "active_all_passed": true,
+  "postures": {
+    "naive_embedded_default": {
+      "posture_name": "Naive Embedded Default (Unpartitioned Cookie + Same-Origin srcdoc)",
+      "isolation_mode": "single_sandboxed_frame",
+      "nested_frame_hops": 2,
+      "passed_checks": 0,
+      "total_checks": 6,
+      "pass_rate_pct": 0.0,
+      "all_passed": false,
+      "checks": [
+        {
+          "check_id": "IFR-01",
+          "control_name": "CHIPS Partitioned Session Cookie",
+          "passed": false,
+          "severity": "high",
+          "failure_reason": "Unpartitioned cookie dropped by third-party cookie blocking inside nested SaaS/LMS iframe."
+        },
+        {
+          "check_id": "IFR-02",
+          "control_name": "Explicit CSP frame-ancestors Allowlist",
+          "passed": false,
+          "severity": "high",
+          "failure_reason": "Parent origin https://lms-portal.example missing from frame-ancestors or wildcard '*' exposed."
+        },
+        {
+          "check_id": "IFR-03",
+          "control_name": "No Same-Origin srcdoc Sandbox Escape",
+          "passed": false,
+          "severity": "critical",
+          "failure_reason": "Combining allow-scripts + allow-same-origin on same-origin srcdoc lets untrusted UI strip its own sandbox."
+        },
+        {
+          "check_id": "IFR-04",
+          "control_name": "Default-Deny _meta.ui.csp connectDomains",
+          "passed": false,
+          "severity": "high",
+          "failure_reason": "Wildcard or non-HTTPS connectDomains allows silent data exfiltration from widget iframe."
+        },
+        {
+          "check_id": "IFR-05",
+          "control_name": "Verified postMessage JSON-RPC Bridge",
+          "passed": false,
+          "severity": "high",
+          "failure_reason": "Host accepts unverified postMessage frames without validating event.source / allowed origin."
+        },
+        {
+          "check_id": "IFR-06",
+          "control_name": "Nested Iframe Bootstrap & Resize Handshake",
+          "passed": false,
+          "severity": "medium",
+          "failure_reason": "Nested 2-layer iframe handshake stalls due to blocked session cookie or frame-ancestors refusal."
+        }
+      ]
+    },
+    "hardened_single_sandbox": {
+      "posture_name": "Hardened Single-Sandboxed Frame (Issue #716 + CHIPS + _meta.ui.csp)",
+      "isolation_mode": "single_sandboxed_frame",
+      "nested_frame_hops": 2,
+      "passed_checks": 6,
+      "total_checks": 6,
+      "pass_rate_pct": 100.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "check_id": "IFR-01",
+          "control_name": "CHIPS Partitioned Session Cookie",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-02",
+          "control_name": "Explicit CSP frame-ancestors Allowlist",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-03",
+          "control_name": "No Same-Origin srcdoc Sandbox Escape",
+          "passed": true,
+          "severity": "critical",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-04",
+          "control_name": "Default-Deny _meta.ui.csp connectDomains",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-05",
+          "control_name": "Verified postMessage JSON-RPC Bridge",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-06",
+          "control_name": "Nested Iframe Bootstrap & Resize Handshake",
+          "passed": true,
+          "severity": "medium",
+          "failure_reason": ""
+        }
+      ]
+    },
+    "hardened_double_proxy": {
+      "posture_name": "Hardened Double-Sandboxed Proxy (Separate Relay Origin + CHIPS)",
+      "isolation_mode": "double_sandboxed_proxy",
+      "nested_frame_hops": 3,
+      "passed_checks": 6,
+      "total_checks": 6,
+      "pass_rate_pct": 100.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "check_id": "IFR-01",
+          "control_name": "CHIPS Partitioned Session Cookie",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-02",
+          "control_name": "Explicit CSP frame-ancestors Allowlist",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-03",
+          "control_name": "No Same-Origin srcdoc Sandbox Escape",
+          "passed": true,
+          "severity": "critical",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-04",
+          "control_name": "Default-Deny _meta.ui.csp connectDomains",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-05",
+          "control_name": "Verified postMessage JSON-RPC Bridge",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-06",
+          "control_name": "Nested Iframe Bootstrap & Resize Handshake",
+          "passed": true,
+          "severity": "medium",
+          "failure_reason": ""
+        }
+      ]
+    },
+    "active_evaluated": {
+      "posture_name": "Hardened Single-Sandboxed Frame (Issue #716 + CHIPS + _meta.ui.csp)",
+      "isolation_mode": "single_sandboxed_frame",
+      "nested_frame_hops": 2,
+      "passed_checks": 6,
+      "total_checks": 6,
+      "pass_rate_pct": 100.0,
+      "all_passed": true,
+      "checks": [
+        {
+          "check_id": "IFR-01",
+          "control_name": "CHIPS Partitioned Session Cookie",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-02",
+          "control_name": "Explicit CSP frame-ancestors Allowlist",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-03",
+          "control_name": "No Same-Origin srcdoc Sandbox Escape",
+          "passed": true,
+          "severity": "critical",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-04",
+          "control_name": "Default-Deny _meta.ui.csp connectDomains",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-05",
+          "control_name": "Verified postMessage JSON-RPC Bridge",
+          "passed": true,
+          "severity": "high",
+          "failure_reason": ""
+        },
+        {
+          "check_id": "IFR-06",
+          "control_name": "Nested Iframe Bootstrap & Resize Handshake",
+          "passed": true,
+          "severity": "medium",
+          "failure_reason": ""
+        }
+      ]
+    }
+  }
+}

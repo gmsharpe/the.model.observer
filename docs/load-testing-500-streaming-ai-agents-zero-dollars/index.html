@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Fix FastAPI &amp; PostgreSQL Pool Starvation Under 500 MCP Agents ($0)</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Fix FastAPI &amp; PostgreSQL Pool Starvation Under 500 MCP Agents ($0)</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>serverless-ai-economics</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 13</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 5</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (19)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (13)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (5)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Load-Testing 500 Concurrent Streaming AI Agents for $0</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>: A <code>$0.00</code> local 2-replica FastAPI + MCP + <code>asyncpg</code>-style pool + FastAPI <code>0.135</code> <code>SIGTERM</code> drain + <code>ByteBudgetCache</code> harness driven by a seeded lognormal deterministic SSE/MCP stub (<code>50</code>–<code>500</code> VUs) catches the exact six production failure modes that naive <code>10 ms</code> static mocks and single-replica dev tests miss—DB pool starvation inside <code>StreamingResponse</code> (<code>460</code> timeouts), cross-replica Turn-2 continuation drift (<code>52.2%</code>–<code>53.3%</code>), stuck streams <code>&gt; 15 s</code> (<code>8</code> hung), disconnect orphan tasks (<code>10</code> leaked), Google Cloud Run&#x27;s <code>10 s</code> <code>SIGTERM -&gt; SIGKILL</code> cliff (<code>367/500</code> naive aborts), and <code>TTLCache(getsizeof=sys.getsizeof)</code> shallow-size heap amplification (<code>3,879.5×</code> under-report -&gt; <code>490.15 MB</code> across 4 Uvicorn workers)—while proving AIMD SCRAM <code>503 Retry-After</code> (<code>1,010.97 ms</code> p95 TTFT, <code>-62.3%</code> RSS), coordinated <code>event: reconnect</code> + <code>Last-Event-ID</code> draining (<code>100.0%</code> survival in <code>1.65 s</code>, <code>0</code> lost tokens), and O(1) process-wide <code>ByteBudgetCache</code> (<code>32.0 MB</code> across 4 workers, <code>-93.47%</code> heap).</li>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Async 50-500 VU Driver] ──▶ [Round-Robin LB (2 FastAPI Replicas + AIMD SCRAM Gate)] ──▶ [Shared Continuation Store + Bounded DB Pool]
+                                             │
+                                             ▼
+                        [Seeded Lognormal SSE/MCP Stub + Chaos Faults (&gt;15s stall, 429)]
+                                             │
+                                             ▼
+                        [Metrics Aggregator + CostTracker] ──▶ [poc/outputs/*.json] ──▶ [assets/*.{png,gif}]</code></pre></div>
+<ul>
+<li><strong>Four Experimental Configurations Compared (<code>50, 100, 200, 350, 500</code> VUs)</strong>:</li>
+</ul>
+<ol>
+<li><strong><code>static_delay_mock_baseline</code></strong> (<em>Static 10 ms Mock + Single-Replica</em>): False-green baseline reporting <code>95.51 ms</code> p95 TTFT, <code>0</code> timeouts, and <code>0.0%</code> drift at 500 VUs.</li>
+<li><strong><code>unguarded_two_replica_lognormal</code></strong> (<em>Lognormal Stub + Unguarded 2-Replica</em>): Exposes <code>9,796.06 ms</code> p95 TTFT (<code>12,914 ms</code> p99), <code>456</code> DB pool timeouts, <code>55.1%</code> Turn-2 cross-replica drift, and <code>1,099.55 MB</code> peak RSS.</li>
+<li><strong><code>lognormal_stub_static_semaphore</code></strong> (<em>Lognormal Stub + Hardened 2-Replica + Static Semaphore Gate, 180 slots</em>): Eliminates DB starvation (<code>0</code> timeouts), drift (<code>0.0%</code>), and orphans (<code>0</code>), but fixed <code>180</code> slots still breach the <code>1,200 ms</code> SLO (<code>1,931.06 ms</code> p95 TTFT, <code>593.0 MB</code> RSS).</li>
+<li><strong><code>lognormal_stub_aimd_scram</code></strong> (<em>Lognormal Stub + Hardened 2-Replica + AIMD SCRAM Gate</em>): Dynamically tightens concurrency on p95 TTFT breaches, holding <strong><code>1,039.18 ms</code> p95 TTFT</strong> (<code>972.35 ms</code> in <code>FM-05</code> audit), shedding <code>438</code> excess requests in <strong><code>0.4 ms</code> p95</strong>, and capping peak RSS at <strong><code>414.8 MB</code></strong> (<code>5/5</code> audit checks passing).</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>fastapi</code>, <code>uvicorn</code>, <code>httpx</code>, <code>pydantic</code>, <code>cachetools</code>: Power the real async <code>StreamingResponse</code> / FastAPI <code>0.135</code> <code>EventSourceResponse</code> SSE endpoints, OpenAI/Anthropic wire framing, <code>TTLCache</code> vs. <code>ByteBudgetCache</code> memory torture tests, and ASGI wire tests in <code>pytest</code>.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents globally installed Windows pytest plugins from stalling collection or triggering unrelated import hooks.</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Eliminates HashiCorp outbound checkpoint stalls when running offline <code>terraform validate</code> on Windows.</li>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check (From <code>poc/</code> Directory)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python -m pip install -r requirements.txt
+  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+  pytest tests/ -v</code></pre></div>
+<p>Expect <strong><code>14 passed</code></strong> in <code>~5.8 s</code> with zero external network calls and zero API keys.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Full 50–500 VU Sweep &amp; Failure-Mode Audit</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/load_runner.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — Reading the Emitted JSON Receipts in <code>../outputs/</code></strong>:</li>
+<li><strong><code>load_sweep_results.json</code></strong>: Inspect <code>results[]</code> at <code>vu_count: 500</code> — confirm <code>static_delay_mock_baseline</code> (<code>95.51 ms</code>, <code>0</code> timeouts) vs. <code>unguarded_two_replica_lognormal</code> (<code>9,796.06 ms</code>, <code>456</code> timeouts, <code>55.1%</code> drift) vs. <code>lognormal_stub_static_semaphore</code> (<code>1,931.06 ms</code>, <code>0</code> timeouts) vs. <code>lognormal_stub_aimd_scram</code> (<code>1,039.18 ms</code>, <code>0</code> timeouts, <code>438</code> SCRAM 503s, <code>414.8 MB</code> RSS, <code>14.35%</code> client CPU).</li>
+<li><strong><code>failure_mode_audit.json</code></strong>: Confirm <code>hardened_checks_passed: 5</code> out of <code>5</code> (<code>FM-01</code> DB pool starvation, <code>FM-02</code> cross-replica drift, <code>FM-03</code> <code>&gt;15 s</code> stuck-stream watchdog, <code>FM-04</code> disconnect orphan cleanup, <code>FM-05</code> AIMD SCRAM SLO gate).</li>
+<li><strong><code>ci_cost_avoidance.json</code></strong>: Inspect <code>tiers[1]</code> (<code>500</code> VUs): <code>$0.00</code> local stub vs. <code>$66.75</code>/run GPT-4o (<code>$2,002.50/mo</code>), <code>$90.00</code>/run Claude Sonnet (<code>$2,700.00/mo</code>), and <code>$400.00</code>/run Azure OpenAI PTU (<code>$12,000.00/mo</code>).</li>
+<li><strong><code>sigterm_drain_and_cache.json</code></strong>: Confirm <code>mashup_checks_passed: 4</code> out of <code>4</code> (<code>M4-01</code> <code>fastapi#15441</code> <code>7</code> decorator vs. <code>0</code> manual-return <code>: ping</code> keepalives, <code>M4-02</code> <code>/readyz</code> -&gt; <code>503</code> + <code>event: reconnect</code> + <code>Last-Event-ID</code> zero-token-loss resume, <code>M4-03</code> Cloud Run <code>10 s</code> cliff <code>367/500</code> naive aborts -&gt; <code>0</code> aborts in <code>1.65 s</code>, <code>M4-04</code> <code>TTLCache(getsizeof=sys.getsizeof)</code> <code>490.15 MB</code> 4-worker heap -&gt; <code>32.0 MB</code> O(1) <code>ByteBudgetCache</code>, plus 4-cloud monthly drain/idle matrix at <code>50 / 250 / 500</code> concurrent agents).</li>
+<li><strong><code>cost_report.json</code></strong>: Confirm <code>total_api_cost_usd: 0.0</code>, <code>measured_stream_profile.io_wait_pct: 99.0%</code> (<code>2,751 ms</code> wall / <code>28 ms</code> active CPU), and the 4-cloud crossover table (Azure Container Apps, Google Cloud Run, AWS Fargate, AWS Lambda, and Cloudflare Workers).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Deterministic Lognormal SSE/MCP Stub &amp; Windows Timer Fix</strong> (<a href="../app/sse_stub.py#L121-L320" target="_blank" rel="noopener"><code>../app/sse_stub.py</code></a>):</li>
+<li><code>_deterministic_rng()</code> hashes <code>(seed=42, profile, vu_id, turn_index)</code> via SHA-256 so asyncio coroutine scheduling never changes which VUs hit tail latency or chaos faults.</li>
+<li><em>Build Journal Catch</em>: On Windows, sub-millisecond <code>asyncio.sleep()</code> calls quantize to <code>15.6 ms</code> OS ticks—causing <code>39</code> false DB timeouts on the first <code>pytest</code> run! The virtual-deadline accumulator in <code>stream_sse()</code> batches sub-16 ms sleeps while still yielding every SSE frame cleanly.</li>
+<li><strong>Stop 2 — 2-Replica Gateway, DB Pool Scoping, Watchdog &amp; AIMD SCRAM Gate</strong> (<a href="../app/replica_target.py#L44-L555" target="_blank" rel="noopener"><code>../app/replica_target.py</code></a>):</li>
+<li><code>BoundedDBPool</code> (<code>max_size=10</code>) contrasts holding a connection across <code>yield</code> (<code>hold_db_in_stream=True</code>) against <code>run_short_query(4.0)</code> pre/post-stream.</li>
+<li><code>RoundRobinCluster</code> routes Turn 1 -&gt; Replica 1 and Turn 2 -&gt; Replica 2, exposing <code>52.2%–53.3%</code> drift when <code>shared_continuation_state=False</code>.</li>
+<li><em>Build Journal Catch</em>: Starting <code>AIMDScramGate</code> at <code>initial_limit=150</code> overshot the <code>110</code>-stream queueing knee during burst entry (<code>4/5</code> audit checks). Calibrating <code>initial_limit=95</code> and <code>window_size=16</code> locked all <code>5/5</code> audit checks (<code>972–1,011 ms</code> p95 TTFT).</li>
+<li><strong>Stop 3 — FastAPI <code>0.135</code> <code>SIGTERM</code> Drain, <code>ByteBudgetCache</code> &amp; 4-Cloud Economics</strong> (<a href="../app/sigterm_drain_and_cache_bench.py#L60-L470" target="_blank" rel="noopener"><code>../app/sigterm_drain_and_cache_bench.py</code></a>):</li>
+<li><code>CompatEventSourceResponse</code> + <code>DrainCoordinator</code> reproduce <code>fastapi#15441</code> (<code>7</code> vs. <code>0</code> <code>: ping</code> frames) and solve <code>Kludex/uvicorn#2635</code> with <code>event: reconnect</code> + <code>Last-Event-ID</code> resumption.</li>
+<li><em>Build Journal Catch</em>: Wrapping <code>iterator.__anext__()</code> in <code>asyncio.wait_for()</code> for keepalive pings cancelled the active SSE generator on the first timeout (<code>0</code> tokens delivered)! Switching to non-cancelling <code>asyncio.wait({pending_next}, timeout=...)</code> unlocked <code>4/4</code> passing checks.</li>
+<li><code>ByteBudgetCache</code> pre-accounts immutable UTF-8 byte lengths in O(1) and divides the <code>32 MB</code> container cap across <code>--workers 4</code> (<code>8 MB/worker</code>), defeating <code>TTLCache(getsizeof=sys.getsizeof)</code>&#x27;s <code>3,879.5×</code> shallow-size under-report (<code>490.15 MB -&gt; 32.0 MB</code>).</li>
+<li><strong>Stop 4 — Async 50–500 VU Harness, Break Modes &amp; <code>CostTracker</code> FinOps</strong> (<a href="../app/load_runner.py#L156-L520" target="_blank" rel="noopener"><code>../app/load_runner.py</code></a>):</li>
+<li><code>_measure_event_loop_lag()</code> and <code>client_cpu_pct</code> prove client load-generator headroom stays <code>&lt; 60%</code>.</li>
+<li><code>--break-mode</code> knobs (<code>pool_starvation</code>, <code>replica_drift</code>, <code>disable_watchdog</code>, <code>disable_scram</code>, plus <code>sigterm_cliff</code> and <code>shallow_cache_oom</code> in <code>sigterm_drain_and_cache_bench.py</code>) exit <code>2</code> on expected regressions.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Verification &amp; <code>$0.00</code> Cloud Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All Visuals From PoC Telemetry (1 Command)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Output / Live Command -&gt; Rendered Asset -&gt; Planned Article Section Map</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th><code>../</code> Seam or Output JSON</th><th>Rendered Asset in <code>./assets/</code></th><th>Mapped Section in the companion article</th></tr></thead>
+<tbody>
+<tr><td><code>load_sweep_results.json</code> + <code>failure_mode_audit.json</code> + <code>ci_cost_avoidance.json</code></td><td><a href="./assets/diagrams/hero_cover.png" target="_blank" rel="noopener"><code>./assets/diagrams/hero_cover.png</code></a></td><td>Opening Non-AI Programmatic 16:9 Hero Cover (beneath H3)</td></tr>
+<tr><td><code>poc/app/*.py</code> + <code>failure_mode_audit.json</code> + <code>cost_report.json</code></td><td><a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener"><code>./assets/diagrams/poc_setup_overview.png</code></a></td><td>Opening Hook -&gt; Figure 1 (before Basic Setup &amp; Duplication Cost)</td></tr>
+<tr><td><code>load_sweep_results.json</code> (<code>static_delay_mock_baseline</code> vs. <code>unguarded</code>)</td><td><a href="./assets/diagrams/sketchnote_static_mock_myth.png" target="_blank" rel="noopener"><code>./assets/diagrams/sketchnote_static_mock_myth.png</code></a></td><td>Why Static 10 ms Mocks Lie About Streaming Agents (Figure 2)</td></tr>
+<tr><td><code>load_sweep_results.json</code> (<code>ttft_p95_ms</code> across <code>50</code>–<code>500</code> VUs)</td><td><a href="./assets/charts/ttft_tail_comparison.png" target="_blank" rel="noopener"><code>./assets/charts/ttft_tail_comparison.png</code></a></td><td>50 to 500 Virtual Users: Four-Configuration Sweep Results (Figure 3)</td></tr>
+<tr><td>Live <code>python app/load_runner.py</code> stdout</td><td><a href="./assets/screenshots/poc_500vu_sweep_output.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_500vu_sweep_output.png</code></a></td><td>50 to 500 Virtual Users: Four-Configuration Sweep Results (Figure 4)</td></tr>
+<tr><td><code>load_sweep_results.json</code> (<code>50</code>–<code>500</code> VUs, 4 configs)</td><td><a href="./assets/animations/scram_vs_starvation_flow.gif" target="_blank" rel="noopener"><code>./assets/animations/scram_vs_starvation_flow.gif</code></a></td><td>Failure Mode 1: <code>asyncpg</code> Pool Starvation Inside <code>StreamingResponse</code> (Figure 5, GIF #1)</td></tr>
+<tr><td><code>load_sweep_results.json</code> + <code>cost_report.json</code> (<code>FM-01</code>)</td><td><a href="./assets/diagrams/scenario_db_pool_lifecycle.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_db_pool_lifecycle.png</code></a></td><td>Failure Mode 1: <code>asyncpg</code> Pool Starvation Inside <code>StreamingResponse</code> (Figure 6)</td></tr>
+<tr><td>Live <code>python app/load_runner.py --break-mode pool_starvation</code> (<code>exit 2</code>)</td><td><a href="./assets/screenshots/poc_break_mode_failure.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_break_mode_failure.png</code></a></td><td>Failure Mode 1: <code>asyncpg</code> Pool Starvation Inside <code>StreamingResponse</code> (Figure 7)</td></tr>
+<tr><td><code>failure_mode_audit.json</code> (<code>FM-02</code> 2-Replica Probe)</td><td><a href="./assets/diagrams/excalidraw_replica_probe.png" target="_blank" rel="noopener"><code>./assets/diagrams/excalidraw_replica_probe.png</code></a></td><td>Failure Modes 2, 3 &amp; 4: Cross-Replica Drift, Stuck Streams, and Orphans (Figure 8)</td></tr>
+<tr><td><code>failure_mode_audit.json</code> (<code>FM-01</code>..<code>FM-05</code>)</td><td><a href="./assets/tables/failure_mode_scorecard.png" target="_blank" rel="noopener"><code>./assets/tables/failure_mode_scorecard.png</code></a></td><td>Failure Modes 2, 3 &amp; 4: Cross-Replica Drift, Stuck Streams, and Orphans (Figure 9)</td></tr>
+<tr><td><code>load_sweep_results.json</code> (<code>500</code> VUs RSS, Timeouts, 503s)</td><td><a href="./assets/charts/scram_admission_cliff.png" target="_blank" rel="noopener"><code>./assets/charts/scram_admission_cliff.png</code></a></td><td>Why Static Semaphores Still Breach SLOs: Porting AIMD SCRAM (Figure 10)</td></tr>
+<tr><td><code>load_sweep_results.json</code> + <code>ci_cost_avoidance.json</code></td><td><a href="./assets/animations/vu_latency_cost_race.gif" target="_blank" rel="noopener"><code>./assets/animations/vu_latency_cost_race.gif</code></a></td><td>What Actually Broke: Windows 15.6 ms Timer Ticks and AIMD Overshoot (Figure 11, GIF #2)</td></tr>
+<tr><td>Live <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest tests/ -v</code> (<code>14 passed</code>)</td><td><a href="./assets/screenshots/poc_pytest_verification.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_pytest_verification.png</code></a></td><td>Automated <code>$0.00</code> CI Verification Gate (14/14 Checks)</td></tr>
+<tr><td><code>sigterm_drain_and_cache.json</code> (<code>M4-01</code>..<code>M4-04</code>)</td><td><a href="./assets/charts/sigterm_drain_and_cache_cliff.png" target="_blank" rel="noopener"><code>./assets/charts/sigterm_drain_and_cache_cliff.png</code></a></td><td>FastAPI <code>0.135</code> <code>SIGTERM</code> Draining &amp; 4-Worker <code>ByteBudgetCache</code> Cliff</td></tr>
+<tr><td><code>sigterm_drain_and_cache.json</code> (<code>four_cloud_drain_idle_economics</code>)</td><td><a href="./assets/tables/four_cloud_drain_economics.png" target="_blank" rel="noopener"><code>./assets/tables/four_cloud_drain_economics.png</code></a></td><td>4-Cloud Drain Grace &amp; Monthly Idle Economics (<code>50 / 250 / 500</code> VUs)</td></tr>
+<tr><td><code>ci_cost_avoidance.json</code> (<code>100 / 500 / 1,000</code> VUs x 30 runs/mo)</td><td><a href="./assets/charts/ci_cost_avoidance.png" target="_blank" rel="noopener"><code>./assets/charts/ci_cost_avoidance.png</code></a></td><td>CI Token-Bill Avoidance and Cross-Cloud Compute Economics</td></tr>
+<tr><td><code>ci_cost_avoidance.json</code></td><td><a href="./assets/tables/cost_breakdown.png" target="_blank" rel="noopener"><code>./assets/tables/cost_breakdown.png</code></a></td><td>CI Token-Bill Avoidance and Cross-Cloud Compute Economics (Figure 14)</td></tr>
+<tr><td><code>cost_report.json</code> (<code>99.0%</code> I/O Wait + 4-Cloud Crossover)</td><td><a href="./assets/diagrams/scenario_io_wait_billing_split.png" target="_blank" rel="noopener"><code>./assets/diagrams/scenario_io_wait_billing_split.png</code></a></td><td>CI Token-Bill Avoidance and Cross-Cloud Compute Economics (Figure 15)</td></tr>
+<tr><td><code>cost_report.json</code> (<code>CostTracker.compare_cloud_hosting</code>)</td><td><a href="./assets/tables/arch_cost_comparison.png" target="_blank" rel="noopener"><code>./assets/tables/arch_cost_comparison.png</code></a></td><td>CI Token-Bill Avoidance and Cross-Cloud Compute Economics (Figure 16)</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Code Seam -&gt; Article Section Map</strong>:</li>
+<li><code>app/sse_stub.py</code> (<code>_deterministic_rng</code>, <code>_sample_delay_ms</code>) -&gt; <em>Why Static 10 ms Mocks Lie About Streaming Agents</em></li>
+<li><code>app/replica_target.py</code> (<code>BoundedDBPool.run_short_query</code> &amp; <code>hold_db_in_stream</code>) -&gt; <em>Failure Mode 1: <code>asyncpg</code> Pool Starvation Inside <code>StreamingResponse</code></em></li>
+<li><code>app/replica_target.py</code> (<code>AIMDScramGate.try_admit</code> &amp; <code>release</code>) -&gt; <em>Why Static Semaphores Still Breach SLOs: Porting AIMD SCRAM</em></li>
+<li><code>app/sse_stub.py</code> (<code>stream_sse</code> virtual-deadline accumulator) -&gt; <em>What Actually Broke: Windows 15.6 ms Timer Ticks and AIMD Overshoot</em></li>
+<li><code>infra/{azure,aws,cloudflare}/</code> offline Terraform validation -&gt; <em>CI Token-Bill Avoidance and Cross-Cloud Compute Economics</em></li>
+</ul>
+<ul>
+<li><strong>Optional Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Offline validation passed (<code>terraform fmt: clean (exit 0)</code> + <code>Success! The configuration is valid.</code>) for <code>poc/infra/azure</code>, <code>poc/infra/aws</code>, and <code>poc/infra/cloudflare</code> with zero live cloud apply.</li>
+<li>Any future opt-in live smoke test destroys cleanly back to <code>$0.00</code> via <code>.\shared\infra_templates\poc-infra.ps1 -Article load-testing-500-streaming-ai-agents-zero-dollars -Provider &lt;azure|aws|cloudflare&gt; -Action destroy</code>.</li>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): FastAPI SSE vs. AIMD 503 Gates: Load-Testing 500 MCP AI Agents for $0</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>load-testing-500-streaming-ai-agents-zero-dollars</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws,azure,cloudflare}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave B | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.45</code> | <strong>Hard Budget Cap</strong>: <code>$1.00</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Stress-test live 500-VU streaming agent fan-out, AIMD 503 Retry-After shedding, and SIGTERM draining on Azure ACA, AWS Lambda/ECR, and Cloudflare KV/R2.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Retry storms amplifying serverless request bills 5x without Retry-After backoff; un-sampled OTel logs.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>99</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_ecr_repository.gateway</code>, <code>aws_iam_role.lambda_exec</code>, <code>aws_cloudwatch_log_group.gateway_logs</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>ecr_repository_url</code>, <code>aws_region</code></li>
+<li><strong><code>AZURE</code> Stack (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>, <code>134</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>azurerm_resource_group.poc</code>, <code>azurerm_log_analytics_workspace.poc</code>, <code>azurerm_container_app_environment.poc</code>, <code>azurerm_container_app.streaming_gateway</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_azure.json</code>): <code>resource_group_name</code>, <code>container_app_fqdn</code></li>
+<li><strong><code>CLOUDFLARE</code> Stack (<a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>, <code>60</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>cloudflare_workers_kv_namespace.mcp_continuations</code>, <code>cloudflare_r2_bucket.sweep_traces</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_cloudflare.json</code>): <code>name_prefix</code>, <code>kv_namespace_id</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug load-testing-500-streaming-ai-agents-zero-dollars
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+<tr><td><strong>Azure</strong></td><td><code>az login</code> + <code>$env:ARM_SUBSCRIPTION_ID</code></td><td><code>../infra/azure/main.tf</code></td></tr>
+<tr><td><strong>Cloudflare</strong></td><td><code>$env:CLOUDFLARE_API_TOKEN</code> + <code>account_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/cloudflare/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article load-testing-500-streaming-ai-agents-zero-dollars -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article load-testing-500-streaming-ai-agents-zero-dollars -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws,azure,cloudflare `
+  --budget-cap-usd 1.00 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article load-testing-500-streaming-ai-agents-zero-dollars -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=load-testing-500-streaming-ai-agents-zero-dollars
+# Azure zero-orphan check:
+az group list --tag article=load-testing-500-streaming-ai-agents-zero-dollars -o table
+# Cloudflare zero-orphan check:
+npx wrangler deployments list` (verify `poc-load-testing-500-s*` removed &amp; R2 emptied)
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/scram_vs_starvation_flow.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/scram_vs_starvation_flow.gif" alt="scram_vs_starvation_flow.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scram_vs_starvation_flow.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/vu_latency_cost_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/vu_latency_cost_race.gif" alt="vu_latency_cost_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>vu_latency_cost_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_replica_probe.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_replica_probe.png" alt="excalidraw_replica_probe.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_replica_probe.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_db_pool_lifecycle.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_db_pool_lifecycle.png" alt="scenario_db_pool_lifecycle.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_db_pool_lifecycle.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_io_wait_billing_split.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_io_wait_billing_split.png" alt="scenario_io_wait_billing_split.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_io_wait_billing_split.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_static_mock_myth.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_static_mock_myth.png" alt="sketchnote_static_mock_myth.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_static_mock_myth.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/ci_cost_avoidance.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/ci_cost_avoidance.png" alt="ci_cost_avoidance.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ci_cost_avoidance.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/scram_admission_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/scram_admission_cliff.png" alt="scram_admission_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scram_admission_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/sigterm_drain_and_cache_cliff.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/sigterm_drain_and_cache_cliff.png" alt="sigterm_drain_and_cache_cliff.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sigterm_drain_and_cache_cliff.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/ttft_tail_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/ttft_tail_comparison.png" alt="ttft_tail_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ttft_tail_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/failure_mode_scorecard.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/failure_mode_scorecard.png" alt="failure_mode_scorecard.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>failure_mode_scorecard.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/four_cloud_drain_economics.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/four_cloud_drain_economics.png" alt="four_cloud_drain_economics.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>four_cloud_drain_economics.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_500vu_sweep_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_500vu_sweep_output.png" alt="poc_500vu_sweep_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_500vu_sweep_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_break_mode_failure.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_break_mode_failure.png" alt="poc_break_mode_failure.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_break_mode_failure.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/poc_pytest_verification.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/poc_pytest_verification.png" alt="poc_pytest_verification.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_pytest_verification.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Load-Testing 500 Concurrent Streaming AI Agents for $0</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Deterministic Lognormal SSE/MCP Stub] ──▶ [2. 2-Replica Pool &amp; State Failure Modes] ──▶ [3. AIMD SCRAM + SIGTERM Drain + ByteBudgetCache] ──▶ [4. CI &amp; 4-Cloud Drain/Idle FinOps]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source File &amp; Lines</th><th>Captured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Deterministic per-VU seeded lognormal SSE + MCP stub</td><td><a href="../app/sse_stub.py#L121-L295" target="_blank" rel="noopener"><code>sse_stub.py</code></a></td><td><a href="../outputs/load_sweep_results.json" target="_blank" rel="noopener"><code>load_sweep_results.json</code></a></td></tr>
+<tr><td>Virtual-deadline ITL pacing (Windows 15.6 ms timer fix)</td><td><a href="../app/sse_stub.py#L283-L320" target="_blank" rel="noopener"><code>sse_stub.py</code></a></td><td>the companion engineering notes</td></tr>
+<tr><td><code>asyncpg</code>-style bounded DB pool (<code>max_size=10</code>) &amp; generator leak</td><td><a href="../app/replica_target.py#L44-L120" target="_blank" rel="noopener"><code>replica_target.py</code></a> &amp; <a href="../app/replica_target.py#L430-L450" target="_blank" rel="noopener"><code>replica_target.py</code></a></td><td><a href="../outputs/failure_mode_audit.json" target="_blank" rel="noopener"><code>failure_mode_audit.json</code></a> (<code>FM-01</code>)</td></tr>
+<tr><td>2-replica round-robin cluster &amp; shared vs. local continuation store</td><td><a href="../app/replica_target.py#L123-L154" target="_blank" rel="noopener"><code>replica_target.py</code></a> &amp; <a href="../app/replica_target.py#L415-L428" target="_blank" rel="noopener"><code>replica_target.py</code></a></td><td><a href="../outputs/failure_mode_audit.json" target="_blank" rel="noopener"><code>failure_mode_audit.json</code></a> (<code>FM-02</code>)</td></tr>
+<tr><td>Stuck-stream watchdog (<code>&gt; 15 s</code>) &amp; disconnect orphan cleanup</td><td><a href="../app/replica_target.py#L465-L545" target="_blank" rel="noopener"><code>replica_target.py</code></a></td><td><a href="../outputs/failure_mode_audit.json" target="_blank" rel="noopener"><code>failure_mode_audit.json</code></a> (<code>FM-03</code>, <code>FM-04</code>)</td></tr>
+<tr><td>AIMD SCRAM <code>503 Retry-After</code> gate vs. Static Semaphore</td><td><a href="../app/replica_target.py#L157-L285" target="_blank" rel="noopener"><code>replica_target.py</code></a></td><td><a href="../outputs/load_sweep_results.json" target="_blank" rel="noopener"><code>load_sweep_results.json</code></a> &amp; <code>FM-05</code></td></tr>
+<tr><td>FastAPI <code>0.135</code> keepalive caveat (<code>fastapi#15441</code>) &amp; Uvicorn <code>SIGTERM</code> <code>event: reconnect</code> drain</td><td><a href="../app/sigterm_drain_and_cache_bench.py#L60-L390" target="_blank" rel="noopener"><code>sigterm_drain_and_cache_bench.py</code></a></td><td><a href="../outputs/sigterm_drain_and_cache.json" target="_blank" rel="noopener"><code>sigterm_drain_and_cache.json</code></a> (<code>M4-01</code>..<code>M4-03</code>)</td></tr>
+<tr><td>Process-wide O(1) <code>ByteBudgetCache</code> vs. <code>TTLCache(getsizeof=sys.getsizeof)</code></td><td><a href="../app/sigterm_drain_and_cache_bench.py#L395-L610" target="_blank" rel="noopener"><code>sigterm_drain_and_cache_bench.py</code></a></td><td><a href="../outputs/sigterm_drain_and_cache.json" target="_blank" rel="noopener"><code>sigterm_drain_and_cache.json</code></a> (<code>M4-04</code>)</td></tr>
+<tr><td>50–500 VU async sweep, client CPU monitor &amp; 4-cloud <code>CostTracker</code> FinOps</td><td><a href="../app/load_runner.py#L156-L515" target="_blank" rel="noopener"><code>load_runner.py</code></a> &amp; <a href="../app/sigterm_drain_and_cache_bench.py#L615-L780" target="_blank" rel="noopener"><code>sigterm_drain_and_cache_bench.py</code></a></td><td><a href="../outputs/ci_cost_avoidance.json" target="_blank" rel="noopener"><code>ci_cost_avoidance.json</code></a>, <a href="../outputs/cost_report.json" target="_blank" rel="noopener"><code>cost_report.json</code></a> &amp; <a href="../outputs/sigterm_drain_and_cache.json" target="_blank" rel="noopener"><code>sigterm_drain_and_cache.json</code></a></td></tr>
+<tr><td>Scale-to-zero Azure, AWS &amp; Cloudflare Terraform templates</td><td><a href="../infra/azure/main.tf" target="_blank" rel="noopener"><code>infra/azure/main.tf</code></a>, <a href="../infra/aws/main.tf" target="_blank" rel="noopener"><code>infra/aws/main.tf</code></a>, <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener"><code>infra/cloudflare/main.tf</code></a></td><td>Offline <code>terraform validate</code> (<code>exit 0</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Distribution-Faithful Deterministic SSE/MCP Stubs vs. Static Mocks</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Instead of hitting a live GPU/API endpoint or returning a flat <code>10 ms</code> sleep, <a href="../app/sse_stub.py#L204-L355" target="_blank" rel="noopener"><code>DeterministicSSEStub</code></a> derives an isolated SHA-256 PRNG per <code>(seed=42, profile, vu_id, turn_index)</code> so asyncio wakeup order never disturbs determinism. It samples lognormal TTFT (<code>median 340 ms</code>, <code>sigma 0.62</code>, scaled by snowballing Turn-2 context tokens) and ITL (<code>median 24 ms</code>, <code>sigma 0.45</code>), emits OpenAI (<code>data: [DONE]</code>) or Anthropic (<code>event: message_stop</code>) SSE frames with Turn-1 MCP tool-call JSON deltas + <code>180–520 ms</code> tool pauses, and deterministically injects <code>2.5%</code> stuck streams (<code>16.5 s</code> silent stalls), <code>3.0%</code> mid-stream client aborts, and <code>1.5%</code> upstream <code>429</code> faults.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Any fast mock server is good enough to test our FastAPI gateway.&quot;</em> — Flat <code>10 ms</code> mocks finish streams before concurrent connections overlap, hiding DB-pool exhaustion, memory growth, and queue pile-ups governed by Little&#x27;s Law (<code>L = λ × W</code>).</li>
+<li><em>&quot;Compressed CI sweeps don&#x27;t need OS timer awareness.&quot;</em> — On Windows, sub-millisecond <code>asyncio.sleep()</code> calls quantize to <code>15.6 ms</code> OS ticks; batching sub-tick sleeps with a virtual-deadline accumulator preserves exact stream duration without distorting pool timeouts.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Stubs verify the <strong>application orchestration tier</strong> (pools, replicas, disconnects, SCRAM gates, SSE framing), not actual LLM token quality or GPU KV-cache pressure; teams still pair <code>$0.00</code> CI sweeps with small capped live-API smoke checks before major releases.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Static 10 ms Mock + Single-Replica at 500 VUs</strong>: Reported <strong><code>95.51 ms</code></strong> p95 TTFT, <strong><code>0</code></strong> DB pool timeouts, <strong><code>0.0%</code></strong> cross-replica drift, <strong><code>0</code></strong> stuck streams, and <strong><code>237.1 MB</code></strong> peak RSS (<code>32.02%</code> CPU) — a completely green CI dashboard that missed every single production outage.</li>
+<li><strong>Seeded Lognormal Stub + Unguarded 2-Replica at 500 VUs</strong>: Immediately exposed <strong><code>9,796.06 ms</code></strong> p95 TTFT (<code>12,914 ms</code> p99), <strong><code>456</code></strong> DB pool timeouts, <strong><code>55.1%</code></strong> Turn-2 cross-replica drift, and <strong><code>1,099.55 MB</code></strong> peak RSS, all while client CPU remained <strong><code>7.63%</code></strong> (<code>&lt; 60%</code> headroom gate).</li>
+</ul>
+<figure class="inline-fig"><img src="./assets/diagrams/sketchnote_static_mock_myth.png" alt="Whiteboard sketchnote contrasting static 10 ms mock blindness against seeded lognormal stubs" loading="lazy"/><figcaption>Whiteboard sketchnote contrasting static 10 ms mock blindness against seeded lognormal stubs</figcaption></figure>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>A flat <code>10 ms</code> mock makes every request finish so fast that concurrent streams never stack up, hiding database pool exhaustion and memory pressure. Sampling heavy-tailed lognormal delays, multi-turn tool pauses, and stuck-stream faults from a fixed seed reproduces real concurrency pile-ups deterministically at <code>$0.00</code>.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: <code>asyncpg</code> Pool Starvation, Disconnect Leaks &amp; Cross-Replica State Drift</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Pool Starvation (<code>FM-01</code>)</strong>: When a FastAPI <code>StreamingResponse</code> async generator checks out a database connection at stream start and holds it across <code>yield</code>, active streams pin all <code>pool.max_size=10</code> slots until new arrivals fail with <code>PoolTimeoutError</code> (<code>HTTP 504</code>). Moving persistence to <code>run_short_query(4.0 ms)</code> before streaming lets 10 connections serve 500 concurrent VUs effortlessly.</li>
+<li><strong>Cross-Replica Drift (<code>FM-02</code>)</strong>: Behind <code>RoundRobinCluster</code> (Replica 1 &amp; Replica 2), Turn-1 MCP tool continuations stored in a per-replica dict (<code>self.local_store</code>) vanish whenever Turn 2 lands on the other replica (<code>HTTP 409</code>). Externalizing state to <code>SharedContinuationStore</code> (Redis / KV in production) eliminates drift.</li>
+<li><strong>Watchdog &amp; Disconnect Orphans (<code>FM-03</code>, <code>FM-04</code>)</strong>: Wrapping <code>upstream_gen.__anext__()</code> in <code>asyncio.wait_for(..., timeout=15.0 * time_scale)</code> aborts zombie streams cleanly, while closing <code>upstream_gen.aclose()</code> in a <code>finally:</code> block guarantees zero leaked upstream tasks on client aborts.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>DB Pool Starvation (<code>FM-01</code>)</strong>: Leaky generator checkout triggered <strong><code>61</code> timeouts</strong> at <code>120</code> VUs (<code>456</code> at <code>500</code> VUs); pre-stream short checkout recorded <strong><code>0</code> timeouts at 500 VUs</strong>.</li>
+<li><strong>Cross-Replica Drift (<code>FM-02</code>)</strong>: Single-replica probe masked drift at <strong><code>0.0%</code></strong>; 2-replica local-state probe failed <strong><code>52.21%</code>–<code>55.1%</code></strong> of Turn-2 continuations (<code>49.56%</code> in <code>--break-mode replica_drift</code>); shared store dropped drift to <strong><code>0.0%</code> at 500 VUs</strong>.</li>
+<li><strong>Watchdog &amp; Disconnect Cleanup (<code>FM-03</code>, <code>FM-04</code>)</strong>: Unguarded 200-VU probe accumulated <strong><code>8</code> hung stuck streams</strong> and <strong><code>10</code> leaked orphan tasks</strong>; hardened 500-VU probe aborted <strong><code>3/3</code> stuck streams</strong> cleanly with <strong><code>0</code> hung</strong> and <strong><code>0</code> orphans</strong>.</li>
+</ul>
+<figure class="inline-fig"><img src="./assets/diagrams/excalidraw_replica_probe.png" alt="Excalidraw architecture sketch of the 2-replica cross-replica continuation probe" loading="lazy"/><figcaption>Excalidraw architecture sketch of the 2-replica cross-replica continuation probe</figcaption></figure>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Holding a database connection inside a multi-second SSE generator caps your entire API to <code>pool.max_size</code> concurrent users, while storing multi-turn continuation state in process RAM breaks roughly half of Turn-2 tool calls across two replicas. Scoping DB transactions outside the stream and externalizing continuation state eliminates both failures before they hit production.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: AIMD SCRAM <code>503 Retry-After</code> Gates &amp; Streaming Cloud Economics</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Long-lived streaming agents violate RPS rate limiting because arrival rate multiplied by stream duration (<code>L = λ × W</code>) determines open sockets and RSS. <a href="../app/replica_target.py#L194-L285" target="_blank" rel="noopener"><code>AIMDScramGate</code></a> starts at the cluster&#x27;s measured concurrency knee (<code>110</code>), grows additively (<code>+4</code>) on healthy 16-request windows, halves/contracts multiplicatively (<code>× 0.72</code> down to floor <code>45</code>) when p95 TTFT breaches <code>1,150 ms</code> or faults fire, and fast-fails excess VUs with <code>HTTP 503</code> + <code>Retry-After</code> before touching DB pools or upstream stubs.</li>
+<li><strong>Cloud Billing Physics</strong>: Our measured 2-turn streaming session spent <strong><code>2,751 ms</code></strong> wall-clock time versus only <strong><code>28 ms</code></strong> active JSON/SSE framing CPU (<strong><code>99.0%</code> I/O wait</strong>). Wall-clock containers (Azure ACA, AWS Lambda, AWS Fargate) bill across wait seconds, whereas Cloudflare Workers bills strictly active CPU-ms.</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Static Semaphore (<code>180</code> slots) vs. AIMD SCRAM at 500 VUs</strong>: Fixed <code>180</code> slots let queue pressure push p95 TTFT to <strong><code>1,931.06 ms</code></strong> (<code>1.6×</code> over the <code>1,200 ms</code> SLO) and <code>593.0 MB</code> RSS. AIMD SCRAM tightened dynamically, holding admitted p95 TTFT at <strong><code>1,039.18 ms</code></strong> (<code>972.35 ms</code> in <code>FM-05</code> audit, safely under SLO!), fast-failing <code>438</code> excess requests in <strong><code>0.4 ms</code> p95</strong>, and capping peak RSS at <strong><code>414.8 MB</code></strong> (<code>62.3%</code> below unguarded <code>1,099.55 MB</code>).</li>
+<li><strong>CI Token-Bill Avoidance</strong>: Running 30 monthly 500-VU sweeps costs <strong><code>$0.00</code></strong> locally vs. <strong><code>$2,002.50/mo</code></strong> (GPT-4o), <strong><code>$2,700.00/mo</code></strong> (Claude Sonnet), or <strong><code>$12,000.00/mo</code></strong> (Azure PTUs).</li>
+<li><strong>Cross-Cloud Compute Crossover (<code>50k -&gt; 5M req/mo</code>, <code>99.0%</code> I/O wait / <code>2,751 ms</code> wall)</strong>: Azure Container Apps wins low-to-medium traffic (<code>$0.17/mo</code> at 50k, <code>$1.69/mo</code> at 500k), AWS Fargate pays a <code>$32.80/mo</code> 24/7 idle floor per task, AWS Lambda climbs to <code>$230.24/mo</code> at 5M req/mo (concurrency=1), and Cloudflare Workers (<code>$9.30/mo</code> at 5M req/mo) crosses below Azure ACA (<code>$16.85/mo</code>) above ~<code>2.0M req/mo</code>.</li>
+</ul>
+<figure class="inline-fig"><img src="./assets/charts/ttft_tail_comparison.png" alt="Line chart comparing 50-500 VU p95 TTFT across all four configurations" loading="lazy"/><figcaption>Line chart comparing 50-500 VU p95 TTFT across all four configurations</figcaption></figure>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Because multi-turn AI streams stay open 100× longer than REST calls, RPS limits and fixed semaphores fail to bound tail latency; an AIMD SCRAM gate dynamically contracts in-flight concurrency on p95 TTFT breaches and sheds bursts with <code>503 Retry-After</code> in under 1 ms. That same <code>99.0%</code> I/O-wait profile explains why active-CPU edge platforms beat wall-clock containers at millions of monthly streams.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: FastAPI <code>0.135</code> <code>SIGTERM</code> Draining, O(1) <code>ByteBudgetCache</code> &amp; 4-Cloud Idle Economics (Mashup M#4)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: serverless-ai-economics</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Keepalive &amp; <code>SIGTERM</code> Drain (<code>M4-01</code>–<code>M4-03</code>)</strong>: FastAPI <code>0.135.0</code> native <code>fastapi.sse</code> only emits automatic 15-second <code>: ping</code> keepalives when declared via route decorator (<code>response_class=EventSourceResponse</code>), not on manual return (<code>fastapi#15441</code>). On rolling deploys, Uvicorn receives <code>SIGTERM</code> but ASGI sends no shutdown signal into active SSE generators (<code>Kludex/uvicorn#2635</code>). Our <a href="../app/sigterm_drain_and_cache_bench.py#L160-L185" target="_blank" rel="noopener"><code>DrainCoordinator</code></a> flips <code>/readyz</code> to <code>503</code>, wakes bounded <code>asyncio.Queue(maxsize=16)</code> producers via <code>should_exit.set()</code>, checkpoints each stream&#x27;s sequence cursor, and emits <code>event: reconnect</code> so clients resume from <code>Last-Event-ID</code> on a healthy replica with zero dropped tokens.</li>
+<li><strong>Shallow-Size Heap Blowup &amp; Multi-Worker Multiplication (<code>M4-04</code>)</strong>: In Python, <code>sys.getsizeof(nested_dict)</code> returns only the outer <code>184 B</code> hash-table shell—ignoring megabytes of nested RAG strings and lists—and running Uvicorn with <code>--workers 4</code> multiplies process-local caches <code>4×</code>. <a href="../app/sigterm_drain_and_cache_bench.py#L406-L492" target="_blank" rel="noopener"><code>ByteBudgetCache</code></a> stores immutable UTF-8 encoded payloads, tracks exact bytes in O(1), divides the <code>32 MB</code> container cap cleanly (<code>8 MB/worker</code>), and rejects oversized single-item bursts (<code>&gt; 25%</code> of worker budget).</li>
+</ul>
+<h3>2. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li><strong>Rolling <code>SIGTERM</code> Across 4 Cloud Grace Contracts (500 VUs)</strong>:</li>
+<li><strong>Google Cloud Run (<code>10 s</code> hard cliff)</strong>: Naive Uvicorn drops <strong><code>367/500</code></strong> streams (<code>26.6%</code> survival, <code>6,606</code> lost tokens); coordinated <code>event: reconnect</code> achieves <strong><code>100.0%</code> survival in <code>1.65 s</code> (<code>0</code> lost tokens)</strong>.</li>
+<li><strong>Azure Container Apps (<code>30 s</code> default / <code>3,600 s</code> max)</strong>: Naive default drops <strong><code>256/500</code></strong> (<code>48.8%</code>); raising grace to <code>3,600 s</code> avoids <code>SIGKILL</code> natively but holds draining pods in active billing for <strong><code>164.49 s</code></strong> (<code>328.98</code> extra active vCPU-s) vs. <code>1.65 s</code> coordinated drain.</li>
+<li><strong>AWS Fargate (<code>120 s</code> max <code>stopTimeout</code>)</strong>: Naive still drops <strong><code>43/500</code></strong> deep reasoning turns (<code>91.4%</code> survival) and stalls deploys <code>120 s</code>.</li>
+<li><strong>Cloudflare Workers</strong>: Zero container <code>SIGTERM</code> drain hang (<code>100.0%</code> survival; <code>128 MB</code> isolate RAM cap).</li>
+<li><strong>4-Worker Cache Heap Benchmark (<code>32 MB</code> Container Budget, 180 RAG Payloads <code>1 KB</code>–<code>4 MB</code>)</strong>:</li>
+<li><code>TTLCache(maxsize=32MB, getsizeof=sys.getsizeof)</code>: Reported <strong><code>0.0316 MB</code>/worker</strong> vs. <strong><code>122.54 MB</code> actual</strong> (<strong><code>3,879.5×</code> under-report</strong>, <strong><code>490.15 MB</code></strong> across 4 workers!).</li>
+<li><code>TTLCache(maxsize=32MB, getsizeof=deep_sizeof)</code>: Accurate per worker (<code>30.16 MB</code>), but <code>63.6×</code> slower p99 write (<code>0.4005 ms</code> vs. <code>0.0063 ms</code>) and still <strong><code>120.66 MB</code></strong> across 4 workers.</li>
+<li><strong>O(1) <code>ByteBudgetCache</code> (<code>32 MB / 4 Workers</code>)</strong>: Strictly <strong><code>32.0 MB</code></strong> across all 4 workers (<strong><code>-93.47%</code> heap</strong>, <code>0.0063 ms</code> p99 write, <code>30</code> oversized <code>4 MB</code> bursts rejected cleanly).</li>
+<li><strong>4-Cloud Monthly FinOps (<code>50 / 250 / 500</code> Concurrent Agents, 220 active + 510 quiet hrs/mo)</strong>:</li>
+<li>Cloudflare Workers <code>$17.38 / $66.90 / $128.80</code>, Cloudflare Containers <code>$21.34 / $86.70 / $168.40</code>, Google Cloud Run Request-Based <code>$28.73 / $143.63 / $287.26</code>, Google Cloud Run Instance-Based <code>$57.82 / $127.51 / $214.63</code>, Azure ACA <code>$46.04 / $164.11 / $311.71</code> (including <code>$11.02/mo</code> non-discounted idle RAM tax on 1 warm 2 GiB replica), and AWS Fargate <code>$36.04 / $180.20 / $360.40</code>.</li>
+</ul>
+<figure class="inline-fig"><img src="./assets/charts/sigterm_drain_and_cache_cliff.png" alt="Paired Mashup M#4 chart contrasting 500-VU SIGTERM stream survival and 4-worker cache heap blowup" loading="lazy"/><figcaption>Paired Mashup M#4 chart contrasting 500-VU SIGTERM stream survival and 4-worker cache heap blowup</figcaption></figure>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Raising cloud shutdown timeouts alone either hits a hard wall (10 s on Cloud Run, 120 s on Fargate) or traps draining pods in active billing; flipping <code>/readyz</code> to <code>503</code> and emitting <code>event: reconnect</code> + <code>Last-Event-ID</code> drains 500 streams in under 2 seconds with zero lost tokens. Likewise, <code>sys.getsizeof</code> ignores nested RAG dicts and Uvicorn <code>--workers 4</code> multiplies caches 4×, so an O(1) worker-divided <code>ByteBudgetCache</code> over serialized UTF-8 bytes is required to enforce a real container RAM ceiling.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Load-Testing 500 Concurrent Streaming AI Agents for $0</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>Static 10 ms mock blindness (500 VUs)</td><td><code>95.51 ms</code> p95 TTFT, <code>0</code> DB timeouts, <code>0.0%</code> drift</td><td>False-green baseline that hides every real streaming concurrency bug</td></tr>
+<tr><td>Unguarded 2-replica collapse (500 VUs)</td><td><code>9,796.06 ms</code> p95 TTFT (<code>12,914 ms</code> p99), <code>456</code> DB timeouts</td><td>Cascading queue + DB pool starvation + <code>1,099.55 MB</code> peak RSS under realistic lognormal load</td></tr>
+<tr><td>Cross-replica continuation drift (<code>FM-02</code>)</td><td><code>52.21%</code>–<code>55.1%</code> local RAM vs. <code>0.0%</code> shared store</td><td>Fraction of Turn-2 MCP tool calls dropped across 2 round-robin replicas without shared state</td></tr>
+<tr><td>Stuck-stream watchdog (<code>FM-03</code>) &amp; orphans (<code>FM-04</code>)</td><td><code>&gt; 15.0 s</code> gap -&gt; <code>3/3</code> aborted cleanly, <code>0</code> orphan tasks</td><td>Deterministic teardown preventing zombie SSE streams and leaked upstream coroutines</td></tr>
+<tr><td>Static Semaphore vs. AIMD SCRAM (500 VUs)</td><td><code>1,931.06 ms</code> vs. <code>1,039.18 ms</code> p95 TTFT (<code>0.4 ms</code> 503 fast-fail)</td><td>Dynamic AIMD protects the <code>1,200 ms</code> SLO and cuts peak RSS by <code>62.3%</code> (<code>414.8 MB</code>)</td></tr>
+<tr><td>CI 500-VU sweep cost avoidance</td><td><code>$0.00</code> local vs. <code>$90.00</code>/run Claude Sonnet (<code>$2,700/mo</code>)</td><td>Direct monthly CI token savings (and <code>$12,000/mo</code> vs. Azure OpenAI PTU hourly blocks)</td></tr>
+<tr><td>Streaming I/O-wait ratio &amp; 4-cloud crossover</td><td><code>99.0%</code> I/O wait (<code>2,751 ms</code> wall / <code>28 ms</code> CPU); 500-VU/mo CF Workers <code>$128.80</code> vs. Cloud Run <code>$214.63–$287.26</code> vs. ACA <code>$311.71</code> vs. Fargate <code>$360.40</code></td><td>Active-CPU billing avoids I/O-wait charges; ACA charges <code>$11.02/mo</code> idle RAM per warm 2 GiB replica</td></tr>
+<tr><td>Rolling <code>SIGTERM</code> 500-VU Cloud Run <code>10 s</code> cliff</td><td><code>367/500</code> naive <code>SIGKILL</code> aborts (<code>26.6%</code> survival) -&gt; <code>0</code> aborts (<code>100.0%</code> survival in <code>1.65 s</code>)</td><td>Coordinated <code>event: reconnect</code> + <code>Last-Event-ID</code> resume defeats Cloud Run&#x27;s <code>10 s</code>, ACA&#x27;s <code>30 s</code>, and Fargate&#x27;s <code>120 s</code> cliffs</td></tr>
+<tr><td>FastAPI <code>0.135</code> keepalive caveat (<code>fastapi#15441</code>)</td><td><code>7</code> decorator <code>: ping</code> frames vs. <code>0</code> manual-return pings</td><td>Returning <code>EventSourceResponse(...)</code> manually inside a route silently drops automatic 15 s keepalive heartbeats</td></tr>
+<tr><td>Shallow <code>sys.getsizeof</code> vs. O(1) <code>ByteBudgetCache</code></td><td><code>3,879.5×</code> under-report (<code>490.15 MB</code> across 4 workers) -&gt; <code>32.0 MB</code> (<code>-93.47%</code> heap, <code>0.0063 ms</code> p99 write)</td><td><code>sys.getsizeof(dict)</code> returns only <code>184 B</code> on nested RAG dicts; worker-divided UTF-8 byte budgets eliminate multi-worker OOMs</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>TTFT</code> vs. <code>ITL</code></strong></td><td>TTFT measures prefill/queue wait until the first SSE data token arrives; ITL measures the gap between consecutive output chunks once streaming begins.</td><td>Optimizing ITL hides long prefill queues and DB-checkout stalls before the first chunk; users abandon streams during high p99 TTFT.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>RPS Rate Limit</code> vs. <code>In-Flight Concurrency Limit</code></strong></td><td>RPS caps new request arrivals per second; in-flight concurrency caps how many streams remain open simultaneously (<code>L = λ × W</code>).</td><td>A 20 RPS bucket admits 600 concurrent streams if each multi-turn agent takes 30 seconds, blowing through DB pools and container RAM.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Static Fixed-Delay Stub</code> vs. <code>Seeded Lognormal Stub</code></strong></td><td>Static mocks emit chunks at constant intervals (10 ms); lognormal stubs sample heavy-tailed TTFT/ITL delays (<code>sigma=0.62</code>) plus MCP pauses and stuck-stream faults.</td><td>Static mocks reported <code>0</code> pool timeouts and <code>95.51 ms</code> p95 at 500 VUs while hiding <code>456</code> timeouts and <code>9,796.06 ms</code> p95 TTFT.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong><code>Static Semaphore</code> vs. <code>AIMD SCRAM Gate</code></strong></td><td>A static semaphore locks capacity to one hardcoded slot count (<code>180</code>); AIMD dynamically grows capacity on healthy windows and contracts (<code>× 0.72</code>) when p95 TTFT breaches SLO.</td><td>Static <code>180</code> breached the <code>1,200 ms</code> SLO (<code>2,099 ms</code> p95); AIMD held <code>1,011 ms</code> p95 and fast-failed bursts in <code>0.4 ms</code>.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>Naive Uvicorn SIGTERM</code> vs. <code>event: reconnect</code> + <code>Last-Event-ID</code></strong></td><td>Naive Uvicorn leaves active SSE generators running until the cloud grace window fires <code>SIGKILL</code>; coordinated draining flips <code>/readyz</code> to <code>503</code> and flushes a resume cursor in <code>&lt; 2 s</code>.</td><td>Cloud Run&#x27;s <code>10 s</code> cliff hard-kills <code>367/500</code> active streams naively; coordinated reconnect delivers <code>100.0%</code> survival with <code>0</code> lost tokens.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>TTLCache(getsizeof=sys.getsizeof)</code> vs. <code>O(1) ByteBudgetCache</code></strong></td><td><code>sys.getsizeof(dict)</code> returns only the <code>184 B</code> outer shell, ignoring nested strings/lists and multiplying <code>4×</code> across Uvicorn workers; <code>ByteBudgetCache</code> tracks immutable UTF-8 bytes in O(1) divided across workers.</td><td>Shallow sizing under-reported heap by <code>3,879.5×</code> (<code>490.15 MB</code> vs. <code>32 MB</code> container cap); <code>ByteBudgetCache</code> capped 4-worker RAM at <code>32.0 MB</code>.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Full 50–500 VU Capacity Sweep &amp; Static-Mock Blindness (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running the sweep, if a static <code>10 ms</code> mock reports <code>0</code> errors and <code>&lt; 300 ms</code> p95 TTFT at 500 VUs, how many DB pool timeouts and what p95 TTFT do you expect once you swap in the seeded lognormal SSE stub against 2 unguarded replicas?</em></li>
+<li><strong>Run From <code>poc/</code> Directory</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = &quot;1&quot;
+   pytest tests/test_load_harness.py -v
+   python app/load_runner.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Compare <code>static_delay_mock_baseline</code> vs. <code>unguarded_two_replica_lognormal</code> at <code>vu_count: 500</code> in <code>../outputs/load_sweep_results.json</code>.</li>
+<li>Confirm <code>actual_poc_spend_usd: 0.0</code>, <code>hardened_audit_checks: &quot;5/5&quot;</code>, and <code>client_cpu_pct &lt; 60%</code> across all configurations.</li>
+<li>Trace the per-VU deterministic seed hash <code>_deterministic_rng()</code> in <code>../app/sse_stub.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Open <code>../data/latency_profiles.json</code> and temporarily set <code>ttft_log_sigma: 0.0</code> and <code>stuck_stream_prob: 0.0</code> inside <code>realistic_lognormal_agent</code>, then re-run <code>python app/load_runner.py --vus 200</code>. Watch the heavy-tailed queueing knee and stuck-stream watchdog detections vanish—then restore <code>ttft_log_sigma: 0.62</code> and <code>stuck_stream_prob: 0.025</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why does identical median latency with <code>sigma = 0</code> hide pool timeouts that <code>sigma = 0.62</code> immediately triggers?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Trigger <code>asyncpg</code>-Style DB Pool Starvation Inside an SSE Generator (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>With <code>db_pool_max_size = 10</code> per replica (<code>20</code> slots across 2 replicas) and <code>120</code> concurrent VUs, how many requests time out when the DB connection is acquired inside the SSE generator vs. released before <code>StreamingResponse</code> starts?</em></li>
+<li><strong>Run From <code>poc/</code> Directory</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/load_runner.py --break-mode pool_starvation</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Observe exit code <code>2</code> and <code>db_pool_timeouts</code> (~<code>73–75</code> timeouts at <code>120</code> VUs, <code>ttft_p95_ms</code> jumping to <code>~1,896 ms</code>).</li>
+<li>Trace <code>if self.config.hold_db_in_stream:</code> vs. <code>await replica.db_pool.run_short_query(query_ms=4.0)</code> in <code>../app/replica_target.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run the same perturbation with <code>--time-scale 0.1</code> (<code>python app/load_runner.py --break-mode pool_starvation --time-scale 0.1</code>) to verify Little&#x27;s Law invariance (<code>L = λ × W</code>): slower wall clock, same starvation failure mode. Then compare against <code>FM-01</code> in <code>../outputs/failure_mode_audit.json</code> (<code>hardened_500vu_timeouts: 0</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>What is the maximum number of concurrent streaming users a FastAPI service can ever serve if an async generator holds a DB handle across <code>yield</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Expose ~50% Multi-Turn MCP Cross-Replica Drift (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>In local 1-replica development (<code>uvicorn --reload</code>), multi-turn MCP continuations pass 100%. What happens to Turn-2 success rate the instant you put 2 round-robin replicas behind a load balancer with process-local Python dicts?</em></li>
+<li><strong>Run From <code>poc/</code> Directory</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/load_runner.py --break-mode replica_drift</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>cross_replica_drift_pct</code> (~<code>49.56%</code> of Turn-2 MCP continuations rejected with HTTP <code>409</code>) and <code>slo_gate_status: &quot;FAILED_AS_EXPECTED_UNDER_PERTURBATION&quot;</code>.</li>
+<li>Compare <code>unguarded_single_replica_120vu</code> (<code>0.0%</code> drift!) against <code>two_replica_local_state_probe_120vu</code> (<code>42.48%</code> drift) and <code>lognormal_stub_aimd_scram_500vu</code> (<code>0.0%</code> drift via <code>SharedContinuationStore</code>) in <code>../outputs/failure_mode_audit.json</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Compare <code>python app/load_runner.py --break-mode disable_watchdog</code> right afterward to observe how disabling the <code>&gt; 15 s</code> watchdog and <code>asyncio.CancelledError</code> disconnect propagation simultaneously creates hung streams (<code>8</code>) AND leaked upstream orphan tasks (<code>10</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why does adding a 2nd replica in staging catch a bug that 10,000 tests against 1 replica will never see?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Static Semaphore vs. AIMD SCRAM <code>503 Retry-After</code> Under a 500-VU Burst (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If you drop the AIMD SCRAM gate at 500 VUs (or replace it with a fixed 180-slot semaphore), what happens to admitted p95 TTFT and peak container memory?</em></li>
+<li><strong>Run From <code>poc/</code> Directory</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/load_runner.py --break-mode disable_scram</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>ttft_p95_ms</code> and <code>peak_simulated_rss_mb</code> without SCRAM, then compare <code>lognormal_stub_static_semaphore</code> (<code>2,083.05 ms</code> p95 TTFT, <code>593.0 MB</code> RSS) vs. <code>lognormal_stub_aimd_scram</code> (<code>1,090.91 ms</code> p95 TTFT, <code>426.35 MB</code> RSS, <code>0.4 ms</code> p95 <code>503</code> rejection latency) in <code>../outputs/load_sweep_results.json</code>.</li>
+<li>Trace <code>AIMDScramGate.release()</code> in <code>../app/replica_target.py</code> to see how Multiplicative Decrease (<code>* 0.72</code>) fires when window p95 TTFT crosses <code>1,150 ms</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Also validate the 3 scale-to-zero cloud IaC stacks offline (<code>CHECKPOINT_DISABLE=1 TF_IN_AUTOMATION=1</code> + <code>terraform validate</code> in <code>infra/{azure,aws,cloudflare}/</code>) and inspect <code>../outputs/cost_report.json</code> to see why Cloudflare Workers (<code>$9.30/mo</code>) crosses below Azure Container Apps (<code>$16.85/mo</code>) at <code>5,000,000 req/mo</code> for a <code>99.0%</code> I/O-wait streaming workload.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>After running Labs 1–4, continue straight into Lab 5 to test rolling <code>SIGTERM</code> restarts and <code>TTLCache</code> OOM traps.</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-4">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="4" onchange="toggleLab(4, this.checked)"/>
+                  <span class="lab-title">Lab 5: FastAPI <code>0.135</code> <code>SIGTERM</code> Cloud Run <code>10 s</code> Cliff &amp; Shallow <code>sys.getsizeof</code> OOM Trap (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>When a rolling deploy sends <code>SIGTERM</code> to 500 active multi-turn streams on Google Cloud Run (<code>10 s</code> hard cliff), how many streams get hard-killed without <code>event: reconnect</code>? And when you pass <code>getsizeof=sys.getsizeof</code> to <code>TTLCache(maxsize=32 MiB)</code> on 1 KB–4 MB RAG dicts across 4 Uvicorn workers, how much RAM does Python actually allocate?</em></li>
+<li><strong>Run From <code>poc/</code> Directory</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/sigterm_drain_and_cache_bench.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/sigterm_drain_and_cache.json</code>: confirm <code>mashup_checks_passed: 4/4</code>, <code>decorator_keepalive_pings_emitted: 7</code> vs. <code>manual_return_keepalive_pings_emitted: 0</code> (<code>fastapi#15441</code>), Cloud Run <code>367/500</code> naive aborts -&gt; <code>0</code> aborts in <code>1.65 s</code>, and <code>TTLCache(getsizeof=sys.getsizeof)</code> reporting <code>0.0316 MB</code> while allocating <code>490.15 MB</code> across 4 workers (<code>3,879.5×</code> under-report) vs. <code>32.0 MB</code> for O(1) <code>ByteBudgetCache</code>.</li>
+<li>Trace <code>CompatEventSourceResponse._wire_stream()</code> and <code>ByteBudgetCache.put_bytes()</code> in <code>../app/sigterm_drain_and_cache_bench.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knobs)</strong>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/sigterm_drain_and_cache_bench.py --break-mode sigterm_cliff
+   python app/sigterm_drain_and_cache_bench.py --break-mode shallow_cache_oom</code></pre></div>
+<p>Both exit <code>2</code> with verbatim JSON proofs of the <code>10 s</code> <code>SIGKILL</code> cliff (<code>367</code> aborts, <code>6,606</code> lost tokens) and the <code>3,879.5×</code> shallow-size OOM (<code>490.15 MB</code> vs. <code>32 MB</code> container cap).</p>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Open <code>notes.md</code> and jot your 3-bullet Mental-Model Shift while the numbers are fresh.</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Load-Testing 500 Concurrent Streaming AI Agents for $0: Deterministic SSE Stubs, Cross-Replica Probes, and SCRAM Gates</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Bypassing live LLMs or targeting MCP tool seams cuts AI load-test token burn to near zero</td><td><a href="https://medium.com/locust/what-makes-performance-testing-ai-different-cost-tooling-and-metrics-ae334866db45" target="_blank" rel="noopener">Performance Testing AI is Different! Cost, Tooling and Metrics</a></td><td>Token cost vs. TTFT/ITL separation</td></tr>
+<tr><td>Multi-turn agent context growth shifts bottlenecks sharply toward prefill TTFT</td><td><a href="https://arxiv.org/abs/2609.34683" target="_blank" rel="noopener">AgentPerfBench</a></td><td>SWE-bench / TerminalBench multi-turn trace curves</td></tr>
+<tr><td>Tool-execution pauses between agent turns break naive single-turn scheduling</td><td><a href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener">Continuum</a></td><td>Tool-pause TTL &amp; continuation state retention</td></tr>
+<tr><td>Holding an <code>asyncpg</code> pool checkout across a FastAPI <code>StreamingResponse</code> starves concurrent users</td><td><a href="https://magicstack.github.io/asyncpg/current/api/index.html" target="_blank" rel="noopener">asyncpg Pool API Documentation</a> &amp; <a href="https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse" target="_blank" rel="noopener">FastAPI StreamingResponse</a></td><td><code>acquire(..., timeout=...)</code> &amp; async generator lifetime</td></tr>
+<tr><td>RTT/latency-aware AIMD concurrency control prevents burst cascades better than fixed RPS limits</td><td><a href="https://github.com/Netflix/concurrency-limits" target="_blank" rel="noopener">Netflix/concurrency-limits</a> &amp; <a href="https://klaviyo.tech/adaptive-concurrency-control-for-mixed-analytical-workloads-51350439aeec" target="_blank" rel="noopener">Adaptive Concurrency Control for Mixed Analytical Workloads</a></td><td>Little&#x27;s Law / AIMD / Gradient2 admission control</td></tr>
+<tr><td>Native <code>asyncio</code> Python load generators eliminate greenlet/GIL skew under 200+ SSE streams</td><td><a href="https://medium.com/locust/introducing-aiolocust-load-tests-in-plain-python-with-asyncio-freethreading-9ef6d0b3b3ef" target="_blank" rel="noopener">aiolocust</a></td><td><code>asyncio</code> virtual-user concurrency overhead</td></tr>
+<tr><td>FastAPI <code>0.135</code> native <code>fastapi.sse</code> skips automatic 15 s <code>: ping</code> keepalives unless declared via route decorator</td><td><a href="https://fastapi.tiangolo.com/reference/sse/" target="_blank" rel="noopener">FastAPI SSE Reference</a> &amp; <a href="https://github.com/fastapi/fastapi/discussions/15441" target="_blank" rel="noopener">FastAPI Discussion #15441</a></td><td><code>response_class=EventSourceResponse</code> vs. manual return</td></tr>
+<tr><td>Uvicorn hangs open SSE streams on <code>SIGTERM</code> unless generators poll an exit flag (<code>event: reconnect</code> + <code>Last-Event-ID</code>)</td><td><a href="https://github.com/Kludex/uvicorn/discussions/2635" target="_blank" rel="noopener">Kludex/uvicorn Discussion #2635</a> &amp; <a href="https://cloud.google.com/blog/topics/developers-practitioners/graceful-shutdowns-cloud-run-deep-dive" target="_blank" rel="noopener">Graceful Shutdowns on Cloud Run</a></td><td><code>Server.handle_exit</code> &amp; Cloud Run <code>10 s</code> non-configurable <code>SIGKILL</code> cliff</td></tr>
+<tr><td><code>TTLCache(getsizeof=sys.getsizeof)</code> only counts shallow outer wrappers, while <code>glibc</code> fragmentation inflates RSS</td><td><a href="https://cachetools.readthedocs.io/en/latest/" target="_blank" rel="noopener">cachetools Docs</a>, <a href="https://www.usenix.org/conference/osdi20/presentation/berg" target="_blank" rel="noopener">Meta CacheLib (OSDI 2020)</a> &amp; <a href="https://medium.com/@shreehari9481/fragmented-pages-not-leaks-fixing-fastapis-memory-crisis-11da8f6a3065" target="_blank" rel="noopener">Fragmented Pages, Not Leaks</a></td><td><code>getsizeof</code> semantics, process-wide byte budgets &amp; <code>mimalloc</code>/<code>jemalloc</code></td></tr>
+<tr><td>Azure ACA idle memory is never discounted, while AWS Fargate caps <code>stopTimeout</code> at <code>120 s</code> and Cloudflare bills active CPU only</td><td><a href="https://techcommunity.microsoft.com/t5/apps-on-azure-blog/understanding-idle-usage-in-azure-container-apps/ba-p/4419197" target="_blank" rel="noopener">Understanding Idle Usage in ACA</a>, <a href="https://learn.microsoft.com/en-us/azure/container-apps/application-lifecycle-management" target="_blank" rel="noopener">ACA Lifecycle</a>, <a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html" target="_blank" rel="noopener">AWS ECS stopTimeout</a> &amp; <a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Workers Pricing</a></td><td>Active vs. idle vCPU/RAM rates &amp; max container shutdown windows</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://medium.com/locust/what-makes-performance-testing-ai-different-cost-tooling-and-metrics-ae334866db45" target="_blank" rel="noopener">Performance Testing AI is Different! Cost, Tooling and Metrics</a></strong> — <em>Lars Holmberg (<a href="https://medium.com/@cyberw" target="_blank" rel="noopener">@cyberw</a>)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Frames why AI performance testing breaks traditional REST load-testing assumptions—specifically token burn, TTFT/ITL separation, and mocking the LLM layer.</li>
+<li><strong>Exact Section to Focus On</strong>: Cost avoidance via mocking the LLM or isolating orchestration/MCP layers.</li>
+<li><strong>Active Reading Question</strong>: <em>Which parts of an AI agent pipeline genuinely require a live GPU endpoint versus a distribution-faithful stub?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://klaviyo.tech/adaptive-concurrency-control-for-mixed-analytical-workloads-51350439aeec" target="_blank" rel="noopener">Adaptive Concurrency Control for Mixed Analytical Workloads</a></strong> — <em>Dan Kleiman (Klaviyo Engineering)</em> (<code>~12 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Shows a concrete Python port of Netflix&#x27;s TCP-inspired adaptive concurrency limiters to prevent resource pool exhaustion under unpredictable burst latency.</li>
+<li><strong>Exact Section to Focus On</strong>: Translating Little&#x27;s Law and AIMD RTT thresholds into Python request admission gates.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does a static RPS rate limit fail when individual agent streams vary from 2 seconds to 45 seconds?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2609.34683" target="_blank" rel="noopener">AgentPerfBench: A Benchmarking and Evaluation Suite for Inference Performance of Agentic LLMs</a></strong> — <em>Cheuk Hang Lau et al.</em> (<code>~15 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes empirically from real multi-turn agent traces that context length snowballs across tool calls, distorting TTFT distributions far beyond single-turn prompts.</li>
+<li><strong>Exact Section to Focus On</strong>: Multi-turn context growth and prefill TTFT tail latency behavior.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does a fixed 10 ms mock with identical prompt sizes hide the latency knee that multi-turn agent workloads hit?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://magicstack.github.io/asyncpg/current/api/index.html" target="_blank" rel="noopener">asyncpg Pool API Documentation</a></strong> — <em>MagicStack</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Details <code>max_size</code>, <code>timeout</code>, and connection acquisition lifetimes—the exact mechanics that turn an SSE generator holding a DB handle into an instant pool-starvation outage.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>Pool.acquire()</code> context lifetime and <code>timeout</code> configuration.</li>
+<li><strong>Active Reading Question</strong>: <em>If <code>max_size=10</code> and 25 users open 15-second SSE streams that acquire connections at generator entry, what happens to user #11?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse" target="_blank" rel="noopener">FastAPI Documentation: Custom Response — StreamingResponse</a></strong> (<code>~6 min</code>) — Canonical async generator SSE response pattern; compare against disconnect detection and generator cleanup under aborted clients.</li>
+<li><strong><a href="https://fastapi.tiangolo.com/reference/sse/" target="_blank" rel="noopener">Server-Sent Events - EventSourceResponse and ServerSentEvent</a></strong> (<code>~8 min</code>) — FastAPI <code>0.135.0</code> native <code>fastapi.sse</code> reference (<code>EventSourceResponse</code>, <code>ServerSentEvent</code>, <code>: ping</code>, <code>X-Accel-Buffering: no</code>, <code>Last-Event-ID</code>).</li>
+<li><strong><a href="https://github.com/fastapi/fastapi/discussions/15441" target="_blank" rel="noopener">FastAPI Discussion #15441: EventSourceResponse keepalive pings behavior</a></strong> (<code>~5 min</code>) — Explains why manual <code>return EventSourceResponse(...)</code> skips automatic 15-second keepalive pings.</li>
+<li><strong><a href="https://github.com/Kludex/uvicorn/discussions/2635" target="_blank" rel="noopener">Closing SSE transport during server shutdown · Kludex/uvicorn · Discussion #2635</a></strong> (<code>~8 min</code>) — Details Uvicorn&#x27;s ASGI HTTP streaming <code>SIGTERM</code> hang and <code>Server.handle_exit</code> exit-flag coordination.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/container-apps/application-lifecycle-management" target="_blank" rel="noopener">Application lifecycle management in Azure Container Apps</a></strong> (<code>~6 min</code>) — ACA <code>SIGTERM</code> delivery and configurable <code>terminationGracePeriodSeconds</code> (<code>30 s</code> default, <code>3,600 s</code> max).</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/container-apps/billing" target="_blank" rel="noopener">Billing in Azure Container Apps</a></strong> &amp; <strong><a href="https://learn.microsoft.com/en-us/azure/container-apps/scale-app" target="_blank" rel="noopener">Set scaling rules in Azure Container Apps</a></strong> (<code>~8 min</code>) — Active vs. idle vCPU rates, non-discounted memory GiB-s, and KEDA HTTP concurrency scaling.</li>
+<li><strong><a href="https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html" target="_blank" rel="noopener">Amazon ECS Task Definition Parameters (<code>stopTimeout</code>)</a></strong> (<code>~5 min</code>) — Documents AWS Fargate&#x27;s <code>120 s</code> hard maximum <code>SIGTERM -&gt; SIGKILL</code> shutdown grace period.</li>
+<li><strong><a href="https://cloud.google.com/run/pricing" target="_blank" rel="noopener">Cloud Run pricing &amp; scaling controls</a></strong> (<code>~6 min</code>) — Compares Cloud Run request-based vs. instance-based billing alongside concurrency scaling.</li>
+<li><strong><a href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener">Cloudflare Workers Pricing</a></strong> (<code>~5 min</code>) — Active CPU-ms edge billing (<code>$0.02/M CPU-ms</code>, zero I/O-wait billing, <code>128 MB</code> isolate cap).</li>
+<li><strong><a href="https://cachetools.readthedocs.io/en/latest/" target="_blank" rel="noopener">cachetools — Extensible memoizing collections and decorators</a></strong> (<code>~6 min</code>) — Official <code>TTLCache(maxsize, ttl, getsizeof=...)</code> semantics and shallow-size traps.</li>
+<li><strong><a href="https://magicstack.github.io/asyncpg/current/api/index.html" target="_blank" rel="noopener">asyncpg Pool API Documentation</a></strong> (<code>~10 min</code>) — Official pool acquisition, <code>max_size</code>, <code>timeout</code>, and idle-eviction reference.</li>
+<li><strong><a href="https://docs.gatling.io/guides/use-cases/llm-api/" target="_blank" rel="noopener">Gatling Docs: Load Testing an LLM API with SSE</a></strong> (<code>~10 min</code>) — Explains SSE inbound chunk buffering and measuring TTFT across streaming events.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2608.20370" target="_blank" rel="noopener">Benchmarking LLM Serving Systems for Agentic AI Workloads with XPerf</a></strong> — <em>Michael Wang et al.</em> (<code>~15 min</code>): Execution-graph trace replay making non-deterministic coding and research agent trajectories reproducible.</li>
+<li><strong><a href="https://arxiv.org/abs/2610.40293" target="_blank" rel="noopener">MAServeBench: Benchmarking Multi-Agent LLM Serving Systems with Hierarchical Collaboration Workloads</a></strong> — <em>Shengxuan Qiu et al.</em> (<code>~15 min</code>): Hierarchical semantic traces for spawn, fork-join, and refinement agent loops.</li>
+<li><strong><a href="https://arxiv.org/abs/2511.02230" target="_blank" rel="noopener">Continuum: Efficient and Robust Multi-Turn LLM Agent Scheduling with KV Cache Time-to-Live</a></strong> — <em>Hanchen Li et al.</em> (<code>~12 min</code>): Quantifies how tool-execution pauses between turns disrupt naive stateless request scheduling.</li>
+<li><strong><a href="https://arxiv.org/abs/2405.05465" target="_blank" rel="noopener">Vidur: A Large-Scale Simulation Framework For LLM Inference</a></strong> — <em>Amey Agrawal et al.</em> (<code>~12 min</code>): Shows how faithful TTFT/ITL distribution simulation replaces expensive live GPU sweeps during capacity planning.</li>
+<li><strong><a href="https://arxiv.org/abs/2611.32634" target="_blank" rel="noopener">ModelLess: A Serverless System for Multi-Tier LLM Inference on Shared GPUs</a></strong> — <em>Ding Shi et al.</em> (<code>~12 min</code>): Proves draining in-flight LLM requests beats naive abort-and-requeue by <code>22%</code> throughput.</li>
+<li><strong><a href="https://www.usenix.org/conference/osdi20/presentation/berg" target="_blank" rel="noopener">The CacheLib Caching Engine: Design and Experiences at Scale</a></strong> — <em>Benjamin Berg et al. (USENIX OSDI 2020)</em> (<code>~15 min</code>): Process-wide byte-budgeted caching preventing OOMs under variable-sized objects.</li>
+<li><strong><a href="https://s3fifo.com/" target="_blank" rel="noopener">FIFO Queues Are All You Need for Cache Eviction (S3-FIFO)</a></strong> — <em>Juncheng Yang et al. (ACM SOSP 2023)</em> (<code>~10 min</code>): Low-overhead FIFO eviction for variable-size workloads.</li>
+</ul>
+<h3>Tier 3 — SDKs, Stub Tooling &amp; Concurrency Reference Repos</h3>
+<ul>
+<li><strong><a href="https://github.com/vllm-project/guidellm" target="_blank" rel="noopener">vllm-project/guidellm</a></strong> — SLO-aware LLM benchmark suite capturing TTFT, ITL, and end-to-end distributions under constant, Poisson, and sweep profiles.</li>
+<li><strong><a href="https://github.com/SkillDoAI/llmposter" target="_blank" rel="noopener">SkillDoAI/llmposter</a></strong> — Rust deterministic mock LLM server supporting OpenAI/Anthropic/Gemini SSE frames and per-frame latency.</li>
+<li><strong><a href="https://github.com/axium-lab/llm-mock" target="_blank" rel="noopener">axium-lab/llm-mock</a></strong> — Self-hosted OpenAI-compatible mock server with deterministic SSE frame shapes.</li>
+<li><strong><a href="https://github.com/mokksy/mokksy" target="_blank" rel="noopener">mokksy/mokksy</a></strong> — Mock server for LLM and MCP/agent APIs supporting SSE/NDJSON chunk delays and fault injection.</li>
+<li><strong><a href="https://github.com/Aleph-Alpha/locust-sse" target="_blank" rel="noopener">Aleph-Alpha/locust-sse</a></strong> — Locust SSE plugin for streaming chunk parsing and TTFT capture.</li>
+<li><strong><a href="https://github.com/phymbert/xk6-sse" target="_blank" rel="noopener">phymbert/xk6-sse</a></strong> — Go-backed k6 SSE extension for high-concurrency client load generation.</li>
+<li><strong><a href="https://github.com/Azure/azure-openai-benchmark" target="_blank" rel="noopener">Azure/azure-openai-benchmark</a></strong> — Azure OpenAI PTU/PAYG benchmarking tool measuring TTFT, TPS, and <code>429</code> retry modes.</li>
+<li><strong><a href="https://github.com/Netflix/concurrency-limits" target="_blank" rel="noopener">Netflix/concurrency-limits</a></strong> — Reference AIMD, Vegas, and Gradient2 adaptive concurrency limiters.</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Load-Shedding Case Studies</h3>
+<ul>
+<li><strong><a href="https://medium.com/locust/introducing-aiolocust-load-tests-in-plain-python-with-asyncio-freethreading-9ef6d0b3b3ef" target="_blank" rel="noopener">aiolocust: Write load tests in plain Python—powered by asyncio and free-threading</a></strong> — <em>Lars Holmberg (<a href="https://medium.com/@cyberw" target="_blank" rel="noopener">@cyberw</a>)</em> (<code>~7 min</code>): Eliminating Python load-generator GIL/greenlet stalls at high concurrency.</li>
+<li><strong><a href="https://brajens.medium.com/how-fast-is-your-llm-really-634cb7e48a51" target="_blank" rel="noopener">How Fast Is Your LLM, Really?</a></strong> — <em>Brajendra Singh (<a href="https://medium.com/@brajens" target="_blank" rel="noopener">@brajens</a>)</em> (<code>~7 min</code>): Evaluating TTFT, ITL, and p95/p99 latency SLOs under concurrent load.</li>
+<li><strong><a href="https://medium.com/@martiniglesiasgo/anatomy-of-tgi-text-generation-inference-ii-6aace06c5efb" target="_blank" rel="noopener">Anatomy of TGI, Text Generation Inference (II)</a></strong> — <em>Martin Iglesias Goyanes (<a href="https://medium.com/@martiniglesiasgo" target="_blank" rel="noopener">@martiniglesiasgo</a>)</em> (<code>~9 min</code>): Continuous batching queues and measuring token-level TTFT/TPOT with k6.</li>
+<li><strong><a href="https://medium.com/@dmytromykhaliev/testing-mcp-servers-made-easy-with-agent-benchmark-8e03771509b4" target="_blank" rel="noopener">Testing MCP Servers Made Easy with agent-benchmark</a></strong> — <em>Dmytro Mykhaliev (<a href="https://medium.com/@dmytromykhaliev" target="_blank" rel="noopener">@dmytromykhaliev</a>)</em> (<code>~6 min</code>): Validating multi-turn MCP tool-call schemas before concurrency stress sweeps.</li>
+<li><strong><a href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94" target="_blank" rel="noopener">Keeping Netflix Reliable Using Prioritized Load Shedding</a></strong> — <em>Manuel Correa, Arthur Gonigberg, Daniel West (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</em> (<code>~10 min</code>): Gateway-level progressive load shedding to prevent retry storms.</li>
+<li><strong><a href="https://netflixtechblog.com/enhancing-netflix-reliability-with-service-level-prioritized-load-shedding-e735e6ce8f7d" target="_blank" rel="noopener">Enhancing Netflix Reliability with Service-Level Prioritized Load Shedding</a></strong> — <em>Netflix Technology Blog (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</em> (<code>~10 min</code>): Extending latency- and resource-aware shedding into individual backend services.</li>
+<li><strong><a href="https://techcommunity.microsoft.com/t5/apps-on-azure-blog/understanding-idle-usage-in-azure-container-apps/ba-p/4419197" target="_blank" rel="noopener">Understanding Idle Usage in Azure Container Apps</a></strong> — <em>Sam Cogan</em> (<code>~8 min</code>): Explains ACA Consumption active vs. idle vCPU billing (<code>&gt;0.01 vCPU</code> / <code>&gt;1,000 B/s</code> ingress) and non-discounted idle memory.</li>
+<li><strong><a href="https://cloud.google.com/blog/topics/developers-practitioners/graceful-shutdowns-cloud-run-deep-dive" target="_blank" rel="noopener">Graceful Shutdowns on Cloud Run: A Deep Dive</a></strong> — <em>Ahmet Alp Balkan (Google Cloud)</em> (<code>~9 min</code>): Deep dive into Cloud Run&#x27;s non-configurable <code>10 s</code> <code>SIGTERM -&gt; SIGKILL</code> shutdown contract.</li>
+<li><strong><a href="https://medium.com/@shreehari9481/fragmented-pages-not-leaks-fixing-fastapis-memory-crisis-11da8f6a3065" target="_blank" rel="noopener">Fragmented Pages, Not Leaks: Fixing FastAPI&#x27;s Memory Crisis</a></strong> — <em>Shreehari Vaasistha L (<a href="https://medium.com/@shreehari9481" target="_blank" rel="noopener">@shreehari9481</a>)</em> (<code>~8 min</code>): Memray proof that <code>glibc</code> arena fragmentation drives FastAPI container OOMKills and how <code>mimalloc</code> fixes it.</li>
+<li><strong><a href="https://build.betterup.com/chasing-a-memory-leak-in-our-async-fastapi-service-how-jemalloc-fixed-our-rss-creep/" target="_blank" rel="noopener">Chasing a Memory Leak in Our Async FastAPI Service: How Jemalloc Fixed Our RSS Creep</a></strong> — <em>Jesse Sun (BetterUp Engineering)</em> (<code>~8 min</code>): Production FastAPI <code>jemalloc</code> post-mortem flattening async RSS creep.</li>
+<li><strong><a href="https://medium.com/@jainal/gracefully-implementing-graceful-shutdowns-5da48ea48e43" target="_blank" rel="noopener">“Gracefully” Implementing Graceful Shutdowns</a></strong> — <em>Jainal Gosaliya (<a href="https://medium.com/@jainal" target="_blank" rel="noopener">@jainal</a>)</em> (<code>~7 min</code>): Kubernetes <code>SIGTERM</code>/<code>SIGINT</code> signal handling and readiness probes in FastAPI.</li>
+<li><strong><a href="https://medium.com/@hadiyolworld007/fastapi-sse-for-llm-tokens-smooth-streaming-without-websockets-001ead4b5e53" target="_blank" rel="noopener">FastAPI + SSE for LLM Tokens: Smooth Streaming without WebSockets</a></strong> — <em>Nikulsinh Rajput (<a href="https://medium.com/@hadiyolworld007" target="_blank" rel="noopener">@hadiyolworld007</a>)</em> (<code>~6 min</code>): Baseline FastAPI SSE LLM token streaming pattern contrasted with production backpressure and draining.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "load-testing-500-streaming-ai-agents-zero-dollars", "title": "Fix FastAPI & PostgreSQL Pool Starvation Under 500 MCP Agents ($0)", "public_reader": true, "flashcards": [{"term": "TTFT (Time to First Token)", "category": "Core Domain & Protocol Terms", "intuition": "How long a user stares at a blank spinner before the AI agent emits its first visible token.", "definition": "Elapsed wall-clock time from HTTP request transmission to receipt of the first non-empty SSE `data:` token chunk (`t_first_chunk - t_request_start`).", "relevance": "Serves as the primary SLO signal (`<= 1,200 ms` p95) driving AIMD SCRAM load shedding (`1,039.18 ms` protected vs. `9,796.06 ms` unguarded).", "contrast": "ITL (Inter-Token Latency) or total end-to-end turn duration.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "ITL (Inter-Token Latency) / TPOT (Time Per Output Token)", "category": "Core Domain & Protocol Terms", "intuition": "The smoothness and reading cadence of streamed text once generation starts.", "definition": "Distribution of inter-arrival times (`t_chunk[i] - t_chunk[i-1]`) across SSE token events inside a single stream.", "relevance": "Heavy-tailed ITL spikes and `> 15 s` inter-chunk gaps expose stuck streams, TCP backpressure, and client-side load-generator stalls.", "contrast": "TTFT or network RTT.", "reach": "ai-specialist", "series_cluster": "serverless-ai-economics"}, {"term": "SSE (Server-Sent Events) & `StreamingResponse`", "category": "Core Domain & Protocol Terms", "intuition": "A single long-lived HTTP response that drips incremental `data:` frames over time instead of waiting for the full answer.", "definition": "`text/event-stream` HTTP/1.1 or HTTP/2 stream backed in FastAPI by an async generator yielding OpenAI (`data: [DONE]`) or Anthropic (`event: message_stop`) frames.", "relevance": "Keeps sockets, generator frames, and any recklessly acquired DB connections pinned for the entire `2.5–45 s` multi-turn agent turn.", "contrast": "Short-lived unary REST JSON responses or bidirectional WebSockets.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "MCP (Model Context Protocol) Multi-Turn Continuation", "category": "Core Domain & Protocol Terms", "intuition": "An agent pausing mid-conversation to execute an external tool call, then resuming the stream with the tool result.", "definition": "Structured tool-invocation loop where Turn 1 yields a `tool_calls` delta + continuation token, pauses `180–520 ms` for tool execution, and submits Turn 2 back through the load balancer.", "relevance": "Exposed `52.21%–55.1%` Turn-2 failures across 2 round-robin replicas until state moved to a shared store (`0.0%` drift).", "contrast": "Single-turn stateless prompt completion.", "reach": "ai-specialist", "series_cluster": "serverless-ai-economics"}, {"term": "`asyncpg` Pool Starvation", "category": "Core Domain & Protocol Terms", "intuition": "Running out of database connections because open streaming responses hoard them while waiting on slow LLM tokens.", "definition": "Exhaustion of a bounded connection pool (`pool.max_size=10`) when an async generator acquires a connection before `yield` and holds it across multi-second network I/O instead of releasing after a short `4 ms` pre-stream query.", "relevance": "Triggered `61` timeouts at `120` VUs (`66` in `--break-mode pool_starvation`) and `456` timeouts at `500` VUs; moving checkout outside `yield` cut timeouts to `0`.", "contrast": "Slow SQL query execution inside Postgres itself.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "SCRAM Gate (Selective Concurrency Rejection & Admission Management) / AIMD Load Shedding", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "An automatic bouncer at the API door that turns away excess burst traffic with a polite `\"try again in 2-3 seconds\"` before the server melts down.", "definition": "Latency-aware admission controller using Additive Increase (`+4`) / Multiplicative Decrease (`× 0.72`) to adapt `max_inflight` and fast-fail overflow with `HTTP 503 Service Unavailable` + `Retry-After` in `0.4 ms` p95.", "relevance": "Preserved `1,039.18 ms` p95 TTFT under 500-VU bursts while cutting peak container RSS by `62.3%` (`1,099.55 MB -> 414.8 MB`).", "contrast": "Fixed RPS rate limiting or static semaphores.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Wall-Clock Container Billing vs. Active CPU-Only Billing", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Whether the cloud meter keeps ticking while your streaming backend sits idle waiting for upstream LLM tokens over the network.", "definition": "Billing contrast between platforms metering vCPU/RAM across full `2.5–45 s` wall time (Azure Container Apps, AWS Fargate, AWS Lambda) versus active CPU milliseconds only (Cloudflare Workers).", "relevance": "With `99.0%` I/O wait, Cloudflare Workers (`$9.30/mo`) undercuts Azure ACA (`$16.85/mo`) and AWS Lambda (`$230.24/mo`) at `5M req/mo`.", "contrast": "Per-token LLM inference pricing.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Virtual-Deadline Pacing (OS Timer Quantization Guard)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Batching tiny sleep intervals so Windows' 15.6 ms clock tick doesn't accidentally stretch a 2 ms delay into 15.6 ms.", "definition": "Tracking a cumulative monotonic target timestamp across streamed chunks and invoking `asyncio.sleep()` only when remaining time exceeds the OS tick threshold (`>= 16 ms`).", "relevance": "Fixed 39 false DB pool timeouts discovered during Windows PoC testing (the companion engineering notes).", "contrast": "Busy-waiting spin loops that burn 100% CPU.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Lognormal Tail Distribution (TTFT / ITL)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Most responses start quickly, but a heavy right tail of slow requests stacks up concurrently and creates queues.", "definition": "Skewed positive random variable `X = exp(μ + σZ)` parameterized (`median=340 ms`, `sigma=0.62`) from a deterministic per-VU SHA-256 seed (`seed=42`).", "relevance": "Makes `$0.00` CI load sweeps both 100% repeatable and realistic enough to expose queueing knees and pool timeouts.", "contrast": "Uniform or constant fixed-delay mocks (`10 ms`).", "reach": "ai-specialist", "series_cluster": "serverless-ai-economics"}, {"term": "Stuck Stream (`> 15 s` Inter-Chunk Gap)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "A zombie streaming connection that neither sends the next token nor closes cleanly.", "definition": "An open SSE response whose inter-chunk idle interval exceeds the 15-second `asyncio.wait_for` watchdog SLO without emitting a token or `[DONE]` sentinel.", "relevance": "Left `8` hung streams in unguarded runs; watchdog enforcement aborted `3/3` stuck streams cleanly at 500 VUs.", "contrast": "Normal slow TTFT within SLO bounds.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "FastAPI `0.135` `EventSourceResponse` Keepalive Caveat (`fastapi#15441`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Returning FastAPI's native SSE response manually inside a function silently turns off the 15-second proxy heartbeat pings.", "definition": "Behavioral divergence where `fastapi.sse.EventSourceResponse` only attaches automatic `: ping` keepalive frames when declared via route decorator (`response_class=EventSourceResponse`), not on manual `return EventSourceResponse(...)`.", "relevance": "Our ASGI wire check emitted `7` `: ping` frames in decorator mode vs. `0` on manual return—and exposed why `asyncio.wait_for(__anext__())` kills streams if used for pings.", "contrast": "TCP keepalive sockets or client-side EventSource `retry:` backoff.", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Coordinated `SIGTERM` Draining (`event: reconnect` + `Last-Event-ID`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Telling every open AI chat stream *\"this server is restarting—reconnect to a healthy pod starting at token #42\"* before the cloud kills the container.", "definition": "Setting an application `should_exit` `asyncio.Event` on `SIGTERM` (`Server.handle_exit`, solving `Kludex/uvicorn#2635`), returning `503` on `/readyz`, checkpointing stream cursors, and emitting `event: reconnect` so clients resume seamlessly via the HTTP `Last-Event-ID` header.", "relevance": "Turns `367/500` Cloud Run `10 s` `SIGKILL` aborts (`26.6%` survival) and `43/500` AWS Fargate `120 s` aborts into `100.0%` logical survival in `1.65 s` with `0` lost tokens.", "contrast": "Simply raising `terminationGracePeriodSeconds` to `3,600 s` (which pins draining pods in active billing for minutes).", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}, {"term": "Process-Wide O(1) `ByteBudgetCache` (vs. Shallow `sys.getsizeof`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Measuring the real serialized bytes of cached RAG payloads in constant time and splitting the container RAM budget across every Uvicorn worker.", "definition": "An `OrderedDict`-backed TTL cache storing immutable UTF-8 byte payloads whose exact byte weight (`len(payload) + overhead`) is enforced in O(1) against `container_budget_bytes // uvicorn_workers`, paired with a `25%` single-item cap.", "relevance": "Eliminates `TTLCache(getsizeof=sys.getsizeof)`'s `3,879.5×` shallow-size under-report (`490.15 MB` across 4 workers -> `32.0 MB`, `-93.47%` heap at `0.0063 ms` p99 write).", "contrast": "`pympler.asizeof` recursive graph walking (63× slower p99 writes on the event loop) or `glibc` allocator tuning (`mimalloc`/`jemalloc`).", "reach": "broad-swe", "series_cluster": "serverless-ai-economics"}], "defense_qa": [], "readings": [{"title": "Performance Testing AI is Different! Cost, Tooling and Metrics", "url": "https://medium.com/locust/what-makes-performance-testing-ai-different-cost-tooling-and-metrics-ae334866db45", "meta": "Lars Holmberg ([@cyberw](https://medium.com/@cyberw))* (`~8 min`)"}, {"title": "Adaptive Concurrency Control for Mixed Analytical Workloads", "url": "https://klaviyo.tech/adaptive-concurrency-control-for-mixed-analytical-workloads-51350439aeec", "meta": "Dan Kleiman (Klaviyo Engineering)* (`~12 min`)"}, {"title": "AgentPerfBench: A Benchmarking and Evaluation Suite for Inference Performance of Agentic LLMs", "url": "https://arxiv.org/abs/2609.34683", "meta": "Cheuk Hang Lau et al.* (`~15 min`)"}, {"title": "asyncpg Pool API Documentation", "url": "https://magicstack.github.io/asyncpg/current/api/index.html", "meta": "MagicStack* (`~10 min`)"}, {"title": "FastAPI Documentation: Custom Response — StreamingResponse", "url": "https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse", "meta": "(`~6 min`) — Canonical async generator SSE response pattern; compare against disconnect detection and generator cleanup under aborted clients."}, {"title": "Server-Sent Events - EventSourceResponse and ServerSentEvent", "url": "https://fastapi.tiangolo.com/reference/sse/", "meta": "(`~8 min`) — FastAPI `0.135.0` native `fastapi.sse` reference (`EventSourceResponse`, `ServerSentEvent`, `: ping`, `X-Accel-Buffering: no`, `Last-Event-ID`)."}, {"title": "FastAPI Discussion #15441: EventSourceResponse keepalive pings behavior", "url": "https://github.com/fastapi/fastapi/discussions/15441", "meta": "(`~5 min`) — Explains why manual `return EventSourceResponse(...)` skips automatic 15-second keepalive pings."}, {"title": "Closing SSE transport during server shutdown · Kludex/uvicorn · Discussion #2635", "url": "https://github.com/Kludex/uvicorn/discussions/2635", "meta": "(`~8 min`) — Details Uvicorn's ASGI HTTP streaming `SIGTERM` hang and `Server.handle_exit` exit-flag coordination."}, {"title": "Application lifecycle management in Azure Container Apps", "url": "https://learn.microsoft.com/en-us/azure/container-apps/application-lifecycle-management", "meta": "(`~6 min`) — ACA `SIGTERM` delivery and configurable `terminationGracePeriodSeconds` (`30 s` default, `3,600 s` max)."}, {"title": "Billing in Azure Container Apps", "url": "https://learn.microsoft.com/en-us/azure/container-apps/billing", "meta": "& **[Set scaling rules in Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/scale-app)** (`~8 min`) — Active vs. idle vCPU rates, non-discounted memory GiB-s, and KEDA HTTP concurrency scaling."}, {"title": "Amazon ECS Task Definition Parameters (`stopTimeout`)", "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html", "meta": "(`~5 min`) — Documents AWS Fargate's `120 s` hard maximum `SIGTERM -> SIGKILL` shutdown grace period."}, {"title": "Cloud Run pricing & scaling controls", "url": "https://cloud.google.com/run/pricing", "meta": "(`~6 min`) — Compares Cloud Run request-based vs. instance-based billing alongside concurrency scaling."}], "labs_count": 5, "wt_count": 9, "calculators": [{"title": "CI Token-Bill Avoidance Explorer ($0 Stub vs. Live LLM APIs)", "description": "Drag concurrent Virtual Users and monthly CI load-test runs to compare $0.00 deterministic SSE stub sweeps against live OpenAI GPT-4o, Anthropic Claude Sonnet, and Azure OpenAI PTU reservations (3-turn MCP agent, 4,500 in / 1,100 out tokens x 6 waves per run).", "sliders": [{"id": "vus", "label": "Concurrent Virtual Users (VUs)", "min": 50, "max": 1000, "step": 50, "default": 500, "unit": " VUs"}, {"id": "runs", "label": "Monthly CI Sweep Runs", "min": 5, "max": 60, "step": 5, "default": 30, "unit": " runs/mo"}], "series": [{"label": "Local Deterministic SSE Stub", "color": "#10b981", "format": "usd", "expr": "0"}, {"label": "OpenAI GPT-4o Live Sweep", "color": "#38bdf8", "format": "usd", "expr": "runs * vus * 6 * ((4500 / 1000000) * 2.50 + (1100 / 1000000) * 10.00)"}, {"label": "Anthropic Claude Sonnet Live Sweep", "color": "#f59e0b", "format": "usd", "expr": "runs * vus * 6 * ((4500 / 1000000) * 3.00 + (1100 / 1000000) * 15.00)"}, {"label": "Azure OpenAI PTU (1-Hr Block Reservation)", "color": "#ef4444", "format": "usd", "expr": "runs * (vus <= 100 ? 100 : (vus <= 500 ? 400 : 800))"}], "insight_expr": "'At ' + vus + ' VUs x ' + runs + ' CI runs/mo, the $0 deterministic stub avoids $' + Math.round(runs * vus * 6 * ((4500/1e6)*3 + (1100/1e6)*15)).toLocaleString() + '/mo in Claude Sonnet token bills.'"}, {"title": "Streaming Gateway Cross-Cloud Compute Crossover (98.9% I/O Wait)", "description": "Explore monthly compute cost across Azure Container Apps, AWS Fargate Always-Warm, AWS Lambda, and Cloudflare Workers for our PoC's measured 2,491 ms 2-turn streaming workload (28 ms active CPU).", "sliders": [{"id": "reqs_k", "label": "Monthly Streaming Agent Sessions (thousands)", "min": 50, "max": 10000, "step": 50, "default": 5000, "unit": "k req/mo"}, {"id": "wall_sec", "label": "Average 2-Turn Stream Wall Duration", "min": 1.0, "max": 15.0, "step": 0.5, "default": 2.5, "unit": " sec"}], "series": [{"label": "Azure Container Apps (Consumption, c=25)", "color": "#38bdf8", "format": "usd", "expr": "(reqs_k * 1000) * (wall_sec / 25) * (0.000024 + 0.000003) + (reqs_k / 1000) * 0.40"}, {"label": "Cloudflare Workers (Paid, 28 ms Active CPU)", "color": "#10b981", "format": "usd", "expr": "5.0 + (reqs_k * 1000) * 0.028 * 0.00002 + (reqs_k / 1000) * 0.30"}, {"label": "AWS Fargate Always-Warm (1 vCPU / 1 GB)", "color": "#f59e0b", "format": "usd", "expr": "32.80"}, {"label": "AWS Lambda (1 GB, c=1)", "color": "#ef4444", "format": "usd", "expr": "(reqs_k * 1000) * wall_sec * 0.0000166667 + (reqs_k / 1000) * 0.20"}], "insight_expr": "'Cloudflare Workers ($5 base + CPU-ms only) crosses below Azure Container Apps around ~2.1M-2.5M req/mo at 2.75 s streams, and even sooner when multi-turn streams stretch to 10-15 s.'"}, {"title": "4-Cloud Concurrent Streaming Agent Monthly Cost (Active + Idle Memory Tax)", "description": "Drag peak concurrent streaming agents (50-500 VUs, 50 VUs per 1 vCPU/2 GiB replica) and monthly active hours to compare Azure Container Apps (non-discounted idle RAM), AWS Fargate, Google Cloud Run (10 s SIGKILL cliff), and Cloudflare Workers.", "sliders": [{"id": "agents", "label": "Peak Concurrent Streaming Agents", "min": 50, "max": 500, "step": 50, "default": 250, "unit": " VUs"}, {"id": "active_hrs", "label": "Active Streaming Hours / Month", "min": 80, "max": 400, "step": 20, "default": 220, "unit": " hrs/mo"}], "series": [{"label": "Cloudflare Workers (CPU-Only, 128 MB Cap)", "color": "#10b981", "format": "usd", "expr": "5.0 + ((agents / 2.7509) * active_hrs * 3600) * (0.028 * 0.00002 + 0.30 / 1000000)"}, {"label": "Google Cloud Run (Request-Based, 10 s Cliff)", "color": "#a855f7", "format": "usd", "expr": "(Math.ceil(agents / 50) * active_hrs * 3600) * (0.000024 + 2 * 0.0000025) + (((agents / 2.7509) * active_hrs * 3600) / 1000000) * 0.40"}, {"label": "Azure Container Apps (1 Warm Replica + Idle RAM Tax)", "color": "#38bdf8", "format": "usd", "expr": "(Math.ceil(agents / 50) * active_hrs * 3600) * (0.000024 + 2 * 0.000003) + ((730 - active_hrs) * 3600) * (0.000003 + 2 * 0.000003) + (((agents / 2.7509) * active_hrs * 3600) / 1000000) * 0.40"}, {"label": "AWS Fargate (Always-Warm Tasks, 120 s Max Grace)", "color": "#f59e0b", "format": "usd", "expr": "Math.ceil(agents / 50) * 730 * (0.04048 + 2 * 0.004445)"}], "insight_expr": "'At ' + agents + ' concurrent VUs (' + Math.ceil(agents/50) + ' replicas), Azure ACA pays $' + (((730 - active_hrs) * 3600 * 2 * 0.000003)).toFixed(2) + '/mo in non-discounted idle RAM alone on 1 warm replica, while Cloud Run requires event: reconnect to beat its 10 s SIGKILL cliff.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

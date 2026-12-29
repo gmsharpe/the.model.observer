@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Companion Lab & Calculator — Why Per-Stream Memory Caps Still OOM Async Sidecars (47 Crashes vs. 0)</title>
+  <title>Interactive Companion Lab & Calculator — Fix Envoy &amp; Python Async Sidecar OOMs: Byte Budgets vs. Stream Caps</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -270,7 +270,7 @@
   <header>
     <div class="header-top">
       <div class="title-group">
-        <h1>Interactive Companion Lab: Why Per-Stream Memory Caps Still OOM Async Sidecars (47 Crashes vs. 0)</h1>
+        <h1>Interactive Companion Lab: Fix Envoy &amp; Python Async Sidecar OOMs: Byte Budgets vs. Stream Caps</h1>
         <div class="meta-pills">
           <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>ai-observability</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/async-sidecar-byte-budget-vs-per-stream-oom-lab/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
         </div>
@@ -281,7 +281,7 @@
       </div>
     </div>
     <div class="progress-strip">
-      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
       <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 0</span></div>
       <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 0</span></div>
       <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
@@ -289,7 +289,7 @@
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
     <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (0)</button>
@@ -394,7 +394,110 @@
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
 <ul>
 <li><strong><code>$0.00</code> Teardown</strong>: Pure local Python replay; revert <code>node_ram_limit_mb</code> to <code>64.0</code> after Step 3b.</li>
-</ul></div>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): How to Fix OOM Crashes in Async Envoy ext_proc Sidecars With Byte Budgets</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>async-sidecar-byte-budget-vs-per-stream-oom-lab</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave A | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.15</code> | <strong>Hard Budget Cap</strong>: <code>$0.50</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Trigger live AWS ECS Fargate <code>512 MiB</code> cgroup OOMKill (<code>ExitCode 137</code>) under per-stream caps vs <code>0</code> crashes under global byte-budget backpressure.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Run as one-shot <code>ecs run-task</code> (seconds of Fargate billing ~$0.01), never as a 24/7 service.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>107</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_ecr_repository.sidecar</code>, <code>aws_cloudwatch_log_group.sidecar</code>, <code>aws_iam_role.ecs_exec</code>, <code>aws_iam_role_policy_attachment.ecs_exec</code>, <code>aws_ecs_cluster.sidecar_oom</code> (+1 more)</li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>ecs_cluster_name</code>, <code>task_definition_arn</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug async-sidecar-byte-budget-vs-per-stream-oom-lab
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article async-sidecar-byte-budget-vs-per-stream-oom-lab -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article async-sidecar-byte-budget-vs-per-stream-oom-lab -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws `
+  --budget-cap-usd 0.50 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article async-sidecar-byte-budget-vs-per-stream-oom-lab -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=async-sidecar-byte-budget-vs-per-stream-oom-lab
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
                     </div>
     </section>
 
@@ -679,7 +782,7 @@
   </main>
 
   <script>
-    const DECK = {"slug": "async-sidecar-byte-budget-vs-per-stream-oom-lab", "title": "Why Per-Stream Memory Caps Still OOM Async Sidecars (47 Crashes vs. 0)", "public_reader": true, "flashcards": [], "defense_qa": [], "readings": [], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Async Sidecar Concurrency Headroom vs. OOM Cliff", "description": "Compare aggregate in-flight buffer demand against your container RAM limit and an 85% process-wide byte budget.", "sliders": [{"id": "concurrency", "label": "Concurrent Active Streams", "min": 1, "max": 80, "step": 1, "default": 40, "unit": " streams"}, {"id": "avg_mb", "label": "Avg Buffered Payload in Burst", "min": 0.2, "max": 12.0, "step": 0.2, "default": 3.0, "unit": " MB"}, {"id": "ram_mb", "label": "Sidecar Container RAM Limit", "min": 32, "max": 256, "step": 16, "default": 64, "unit": " MB"}], "series": [{"label": "Per-Stream Cap Peak Demand (MB)", "color": "#ef4444", "format": "num", "expr": "concurrency * avg_mb"}, {"label": "85% Shared Byte Budget Cap (MB)", "color": "#10b981", "format": "num", "expr": "Math.min(concurrency * avg_mb, ram_mb * 0.85)"}, {"label": "Hard Container OOM Wall (MB)", "color": "#64748b", "format": "num", "expr": "ram_mb"}], "insight_expr": "(concurrency * avg_mb > ram_mb) ? ('OOM BREACH: ' + (concurrency * avg_mb).toFixed(1) + ' MB demand exceeds ' + ram_mb + ' MB RAM wall by ' + (concurrency * avg_mb - ram_mb).toFixed(1) + ' MB; 85% budget caps RAM at ' + (ram_mb * 0.85).toFixed(1) + ' MB.') : ('SAFE IN THIS REGIME: ' + (concurrency * avg_mb).toFixed(1) + ' MB fits under ' + ram_mb + ' MB RAM wall — tighten RAM to 64 MB or raise burst concurrency to reproduce the OOM cliff.')"}, {"title": "Off-Host HA Capture Cluster vs. Async SDK->S3 vs. Managed SaaS", "description": "Exact AWS monthly capture FinOps formulas from app/netflix_stack_audit.py (10K to 20M requests/month, 3% >10 MB multimodal tail).", "sliders": [{"id": "k_reqs", "label": "Monthly Requests (Thousands)", "min": 10, "max": 10000, "step": 10, "default": 100, "unit": "K/mo"}], "series": [{"label": "Netflix Off-Host HA Cluster ($/mo)", "color": "#f59e0b", "format": "usd", "expr": "Math.max(360, (k_reqs / 1000) * 18) + (k_reqs * 1000 * (0.00012 + 0.03 * 0.020)) * (0.02 + 3 * 0.023) + (k_reqs * 1000 / 250 + k_reqs * 1000 * 0.03) * (0.005 / 1000)"}, {"label": "Lightweight SDK -> S3 Batching ($/mo)", "color": "#10b981", "format": "usd", "expr": "12 + (k_reqs / 1000) * 4.5 + (k_reqs * 1000 * 0.00012) * 3 * 0.023 + (k_reqs * 1000 / 250) * (0.005 / 1000)"}, {"label": "Managed Observability SaaS ($0.50/1K)", "color": "#38bdf8", "format": "usd", "expr": "k_reqs * 0.50"}], "insight_expr": "(k_reqs < 850) ? ('Below ~1M req/mo, SDK->S3 ($' + (12 + (k_reqs / 1000) * 4.5 + (k_reqs * 1000 * 0.00012) * 0.069).toFixed(2) + '/mo) avoids the $360+/mo off-host HA compute floor — unless >10 MB multimodal URI offloading is mandatory.') : ('Past ~1M req/mo, Off-Host HA undercuts $0.50/1K Managed SaaS ($' + (k_reqs * 0.50).toFixed(0) + '/mo) while preserving full >10 MB URI bodies.')"}]};
+    const DECK = {"slug": "async-sidecar-byte-budget-vs-per-stream-oom-lab", "title": "Fix Envoy & Python Async Sidecar OOMs: Byte Budgets vs. Stream Caps", "public_reader": true, "flashcards": [], "defense_qa": [], "readings": [], "labs_count": 3, "wt_count": 9, "calculators": [{"title": "Async Sidecar Concurrency Headroom vs. OOM Cliff", "description": "Compare aggregate in-flight buffer demand against your container RAM limit and an 85% process-wide byte budget.", "sliders": [{"id": "concurrency", "label": "Concurrent Active Streams", "min": 1, "max": 80, "step": 1, "default": 40, "unit": " streams"}, {"id": "avg_mb", "label": "Avg Buffered Payload in Burst", "min": 0.2, "max": 12.0, "step": 0.2, "default": 3.0, "unit": " MB"}, {"id": "ram_mb", "label": "Sidecar Container RAM Limit", "min": 32, "max": 256, "step": 16, "default": 64, "unit": " MB"}], "series": [{"label": "Per-Stream Cap Peak Demand (MB)", "color": "#ef4444", "format": "num", "expr": "concurrency * avg_mb"}, {"label": "85% Shared Byte Budget Cap (MB)", "color": "#10b981", "format": "num", "expr": "Math.min(concurrency * avg_mb, ram_mb * 0.85)"}, {"label": "Hard Container OOM Wall (MB)", "color": "#64748b", "format": "num", "expr": "ram_mb"}], "insight_expr": "(concurrency * avg_mb > ram_mb) ? ('OOM BREACH: ' + (concurrency * avg_mb).toFixed(1) + ' MB demand exceeds ' + ram_mb + ' MB RAM wall by ' + (concurrency * avg_mb - ram_mb).toFixed(1) + ' MB; 85% budget caps RAM at ' + (ram_mb * 0.85).toFixed(1) + ' MB.') : ('SAFE IN THIS REGIME: ' + (concurrency * avg_mb).toFixed(1) + ' MB fits under ' + ram_mb + ' MB RAM wall — tighten RAM to 64 MB or raise burst concurrency to reproduce the OOM cliff.')"}, {"title": "Off-Host HA Capture Cluster vs. Async SDK->S3 vs. Managed SaaS", "description": "Exact AWS monthly capture FinOps formulas from app/netflix_stack_audit.py (10K to 20M requests/month, 3% >10 MB multimodal tail).", "sliders": [{"id": "k_reqs", "label": "Monthly Requests (Thousands)", "min": 10, "max": 10000, "step": 10, "default": 100, "unit": "K/mo"}], "series": [{"label": "Netflix Off-Host HA Cluster ($/mo)", "color": "#f59e0b", "format": "usd", "expr": "Math.max(360, (k_reqs / 1000) * 18) + (k_reqs * 1000 * (0.00012 + 0.03 * 0.020)) * (0.02 + 3 * 0.023) + (k_reqs * 1000 / 250 + k_reqs * 1000 * 0.03) * (0.005 / 1000)"}, {"label": "Lightweight SDK -> S3 Batching ($/mo)", "color": "#10b981", "format": "usd", "expr": "12 + (k_reqs / 1000) * 4.5 + (k_reqs * 1000 * 0.00012) * 3 * 0.023 + (k_reqs * 1000 / 250) * (0.005 / 1000)"}, {"label": "Managed Observability SaaS ($0.50/1K)", "color": "#38bdf8", "format": "usd", "expr": "k_reqs * 0.50"}], "insight_expr": "(k_reqs < 850) ? ('Below ~1M req/mo, SDK->S3 ($' + (12 + (k_reqs / 1000) * 4.5 + (k_reqs * 1000 * 0.00012) * 0.069).toFixed(2) + '/mo) avoids the $360+/mo off-host HA compute floor — unless >10 MB multimodal URI offloading is mandatory.') : ('Past ~1M req/mo, Off-Host HA undercuts $0.50/1K Managed SaaS ($' + (k_reqs * 0.50).toFixed(0) + '/mo) while preserving full >10 MB URI bodies.')"}]};
     const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
     if (!state.wtDone) state.wtDone = {};

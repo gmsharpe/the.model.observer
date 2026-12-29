@@ -1,4 +1,4 @@
-# One Byte-0 Memory Edit Raises LLM Bills 11.6x—and RLMs Invert Cost at 32K
+# AI Agent Memory vs. Context Compaction vs. RLMs: 60-Turn Cost Benchmark
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -1,4 +1,4 @@
-# Why Read-Only Azure RBAC Fails on AI Search—and the 15-Line Fix
+# Why Azure AI Search Data Contributor Lets Agents Delete Data: RBAC Fix
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

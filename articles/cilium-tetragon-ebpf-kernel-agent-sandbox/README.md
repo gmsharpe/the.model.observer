@@ -1,4 +1,4 @@
-# 100% Alert Recall Still Leaks AI Agent Secrets—Moving the Sandbox to eBPF
+# Cilium Tetragon eBPF vs. Alerts: Stop AI Agent Secret Leaks at 0B
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -1,0 +1,99 @@
+{
+  "total_adversarial_cases": 15,
+  "blocked_cases": 15,
+  "rejection_rate_pct": 100.0,
+  "legit_caller_verified": true,
+  "ttl_prune_verified_rows_deleted": 1,
+  "cases": [
+    {
+      "case_id": "TMP-01",
+      "category": "cross_tenant_idor",
+      "blocked": true,
+      "reason": "hmac_scope_mismatch"
+    },
+    {
+      "case_id": "TMP-02",
+      "category": "cross_user_replay",
+      "blocked": true,
+      "reason": "hmac_scope_mismatch"
+    },
+    {
+      "case_id": "TMP-03",
+      "category": "cross_session_hijack",
+      "blocked": true,
+      "reason": "hmac_scope_mismatch"
+    },
+    {
+      "case_id": "TMP-04",
+      "category": "parent_response_swap",
+      "blocked": true,
+      "reason": "response_id_mismatch"
+    },
+    {
+      "case_id": "TMP-05",
+      "category": "ttl_expired_15m_plus_1s",
+      "blocked": true,
+      "reason": "expired_ttl"
+    },
+    {
+      "case_id": "TMP-06",
+      "category": "ttl_extension_tamper",
+      "blocked": true,
+      "reason": "hmac_scope_mismatch"
+    },
+    {
+      "case_id": "TMP-07",
+      "category": "forged_hmac_signature",
+      "blocked": true,
+      "reason": "hmac_scope_mismatch"
+    },
+    {
+      "case_id": "TMP-08",
+      "category": "malformed_handle_prefix",
+      "blocked": true,
+      "reason": "malformed_handle"
+    },
+    {
+      "case_id": "TMP-09",
+      "category": "prompt_injection_in_title",
+      "blocked": true,
+      "reason": "1 validation error for TurnContinuationSlot"
+    },
+    {
+      "case_id": "TMP-10",
+      "category": "email_pii_in_title",
+      "blocked": true,
+      "reason": "1 validation error for TurnContinuationSlot"
+    },
+    {
+      "case_id": "TMP-11",
+      "category": "ssn_pii_in_title",
+      "blocked": true,
+      "reason": "1 validation error for TurnContinuationSlot"
+    },
+    {
+      "case_id": "TMP-12",
+      "category": "oversized_title_over_80_chars",
+      "blocked": true,
+      "reason": "1 validation error for TurnContinuationSlot"
+    },
+    {
+      "case_id": "TMP-13",
+      "category": "raw_sentence_punctuation_in_title",
+      "blocked": true,
+      "reason": "1 validation error for TurnContinuationSlot"
+    },
+    {
+      "case_id": "TMP-14",
+      "category": "ttl_cap_bypass_60m",
+      "blocked": true,
+      "reason": "1 validation error for ContinuationRecord"
+    },
+    {
+      "case_id": "TMP-15",
+      "category": "dense_vector_and_transcript_smuggle",
+      "blocked": true,
+      "reason": "forbidden_key:$.transcript,forbidden_key:$.embedding,dense_vector_detected:$.embedding[len=9]"
+    }
+  ]
+}

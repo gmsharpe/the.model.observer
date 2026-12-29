@@ -10,7 +10,7 @@ You can run this PoC in two modes:
 
 ## 1. Prerequisites
 
-Run all commands from the **repository root** (`d:\git-gms\replit-private`) in PowerShell 7 (`pwsh`) unless noted otherwise:
+Run all commands from the **repository root** in PowerShell 7 (`pwsh`) or POSIX shell unless noted otherwise:
 
 - **Python 3.12+** (`python --version`) with `venv` or `uv`
 - **Docker Engine / Docker Desktop** (`docker info`) — required for local privilege-separated sandbox execution and building container images for AWS/Azure/Cloudflare
@@ -269,4 +269,30 @@ aws resourcegroupstaggingapi get-resources `
 
 # 4. Local Docker: Confirm zero lingering PoC containers
 docker ps -a --filter "label=article=coding-agent-sandbox-idle-wait-costs"
+```
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf) · [`infra/azure/main.tf`](./infra/azure/main.tf) · [`infra/cloudflare/main.tf`](./infra/cloudflare/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.45` (hard `--budget-cap-usd 1.00`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug coding-agent-sandbox-idle-wait-costs
+python articles/coding-agent-sandbox-idle-wait-costs/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws", "azure", "cloudflare")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider $p -Action up
+}
+python articles/coding-agent-sandbox-idle-wait-costs/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 1.00
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws", "azure", "cloudflare")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article coding-agent-sandbox-idle-wait-costs -Provider $p -Action destroy -AutoApprove
+}
 ```

@@ -1,0 +1,86 @@
+{
+  "mode": "deterministic_local_replay",
+  "api_cost_usd": 0.0,
+  "summary": {
+    "previous_response_id_http_status": 400,
+    "previous_response_id_error_code": "unsupported_parameter",
+    "store_false_only_abuse_log_days": 30,
+    "org_zdr_abuse_log_days": 0,
+    "cross_resource_encrypted_content_status": 400,
+    "cross_resource_encrypted_content_error": "invalid_encrypted_content",
+    "stateless_continuation_cross_region_status": 200,
+    "stateless_continuation_verified": true
+  },
+  "scenarios": [
+    {
+      "scenario_id": "zdr_turn1_stateless_ok",
+      "provider_endpoint": "azure-eastus2-primary",
+      "http_status": 200,
+      "store_flag": false,
+      "org_zdr_enabled": true,
+      "server_state_persisted": false,
+      "provider_abuse_log_days": 0,
+      "response_id": "resp_807359c234d5",
+      "error_code": null,
+      "error_message": null,
+      "encrypted_content_token": "enc_v1.azure-eastus2-primary.46199f9b52205b48290c9418",
+      "continuation_verified": false
+    },
+    {
+      "scenario_id": "zdr_previous_response_id_http_400",
+      "provider_endpoint": "azure-eastus2-primary",
+      "http_status": 400,
+      "store_flag": false,
+      "org_zdr_enabled": true,
+      "server_state_persisted": false,
+      "provider_abuse_log_days": 0,
+      "response_id": null,
+      "error_code": "unsupported_parameter",
+      "error_message": "Previous response cannot be used for this organization due to Zero Data Retention (store=false); server-side response state is unavailable.",
+      "encrypted_content_token": null,
+      "continuation_verified": false
+    },
+    {
+      "scenario_id": "store_false_without_org_zdr_30d_abuse_log",
+      "provider_endpoint": "azure-eastus2-primary",
+      "http_status": 200,
+      "store_flag": false,
+      "org_zdr_enabled": false,
+      "server_state_persisted": false,
+      "provider_abuse_log_days": 30,
+      "response_id": "resp_d39fd7ad7562",
+      "error_code": null,
+      "error_message": null,
+      "encrypted_content_token": null,
+      "continuation_verified": false
+    },
+    {
+      "scenario_id": "multi_resource_encrypted_content_mismatch",
+      "provider_endpoint": "azure-westus2-secondary",
+      "http_status": 400,
+      "store_flag": false,
+      "org_zdr_enabled": true,
+      "server_state_persisted": false,
+      "provider_abuse_log_days": 0,
+      "response_id": null,
+      "error_code": "invalid_encrypted_content",
+      "error_message": "Unable to decrypt reasoning.encrypted_content on endpoint 'azure-westus2-secondary': blob is bound to a different Azure OpenAI resource/organization key.",
+      "encrypted_content_token": null,
+      "continuation_verified": false
+    },
+    {
+      "scenario_id": "stateless_continuation_cross_region_ok",
+      "provider_endpoint": "azure-westus2-secondary",
+      "http_status": 200,
+      "store_flag": false,
+      "org_zdr_enabled": true,
+      "server_state_persisted": false,
+      "provider_abuse_log_days": 0,
+      "response_id": "resp_b157e3d7420d",
+      "error_code": null,
+      "error_message": null,
+      "encrypted_content_token": null,
+      "continuation_verified": true
+    }
+  ]
+}

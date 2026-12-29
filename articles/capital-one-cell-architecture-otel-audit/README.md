@@ -1,4 +1,4 @@
-# 16 EKS Cells + Central OTel Overpay 12x at 50 RPS—and Re-Break Isolation
+# AWS EKS Cells vs. Central OpenTelemetry: 12x Cost & Broken Isolation
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

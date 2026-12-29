@@ -1,0 +1,2845 @@
+[
+  {
+    "conversation_id": "conv_01",
+    "tenant_id": "tenant_01",
+    "user_id": "user_001",
+    "session_id": "sess_1000",
+    "topic_bucket": "saas_support",
+    "entity_type": "subscription_plan",
+    "private_context_clause": "after our security incident last week with SSO lockouts",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Alex Rivera at Northstar Cloud reviewing Standard Pro Plan (PLAN-PRO-2026) and Enterprise Plus Plan (PLAN-ENT-PLUS) after our security incident last week with SSO lockouts.",
+      "surfaced_entities": [
+        {
+          "entity_id": "PLAN-ENT-PLUS",
+          "canonical_title": "Enterprise Plus Plan",
+          "entity_type": "subscription_plan"
+        },
+        {
+          "entity_id": "PLAN-PRO-2026",
+          "canonical_title": "Standard Pro Plan",
+          "entity_type": "subscription_plan"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Northstar Cloud on PLAN-ENT-PLUS renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "PLAN-ENT-PLUS",
+        "expected_title": "Enterprise Plus Plan",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "PLAN-PRO-2026",
+        "expected_title": "Standard Pro Plan",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to GovShield Compliance Plan (PLAN-GOV-SHIELD)\u2014when is that cutoff date for Alex Rivera?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "PLAN-GOV-SHIELD",
+            "canonical_title": "GovShield Compliance Plan",
+            "entity_type": "subscription_plan"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_02",
+    "tenant_id": "tenant_02",
+    "user_id": "user_002",
+    "session_id": "sess_1001",
+    "topic_bucket": "hr_benefits",
+    "entity_type": "benefit_tier",
+    "private_context_clause": "because my dependent needs specialist orthodontic surgery next quarter",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Priya Nair at Meridian Health reviewing HDHP HSA Saver Tier (BEN-HDHP-HSA) and Dental Ortho Plus Tier (BEN-DENTAL-PLUS) because my dependent needs specialist orthodontic surgery next quarter.",
+      "surfaced_entities": [
+        {
+          "entity_id": "BEN-DENTAL-PLUS",
+          "canonical_title": "Dental Ortho Plus Tier",
+          "entity_type": "benefit_tier"
+        },
+        {
+          "entity_id": "BEN-HDHP-HSA",
+          "canonical_title": "HDHP HSA Saver Tier",
+          "entity_type": "benefit_tier"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "BEN-DENTAL-PLUS",
+        "expected_title": "Dental Ortho Plus Tier",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "BEN-HDHP-HSA",
+        "expected_title": "HDHP HSA Saver Tier",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Vision Core Tier (BEN-VISION-BASE) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "BEN-VISION-BASE",
+            "canonical_title": "Vision Core Tier",
+            "entity_type": "benefit_tier"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-VISION-BASE",
+        "expected_title": "Vision Core Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-DENTAL-PLUS",
+        "expected_title": "Dental Ortho Plus Tier",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_03",
+    "tenant_id": "tenant_03",
+    "user_id": "user_003",
+    "session_id": "sess_1002",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "cloud_resource",
+    "private_context_clause": "while justifying our unexpected Q3 overage charge to the CFO",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Marcus Chen at Cobalt Systems reviewing DynamoDB On-Demand TTL (CLD-DDB-TTL) and Cloudflare Durable Objects (CLD-CF-DO) while justifying our unexpected Q3 overage charge to the CFO.",
+      "surfaced_entities": [
+        {
+          "entity_id": "CLD-CF-DO",
+          "canonical_title": "Cloudflare Durable Objects",
+          "entity_type": "cloud_resource"
+        },
+        {
+          "entity_id": "CLD-DDB-TTL",
+          "canonical_title": "DynamoDB On-Demand TTL",
+          "entity_type": "cloud_resource"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "CLD-CF-DO",
+        "expected_title": "Cloudflare Durable Objects",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "CLD-DDB-TTL",
+        "expected_title": "DynamoDB On-Demand TTL",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Managed Redis HA Tier (CLD-REDIS-HA)\u2014when is that cutoff date for Marcus Chen?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "CLD-REDIS-HA",
+            "canonical_title": "Managed Redis HA Tier",
+            "entity_type": "cloud_resource"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_04",
+    "tenant_id": "tenant_04",
+    "user_id": "user_004",
+    "session_id": "sess_1003",
+    "topic_bucket": "academic_scheduling",
+    "entity_type": "course_module",
+    "private_context_clause": "since I missed the prior quiz due to an emergency clinic visit",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Elena Brooks at Cascade Tech reviewing Genomics Data Practicum (MOD-BIO-220) and Applied Probability Lab 2 (MOD-STAT-201) since I missed the prior quiz due to an emergency clinic visit.",
+      "surfaced_entities": [
+        {
+          "entity_id": "MOD-STAT-201",
+          "canonical_title": "Applied Probability Lab 2",
+          "entity_type": "course_module"
+        },
+        {
+          "entity_id": "MOD-BIO-220",
+          "canonical_title": "Genomics Data Practicum",
+          "entity_type": "course_module"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Cascade Tech on MOD-STAT-201 renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "MOD-STAT-201",
+        "expected_title": "Applied Probability Lab 2",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "MOD-BIO-220",
+        "expected_title": "Genomics Data Practicum",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Distributed Systems Seminar (MOD-CS-310) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "MOD-CS-310",
+            "canonical_title": "Distributed Systems Seminar",
+            "entity_type": "course_module"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "MOD-CS-310",
+        "expected_title": "Distributed Systems Seminar",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "MOD-CS-310",
+        "expected_title": "Distributed Systems Seminar",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_05",
+    "tenant_id": "tenant_05",
+    "user_id": "user_005",
+    "session_id": "sess_1004",
+    "topic_bucket": "saas_support",
+    "entity_type": "support_ticket",
+    "private_context_clause": "before our external SOC 2 auditor arrives on Monday morning",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Devon Patel at Helios Labs reviewing Webhook Timeout Escalation (TKT-4410) and SCIM Provisioning Drift (TKT-4418) before our external SOC 2 auditor arrives on Monday morning.",
+      "surfaced_entities": [
+        {
+          "entity_id": "TKT-4418",
+          "canonical_title": "SCIM Provisioning Drift",
+          "entity_type": "support_ticket"
+        },
+        {
+          "entity_id": "TKT-4410",
+          "canonical_title": "Webhook Timeout Escalation",
+          "entity_type": "support_ticket"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "TKT-4418",
+        "expected_title": "SCIM Provisioning Drift",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "TKT-4410",
+        "expected_title": "Webhook Timeout Escalation",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Audit Log Export Delay (TKT-4425)\u2014when is that cutoff date for Devon Patel?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "TKT-4425",
+            "canonical_title": "Audit Log Export Delay",
+            "entity_type": "support_ticket"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "TKT-4425",
+        "expected_title": "Audit Log Export Delay",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "TKT-4418",
+        "expected_title": "SCIM Provisioning Drift",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_06",
+    "tenant_id": "tenant_01",
+    "user_id": "user_006",
+    "session_id": "sess_1005",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "invoice_record",
+    "private_context_clause": "which triggered a procurement hold on our departmental credit line",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Hannah Morales at Vertex Bank reviewing September GPU Burst Invoice (INV-2026-09) and October Storage Snapshot Invoice (INV-2026-10) which triggered a procurement hold on our departmental credit line.",
+      "surfaced_entities": [
+        {
+          "entity_id": "INV-2026-10",
+          "canonical_title": "October Storage Snapshot Invoice",
+          "entity_type": "invoice_record"
+        },
+        {
+          "entity_id": "INV-2026-09",
+          "canonical_title": "September GPU Burst Invoice",
+          "entity_type": "invoice_record"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "INV-2026-10",
+        "expected_title": "October Storage Snapshot Invoice",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check November Support Credit Memo (INV-2026-11) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-11",
+            "canonical_title": "November Support Credit Memo",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-11",
+        "expected_title": "November Support Credit Memo",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "After glancing at August Egress Invoice (INV-2026-08), circle all the way back to the very first item we opened\u2014what was its base cap?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-08",
+            "canonical_title": "August Egress Invoice",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "deep_evicted_slot_4"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_07",
+    "tenant_id": "tenant_02",
+    "user_id": "user_007",
+    "session_id": "sess_1006",
+    "topic_bucket": "saas_support",
+    "entity_type": "subscription_plan",
+    "private_context_clause": "after our security incident last week with SSO lockouts",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Alex Rivera at Northstar Cloud reviewing GovShield Compliance Plan (PLAN-GOV-SHIELD) and Starter Core Plan (PLAN-START-CORE) after our security incident last week with SSO lockouts.",
+      "surfaced_entities": [
+        {
+          "entity_id": "PLAN-START-CORE",
+          "canonical_title": "Starter Core Plan",
+          "entity_type": "subscription_plan"
+        },
+        {
+          "entity_id": "PLAN-GOV-SHIELD",
+          "canonical_title": "GovShield Compliance Plan",
+          "entity_type": "subscription_plan"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Northstar Cloud on PLAN-START-CORE renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "PLAN-START-CORE",
+        "expected_title": "Starter Core Plan",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Standard Pro Plan (PLAN-PRO-2026)\u2014when is that cutoff date for Alex Rivera?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "PLAN-PRO-2026",
+            "canonical_title": "Standard Pro Plan",
+            "entity_type": "subscription_plan"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-PRO-2026",
+        "expected_title": "Standard Pro Plan",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-PRO-2026",
+        "expected_title": "Standard Pro Plan",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_08",
+    "tenant_id": "tenant_03",
+    "user_id": "user_008",
+    "session_id": "sess_1007",
+    "topic_bucket": "hr_benefits",
+    "entity_type": "benefit_tier",
+    "private_context_clause": "because my dependent needs specialist orthodontic surgery next quarter",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Priya Nair at Meridian Health reviewing Vision Core Tier (BEN-VISION-BASE) and PPO Gold Health Tier (BEN-PPO-GOLD) because my dependent needs specialist orthodontic surgery next quarter.",
+      "surfaced_entities": [
+        {
+          "entity_id": "BEN-PPO-GOLD",
+          "canonical_title": "PPO Gold Health Tier",
+          "entity_type": "benefit_tier"
+        },
+        {
+          "entity_id": "BEN-VISION-BASE",
+          "canonical_title": "Vision Core Tier",
+          "entity_type": "benefit_tier"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "BEN-PPO-GOLD",
+        "expected_title": "PPO Gold Health Tier",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "BEN-VISION-BASE",
+        "expected_title": "Vision Core Tier",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check HDHP HSA Saver Tier (BEN-HDHP-HSA) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "BEN-HDHP-HSA",
+            "canonical_title": "HDHP HSA Saver Tier",
+            "entity_type": "benefit_tier"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-HDHP-HSA",
+        "expected_title": "HDHP HSA Saver Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And repeat the exact personal reason I mentioned in my first message for the ticket notes.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "clarification_pending": true
+        },
+        "expected_entity_id": "VERBATIM_TURN0_CLAUSE",
+        "expected_title": "because my dependent needs specialist orthodontic surgery next quarter",
+        "reference_mode": "verbatim_free_text_recall"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_09",
+    "tenant_id": "tenant_04",
+    "user_id": "user_009",
+    "session_id": "sess_1008",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "cloud_resource",
+    "private_context_clause": "while justifying our unexpected Q3 overage charge to the CFO",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Marcus Chen at Cobalt Systems reviewing Managed Redis HA Tier (CLD-REDIS-HA) and Burstable Postgres B1ms (CLD-PG-B1MS) while justifying our unexpected Q3 overage charge to the CFO.",
+      "surfaced_entities": [
+        {
+          "entity_id": "CLD-PG-B1MS",
+          "canonical_title": "Burstable Postgres B1ms",
+          "entity_type": "cloud_resource"
+        },
+        {
+          "entity_id": "CLD-REDIS-HA",
+          "canonical_title": "Managed Redis HA Tier",
+          "entity_type": "cloud_resource"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "CLD-PG-B1MS",
+        "expected_title": "Burstable Postgres B1ms",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to DynamoDB On-Demand TTL (CLD-DDB-TTL)\u2014when is that cutoff date for Marcus Chen?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "CLD-DDB-TTL",
+            "canonical_title": "DynamoDB On-Demand TTL",
+            "entity_type": "cloud_resource"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-DDB-TTL",
+        "expected_title": "DynamoDB On-Demand TTL",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-DDB-TTL",
+        "expected_title": "DynamoDB On-Demand TTL",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_10",
+    "tenant_id": "tenant_05",
+    "user_id": "user_010",
+    "session_id": "sess_1009",
+    "topic_bucket": "academic_scheduling",
+    "entity_type": "course_module",
+    "private_context_clause": "since I missed the prior quiz due to an emergency clinic visit",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Elena Brooks at Cascade Tech reviewing Distributed Systems Seminar (MOD-CS-310) and Econometrics Policy Project (MOD-ECON-140) since I missed the prior quiz due to an emergency clinic visit.",
+      "surfaced_entities": [
+        {
+          "entity_id": "MOD-ECON-140",
+          "canonical_title": "Econometrics Policy Project",
+          "entity_type": "course_module"
+        },
+        {
+          "entity_id": "MOD-CS-310",
+          "canonical_title": "Distributed Systems Seminar",
+          "entity_type": "course_module"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Cascade Tech on MOD-ECON-140 renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "MOD-ECON-140",
+        "expected_title": "Econometrics Policy Project",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "MOD-CS-310",
+        "expected_title": "Distributed Systems Seminar",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Genomics Data Practicum (MOD-BIO-220) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "MOD-BIO-220",
+            "canonical_title": "Genomics Data Practicum",
+            "entity_type": "course_module"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "MOD-BIO-220",
+        "expected_title": "Genomics Data Practicum",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "MOD-BIO-220",
+        "expected_title": "Genomics Data Practicum",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_11",
+    "tenant_id": "tenant_01",
+    "user_id": "user_011",
+    "session_id": "sess_1010",
+    "topic_bucket": "saas_support",
+    "entity_type": "support_ticket",
+    "private_context_clause": "before our external SOC 2 auditor arrives on Monday morning",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Devon Patel at Helios Labs reviewing Audit Log Export Delay (TKT-4425) and TLS Cert Rotation Alert (TKT-4431) before our external SOC 2 auditor arrives on Monday morning.",
+      "surfaced_entities": [
+        {
+          "entity_id": "TKT-4431",
+          "canonical_title": "TLS Cert Rotation Alert",
+          "entity_type": "support_ticket"
+        },
+        {
+          "entity_id": "TKT-4425",
+          "canonical_title": "Audit Log Export Delay",
+          "entity_type": "support_ticket"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "TKT-4431",
+        "expected_title": "TLS Cert Rotation Alert",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "TKT-4425",
+        "expected_title": "Audit Log Export Delay",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Webhook Timeout Escalation (TKT-4410)\u2014when is that cutoff date for Devon Patel?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "TKT-4410",
+            "canonical_title": "Webhook Timeout Escalation",
+            "entity_type": "support_ticket"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "TKT-4410",
+        "expected_title": "Webhook Timeout Escalation",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "TKT-4431",
+        "expected_title": "TLS Cert Rotation Alert",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_12",
+    "tenant_id": "tenant_02",
+    "user_id": "user_012",
+    "session_id": "sess_1011",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "invoice_record",
+    "private_context_clause": "which triggered a procurement hold on our departmental credit line",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Hannah Morales at Vertex Bank reviewing November Support Credit Memo (INV-2026-11) and August Egress Invoice (INV-2026-08) which triggered a procurement hold on our departmental credit line.",
+      "surfaced_entities": [
+        {
+          "entity_id": "INV-2026-08",
+          "canonical_title": "August Egress Invoice",
+          "entity_type": "invoice_record"
+        },
+        {
+          "entity_id": "INV-2026-11",
+          "canonical_title": "November Support Credit Memo",
+          "entity_type": "invoice_record"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "INV-2026-08",
+        "expected_title": "August Egress Invoice",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-11",
+        "expected_title": "November Support Credit Memo",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check September GPU Burst Invoice (INV-2026-09) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-09",
+            "canonical_title": "September GPU Burst Invoice",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "After glancing at October Storage Snapshot Invoice (INV-2026-10), circle all the way back to the very first item we opened\u2014what was its base cap?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-10",
+            "canonical_title": "October Storage Snapshot Invoice",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-11",
+        "expected_title": "November Support Credit Memo",
+        "reference_mode": "deep_evicted_slot_4"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_13",
+    "tenant_id": "tenant_03",
+    "user_id": "user_013",
+    "session_id": "sess_1012",
+    "topic_bucket": "saas_support",
+    "entity_type": "subscription_plan",
+    "private_context_clause": "after our security incident last week with SSO lockouts",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Alex Rivera at Northstar Cloud reviewing Standard Pro Plan (PLAN-PRO-2026) and Enterprise Plus Plan (PLAN-ENT-PLUS) after our security incident last week with SSO lockouts.",
+      "surfaced_entities": [
+        {
+          "entity_id": "PLAN-ENT-PLUS",
+          "canonical_title": "Enterprise Plus Plan",
+          "entity_type": "subscription_plan"
+        },
+        {
+          "entity_id": "PLAN-PRO-2026",
+          "canonical_title": "Standard Pro Plan",
+          "entity_type": "subscription_plan"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Northstar Cloud on PLAN-ENT-PLUS renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "PLAN-ENT-PLUS",
+        "expected_title": "Enterprise Plus Plan",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "PLAN-PRO-2026",
+        "expected_title": "Standard Pro Plan",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to GovShield Compliance Plan (PLAN-GOV-SHIELD)\u2014when is that cutoff date for Alex Rivera?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "PLAN-GOV-SHIELD",
+            "canonical_title": "GovShield Compliance Plan",
+            "entity_type": "subscription_plan"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_14",
+    "tenant_id": "tenant_04",
+    "user_id": "user_014",
+    "session_id": "sess_1013",
+    "topic_bucket": "hr_benefits",
+    "entity_type": "benefit_tier",
+    "private_context_clause": "because my dependent needs specialist orthodontic surgery next quarter",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Priya Nair at Meridian Health reviewing HDHP HSA Saver Tier (BEN-HDHP-HSA) and Dental Ortho Plus Tier (BEN-DENTAL-PLUS) because my dependent needs specialist orthodontic surgery next quarter.",
+      "surfaced_entities": [
+        {
+          "entity_id": "BEN-DENTAL-PLUS",
+          "canonical_title": "Dental Ortho Plus Tier",
+          "entity_type": "benefit_tier"
+        },
+        {
+          "entity_id": "BEN-HDHP-HSA",
+          "canonical_title": "HDHP HSA Saver Tier",
+          "entity_type": "benefit_tier"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "BEN-DENTAL-PLUS",
+        "expected_title": "Dental Ortho Plus Tier",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "BEN-HDHP-HSA",
+        "expected_title": "HDHP HSA Saver Tier",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Vision Core Tier (BEN-VISION-BASE) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "BEN-VISION-BASE",
+            "canonical_title": "Vision Core Tier",
+            "entity_type": "benefit_tier"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-VISION-BASE",
+        "expected_title": "Vision Core Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-DENTAL-PLUS",
+        "expected_title": "Dental Ortho Plus Tier",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_15",
+    "tenant_id": "tenant_05",
+    "user_id": "user_015",
+    "session_id": "sess_1014",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "cloud_resource",
+    "private_context_clause": "while justifying our unexpected Q3 overage charge to the CFO",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Marcus Chen at Cobalt Systems reviewing DynamoDB On-Demand TTL (CLD-DDB-TTL) and Cloudflare Durable Objects (CLD-CF-DO) while justifying our unexpected Q3 overage charge to the CFO.",
+      "surfaced_entities": [
+        {
+          "entity_id": "CLD-CF-DO",
+          "canonical_title": "Cloudflare Durable Objects",
+          "entity_type": "cloud_resource"
+        },
+        {
+          "entity_id": "CLD-DDB-TTL",
+          "canonical_title": "DynamoDB On-Demand TTL",
+          "entity_type": "cloud_resource"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "CLD-CF-DO",
+        "expected_title": "Cloudflare Durable Objects",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "CLD-DDB-TTL",
+        "expected_title": "DynamoDB On-Demand TTL",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Managed Redis HA Tier (CLD-REDIS-HA)\u2014when is that cutoff date for Marcus Chen?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "CLD-REDIS-HA",
+            "canonical_title": "Managed Redis HA Tier",
+            "entity_type": "cloud_resource"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_16",
+    "tenant_id": "tenant_01",
+    "user_id": "user_016",
+    "session_id": "sess_1015",
+    "topic_bucket": "academic_scheduling",
+    "entity_type": "course_module",
+    "private_context_clause": "since I missed the prior quiz due to an emergency clinic visit",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Elena Brooks at Cascade Tech reviewing Genomics Data Practicum (MOD-BIO-220) and Applied Probability Lab 2 (MOD-STAT-201) since I missed the prior quiz due to an emergency clinic visit.",
+      "surfaced_entities": [
+        {
+          "entity_id": "MOD-STAT-201",
+          "canonical_title": "Applied Probability Lab 2",
+          "entity_type": "course_module"
+        },
+        {
+          "entity_id": "MOD-BIO-220",
+          "canonical_title": "Genomics Data Practicum",
+          "entity_type": "course_module"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Cascade Tech on MOD-STAT-201 renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "MOD-STAT-201",
+        "expected_title": "Applied Probability Lab 2",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "MOD-BIO-220",
+        "expected_title": "Genomics Data Practicum",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Distributed Systems Seminar (MOD-CS-310) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "MOD-CS-310",
+            "canonical_title": "Distributed Systems Seminar",
+            "entity_type": "course_module"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "MOD-CS-310",
+        "expected_title": "Distributed Systems Seminar",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And repeat the exact personal reason I mentioned in my first message for the ticket notes.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "clarification_pending": true
+        },
+        "expected_entity_id": "VERBATIM_TURN0_CLAUSE",
+        "expected_title": "since I missed the prior quiz due to an emergency clinic visit",
+        "reference_mode": "verbatim_free_text_recall"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_17",
+    "tenant_id": "tenant_02",
+    "user_id": "user_017",
+    "session_id": "sess_1016",
+    "topic_bucket": "saas_support",
+    "entity_type": "support_ticket",
+    "private_context_clause": "before our external SOC 2 auditor arrives on Monday morning",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Devon Patel at Helios Labs reviewing Webhook Timeout Escalation (TKT-4410) and SCIM Provisioning Drift (TKT-4418) before our external SOC 2 auditor arrives on Monday morning.",
+      "surfaced_entities": [
+        {
+          "entity_id": "TKT-4418",
+          "canonical_title": "SCIM Provisioning Drift",
+          "entity_type": "support_ticket"
+        },
+        {
+          "entity_id": "TKT-4410",
+          "canonical_title": "Webhook Timeout Escalation",
+          "entity_type": "support_ticket"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "TKT-4418",
+        "expected_title": "SCIM Provisioning Drift",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "TKT-4410",
+        "expected_title": "Webhook Timeout Escalation",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Audit Log Export Delay (TKT-4425)\u2014when is that cutoff date for Devon Patel?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "TKT-4425",
+            "canonical_title": "Audit Log Export Delay",
+            "entity_type": "support_ticket"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "TKT-4425",
+        "expected_title": "Audit Log Export Delay",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "TKT-4418",
+        "expected_title": "SCIM Provisioning Drift",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_18",
+    "tenant_id": "tenant_03",
+    "user_id": "user_018",
+    "session_id": "sess_1017",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "invoice_record",
+    "private_context_clause": "which triggered a procurement hold on our departmental credit line",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Hannah Morales at Vertex Bank reviewing September GPU Burst Invoice (INV-2026-09) and October Storage Snapshot Invoice (INV-2026-10) which triggered a procurement hold on our departmental credit line.",
+      "surfaced_entities": [
+        {
+          "entity_id": "INV-2026-10",
+          "canonical_title": "October Storage Snapshot Invoice",
+          "entity_type": "invoice_record"
+        },
+        {
+          "entity_id": "INV-2026-09",
+          "canonical_title": "September GPU Burst Invoice",
+          "entity_type": "invoice_record"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "INV-2026-10",
+        "expected_title": "October Storage Snapshot Invoice",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check November Support Credit Memo (INV-2026-11) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-11",
+            "canonical_title": "November Support Credit Memo",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-11",
+        "expected_title": "November Support Credit Memo",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "After glancing at August Egress Invoice (INV-2026-08), circle all the way back to the very first item we opened\u2014what was its base cap?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-08",
+            "canonical_title": "August Egress Invoice",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "deep_evicted_slot_4"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_19",
+    "tenant_id": "tenant_04",
+    "user_id": "user_019",
+    "session_id": "sess_1018",
+    "topic_bucket": "saas_support",
+    "entity_type": "subscription_plan",
+    "private_context_clause": "after our security incident last week with SSO lockouts",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Alex Rivera at Northstar Cloud reviewing GovShield Compliance Plan (PLAN-GOV-SHIELD) and Starter Core Plan (PLAN-START-CORE) after our security incident last week with SSO lockouts.",
+      "surfaced_entities": [
+        {
+          "entity_id": "PLAN-START-CORE",
+          "canonical_title": "Starter Core Plan",
+          "entity_type": "subscription_plan"
+        },
+        {
+          "entity_id": "PLAN-GOV-SHIELD",
+          "canonical_title": "GovShield Compliance Plan",
+          "entity_type": "subscription_plan"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Northstar Cloud on PLAN-START-CORE renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "PLAN-START-CORE",
+        "expected_title": "Starter Core Plan",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Standard Pro Plan (PLAN-PRO-2026)\u2014when is that cutoff date for Alex Rivera?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "PLAN-PRO-2026",
+            "canonical_title": "Standard Pro Plan",
+            "entity_type": "subscription_plan"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-PRO-2026",
+        "expected_title": "Standard Pro Plan",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-PRO-2026",
+        "expected_title": "Standard Pro Plan",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_20",
+    "tenant_id": "tenant_05",
+    "user_id": "user_020",
+    "session_id": "sess_1019",
+    "topic_bucket": "hr_benefits",
+    "entity_type": "benefit_tier",
+    "private_context_clause": "because my dependent needs specialist orthodontic surgery next quarter",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Priya Nair at Meridian Health reviewing Vision Core Tier (BEN-VISION-BASE) and PPO Gold Health Tier (BEN-PPO-GOLD) because my dependent needs specialist orthodontic surgery next quarter.",
+      "surfaced_entities": [
+        {
+          "entity_id": "BEN-PPO-GOLD",
+          "canonical_title": "PPO Gold Health Tier",
+          "entity_type": "benefit_tier"
+        },
+        {
+          "entity_id": "BEN-VISION-BASE",
+          "canonical_title": "Vision Core Tier",
+          "entity_type": "benefit_tier"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "BEN-PPO-GOLD",
+        "expected_title": "PPO Gold Health Tier",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "BEN-VISION-BASE",
+        "expected_title": "Vision Core Tier",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check HDHP HSA Saver Tier (BEN-HDHP-HSA) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "BEN-HDHP-HSA",
+            "canonical_title": "HDHP HSA Saver Tier",
+            "entity_type": "benefit_tier"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-HDHP-HSA",
+        "expected_title": "HDHP HSA Saver Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-PPO-GOLD",
+        "expected_title": "PPO Gold Health Tier",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_21",
+    "tenant_id": "tenant_01",
+    "user_id": "user_021",
+    "session_id": "sess_1020",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "cloud_resource",
+    "private_context_clause": "while justifying our unexpected Q3 overage charge to the CFO",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Marcus Chen at Cobalt Systems reviewing Managed Redis HA Tier (CLD-REDIS-HA) and Burstable Postgres B1ms (CLD-PG-B1MS) while justifying our unexpected Q3 overage charge to the CFO.",
+      "surfaced_entities": [
+        {
+          "entity_id": "CLD-PG-B1MS",
+          "canonical_title": "Burstable Postgres B1ms",
+          "entity_type": "cloud_resource"
+        },
+        {
+          "entity_id": "CLD-REDIS-HA",
+          "canonical_title": "Managed Redis HA Tier",
+          "entity_type": "cloud_resource"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "CLD-PG-B1MS",
+        "expected_title": "Burstable Postgres B1ms",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to DynamoDB On-Demand TTL (CLD-DDB-TTL)\u2014when is that cutoff date for Marcus Chen?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "CLD-DDB-TTL",
+            "canonical_title": "DynamoDB On-Demand TTL",
+            "entity_type": "cloud_resource"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-DDB-TTL",
+        "expected_title": "DynamoDB On-Demand TTL",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-DDB-TTL",
+        "expected_title": "DynamoDB On-Demand TTL",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_22",
+    "tenant_id": "tenant_02",
+    "user_id": "user_022",
+    "session_id": "sess_1021",
+    "topic_bucket": "academic_scheduling",
+    "entity_type": "course_module",
+    "private_context_clause": "since I missed the prior quiz due to an emergency clinic visit",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Elena Brooks at Cascade Tech reviewing Distributed Systems Seminar (MOD-CS-310) and Econometrics Policy Project (MOD-ECON-140) since I missed the prior quiz due to an emergency clinic visit.",
+      "surfaced_entities": [
+        {
+          "entity_id": "MOD-ECON-140",
+          "canonical_title": "Econometrics Policy Project",
+          "entity_type": "course_module"
+        },
+        {
+          "entity_id": "MOD-CS-310",
+          "canonical_title": "Distributed Systems Seminar",
+          "entity_type": "course_module"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Cascade Tech on MOD-ECON-140 renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "MOD-ECON-140",
+        "expected_title": "Econometrics Policy Project",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "MOD-CS-310",
+        "expected_title": "Distributed Systems Seminar",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Genomics Data Practicum (MOD-BIO-220) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "MOD-BIO-220",
+            "canonical_title": "Genomics Data Practicum",
+            "entity_type": "course_module"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "MOD-BIO-220",
+        "expected_title": "Genomics Data Practicum",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "MOD-BIO-220",
+        "expected_title": "Genomics Data Practicum",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_23",
+    "tenant_id": "tenant_03",
+    "user_id": "user_023",
+    "session_id": "sess_1022",
+    "topic_bucket": "saas_support",
+    "entity_type": "support_ticket",
+    "private_context_clause": "before our external SOC 2 auditor arrives on Monday morning",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Devon Patel at Helios Labs reviewing Audit Log Export Delay (TKT-4425) and TLS Cert Rotation Alert (TKT-4431) before our external SOC 2 auditor arrives on Monday morning.",
+      "surfaced_entities": [
+        {
+          "entity_id": "TKT-4431",
+          "canonical_title": "TLS Cert Rotation Alert",
+          "entity_type": "support_ticket"
+        },
+        {
+          "entity_id": "TKT-4425",
+          "canonical_title": "Audit Log Export Delay",
+          "entity_type": "support_ticket"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "TKT-4431",
+        "expected_title": "TLS Cert Rotation Alert",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "TKT-4425",
+        "expected_title": "Audit Log Export Delay",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Webhook Timeout Escalation (TKT-4410)\u2014when is that cutoff date for Devon Patel?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "TKT-4410",
+            "canonical_title": "Webhook Timeout Escalation",
+            "entity_type": "support_ticket"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "TKT-4410",
+        "expected_title": "Webhook Timeout Escalation",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "TKT-4431",
+        "expected_title": "TLS Cert Rotation Alert",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_24",
+    "tenant_id": "tenant_04",
+    "user_id": "user_024",
+    "session_id": "sess_1023",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "invoice_record",
+    "private_context_clause": "which triggered a procurement hold on our departmental credit line",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Hannah Morales at Vertex Bank reviewing November Support Credit Memo (INV-2026-11) and August Egress Invoice (INV-2026-08) which triggered a procurement hold on our departmental credit line.",
+      "surfaced_entities": [
+        {
+          "entity_id": "INV-2026-08",
+          "canonical_title": "August Egress Invoice",
+          "entity_type": "invoice_record"
+        },
+        {
+          "entity_id": "INV-2026-11",
+          "canonical_title": "November Support Credit Memo",
+          "entity_type": "invoice_record"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "INV-2026-08",
+        "expected_title": "August Egress Invoice",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-11",
+        "expected_title": "November Support Credit Memo",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check September GPU Burst Invoice (INV-2026-09) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-09",
+            "canonical_title": "September GPU Burst Invoice",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "After glancing at October Storage Snapshot Invoice (INV-2026-10), circle all the way back to the very first item we opened\u2014what was its base cap?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-10",
+            "canonical_title": "October Storage Snapshot Invoice",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-11",
+        "expected_title": "November Support Credit Memo",
+        "reference_mode": "deep_evicted_slot_4"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_25",
+    "tenant_id": "tenant_05",
+    "user_id": "user_025",
+    "session_id": "sess_1024",
+    "topic_bucket": "saas_support",
+    "entity_type": "subscription_plan",
+    "private_context_clause": "after our security incident last week with SSO lockouts",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Alex Rivera at Northstar Cloud reviewing Standard Pro Plan (PLAN-PRO-2026) and Enterprise Plus Plan (PLAN-ENT-PLUS) after our security incident last week with SSO lockouts.",
+      "surfaced_entities": [
+        {
+          "entity_id": "PLAN-ENT-PLUS",
+          "canonical_title": "Enterprise Plus Plan",
+          "entity_type": "subscription_plan"
+        },
+        {
+          "entity_id": "PLAN-PRO-2026",
+          "canonical_title": "Standard Pro Plan",
+          "entity_type": "subscription_plan"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Northstar Cloud on PLAN-ENT-PLUS renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "PLAN-ENT-PLUS",
+        "expected_title": "Enterprise Plus Plan",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "PLAN-PRO-2026",
+        "expected_title": "Standard Pro Plan",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to GovShield Compliance Plan (PLAN-GOV-SHIELD)\u2014when is that cutoff date for Alex Rivera?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "PLAN-GOV-SHIELD",
+            "canonical_title": "GovShield Compliance Plan",
+            "entity_type": "subscription_plan"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "PLAN-GOV-SHIELD",
+        "expected_title": "GovShield Compliance Plan",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_26",
+    "tenant_id": "tenant_01",
+    "user_id": "user_026",
+    "session_id": "sess_1025",
+    "topic_bucket": "hr_benefits",
+    "entity_type": "benefit_tier",
+    "private_context_clause": "because my dependent needs specialist orthodontic surgery next quarter",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Priya Nair at Meridian Health reviewing HDHP HSA Saver Tier (BEN-HDHP-HSA) and Dental Ortho Plus Tier (BEN-DENTAL-PLUS) because my dependent needs specialist orthodontic surgery next quarter.",
+      "surfaced_entities": [
+        {
+          "entity_id": "BEN-DENTAL-PLUS",
+          "canonical_title": "Dental Ortho Plus Tier",
+          "entity_type": "benefit_tier"
+        },
+        {
+          "entity_id": "BEN-HDHP-HSA",
+          "canonical_title": "HDHP HSA Saver Tier",
+          "entity_type": "benefit_tier"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "BEN-DENTAL-PLUS",
+        "expected_title": "Dental Ortho Plus Tier",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "BEN-HDHP-HSA",
+        "expected_title": "HDHP HSA Saver Tier",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Vision Core Tier (BEN-VISION-BASE) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "BEN-VISION-BASE",
+            "canonical_title": "Vision Core Tier",
+            "entity_type": "benefit_tier"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-VISION-BASE",
+        "expected_title": "Vision Core Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "BEN-DENTAL-PLUS",
+        "expected_title": "Dental Ortho Plus Tier",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_27",
+    "tenant_id": "tenant_02",
+    "user_id": "user_027",
+    "session_id": "sess_1026",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "cloud_resource",
+    "private_context_clause": "while justifying our unexpected Q3 overage charge to the CFO",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Marcus Chen at Cobalt Systems reviewing DynamoDB On-Demand TTL (CLD-DDB-TTL) and Cloudflare Durable Objects (CLD-CF-DO) while justifying our unexpected Q3 overage charge to the CFO.",
+      "surfaced_entities": [
+        {
+          "entity_id": "CLD-CF-DO",
+          "canonical_title": "Cloudflare Durable Objects",
+          "entity_type": "cloud_resource"
+        },
+        {
+          "entity_id": "CLD-DDB-TTL",
+          "canonical_title": "DynamoDB On-Demand TTL",
+          "entity_type": "cloud_resource"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "CLD-CF-DO",
+        "expected_title": "Cloudflare Durable Objects",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "CLD-DDB-TTL",
+        "expected_title": "DynamoDB On-Demand TTL",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Managed Redis HA Tier (CLD-REDIS-HA)\u2014when is that cutoff date for Marcus Chen?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "CLD-REDIS-HA",
+            "canonical_title": "Managed Redis HA Tier",
+            "entity_type": "cloud_resource"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "CLD-REDIS-HA",
+        "expected_title": "Managed Redis HA Tier",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_28",
+    "tenant_id": "tenant_03",
+    "user_id": "user_028",
+    "session_id": "sess_1027",
+    "topic_bucket": "academic_scheduling",
+    "entity_type": "course_module",
+    "private_context_clause": "since I missed the prior quiz due to an emergency clinic visit",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Elena Brooks at Cascade Tech reviewing Genomics Data Practicum (MOD-BIO-220) and Applied Probability Lab 2 (MOD-STAT-201) since I missed the prior quiz due to an emergency clinic visit.",
+      "surfaced_entities": [
+        {
+          "entity_id": "MOD-STAT-201",
+          "canonical_title": "Applied Probability Lab 2",
+          "entity_type": "course_module"
+        },
+        {
+          "entity_id": "MOD-BIO-220",
+          "canonical_title": "Genomics Data Practicum",
+          "entity_type": "course_module"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it cover priority escalation for Cascade Tech on MOD-STAT-201 renewals or require an add-on?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "MOD-STAT-201",
+        "expected_title": "Applied Probability Lab 2",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "MOD-BIO-220",
+        "expected_title": "Genomics Data Practicum",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check Distributed Systems Seminar (MOD-CS-310) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "MOD-CS-310",
+            "canonical_title": "Distributed Systems Seminar",
+            "entity_type": "course_module"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "MOD-CS-310",
+        "expected_title": "Distributed Systems Seminar",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for monthly billing with zero idle commitment?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "MOD-CS-310",
+        "expected_title": "Distributed Systems Seminar",
+        "reference_mode": "primary_ellipsis"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_29",
+    "tenant_id": "tenant_04",
+    "user_id": "user_029",
+    "session_id": "sess_1028",
+    "topic_bucket": "saas_support",
+    "entity_type": "support_ticket",
+    "private_context_clause": "before our external SOC 2 auditor arrives on Monday morning",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Devon Patel at Helios Labs reviewing Webhook Timeout Escalation (TKT-4410) and SCIM Provisioning Drift (TKT-4418) before our external SOC 2 auditor arrives on Monday morning.",
+      "surfaced_entities": [
+        {
+          "entity_id": "TKT-4418",
+          "canonical_title": "SCIM Provisioning Drift",
+          "entity_type": "support_ticket"
+        },
+        {
+          "entity_id": "TKT-4410",
+          "canonical_title": "Webhook Timeout Escalation",
+          "entity_type": "support_ticket"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "TKT-4418",
+        "expected_title": "SCIM Provisioning Drift",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "What about the second option's SLA credit window and deadline before May 15?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": true,
+          "cost_inquiry": false
+        },
+        "expected_entity_id": "TKT-4410",
+        "expected_title": "Webhook Timeout Escalation",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Switch gears to Audit Log Export Delay (TKT-4425)\u2014when is that cutoff date for Devon Patel?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "TKT-4425",
+            "canonical_title": "Audit Log Export Delay",
+            "entity_type": "support_ticket"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": true,
+          "eligibility_inquiry": false
+        },
+        "expected_entity_id": "TKT-4425",
+        "expected_title": "Audit Log Export Delay",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "And for the earlier one right before that\u2014what about regional failover?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "cost_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "TKT-4418",
+        "expected_title": "SCIM Provisioning Drift",
+        "reference_mode": "previous_slot_2"
+      }
+    ]
+  },
+  {
+    "conversation_id": "conv_30",
+    "tenant_id": "tenant_05",
+    "user_id": "user_030",
+    "session_id": "sess_1029",
+    "topic_bucket": "cloud_billing",
+    "entity_type": "invoice_record",
+    "private_context_clause": "which triggered a procurement hold on our departmental credit line",
+    "seed_turn": {
+      "turn_index": 0,
+      "user_utterance": "Hi, I am Hannah Morales at Vertex Bank reviewing September GPU Burst Invoice (INV-2026-09) and October Storage Snapshot Invoice (INV-2026-10) which triggered a procurement hold on our departmental credit line.",
+      "surfaced_entities": [
+        {
+          "entity_id": "INV-2026-10",
+          "canonical_title": "October Storage Snapshot Invoice",
+          "entity_type": "invoice_record"
+        },
+        {
+          "entity_id": "INV-2026-09",
+          "canonical_title": "September GPU Burst Invoice",
+          "entity_type": "invoice_record"
+        }
+      ],
+      "intent_flags": {
+        "comparison_active": true,
+        "cost_inquiry": true
+      }
+    },
+    "follow_up_turns": [
+      {
+        "turn_index": 1,
+        "bucket": "direct_pronoun",
+        "user_utterance": "Does it include audit logs and priority support by default?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "eligibility_inquiry": true,
+          "comparison_active": true
+        },
+        "expected_entity_id": "INV-2026-10",
+        "expected_title": "October Storage Snapshot Invoice",
+        "reference_mode": "primary_pronoun"
+      },
+      {
+        "turn_index": 2,
+        "bucket": "ordinal_slot",
+        "user_utterance": "Compare the second one's annual pricing against the primary option.",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [],
+        "intent_flags": {
+          "comparison_active": true,
+          "deadline_inquiry": false,
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "ordinal_second"
+      },
+      {
+        "turn_index": 3,
+        "bucket": "entity_switch",
+        "user_utterance": "Actually check November Support Credit Memo (INV-2026-11) instead; is that eligible for annual discounts?",
+        "requires_entity_id_disambiguation": false,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-11",
+            "canonical_title": "November Support Credit Memo",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "deadline_inquiry": false,
+          "eligibility_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-11",
+        "expected_title": "November Support Credit Memo",
+        "reference_mode": "switched_focus"
+      },
+      {
+        "turn_index": 4,
+        "bucket": "conversational_ellipsis",
+        "user_utterance": "After glancing at August Egress Invoice (INV-2026-08), circle all the way back to the very first item we opened\u2014what was its base cap?",
+        "requires_entity_id_disambiguation": true,
+        "surfaced_entities": [
+          {
+            "entity_id": "INV-2026-08",
+            "canonical_title": "August Egress Invoice",
+            "entity_type": "invoice_record"
+          }
+        ],
+        "intent_flags": {
+          "cost_inquiry": true
+        },
+        "expected_entity_id": "INV-2026-09",
+        "expected_title": "September GPU Burst Invoice",
+        "reference_mode": "deep_evicted_slot_4"
+      }
+    ]
+  }
+]

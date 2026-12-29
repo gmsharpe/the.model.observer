@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Companion Lab & Calculator — Cloud Agent Identity Catches Only 33.3% of Threats Without OS Sandboxes</title>
+  <title>Interactive Companion Lab & Calculator — Microsoft Foundry RBAC vs. Netflix Bubblewrap MITM for AI Agents</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -270,7 +270,7 @@
   <header>
     <div class="header-top">
       <div class="title-group">
-        <h1>Interactive Companion Lab: Cloud Agent Identity Catches Only 33.3% of Threats Without OS Sandboxes</h1>
+        <h1>Interactive Companion Lab: Microsoft Foundry RBAC vs. Netflix Bubblewrap MITM for AI Agents</h1>
         <div class="meta-pills">
           <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>big-tech-audit</code></span><span class="pill">Series: <code>agent-security</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
         </div>
@@ -281,20 +281,20 @@
       </div>
     </div>
     <div class="progress-strip">
-      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
-      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 7</span></div>
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 9</span></div>
       <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
-      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 1</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (10)</button>
-    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (7)</button>
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (11)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (9)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
-    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (1)</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
     <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
   </nav>
 
@@ -311,10 +311,10 @@
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>What This PoC Proves</strong>: Neither an endpoint OS sandbox (<code>bubblewrap</code>/<code>seatbelt</code> + MITM proxy, <code>66.7%</code> catch) nor default cloud RBAC (Microsoft Foundry&#x27;s shared Project MI + <code>Data Contributor</code>, <code>33.3%</code> catch) closes all six agent threat boundaries alone—and retiring Foundry&#x27;s Free-tier vectorizer <code>apiKey</code> creates a <code>$75/mo/project</code> zero-secret cliff that crosses above a modeled <code>$2,400/mo+</code> MITM plane past <code>36</code> projects (<code>36.04</code> exact).</li>
+<li><strong>What This PoC Proves</strong>: Neither an endpoint OS sandbox (<code>bubblewrap</code>/<code>seatbelt</code> + MITM proxy, <code>66.7%</code> catch) nor default cloud RBAC (Microsoft Foundry&#x27;s shared Project MI + <code>Data Contributor</code>, <code>33.3%</code> catch) closes all six agent threat boundaries alone—retiring Foundry&#x27;s Free-tier vectorizer <code>apiKey</code> creates a <code>$75/mo/project</code> zero-secret cliff past <code>36</code> projects (<code>36.04</code> exact), and extending to a <strong>federated remote MCP gateway</strong> exposes <code>0/4</code> catch on naive token-forwarding proxies (<code>CVE-2025-69196</code>, <code>MCPTox</code> line-jumping, mutating tool calls, <code>250 KB</code> floods) versus <code>4/4</code> (<code>100%</code>) on FastMCP v3 zero-forward + Entra MI swap or <code>agentgateway</code> CEL, alongside a <code>$700/mo</code> Azure APIM Standard v2 fixed cliff vs. <code>$0–$37.80/mo</code> on Azure Container Apps Consumption or <code>$5–$8/mo</code> on Cloudflare Workers.</li>
 <li><strong>End-to-End Execution Flow</strong>:</li>
 </ul>
-<div class="code-card"><pre><code class="lang-text">  [6 Threats S1-S6 + 1-50 Proj Inputs] ──▶ [evaluate_foundry_request() + FinOps Model] ──▶ [CostTracker + pytest] ──▶ [poc/outputs/*.json] ──▶ [assets/*.png|.gif]</code></pre></div>
+<div class="code-card"><pre><code class="lang-text">  [6 Threats S1-S6 + 4 Federated MCP Exploits F1-F4] ──▶ [governance_shootout.py + federated_mcp_zero_forward_probe.py] ──▶ [CostTracker + 6 pytest] ──▶ [poc/outputs/*.json] ──▶ [assets/*.png|.gif]</code></pre></div>
 <ul>
 <li><strong>Protocol &amp; Cloud Landmines to Watch For</strong>:</li>
 <li>Built-in Foundry Search authenticates as the shared <strong>Project Managed Identity</strong>, leaving <strong>Entra Agent Identity</strong> at zero calls.</li>
@@ -338,10 +338,10 @@
 </ul>
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python --version
   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
-  pytest app/test_governance_shootout.py -q</code></pre></div>
+  pytest app/test_governance_shootout.py app/test_federated_mcp_probe.py -q</code></pre></div>
 <ul>
 <li><strong>30-Second Setup Sanity Check</strong>:</li>
-<li>Expect <code>2 passed</code> in <code>&lt;0.1s</code> verifying <code>S2</code>/<code>S3</code>/<code>S4</code> HTTP status invariants and the 50-project Basic SKU math (<code>$3,750/mo</code> vs. Hybrid <code>&lt;60%</code>).</li>
+<li>Expect <code>6 passed</code> in <code>&lt;0.1s</code> verifying <code>S2</code>/<code>S3</code>/<code>S4</code> RBAC invariants, the 50-project Basic SKU math (<code>$3,750/mo</code> vs. Hybrid <code>&lt;60%</code>), RFC 8707 / Entra MI zero-forward invariants (<code>F1</code>–<code>F4</code>), and APIM (<code>$700/mo</code>) vs. ACA (<code>$0–$37.80/mo</code>) vs. Workers (<code>$5–$8/mo</code>) FinOps assertions.</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-2">
@@ -352,15 +352,19 @@
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Run</strong>:</li>
+<li><strong>Step 1 — Execute the Deterministic <code>$0.00</code> Runs</strong>:</li>
 </ul>
-<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/governance_shootout.py</code></pre></div>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/governance_shootout.py
+  python app/federated_mcp_zero_forward_probe.py</code></pre></div>
 <ul>
 <li><strong>Step 2 — How to Read the Console &amp; <code>../outputs/</code> JSON Files</strong>:</li>
 <li><code>../outputs/audit_results.json</code>:</li>
 <li><code>threat_suite.catch_rates_pct</code>: <code>netflix_endpoint_mitm: 66.7</code>, <code>microsoft_foundry_default: 33.3</code>, <code>hybrid_defense_in_depth: 100.0</code>.</li>
 <li><code>threat_suite.raw_rbac_receipts</code>: exact <code>200 OK</code> vs. <code>403 Forbidden</code> vs. <code>401 Unauthorized</code> strings proving <code>S2</code>, <code>S3</code>, and <code>S4</code>.</li>
-<li><code>governance_finops.finops_tiers</code>: monthly spend at <code>1</code>, <code>5</code>, <code>15</code>, and <code>50</code> projects (<code>6</code> devs/project).</li>
+<li><code>governance_finops.finops_tiers</code>: monthly spend at <code>1</code>, <code>5</code>, <code>15</code>, <code>20</code>, and <code>50</code> projects (<code>6</code> devs/project).</li>
+<li><code>../outputs/federated_mcp_zero_forward_receipt.json</code>:</li>
+<li><code>exploit_suite.catch_rates_pct</code>: <code>naive_token_forwarding_proxy: 0.0</code>, <code>fastmcp_v3_zero_forward_entra_mi: 100.0</code>, <code>agentgateway_cel_fail_closed: 100.0</code>.</li>
+<li><code>gateway_finops.gateway_tiers</code>: monthly gateway spend at <code>100K</code>, <code>1M</code>, <code>5M</code>, and <code>20M</code> MCP calls (<code>APIM Std v2: $700.00</code>, <code>ACA Consumption: $0.00–$37.80</code>, <code>CF Workers Paid: $5.00–$8.00</code>).</li>
 <li><code>../outputs/cost_report.json</code>: confirms <code>$0.00</code> total local replay cost and sub-millisecond execution latency.</li>
 </ul></div>
                     </div>
@@ -379,6 +383,8 @@
 <li><em>What happens here &amp; the companion engineering notes discovery</em>: Keeps control-plane metadata reads (<code>searchServices/read</code>, <code>listQueryKeys/action</code>) and <code>documents/read</code>, while explicitly excluding <code>documents/write</code> and <code>documents/delete</code> via <code>not_data_actions</code>.</li>
 <li><strong>Stop 3 — Zero-Secret FinOps Crossover &amp; CostTracker Telemetry</strong> (<code>../app/governance_shootout.py</code>, lines <code>245–322</code>):</li>
 <li><em>How correctness and unit economics are metered</em>: Models <code>6</code> devs/project (<code>$2,400/mo + $1.40/dev</code> Netflix MITM; <code>$75/mo/proj</code> Foundry Basic; <code>$95/mo + $3.50/dev + max(1, P // 5)*$75</code> Hybrid) and surfaces the exact <code>36.04</code>-project crossover.</li>
+<li><strong>Stop 4 — Federated Remote MCP Zero-Forward Swap &amp; Gateway FinOps Probe</strong> (<code>../app/federated_mcp_zero_forward_probe.py</code>):</li>
+<li><em>What happens here</em>: <code>swap_to_entra_mi_token()</code> validates RFC 8707 <code>aud</code>/<code>resource</code> strictly before stripping the caller JWT and minting a backend Entra Managed Identity token (<code>F1</code>), while <code>F2</code>–<code>F4</code> test <code>MCPTox</code> metadata sanitization (<code>422</code>/<code>403</code>), <code>Visibility</code>/CEL mutating-tool denial (<code>403</code>), and <code>250 KB</code> response capping (<code>32 KB</code> <code>-87.2%</code> / <code>413</code>). <code>compute_gateway_finops_cliffs()</code> contrasts Azure APIM Standard v2 (<code>$700/mo</code>) against ACA Consumption (<code>$0–$37.80/mo</code>) and Cloudflare Workers Paid (<code>$5–$8/mo</code>).</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-4">
@@ -396,7 +402,116 @@
 <li><strong>Optional Live API / Cloud Track &amp; Verified <code>$0.00</code> Teardown</strong>:</li>
 <li>Offline validation (<code>$0.00</code>): <code>.\shared\infra_templates\poc-infra.ps1 -Article netflix-vs-microsoft-agent-governance-audit -Provider azure -Action validate-offline</code>.</li>
 <li>If ever applied in a live Azure subscription (explicit user approval required), destroy back to <code>$0.00</code>: <code>.\shared\infra_templates\poc-infra.ps1 -Article netflix-vs-microsoft-agent-governance-audit -Provider azure -Action destroy</code>.</li>
-</ul></div>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): Microsoft Foundry RBAC vs. Netflix Bubblewrap MITM for AI Agents</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>netflix-vs-microsoft-agent-governance-audit</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws,azure}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave A | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.15</code> | <strong>Hard Budget Cap</strong>: <code>$0.50</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Prove live Azure AI Search NotDataActions RBAC denial of index deletes (HTTP 403) alongside AWS ECS Bubblewrap MITM proxy containment.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Use Azure AI Search <code>free</code> SKU ($0.00/mo) for RBAC verification instead of Basic ($75/mo).</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>83</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_ecr_repository.bwrap_mitm</code>, <code>aws_cloudwatch_log_group.bwrap_mitm</code>, <code>aws_ecs_cluster.bwrap_mitm</code>, <code>aws_iam_role.ecs_exec</code>, <code>aws_iam_role_policy_attachment.ecs_exec</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>ecs_cluster_name</code>, <code>ecr_repository_url</code></li>
+<li><strong><code>AZURE</code> Stack (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>, <code>112</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>azurerm_resource_group.poc</code>, <code>azurerm_user_assigned_identity.agent_identity</code>, <code>azurerm_search_service.foundry_rag</code>, <code>azurerm_role_definition.foundry_search_readonly_agent</code>, <code>azurerm_role_assignment.agent_readonly</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_azure.json</code>): <code>resource_group_name</code>, <code>search_service_name</code>, <code>agent_principal_id</code>, <code>custom_role_id</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug netflix-vs-microsoft-agent-governance-audit
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+<tr><td><strong>Azure</strong></td><td><code>az login</code> + <code>$env:ARM_SUBSCRIPTION_ID</code></td><td><code>../infra/azure/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article netflix-vs-microsoft-agent-governance-audit -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article netflix-vs-microsoft-agent-governance-audit -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws,azure `
+  --budget-cap-usd 0.50 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article netflix-vs-microsoft-agent-governance-audit -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=netflix-vs-microsoft-agent-governance-audit
+# Azure zero-orphan check:
+az group list --tag article=netflix-vs-microsoft-agent-governance-audit -o table
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
                     </div>
     </section>
 
@@ -439,6 +554,13 @@
                 <img src="./assets/diagrams/scenario_three_principal_trap.png" alt="scenario_three_principal_trap.png" loading="lazy"/>
               </a>
               <div class="asset-caption"><code>scenario_three_principal_trap.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/federated_mcp_finops_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/federated_mcp_finops_matrix.png" alt="federated_mcp_finops_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>federated_mcp_finops_matrix.png</code></div>
             </div>
 <div class="asset-card">
               <div class="asset-badge">Charts</div>
@@ -488,6 +610,7 @@
 <tr><td>6-Scenario Threat Shootout (<code>S1</code>–<code>S6</code>) &amp; Catch Rates</td><td><code>../app/governance_shootout.py</code> (<code>L96-L243</code>)</td><td><code>../outputs/audit_results.json</code> (<code>threat_suite.scenarios</code>, <code>catch_rates_pct</code>)</td></tr>
 <tr><td>1-to-50 Project Zero-Secret FinOps Crossover (<code>36.04</code> projects)</td><td><code>../app/governance_shootout.py</code> (<code>L245-L276</code>)</td><td><code>../outputs/audit_results.json</code> (<code>governance_finops.finops_tiers</code>)</td></tr>
 <tr><td>Custom Read-Only Azure RBAC Role (<code>NotDataActions</code> fix)</td><td><code>../infra/azure/rbac_custom_role.tf</code> (<code>L1-L26</code>)</td><td>Offline <code>terraform validate</code> + <code>../app/test_governance_shootout.py</code> (<code>2/2</code> passed)</td></tr>
+<tr><td>Federated Remote MCP Zero-Forward Probe (<code>F1</code>–<code>F4</code>) &amp; Gateway FinOps Cliffs</td><td><code>../app/federated_mcp_zero_forward_probe.py</code> (<code>L95-L345</code>)</td><td><code>../outputs/federated_mcp_zero_forward_receipt.json</code> + <code>test_federated_mcp_probe.py</code> (<code>4/4</code> passed)</td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -555,6 +678,33 @@
 <li>Endpoint sandboxes stop laptop secret theft (<code>S1</code>) but collapse when developers opt out (<code>S5</code>), whereas cloud identity planes hold server-side (<code>S4</code>/<code>S5</code>) yet trigger a <code>$75/mo/project</code> Basic SKU cliff when isolating agents to remove static keys (<code>S6</code>). Pairing local OS sandboxes with custom MCP Agent JWTs and client-side dev embeddings reaches <code>100%</code> catch while cutting 50-project spend by <code>49.5%</code>.</li>
 </ul>
 </details>
+<hr/>
+<h2>Topic 3: Federated Remote MCP Zero-Forward Auth (<code>CVE-2025-69196</code>) &amp; The <code>$700/Mo</code> APIM Gateway Cliff</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>When one federated MCP proxy routes calls across multiple upstream servers (<code>/docs</code>, <code>/billing</code>), forwarding the caller&#x27;s OAuth JWT downstream—or binding tokens only to the proxy&#x27;s shared <code>base_url</code> (<code>CVE-2025-69196</code>)—creates a confused deputy.</li>
+<li>Compliant zero-forward proxies (<code>FastMCP v3 ProxyProvider</code> or <code>agentgateway</code> CEL) enforce strict RFC 8707 <code>aud</code>/<code>resource</code> matching, strip the caller JWT at the proxy seam, mint a per-backend Entra Managed Identity token, sanitize <code>tools/list</code> metadata against <code>MCPTox</code> line-jumping, enforce read-only tool allowlists, and cap/spill oversized responses (<code>32 KB</code> inline / <code>64 KB</code> hard reject).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li>Assuming a dynamic MCP proxy (<code>create_proxy()</code>) safely isolates upstream tools or tokens out of the box—unhardened passthrough misses <code>0/4</code> exploits (<code>F1</code>–<code>F4</code>).</li>
+<li>Assuming Azure API Management Standard v2 (<code>~$700/mo</code> fixed base) is the only way to enforce JWT validation and Entra Managed Identity swapping on Azure.</li>
+</ul>
+<h3>3. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>In <code>../outputs/federated_mcp_zero_forward_receipt.json</code>, Naive Passthrough scores <code>0.0%</code> (<code>0/4</code>), while FastMCP v3 Zero-Forward + Entra MI Swap and <code>agentgateway</code> CEL both score <code>100.0%</code> (<code>4/4</code>, with FastMCP v3 cutting <code>256,000</code>-byte floods by <code>-87.2%</code> to <code>32,768</code> bytes). Hosting that gateway on Azure Container Apps Consumption costs <code>$0.00–$37.80/mo</code> (<code>-94.6%</code> to <code>-100%</code> vs. APIM Standard v2 <code>$700/mo</code>), and Cloudflare Workers Paid costs <code>$5.00–$8.00/mo</code> (<code>-98.9%</code> to <code>-99.3%</code>).</li>
+</ul>
+<h3>4. Visual Mental Models</h3>
+<ul>
+<li>See <a href="./assets/charts/federated_mcp_finops_matrix.png" target="_blank" rel="noopener">federated_mcp_finops_matrix.png</a>.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>A federated MCP proxy must validate RFC 8707 resource indicators, drop the caller&#x27;s OAuth token, and swap in a backend-scoped Entra Managed Identity token alongside metadata sanitization, tool allowlists, and payload caps. Running that zero-forward proxy on scale-to-zero Azure Container Apps Consumption (<code>$0–$37.80/mo</code>) or Cloudflare Workers (<code>$5–$8/mo</code>) achieves the same <code>4/4</code> exploit defense without Azure APIM Standard v2&#x27;s <code>$700/mo</code> fixed floor.</li>
+</ul>
+</details>
 <hr/></div>
     </section>
 
@@ -593,6 +743,8 @@
 <tr><td><strong>Zero-Secret SKU Cliff (Foundry Basic)</strong></td><td><strong><code>$0 -&gt; $75/mo/project</code></strong></td><td>Retiring the Free-tier vectorizer <code>apiKey</code> requires Azure AI Search Basic (<code>$3,750/mo</code> across 50 isolated projects).</td></tr>
 <tr><td><strong>Basic MI vs. Modeled MITM Crossover</strong></td><td><strong><code>36.04</code> projects (<code>37+</code>)</strong></td><td>Solving <code>75*P = 2400 + 8.40*P</code> (<code>6</code> devs/project): Foundry Basic passes Netflix&#x27;s modeled MITM plane (<code>$2,710.80/mo</code> vs. <code>$2,775/mo</code>) at <code>37</code> isolated projects.</td></tr>
 <tr><td><strong>Hybrid 50-Project Monthly Cost</strong></td><td><strong><code>$1,895/mo</code> (<code>-49.5%</code>)</strong></td><td>Keeping Basic+MI on <code>1</code>-in-<code>5</code> prod clusters (<code>10</code>) while client-vectorizing <code>40</code> dev/staging sandboxes cuts spend nearly in half vs. all-Basic (<code>$3,750/mo</code>).</td></tr>
+<tr><td><strong>Federated MCP Exploit Catch (<code>F1</code>–<code>F4</code>)</strong></td><td><strong><code>0%</code> Naive vs. <code>100%</code> Zero-Forward</strong></td><td>Naive token-forwarding fails <code>0/4</code> (<code>CVE-2025-69196</code>, <code>MCPTox</code> line-jumping, mutating call, <code>250 KB</code> flood); FastMCP v3 + Entra MI swap &amp; <code>agentgateway</code> CEL catch <code>4/4</code>.</td></tr>
+<tr><td><strong>Federated MCP Gateway FinOps Cliff</strong></td><td><strong><code>$700/mo</code> APIM vs. <code>$0–$37.80/mo</code> ACA</strong></td><td>Azure APIM Standard v2 carries a <code>~$700/mo</code> fixed base (<code>$2,100/mo</code> across 3 envs), whereas ACA Consumption runs <code>$0.00–$37.80/mo</code> (<code>-94.6%</code> to <code>-100%</code>) and Cloudflare Workers Paid runs <code>$5–$8/mo</code> (<code>-98.9%</code> to <code>-99.3%</code>) across <code>100K–20M</code> calls/mo.</td></tr>
 </tbody>
 </table></div>
 <h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
@@ -649,6 +801,26 @@
 <li><strong>Lived-Note Reflection</strong>: Did the <code>$0 -&gt; $75/mo/project</code> Basic SKU security cliff change how you&#x27;d architect dev vs. prod Azure AI Search sandboxes?</li>
 </ol></div>
             </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Trigger <code>CVE-2025-69196</code> Replay &amp; Watch RFC 8707 Zero-Forward Swap Hold (<code>~2 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: If a federated MCP proxy checks <code>caller.aud.startswith(PROXY_BASE_URL)</code> instead of exact RFC 8707 <code>target_resource</code> equality, how many of the 4 federated exploits (<code>F1</code>–<code>F4</code>) does it stop?</li>
+<li><strong>Run</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/federated_mcp_zero_forward_probe.py</code></pre></div>
+<ol>
+<li><strong>Inspect</strong>: Check <code>poc/outputs/federated_mcp_zero_forward_receipt.json</code> (<code>naive_token_forwarding_proxy: 0.0%</code> vs. <code>fastmcp_v3_zero_forward_entra_mi: 100.0%</code> and <code>agentgateway_cel_fail_closed: 100.0%</code>; <code>APIM Std v2: $700/mo</code> vs. <code>ACA Consumption: $0.00–$37.80/mo</code> vs. <code>CF Workers: $5.00–$8.00/mo</code>).</li>
+</ol>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>: Change <code>caller.aud != target_resource</code> to <code>not caller.aud.startswith(PROXY_BASE_URL)</code> in <code>swap_to_entra_mi_token()</code> and re-run <code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest app/test_federated_mcp_probe.py -q</code>—watch <code>test_rfc8707_entra_mi_swap_never_forwards_caller_jwt</code> immediately catch the <code>CVE-2025-69196</code> regression—then restore it.</p>
+<ol>
+<li><strong>Lived-Note Reflection</strong>: At your real monthly MCP call volume, would you pay <code>$700/mo</code> for Azure APIM Standard v2 or deploy FastMCP v3 / <code>agentgateway</code> on scale-to-zero ACA Consumption (<code>$0–$38/mo</code>)?</li>
+</ol></div>
+            </div>
     </section>
 
     <!-- TAB 6: READING PATH & PERSONAL NOTES -->
@@ -664,6 +836,9 @@
 <tr><td>Built-in Azure AI Search RBAC scope (<code>Data Reader</code> vs. <code>Data Contributor</code>)</td><td><a href="https://learn.microsoft.com/en-us/azure/search/search-security-rbac" target="_blank" rel="noopener">Connect to Azure AI Search Using Azure Roles (RBAC)</a></td><td>Data-plane action matrix (<code>documents/read</code> vs. <code>documents/write</code> and <code>documents/delete</code>)</td></tr>
 <tr><td>Free (<code>$0/mo</code>) vs. Basic (<code>~$75/mo</code>) Managed Identity vectorizer SKU boundary</td><td><a href="https://learn.microsoft.com/en-us/azure/search/search-sku-tier" target="_blank" rel="noopener">Choose a Pricing Tier for Azure AI Search</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/search/search-howto-managed-identities-data-sources" target="_blank" rel="noopener">Managed Identities in Azure AI Search</a></td><td>Managed-identity support by pricing tier</td></tr>
 <tr><td>Custom least-privilege Azure RBAC role excluding write/delete via <code>not_data_actions</code></td><td><a href="https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_definition" target="_blank" rel="noopener">Terraform AzureRM <code>azurerm_role_definition</code></a></td><td><code>permissions</code> block (<code>actions</code>, <code>data_actions</code>, <code>not_data_actions</code>)</td></tr>
+<tr><td>Federated MCP zero-forward auth (RFC 8707 vs. <code>CVE-2025-69196</code>) &amp; <code>FastMCP v3</code> / <code>agentgateway</code></td><td><a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener">MCP Security Best Practices (2026-07-28)</a>, <a href="https://advisories.gitlab.com/pypi/fastmcp/CVE-2025-69196/" target="_blank" rel="noopener"><code>CVE-2025-69196</code></a>, <a href="https://gofastmcp.com/docs/servers/providers/proxy" target="_blank" rel="noopener">FastMCP v3 ProxyProvider</a>, <a href="https://github.com/agentgateway/agentgateway" target="_blank" rel="noopener"><code>agentgateway</code></a></td><td>Token passthrough ban, <code>ProxyProvider</code> transforms/visibility, fail-closed CEL policy</td></tr>
+<tr><td><code>MCPTox</code> <code>tools/list</code> line-jumping &amp; <code>250 KB</code> response floods</td><td><a href="https://arxiv.org/abs/2508.14925" target="_blank" rel="noopener">MCPTox (<code>arXiv:2508.14925</code>)</a>, <a href="https://blog.trailofbits.com/2025/04/21/jumping-the-line-how-mcp-servers-can-attack-you-before-you-ever-use-them/" target="_blank" rel="noopener">Trail of Bits Jumping the Line</a>, <a href="https://levelup.gitconnected.com/a-single-mcp-call-returned-278-649-tokens-heres-the-proxy-i-built-to-stop-it-dfaa9b5282e0" target="_blank" rel="noopener">Prithwish Nath (<code>@prithwish.nath</code>)</a></td><td>Tool-poisoning ASR (72.8%) and proxy response-cap + disk-spill middleware</td></tr>
+<tr><td>Azure APIM Standard v2 (<code>~$700/mo</code>) vs. ACA Consumption vs. Cloudflare Workers FinOps</td><td><a href="https://learn.microsoft.com/en-us/azure/api-management/secure-mcp-servers" target="_blank" rel="noopener">Secure MCP Servers with Azure APIM</a> &amp; <a href="https://github.com/cloudflare/workers-oauth-provider" target="_blank" rel="noopener"><code>cloudflare/workers-oauth-provider</code></a></td><td><code>validate-jwt</code> + <code>authentication-managed-identity</code> SKU floor vs. Workers OAuth 2.1 + KV</td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -696,6 +871,14 @@
 <h2>Deep-Dive Tiers</h2>
 <h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
 <ul>
+<li><strong><a href="https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices" target="_blank" rel="noopener">MCP Security Best Practices (2026-07-28)</a></strong> — Normative MCP HTTP authorization baseline prohibiting downstream token passthrough and requiring RFC 8707 audience binding (<code>~12 min</code>).</li>
+<li><strong><a href="https://advisories.gitlab.com/pypi/fastmcp/CVE-2025-69196/" target="_blank" rel="noopener">CVE-2025-69196: FastMCP OAuthProxy Resource Parameter Bypass</a></strong> — Security advisory detailing <code>base_url</code> confused-deputy token replay across federated MCP proxies (<code>~6 min</code>).</li>
+<li><strong><a href="https://gofastmcp.com/docs/servers/providers/proxy" target="_blank" rel="noopener">FastMCP v3 ProxyProvider Documentation</a></strong> — Composing <code>ProxyProvider</code>, <code>Namespace</code>, <code>Visibility</code>, <code>ToolTransform</code>, and middleware for zero-forward proxies (<code>~10 min</code>).</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/api-management/secure-mcp-servers" target="_blank" rel="noopener">Secure MCP Servers with Azure API Management</a></strong> — Official Azure APIM <code>validate-jwt</code>, <code>authentication-managed-identity</code>, and OBO pattern (<code>~10 min</code>).</li>
+<li><strong><a href="https://github.com/agentgateway/agentgateway" target="_blank" rel="noopener"><code>agentgateway</code> MCP Authorization &amp; CEL Policy Engine</a></strong> — Rust MCP/A2A gateway implementing fail-closed CEL tool policies (<code>~10 min</code>).</li>
+<li><strong><a href="https://github.com/cloudflare/workers-oauth-provider" target="_blank" rel="noopener"><code>cloudflare/workers-oauth-provider</code></a></strong> — Reference OAuth 2.1 provider library for remote MCP servers on Cloudflare Workers (<code>~8 min</code>).</li>
+<li><strong><a href="https://arxiv.org/abs/2508.14925" target="_blank" rel="noopener">MCPTox (<code>arXiv:2508.14925</code>)</a></strong> — Empirical tool-poisoning benchmark across 45 live MCP servers (<code>~15 min</code>).</li>
+<li><strong><a href="https://blog.trailofbits.com/2025/04/21/jumping-the-line-how-mcp-servers-can-attack-you-before-you-ever-use-them/" target="_blank" rel="noopener">Trail of Bits — Jumping the Line</a></strong> — Disclosure of <code>tools/list</code> hidden-instruction and ANSI escape injection (<code>~10 min</code>).</li>
 <li><strong><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview" target="_blank" rel="noopener">Microsoft Foundry Agents Overview</a></strong> — Official Foundry project, connection, and built-in vs. custom tool architecture (<code>~10 min</code>).</li>
 <li><strong><a href="https://learn.microsoft.com/en-us/entra/agent-id/" target="_blank" rel="noopener">Microsoft Entra Agent ID Documentation</a></strong> — Agent identity blueprints and dedicated service principal authentication mechanics (<code>~10 min</code>).</li>
 <li><strong><a href="https://modelcontextprotocol.io/specification/latest" target="_blank" rel="noopener">Model Context Protocol (MCP) Specification</a></strong> — Protocol spec for wrapping cloud data stores behind custom MCP servers authenticated by dedicated agent identities (<code>~15 min</code>).</li>
@@ -717,12 +900,14 @@
 <ul>
 <li><strong><a href="https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7" target="_blank" rel="noopener">Isolating, observing and controlling AI agents</a></strong> — <em>Netflix Technology Blog (<code>@netflixtechblog</code>)</em> (<code>~15 min</code>).</li>
 <li><strong><a href="https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f" target="_blank" rel="noopener">Agent Governance on Microsoft Foundry, Part I: Which identity makes the call?</a></strong> — <em>Ozgur Guler (<code>@343544</code>, Microsoft)</em> (<code>~15 min</code>).</li>
+<li><strong><a href="https://medium.com/@sauravkumarsct/mcp-authorization-for-agentic-ai-the-confused-deputy-5af8bb835261" target="_blank" rel="noopener">MCP Authorization for Agentic AI — The &quot;Confused Deputy&quot;</a></strong> — <em>Sourav Kumar (<code>@sauravkumarsct</code>)</em> (<code>~10 min</code>).</li>
+<li><strong><a href="https://levelup.gitconnected.com/a-single-mcp-call-returned-278-649-tokens-heres-the-proxy-i-built-to-stop-it-dfaa9b5282e0" target="_blank" rel="noopener">A Single MCP Call Returned 278,649 Tokens. Here&#x27;s the Proxy I Built to Stop It.</a></strong> — <em>Prithwish Nath (<code>@prithwish.nath</code>)</em> (<code>~10 min</code>).</li>
 </ul></div>
     </section>
   </main>
 
   <script>
-    const DECK = {"slug": "netflix-vs-microsoft-agent-governance-audit", "title": "Cloud Agent Identity Catches Only 33.3% of Threats Without OS Sandboxes", "public_reader": true, "flashcards": [{"term": "OS-Native Sandbox (`bubblewrap` / `seatbelt`)", "category": "Core Domain & Protocol Terms", "intuition": "A lightweight OS wrapper that hides `~/.ssh`, `.env`, and restricted directories from a local coding agent without booting a full virtual machine.", "definition": "Unprivileged Linux mount/PID/network namespace isolation (`bubblewrap`) or macOS kernel sandbox profiles (`seatbelt`) constraining filesystem and socket visibility.", "relevance": "Forms Netflix's default local containment layer, closing threat `S1` (local credential exfiltration) while meeting developers on their laptops.", "contrast": "Full VM/microVM isolation (Firecracker) or cloud server-side RBAC.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Out-of-Sandbox MITM Proxy", "category": "Core Domain & Protocol Terms", "intuition": "A trusted proxy sitting outside the agent's sandbox that holds real mTLS certificates and inspects every HTTP/GraphQL request before forwarding it.", "definition": "An L4/L7 TLS-terminating egress proxy enforcing protobuf/YAML method and route rules while attaching a distinct per-agent mTLS identity out-of-band.", "relevance": "Blocks `S2` (prompt-injected HTTP `DELETE`) and `S3` (per-process attribution) without exposing credentials inside the sandbox, but breaks when developers opt out (`S5`).", "contrast": "Server-side downstream API authorization (which validates every caller regardless of client wrapper).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Microsoft Entra JWT (`aud` & `oid` Claims)", "category": "Core Domain & Protocol Terms", "intuition": "A short-lived, cryptographically signed ID badge proving *who* is calling (`oid`) and *which exact Azure service* the badge is valid for (`aud`).", "definition": "An RS256-signed JSON Web Token minted via IMDS (`169.254.169.254`) and verified offline against Entra's cached JWKS public keys.", "relevance": "Implemented directly in `evaluate_foundry_request()`, rejecting Storage-audience tokens replayed against Search with `401 Unauthorized` (`S4`).", "contrast": "Static long-lived API keys embedded in JSON config files (`S6`).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Model Context Protocol (MCP) Custom Tool Server", "category": "Core Domain & Protocol Terms", "intuition": "A thin API wrapper you own so an agent invokes tools under its own dedicated identity rather than sharing a platform-managed built-in connector identity.", "definition": "Standardized client-server tool protocol allowing Microsoft Foundry agents to authenticate outbound calls with their dedicated Entra Agent Identity and app roles.", "relevance": "Closes `S3` (cross-agent privilege bleed) by replacing Foundry's shared Project MI built-in Search connector with per-agent scoped authorization.", "contrast": "Foundry built-in connectors, which execute as the shared Project Managed Identity.", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "Azure ARM RBAC (`DataActions - NotDataActions`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Azure's permission calculator that subtracts explicit deny-style exclusions (`NotDataActions`) from allowed data-plane operations before returning `200` or `403`.", "definition": "Effective data-plane authorization computed across matching `principal_oid` and scope prefix rows via set difference `set(data_actions) - set(not_data_actions)`.", "relevance": "Encoded in `infra/azure/rbac_custom_role.tf` (`azurerm_role_definition`) to strip `documents/write` and `documents/delete`, flipping `S2` from `200 OK` to `403 Forbidden`.", "contrast": "Built-in `Search Index Data Contributor`, which silently bundles write and delete permissions.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Zero-Secret Security FinOps Cliff (`Free $0 -> Basic ~$75/mo`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A hidden cloud pricing jump triggered purely by security hygiene—eliminating one static API key forces an upgrade to a paid service tier on every isolated project.", "definition": "Azure AI Search's SKU capability boundary where Managed Identity support on vectorizers requires Basic (`~$75/mo` per service) instead of Free (`$0/mo`).", "relevance": "Scales linearly to `$3,750/mo` at 50 projects, surpassing Netflix's modeled `$2,400/mo + $1.40/dev` MITM control plane past `36` projects (`36.04` exact crossover).", "contrast": "Per-token LLM inference costs or variable query usage billing.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "6-Scenario Threat Catch Rate (`%`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "The share of six concrete agent failure modes (`S1` host theft, `S2` prompt-injected delete, `S3` cross-agent bleed, `S4` `aud` replay, `S5` opt-out escape, `S6` static `apiKey`) deterministically blocked.", "definition": "Deterministic pass ratio across the six test cases in `run_six_scenario_threat_suite()` (`Netflix 66.7%`, `Foundry Default 33.3%`, `Hybrid 100.0%`).", "relevance": "Proves neither an endpoint sandbox nor default cloud RBAC achieves zero-trust least privilege alone.", "contrast": "Probabilistic LLM red-teaming scores (which vary across prompts and random seeds).", "reach": "ai-specialist", "series_cluster": "agent-security"}], "defense_qa": [{"question": "Wait—didn't Netflix publish zero dollar numbers for its internal MITM control plane? Isn't `$2,820/mo` synthetic?", "answer_html": "Yes—Netflix did not publish internal MITM infrastructure spend. Our PoC explicitly discloses the exact modeling parameters in <code>../app/governance_shootout.py</code> (<code>$2,400/mo</code> HA proxy/collector floor + <code>$1.40/dev seat</code> at <code>6</code> seats/project = <code>$2,820/mo</code> at 50 projects) so readers can plug in their own proxy/collector hosting numbers and recompute the crossover (<code>75*P = Fixed + 6*PerSeat*P</code>)."}, {"question": "Does `azurerm_role_definition` with `not_data_actions` actually work on Foundry's built-in Search connector without breaking index queries?", "answer_html": "Our Terraform template (<code>../infra/azure/rbac_custom_role.tf</code>) includes the control-plane read/list metadata actions (<code>searchServices/read</code>, <code>listQueryKeys/action</code>) plus <code>documents/read</code> while carving out <code>documents/write</code> and <code>documents/delete</code>, and we explicitly flag this as Open Question #1 for Ozgur Guler in case Foundry&#x27;s built-in connector checks a hardcoded built-in role GUID rather than effective ARM actions."}], "readings": [{"title": "Agent Governance on Microsoft Foundry, Part I: Which identity makes the call?", "url": "https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f", "meta": "Ozgur Guler (`@343544`, Microsoft)* (`~15 min`)"}, {"title": "Isolating, observing and controlling AI agents", "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7", "meta": "Netflix Technology Blog (`@netflixtechblog`)* (`~15 min`)"}, {"title": "Connect to Azure AI Search Using Azure Roles (RBAC)", "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac", "meta": "& **[Azure AI Search Pricing Tiers](https://learn.microsoft.com/en-us/azure/search/search-sku-tier)** — *Microsoft Learn* (`~15 min`)"}, {"title": "Microsoft Foundry Agents Overview", "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview", "meta": "Official Foundry project, connection, and built-in vs. custom tool architecture (`~10 min`)."}, {"title": "Microsoft Entra Agent ID Documentation", "url": "https://learn.microsoft.com/en-us/entra/agent-id/", "meta": "Agent identity blueprints and dedicated service principal authentication mechanics (`~10 min`)."}, {"title": "Model Context Protocol (MCP) Specification", "url": "https://modelcontextprotocol.io/specification/latest", "meta": "Protocol spec for wrapping cloud data stores behind custom MCP servers authenticated by dedicated agent identities (`~15 min`)."}, {"title": "Terraform AzureRM `azurerm_role_definition`", "url": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_definition", "meta": "Official schema for `actions`, `data_actions`, and `not_data_actions` used in `../infra/azure/rbac_custom_role.tf` (`~8 min`)."}, {"title": "Secure access for AI agents with Microsoft Entra | BRK265", "url": "https://www.youtube.com/watch?v=rBRwT0E0jQA", "meta": "Microsoft Events* (`~40 min`): Microsoft Ignite session detailing Entra Agent ID blueprints, permission models, and Conditional Access."}, {"title": "Microsoft Entra Agent ID Tutorial | Agent Blueprints, Identity Passthrough & MCP Tools in Foundry", "url": "https://www.youtube.com/watch?v=fon-29V8twI", "meta": "Deployed in Azure* (`~20 min`): Step-by-step walkthrough of the three-tier Entra Agent ID hierarchy and custom MCP tool authentication in Foundry."}, {"title": "Sandboxing our AI Agent in Linux | Namespaces, Capabilities, chroot & OverlayFS", "url": "https://www.youtube.com/watch?v=O6T0TgvyTPs", "meta": "Lovepreet Singh* (`~25 min`): First-principles breakdown of Linux mount, PID, and network namespaces for containing local AI agents."}, {"title": "Anthropic Sandbox Runtime", "url": "https://github.com/anthropics/sandbox-runtime", "meta": "Open-source `bubblewrap`/`seatbelt` OS sandboxing runtime inspiring Netflix's default endpoint tier (`~10 min`)."}, {"title": "containers/bubblewrap", "url": "https://github.com/containers/bubblewrap", "meta": "Unprivileged Linux namespace isolation tool used to hide host credentials (`~/.ssh`, `.env`) (`~8 min`)."}], "labs_count": 1, "wt_count": 5, "calculators": [{"title": "Unit-Economics & Crossover Explorer (netflix-vs-microsoft-agent-governance-audit)", "description": "Populate during /article-poc with the PoC's measured cost/latency equations so you can drag sliders in interactive_study.html.", "sliders": [{"id": "volume", "label": "Monthly Workflows", "min": 100, "max": 50000, "step": 100, "default": 5000, "unit": " runs"}], "series": [{"label": "Baseline Architecture", "color": "#38bdf8", "format": "usd", "expr": "volume * 0.005"}, {"label": "Target PoC Architecture", "color": "#10b981", "format": "usd", "expr": "5.0 + volume * 0.0015"}], "insight_expr": "'Target architecture crosses below Baseline above ~1,429 runs/month.'"}]};
+    const DECK = {"slug": "netflix-vs-microsoft-agent-governance-audit", "title": "Microsoft Foundry RBAC vs. Netflix Bubblewrap MITM for AI Agents", "public_reader": true, "flashcards": [{"term": "OS-Native Sandbox (`bubblewrap` / `seatbelt`)", "category": "Core Domain & Protocol Terms", "intuition": "A lightweight OS wrapper that hides `~/.ssh`, `.env`, and restricted directories from a local coding agent without booting a full virtual machine.", "definition": "Unprivileged Linux mount/PID/network namespace isolation (`bubblewrap`) or macOS kernel sandbox profiles (`seatbelt`) constraining filesystem and socket visibility.", "relevance": "Forms Netflix's default local containment layer, closing threat `S1` (local credential exfiltration) while meeting developers on their laptops.", "contrast": "Full VM/microVM isolation (Firecracker) or cloud server-side RBAC.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Out-of-Sandbox MITM Proxy", "category": "Core Domain & Protocol Terms", "intuition": "A trusted proxy sitting outside the agent's sandbox that holds real mTLS certificates and inspects every HTTP/GraphQL request before forwarding it.", "definition": "An L4/L7 TLS-terminating egress proxy enforcing protobuf/YAML method and route rules while attaching a distinct per-agent mTLS identity out-of-band.", "relevance": "Blocks `S2` (prompt-injected HTTP `DELETE`) and `S3` (per-process attribution) without exposing credentials inside the sandbox, but breaks when developers opt out (`S5`).", "contrast": "Server-side downstream API authorization (which validates every caller regardless of client wrapper).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Microsoft Entra JWT (`aud` & `oid` Claims)", "category": "Core Domain & Protocol Terms", "intuition": "A short-lived, cryptographically signed ID badge proving *who* is calling (`oid`) and *which exact Azure service* the badge is valid for (`aud`).", "definition": "An RS256-signed JSON Web Token minted via IMDS (`169.254.169.254`) and verified offline against Entra's cached JWKS public keys.", "relevance": "Implemented directly in `evaluate_foundry_request()`, rejecting Storage-audience tokens replayed against Search with `401 Unauthorized` (`S4`).", "contrast": "Static long-lived API keys embedded in JSON config files (`S6`).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Model Context Protocol (MCP) Custom Tool Server", "category": "Core Domain & Protocol Terms", "intuition": "A thin API wrapper you own so an agent invokes tools under its own dedicated identity rather than sharing a platform-managed built-in connector identity.", "definition": "Standardized client-server tool protocol allowing Microsoft Foundry agents to authenticate outbound calls with their dedicated Entra Agent Identity and app roles.", "relevance": "Closes `S3` (cross-agent privilege bleed) by replacing Foundry's shared Project MI built-in Search connector with per-agent scoped authorization.", "contrast": "Foundry built-in connectors, which execute as the shared Project Managed Identity.", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "Azure ARM RBAC (`DataActions - NotDataActions`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Azure's permission calculator that subtracts explicit deny-style exclusions (`NotDataActions`) from allowed data-plane operations before returning `200` or `403`.", "definition": "Effective data-plane authorization computed across matching `principal_oid` and scope prefix rows via set difference `set(data_actions) - set(not_data_actions)`.", "relevance": "Encoded in `infra/azure/rbac_custom_role.tf` (`azurerm_role_definition`) to strip `documents/write` and `documents/delete`, flipping `S2` from `200 OK` to `403 Forbidden`.", "contrast": "Built-in `Search Index Data Contributor`, which silently bundles write and delete permissions.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Zero-Secret Security FinOps Cliff (`Free $0 -> Basic ~$75/mo`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A hidden cloud pricing jump triggered purely by security hygiene—eliminating one static API key forces an upgrade to a paid service tier on every isolated project.", "definition": "Azure AI Search's SKU capability boundary where Managed Identity support on vectorizers requires Basic (`~$75/mo` per service) instead of Free (`$0/mo`).", "relevance": "Scales linearly to `$3,750/mo` at 50 projects, surpassing Netflix's modeled `$2,400/mo + $1.40/dev` MITM control plane past `36` projects (`36.04` exact crossover).", "contrast": "Per-token LLM inference costs or variable query usage billing.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "RFC 8707 Zero-Forward Token Swap (vs. `CVE-2025-69196` Passthrough)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Never hand a caller's OAuth badge straight to a downstream MCP tool server; verify which exact server the badge was minted for, throw it away at the proxy, and mint a fresh backend Managed Identity badge for that single upstream server.", "definition": "Enforcing OAuth 2.0 Resource Indicators (`RFC 8707`) `aud`/`resource` matching at the federated MCP proxy (`FastMCP v3` or `agentgateway`) and swapping caller credentials for backend-scoped Entra Managed Identity tokens per the MCP Security Best Practices (2026-07-28).", "relevance": "Eliminates `CVE-2025-69196` confused-deputy replay (`F1`, returning `401`) while keeping caller JWTs off upstream MCP servers.", "contrast": "OAuth token passthrough or `base_url`-scoped proxy tokens, which allow cross-server replay.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Azure APIM Standard v2 Gateway Cliff (`$700/mo` vs. ACA `$0–$38/mo`)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Using Microsoft's enterprise API gateway just to validate MCP tokens and swap Managed Identities locks in a `$700/mo` fixed base bill (`$2,100/mo` across dev/stage/prod) even at low request volume.", "definition": "Fixed capacity pricing of Azure API Management Standard v2 (required for native MCP governance and VNet integration) compared to scale-to-zero Azure Container Apps Consumption (`0.5 vCPU / 1 GiB`) or Cloudflare Workers Paid (`$5/mo` base).", "relevance": "Modeled in `compute_gateway_finops_cliffs()`, proving ACA Consumption saves `94.6%–100.0%` (`$0.00–$37.80/mo`) and Workers Paid saves `98.9%–99.3%` (`$5–$8/mo`) across `100K–20M` monthly MCP calls.", "contrast": "Azure APIM Consumption tier (which lacks native VNet integration and full MCP governance features).", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "6-Scenario Threat Catch Rate (`%`)", "category": "Evaluation, Security & Statistical Metrics", "intuition": "The share of six concrete agent failure modes (`S1` host theft, `S2` prompt-injected delete, `S3` cross-agent bleed, `S4` `aud` replay, `S5` opt-out escape, `S6` static `apiKey`) deterministically blocked.", "definition": "Deterministic pass ratio across the six test cases in `run_six_scenario_threat_suite()` (`Netflix 66.7%`, `Foundry Default 33.3%`, `Hybrid 100.0%`).", "relevance": "Proves neither an endpoint sandbox nor default cloud RBAC achieves zero-trust least privilege alone.", "contrast": "Probabilistic LLM red-teaming scores (which vary across prompts and random seeds).", "reach": "ai-specialist", "series_cluster": "agent-security"}], "defense_qa": [{"question": "Wait—didn't Netflix publish zero dollar numbers for its internal MITM control plane? Isn't `$2,820/mo` synthetic?", "answer_html": "Yes—Netflix did not publish internal MITM infrastructure spend. Our PoC explicitly discloses the exact modeling parameters in <code>../app/governance_shootout.py</code> (<code>$2,400/mo</code> HA proxy/collector floor + <code>$1.40/dev seat</code> at <code>6</code> seats/project = <code>$2,820/mo</code> at 50 projects) so readers can plug in their own proxy/collector hosting numbers and recompute the crossover (<code>75*P = Fixed + 6*PerSeat*P</code>)."}, {"question": "Does `azurerm_role_definition` with `not_data_actions` actually work on Foundry's built-in Search connector without breaking index queries?", "answer_html": "Our Terraform template (<code>../infra/azure/rbac_custom_role.tf</code>) includes the control-plane read/list metadata actions (<code>searchServices/read</code>, <code>listQueryKeys/action</code>) plus <code>documents/read</code> while carving out <code>documents/write</code> and <code>documents/delete</code>, and we explicitly flag this as Open Question #1 for Ozgur Guler in case Foundry&#x27;s built-in connector checks a hardcoded built-in role GUID rather than effective ARM actions."}], "readings": [{"title": "Agent Governance on Microsoft Foundry, Part I: Which identity makes the call?", "url": "https://medium.com/microsoft/agent-governance-on-microsoft-foundry-part-i-which-identity-makes-the-call-0a49f3f12e1f", "meta": "Ozgur Guler (`@343544`, Microsoft)* (`~15 min`)"}, {"title": "Isolating, observing and controlling AI agents", "url": "https://netflixtechblog.com/isolating-observing-and-controlling-ai-agents-c8f6e4c505e7", "meta": "Netflix Technology Blog (`@netflixtechblog`)* (`~15 min`)"}, {"title": "Connect to Azure AI Search Using Azure Roles (RBAC)", "url": "https://learn.microsoft.com/en-us/azure/search/search-security-rbac", "meta": "& **[Azure AI Search Pricing Tiers](https://learn.microsoft.com/en-us/azure/search/search-sku-tier)** — *Microsoft Learn* (`~15 min`)"}, {"title": "MCP Security Best Practices (2026-07-28)", "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices", "meta": "Normative MCP HTTP authorization baseline prohibiting downstream token passthrough and requiring RFC 8707 audience binding (`~12 min`)."}, {"title": "CVE-2025-69196: FastMCP OAuthProxy Resource Parameter Bypass", "url": "https://advisories.gitlab.com/pypi/fastmcp/CVE-2025-69196/", "meta": "Security advisory detailing `base_url` confused-deputy token replay across federated MCP proxies (`~6 min`)."}, {"title": "FastMCP v3 ProxyProvider Documentation", "url": "https://gofastmcp.com/docs/servers/providers/proxy", "meta": "Composing `ProxyProvider`, `Namespace`, `Visibility`, `ToolTransform`, and middleware for zero-forward proxies (`~10 min`)."}, {"title": "Secure MCP Servers with Azure API Management", "url": "https://learn.microsoft.com/en-us/azure/api-management/secure-mcp-servers", "meta": "Official Azure APIM `validate-jwt`, `authentication-managed-identity`, and OBO pattern (`~10 min`)."}, {"title": "`agentgateway` MCP Authorization & CEL Policy Engine", "url": "https://github.com/agentgateway/agentgateway", "meta": "Rust MCP/A2A gateway implementing fail-closed CEL tool policies (`~10 min`)."}, {"title": "`cloudflare/workers-oauth-provider`", "url": "https://github.com/cloudflare/workers-oauth-provider", "meta": "Reference OAuth 2.1 provider library for remote MCP servers on Cloudflare Workers (`~8 min`)."}, {"title": "MCPTox (`arXiv:2508.14925`)", "url": "https://arxiv.org/abs/2508.14925", "meta": "Empirical tool-poisoning benchmark across 45 live MCP servers (`~15 min`)."}, {"title": "Trail of Bits — Jumping the Line", "url": "https://blog.trailofbits.com/2025/04/21/jumping-the-line-how-mcp-servers-can-attack-you-before-you-ever-use-them/", "meta": "Disclosure of `tools/list` hidden-instruction and ANSI escape injection (`~10 min`)."}, {"title": "Microsoft Foundry Agents Overview", "url": "https://learn.microsoft.com/en-us/azure/ai-foundry/agents/overview", "meta": "Official Foundry project, connection, and built-in vs. custom tool architecture (`~10 min`)."}], "labs_count": 2, "wt_count": 9, "calculators": [{"title": "Zero-Secret Governance Cliff: Foundry Basic+MI vs. Netflix MITM vs. Hybrid", "description": "Drag isolated agent project count (6 dev seats/project) to inspect the exact 36.04-project Basic SKU crossover.", "sliders": [{"id": "projects", "label": "Isolated Agent Projects", "min": 1, "max": 60, "step": 1, "default": 50, "unit": " projects"}], "series": [{"label": "Foundry Basic + MI Everywhere ($75/proj)", "color": "#ef4444", "format": "usd", "expr": "projects * 75"}, {"label": "Netflix Modeled MITM Plane ($2.4K + $8.40/proj)", "color": "#38bdf8", "format": "usd", "expr": "2400 + projects * 8.4"}, {"label": "Hybrid Right-Sized (Client-Embed Dev + Prod MI)", "color": "#10b981", "format": "usd", "expr": "95 + projects * 21 + Math.max(1, Math.floor(projects / 5)) * 75"}], "insight_expr": "'Foundry Basic+MI crosses above Netflix MITM past 36.04 projects; at ' + projects + ' projects Hybrid saves $' + Math.round((projects * 75) - (95 + projects * 21 + Math.max(1, Math.floor(projects / 5)) * 75)) + '/mo vs all-Basic.'"}, {"title": "Federated MCP Gateway FinOps: Azure APIM Std v2 vs. ACA Consumption vs. CF Workers", "description": "Compare monthly federated MCP gateway hosting across 0.1M to 20M MCP tool calls/month.", "sliders": [{"id": "calls_m", "label": "Monthly MCP Calls (Millions)", "min": 0.1, "max": 20, "step": 0.5, "default": 5, "unit": "M calls"}], "series": [{"label": "Azure APIM Standard v2 (Fixed Base)", "color": "#ef4444", "format": "usd", "expr": "700"}, {"label": "Azure Container Apps Consumption (FastMCP / agentgateway)", "color": "#38bdf8", "format": "usd", "expr": "calls_m <= 0.2 ? 0 : Math.min(37.8, 3.2 + calls_m * 1.73)"}, {"label": "Cloudflare Workers Paid ($5 base + KV)", "color": "#10b981", "format": "usd", "expr": "5 + Math.max(0, calls_m - 10) * 0.30"}], "insight_expr": "'At ' + calls_m + 'M MCP calls/mo, ACA Consumption and Cloudflare Workers Paid each undercut Azure APIM Standard v2 ($700/mo) by >94%.'"}]};
     const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
     if (!state.wtDone) state.wtDone = {};

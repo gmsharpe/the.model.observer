@@ -1,0 +1,149 @@
+{
+  "poc": "claude-code-posttooluse-exit2-mcp-app-ui-gate",
+  "cost_usd": 0.0,
+  "dtcg_token_count": 27,
+  "dtcg_compile_ms": 4.24,
+  "mcp_app_fixture": {
+    "broken_file": "mcp_app_card_fixture.html",
+    "clean_file": "mcp_app_card_clean.html",
+    "total_violations_caught": 11,
+    "tier1_dtcg_wcag_smell_hits": 8,
+    "mcp_app_sandbox_csp_hits": 3,
+    "tier1_rule_ids": [
+      "dtcg-raw-hex",
+      "smell-purple-aurora",
+      "smell-monospace-eyebrow",
+      "smell-fake-live-dot",
+      "smell-slop-copy",
+      "smell-card-inception",
+      "a11y-missing-name",
+      "a11y-contrast-and-rtl"
+    ],
+    "mcp_app_rule_ids": [
+      "mcp-app-inline-style-csp",
+      "mcp-app-undeclared-external-origin",
+      "mcp-app-wildcard-postmessage"
+    ],
+    "clean_false_positives": 0,
+    "in_process_broken_ms": 1.485,
+    "in_process_clean_ms": 0.729,
+    "violations": [
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "dtcg-raw-hex",
+        "severity": "error",
+        "message": "Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available)",
+        "evidence": "#6366f1, #8b5cf6, #9ca3af, #f3f4f6"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "smell-purple-aurora",
+        "severity": "error",
+        "message": "Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md)",
+        "evidence": "#6366f1, #8b5cf6"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "smell-monospace-eyebrow",
+        "severity": "warning",
+        "message": "Unmotivated monospace numbered eyebrow detected (use semantic heading)",
+        "evidence": "01 // LIVE COURSE TELEMETRY"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "smell-fake-live-dot",
+        "severity": "error",
+        "message": "Unmotivated animate-pulse/animate-ping telemetry dot on static UI",
+        "evidence": "animate-pulse"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "smell-slop-copy",
+        "severity": "warning",
+        "message": "Performative AI hype copy or context-leakage microcopy detected",
+        "evidence": "Supercharge your workflow"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "smell-card-inception",
+        "severity": "error",
+        "message": "Card-inside-card nesting depth 3 exceeds max depth 2",
+        "evidence": "max_card_depth=3"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "a11y-missing-name",
+        "severity": "error",
+        "message": "Structural ARIA / accessible-name defect(s) detected",
+        "evidence": "icon-only <button> lacks accessible name"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "a11y-contrast-and-rtl",
+        "severity": "error",
+        "message": "WCAG contrast, 200%-zoom clipping, or RTL physical-property regression",
+        "evidence": "WCAG AA contrast failure 2.31:1 (#9ca3af on #f3f4f6 < 4.5:1)"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "mcp-app-inline-style-csp",
+        "severity": "error",
+        "message": "Inline style attribute violates default-deny MCP App CSP (use @theme CSS classes)",
+        "evidence": "style=\"color: #9ca3af; background-color: #f3f4f6; paddi\" + inline WCAG 2.31:1 (<4.5:1)"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "mcp-app-undeclared-external-origin",
+        "severity": "error",
+        "message": "External asset origin blocked by MCP App default-deny CSP (undeclared in _meta.ui.csp)",
+        "evidence": "https://cdn.tailwindcss.com"
+      },
+      {
+        "file": "mcp_app_card_fixture.html",
+        "rule_id": "mcp-app-wildcard-postmessage",
+        "severity": "error",
+        "message": "Wildcard postMessage(..., \"*\") leaks JSON-RPC frames across origins; pin explicit host origin",
+        "evidence": "postMessage(..., \"*\")"
+      }
+    ]
+  },
+  "hook_runs": {
+    "exit_code_2_color_never": {
+      "target_file": "mcp_app_card_fixture.html",
+      "exit_mode": "blocking",
+      "color_mode": "never",
+      "exit_code": 2,
+      "blocks_claude_and_triggers_self_repair": true,
+      "fails_silently_to_agent": false,
+      "subprocess_wall_ms": 103.39,
+      "stderr_bytes": 1818,
+      "ansi_escape_sequences": 0,
+      "stderr_preview": "[zero-llm-ui-gate] BLOCKED mcp_app_card_fixture.html: 11 violation(s) in 2.78ms ($0.00)\n  1. [dtcg-raw-hex] Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available) (#6366f1, #8b5cf6, #9ca3af, #f3f4f6)\n  2. [smell-purple-aurora] Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md) (#6366f1, #8b5cf6)\n  3. [smell-monospace-eyebrow] Unmotivated monospace numbered eyebrow detected (use semantic heading) (01 // LIVE COURSE TELEMETRY)\n  4. [smell-fake-live-dot] Unmotivated animate-pulse/animate-ping telemetry dot on static UI (animate-pulse)\n  5. [smell-slop-copy] Performative AI hype copy or context-leakage microcopy detected (Supercharge your workflow)\n  6. [smell-card-inception] Card-inside-card nesting depth 3 exceeds max depth 2 (max_card_depth=3)\n  7. [a11y-missing-name] Structural ARIA / accessible-name defect(s) detected (icon-only <button> lacks accessible name)\n  8. [a11y-contrast-and-rtl] WCAG contrast, 200%-zoom clipping, or RTL physical-property regression (WCAG AA contrast failure 2.31:1 (#9ca3af on #f3f4f6 < 4.5:1))\n  9. [mcp-app-inline-style-csp] Inline style attribute violates default-deny MCP App CSP (use @theme CSS classes) (style=\"color: #9ca3af; background-color: #f3f4f6; paddi\" + inline WCAG 2.31:1 (<4.5:1))\n  10. [mcp-app-undeclared-external-origin] External asset origin blocked by MCP App default-deny CSP (undeclared in _meta.ui.csp) (https://cdn.tailwindcss.com)\n  11. [mcp-app-wildcard-postmessage] Wildcard postMessage(..., \"*\") leaks JSON-RPC frames across origins; pin explicit host origin (postMessage(..., \"*\"))\nAction required: Replace raw hexes/inline styles with compiled Tailwind v4 @theme variables (var(--color-semantic-*)), pin explicit postMessage origins, declare _meta.ui.csp domains, and fix ARIA/WCAG (>=4.5:1) defects."
+    },
+    "exit_code_1_color_always_antipattern": {
+      "target_file": "mcp_app_card_fixture.html",
+      "exit_mode": "legacy-exit1",
+      "color_mode": "always",
+      "exit_code": 1,
+      "blocks_claude_and_triggers_self_repair": false,
+      "fails_silently_to_agent": true,
+      "subprocess_wall_ms": 102.43,
+      "stderr_bytes": 2029,
+      "ansi_escape_sequences": 47,
+      "stderr_preview": "\u001b[1m\u001b[31m[zero-llm-ui-gate] BLOCKED mcp_app_card_fixture.html: 11 violation(s) in 2.98ms ($0.00)\u001b[0m\n  1. [\u001b[31mdtcg-raw-hex\u001b[0m] Hardcoded color literal(s) bypass W3C DTCG 2025.10 tokens (27 vars available) \u001b[36m(#6366f1, #8b5cf6, #9ca3af, #f3f4f6)\u001b[0m\n  2. [\u001b[31msmell-purple-aurora\u001b[0m] Purple/indigo aurora AI monoculture hex detected (banned by DESIGN.md) \u001b[36m(#6366f1, #8b5cf6)\u001b[0m\n  3. [\u001b[33msmell-monospace-eyebrow\u001b[0m] Unmotivated monospace numbered eyebrow detected (use semantic heading) \u001b[36m(01 // LIVE COURSE TELEMETRY)\u001b[0m\n  4. [\u001b[31msmell-fake-live-dot\u001b[0m] Unmotivated animate-pulse/animate-ping telemetry dot on static UI \u001b[36m(animate-pulse)\u001b[0m\n  5. [\u001b[33msmell-slop-copy\u001b[0m] Performative AI hype copy or context-leakage microcopy detected \u001b[36m(Supercharge your workflow)\u001b[0m\n  6. [\u001b[31msmell-card-inception\u001b[0m] Card-inside-card nesting depth 3 exceeds max depth 2 \u001b[36m(max_card_depth=3)\u001b[0m\n  7. [\u001b[31ma11y-missing-name\u001b[0m] Structural ARIA / accessible-name defect(s) detected \u001b[36m(icon-only <button> lacks accessible name)\u001b[0m\n  8. [\u001b[31ma11y-contrast-and-rtl\u001b[0m] WCAG contrast, 200%-zoom clipping, or RTL physical-property regression \u001b[36m(WCAG AA contrast failure 2.31:1 (#9ca3af on #f3f4f6 < 4.5:1))\u001b[0m\n  9. [\u001b[31mmcp-app-inline-style-csp\u001b[0m] Inline style attribute violates default-deny MCP App CSP (use @theme CSS classes) \u001b[36m(style=\"color: #9ca3af; background-color: #f3f4f6; paddi\" + inline WCAG 2.31:1 (<4.5:1))\u001b[0m\n  10. [\u001b[31mmcp-app-undeclared-external-origin\u001b[0m] External asset origin blocked by MCP App default-deny CSP (undeclared in _meta.ui.csp) \u001b[36m(https://cdn.tailwindcss.com)\u001b[0m\n  11. [\u001b[31mmcp-app-wildcard-postmessage\u001b[0m] Wildcard postMessage(..., \"*\") leaks JSON-RPC frames across origins; pin explicit host origin \u001b[36m(postMessage(..., \"*\"))\u001b[0m\nAction required: Replace raw hexes/inline styles with compiled Tailwind v4 @theme variables (var(--color-semantic-*)), pin explicit postMessage origins, declare _meta.ui.csp domains, and fix ARIA/WCAG (>=4.5:1) defects."
+    },
+    "repaired_clean_control": {
+      "target_file": "mcp_app_card_clean.html",
+      "exit_mode": "blocking",
+      "color_mode": "never",
+      "exit_code": 0,
+      "blocks_claude_and_triggers_self_repair": false,
+      "fails_silently_to_agent": false,
+      "subprocess_wall_ms": 104.63,
+      "stderr_bytes": 0,
+      "ansi_escape_sequences": 0,
+      "stderr_preview": ""
+    }
+  },
+  "ansi_bytes_saved": 211
+}

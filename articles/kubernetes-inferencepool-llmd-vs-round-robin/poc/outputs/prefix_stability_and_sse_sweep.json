@@ -1,0 +1,336 @@
+{
+  "captured_utc": "2026-12-23T02:09:38Z",
+  "poc_run_cost_usd": 0.0,
+  "track2a_prefix_stability_audit": {
+    "methodology": "Live 4-replica mock vLLM + GAIE InferencePool v1 / llm-d EPP loopback replay (512 turns, 16x32) isolating application-level prefix drift (CACHELINT arXiv:2610.34817 & OpenAI prompt_cache_key)",
+    "postures": {
+      "clean_canonical_prefix_key": {
+        "label": "Clean Canonical prompt_cache_key + Sorted MCP Tools",
+        "router": "GAIE InferencePool v1 + llm-d EPP",
+        "requests_completed": 512,
+        "http_200_rate": 1.0,
+        "prefix_cache_hit_pct": 93.56,
+        "cached_tokens_reused": 4813312,
+        "redundant_prefill_tokens": 331264,
+        "kv_evictions_total": 5104,
+        "ttft_ms": {
+          "mean": 92.853,
+          "p50": 75.868,
+          "p95": 89.466,
+          "p99": 974.968
+        },
+        "tpot_ms": {
+          "mean": 16.879,
+          "p50": 16.725,
+          "p95": 16.725,
+          "p99": 24.574
+        },
+        "total_prefill_gpu_sec": 40.7,
+        "gke_spot_l4_per_10k_usd": 26.14,
+        "frontier_claude_sonnet_per_10k_usd": 2405.79,
+        "ci_prefix_gate": {
+          "passed": true,
+          "prompt_cache_key_turn1": "pk_2bcb4ee886167eb4",
+          "prompt_cache_key_final": "pk_2bcb4ee886167eb4",
+          "stable_transitions": "7/7",
+          "first_failing_turn": null,
+          "diagnostic": "PASS: prompt_cache_key=pk_2bcb4ee886167eb4 and static prefix SHA-256 remained 100% invariant across all 8 turns."
+        },
+        "prefill_gpu_multiplier": 1.0,
+        "spot_l4_cost_multiplier": 1.0,
+        "frontier_api_cost_multiplier": 1.0,
+        "p95_ttft_multiplier": 1.0
+      },
+      "volatile_timestamp_system_prompt": {
+        "label": "Volatile Per-Second Timestamp in Block 0 (CACHELINT)",
+        "router": "GAIE InferencePool v1 + llm-d EPP",
+        "requests_completed": 512,
+        "http_200_rate": 1.0,
+        "prefix_cache_hit_pct": 0.0,
+        "cached_tokens_reused": 0,
+        "redundant_prefill_tokens": 5144576,
+        "kv_evictions_total": 305936,
+        "ttft_ms": {
+          "mean": 775.36,
+          "p50": 780.308,
+          "p95": 1193.712,
+          "p99": 1222.602
+        },
+        "tpot_ms": {
+          "mean": 22.387,
+          "p50": 22.387,
+          "p95": 25.65,
+          "p99": 25.875
+        },
+        "total_prefill_gpu_sec": 382.751,
+        "gke_spot_l4_per_10k_usd": 62.33,
+        "frontier_claude_sonnet_per_10k_usd": 10528.26,
+        "ci_prefix_gate": {
+          "passed": false,
+          "prompt_cache_key_turn1": "pk_1268dcc44b6c067c",
+          "prompt_cache_key_final": "pk_5c76e16a52f4ee4e",
+          "stable_transitions": "0/7",
+          "first_failing_turn": 2,
+          "diagnostic": "FAIL at Turn 2: static prefix SHA-256 drifted (turn1_key=pk_1268dcc44b6c067c != turn2_key=pk_a3d34cfb0a837949). Move dynamic timestamps/hints to the user-turn tail and sort MCP tool JSON keys."
+        },
+        "prefill_gpu_multiplier": 9.4,
+        "spot_l4_cost_multiplier": 2.38,
+        "frontier_api_cost_multiplier": 4.38,
+        "p95_ttft_multiplier": 13.34
+      },
+      "unsorted_mcp_tool_dict": {
+        "label": "Unsorted MCP Tool Schema Dictionary Keys",
+        "router": "GAIE InferencePool v1 + llm-d EPP",
+        "requests_completed": 512,
+        "http_200_rate": 1.0,
+        "prefix_cache_hit_pct": 0.0,
+        "cached_tokens_reused": 0,
+        "redundant_prefill_tokens": 5144576,
+        "kv_evictions_total": 305936,
+        "ttft_ms": {
+          "mean": 778.405,
+          "p50": 775.731,
+          "p95": 1184.886,
+          "p99": 1219.38
+        },
+        "tpot_ms": {
+          "mean": 22.387,
+          "p50": 22.387,
+          "p95": 25.65,
+          "p99": 25.875
+        },
+        "total_prefill_gpu_sec": 382.751,
+        "gke_spot_l4_per_10k_usd": 62.33,
+        "frontier_claude_sonnet_per_10k_usd": 10528.26,
+        "ci_prefix_gate": {
+          "passed": false,
+          "prompt_cache_key_turn1": "pk_dd409e0df395d4c1",
+          "prompt_cache_key_final": "pk_7f74a5af18a0e0f2",
+          "stable_transitions": "0/7",
+          "first_failing_turn": 2,
+          "diagnostic": "FAIL at Turn 2: static prefix SHA-256 drifted (turn1_key=pk_dd409e0df395d4c1 != turn2_key=pk_54220f3fd82b6f4c). Move dynamic timestamps/hints to the user-turn tail and sort MCP tool JSON keys."
+        },
+        "prefill_gpu_multiplier": 9.4,
+        "spot_l4_cost_multiplier": 2.38,
+        "frontier_api_cost_multiplier": 4.38,
+        "p95_ttft_multiplier": 13.24
+      },
+      "per_turn_hint_prefix_injection": {
+        "label": "Per-Turn Hint Prepended Into System Prompt",
+        "router": "GAIE InferencePool v1 + llm-d EPP",
+        "requests_completed": 512,
+        "http_200_rate": 1.0,
+        "prefix_cache_hit_pct": 0.0,
+        "cached_tokens_reused": 0,
+        "redundant_prefill_tokens": 5144576,
+        "kv_evictions_total": 305936,
+        "ttft_ms": {
+          "mean": 777.708,
+          "p50": 776.373,
+          "p95": 1187.154,
+          "p99": 1216.99
+        },
+        "tpot_ms": {
+          "mean": 22.387,
+          "p50": 22.387,
+          "p95": 25.65,
+          "p99": 25.875
+        },
+        "total_prefill_gpu_sec": 382.751,
+        "gke_spot_l4_per_10k_usd": 62.33,
+        "frontier_claude_sonnet_per_10k_usd": 10528.26,
+        "ci_prefix_gate": {
+          "passed": false,
+          "prompt_cache_key_turn1": "pk_85099f2209857917",
+          "prompt_cache_key_final": "pk_48f9ff2679b588be",
+          "stable_transitions": "0/7",
+          "first_failing_turn": 2,
+          "diagnostic": "FAIL at Turn 2: static prefix SHA-256 drifted (turn1_key=pk_85099f2209857917 != turn2_key=pk_7460322a822c3969). Move dynamic timestamps/hints to the user-turn tail and sort MCP tool JSON keys."
+        },
+        "prefill_gpu_multiplier": 9.4,
+        "spot_l4_cost_multiplier": 2.38,
+        "frontier_api_cost_multiplier": 4.38,
+        "p95_ttft_multiplier": 13.27
+      }
+    },
+    "canonical_tool_sorting_fix_verified": {
+      "passed": true,
+      "prompt_cache_key": "pk_2bcb4ee886167eb4",
+      "diagnostic": "PASS: prompt_cache_key=pk_2bcb4ee886167eb4 and static prefix SHA-256 remained 100% invariant across all 8 turns."
+    },
+    "headline_deltas": {
+      "clean_hit_pct": 93.56,
+      "busted_hit_pct": 0.0,
+      "clean_p95_ttft_ms": 89.466,
+      "busted_p95_ttft_ms": 1193.712,
+      "p95_ttft_regression_x": 13.34,
+      "prefill_gpu_inflation_x": 9.4,
+      "spot_l4_spend_multiplier_x": 2.38,
+      "frontier_api_spend_multiplier_x": 4.38
+    }
+  },
+  "track2b_guidellm_sse_load_sweep": {
+    "methodology": "Seeded lognormal GuideLLM-style deterministic SSE/MCP stub sweep (vllm-project/guidellm, Continuum arXiv:2511.02230, XPerf arXiv:2608.20370)",
+    "rng_seed": 20261223,
+    "stuck_stream_slo": {
+      "ttft_watchdog_ms": 2500.0,
+      "max_sse_inter_chunk_gap_ms": 250.0
+    },
+    "total_simulated_turns": 7200,
+    "wall_clock_exec_sec": 0.126,
+    "tiers": {
+      "50_vu": {
+        "clean_canonical_prefix_key": {
+          "concurrency_vu": 50,
+          "turns_executed": 400,
+          "prefix_hit_ratio_pct": 83.64,
+          "ttft_ms": {
+            "mean": 115.3,
+            "p50": 93.77,
+            "p95": 266.989,
+            "p99": 285.146
+          },
+          "itl_ms": {
+            "mean": 18.869,
+            "p50": 18.271,
+            "p95": 26.566,
+            "p99": 32.306
+          },
+          "max_sse_chunk_gap_p95_ms": 55.23,
+          "stuck_streams": 0,
+          "stuck_stream_rate_pct": 0.0,
+          "effective_turns_per_sec": 10.09,
+          "prompt_tokens_total": 2265600,
+          "cached_tokens_total": 1951904
+        },
+        "cache_busted_prefix_drift": {
+          "concurrency_vu": 50,
+          "turns_executed": 400,
+          "prefix_hit_ratio_pct": 0.0,
+          "ttft_ms": {
+            "mean": 920.115,
+            "p50": 902.204,
+            "p95": 1278.918,
+            "p99": 1382.595
+          },
+          "itl_ms": {
+            "mean": 32.846,
+            "p50": 30.288,
+            "p95": 58.694,
+            "p99": 70.848
+          },
+          "max_sse_chunk_gap_p95_ms": 254.96,
+          "stuck_streams": 21,
+          "stuck_stream_rate_pct": 5.25,
+          "effective_turns_per_sec": 6.48,
+          "prompt_tokens_total": 2265600,
+          "cached_tokens_total": 0
+        }
+      },
+      "150_vu": {
+        "clean_canonical_prefix_key": {
+          "concurrency_vu": 150,
+          "turns_executed": 1200,
+          "prefix_hit_ratio_pct": 81.01,
+          "ttft_ms": {
+            "mean": 210.466,
+            "p50": 180.109,
+            "p95": 390.915,
+            "p99": 489.897
+          },
+          "itl_ms": {
+            "mean": 23.295,
+            "p50": 22.915,
+            "p95": 32.676,
+            "p99": 38.056
+          },
+          "max_sse_chunk_gap_p95_ms": 70.07,
+          "stuck_streams": 0,
+          "stuck_stream_rate_pct": 0.0,
+          "effective_turns_per_sec": 26.45,
+          "prompt_tokens_total": 6796800,
+          "cached_tokens_total": 5668208
+        },
+        "cache_busted_prefix_drift": {
+          "concurrency_vu": 150,
+          "turns_executed": 1200,
+          "prefix_hit_ratio_pct": 0.0,
+          "ttft_ms": {
+            "mean": 4011.395,
+            "p50": 3701.285,
+            "p95": 7057.065,
+            "p99": 9894.19
+          },
+          "itl_ms": {
+            "mean": 45.712,
+            "p50": 41.681,
+            "p95": 86.204,
+            "p99": 111.919
+          },
+          "max_sse_chunk_gap_p95_ms": 380.88,
+          "stuck_streams": 1042,
+          "stuck_stream_rate_pct": 86.83,
+          "effective_turns_per_sec": 11.89,
+          "prompt_tokens_total": 6796800,
+          "cached_tokens_total": 0
+        }
+      },
+      "250_vu": {
+        "clean_canonical_prefix_key": {
+          "concurrency_vu": 250,
+          "turns_executed": 2000,
+          "prefix_hit_ratio_pct": 78.11,
+          "ttft_ms": {
+            "mean": 464.017,
+            "p50": 436.072,
+            "p95": 753.266,
+            "p99": 874.796
+          },
+          "itl_ms": {
+            "mean": 27.629,
+            "p50": 26.967,
+            "p95": 38.924,
+            "p99": 46.208
+          },
+          "max_sse_chunk_gap_p95_ms": 82.41,
+          "stuck_streams": 0,
+          "stuck_stream_rate_pct": 0.0,
+          "effective_turns_per_sec": 38.27,
+          "prompt_tokens_total": 11328000,
+          "cached_tokens_total": 9114544
+        },
+        "cache_busted_prefix_drift": {
+          "concurrency_vu": 250,
+          "turns_executed": 2000,
+          "prefix_hit_ratio_pct": 0.0,
+          "ttft_ms": {
+            "mean": 6790.029,
+            "p50": 6249.684,
+            "p95": 11930.58,
+            "p99": 16164.069
+          },
+          "itl_ms": {
+            "mean": 58.252,
+            "p50": 53.517,
+            "p95": 106.904,
+            "p99": 141.27
+          },
+          "max_sse_chunk_gap_p95_ms": 491.47,
+          "stuck_streams": 1994,
+          "stuck_stream_rate_pct": 99.7,
+          "effective_turns_per_sec": 14.58,
+          "prompt_tokens_total": 11328000,
+          "cached_tokens_total": 0
+        }
+      }
+    },
+    "sweep_cost_comparison_usd": {
+      "deterministic_sse_stub_usd": 0.0,
+      "live_frontier_claude_clean_sweep_usd": 23.55,
+      "live_frontier_claude_busted_sweep_usd": 68.73,
+      "live_frontier_claude_both_variants_usd": 92.28,
+      "live_ephemeral_4x_spot_l4_gke_1hr_usd": 1.73,
+      "monthly_20_ci_sweeps_frontier_usd": 1845.58
+    }
+  }
+}

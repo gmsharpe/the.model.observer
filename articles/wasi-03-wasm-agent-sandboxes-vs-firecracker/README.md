@@ -1,4 +1,4 @@
-# WASI 0.3 Cuts Agent Sandbox Costs 87%—Until Python Wheels Break It
+# WASI 0.3 Wasm vs. Firecracker: 87% Cheaper Until Python Wheels Fail
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

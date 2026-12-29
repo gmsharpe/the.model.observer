@@ -1,0 +1,131 @@
+{
+  "run_name": "load-testing-500-streaming-ai-agents-zero-dollars",
+  "captured_utc": "2026-12-23T01:02:41Z",
+  "unit_label": "agent_sweep_turn",
+  "units_processed": 7336,
+  "total_events": 2,
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "total_api_cost_usd": 0.0,
+  "cost_per_unit_usd": 0.0,
+  "projected_cost_usd": {
+    "per_1k_agent_sweep_turns": 0.0,
+    "per_100k_agent_sweep_turns": 0.0,
+    "per_1m_agent_sweep_turns": 0.0
+  },
+  "cost_by_stage_usd": {
+    "local_deterministic_sse_50_to_500vu_sweep": 0.0,
+    "offline_terraform_validate_azure_aws_cloudflare": 0.0
+  },
+  "events": [
+    {
+      "label": "local_deterministic_sse_50_to_500vu_sweep",
+      "model_or_service": "local-asyncio-python-stub",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 15213.0,
+      "cost_usd": 0.0
+    },
+    {
+      "label": "offline_terraform_validate_azure_aws_cloudflare",
+      "model_or_service": "terraform-offline-validate",
+      "input_tokens": 0,
+      "cached_input_tokens": 0,
+      "output_tokens": 0,
+      "unit_cost_override_usd": 0.0,
+      "latency_ms": 0.0,
+      "cost_usd": 0.0
+    }
+  ],
+  "measured_stream_profile": {
+    "avg_two_turn_wall_ms": 2660.1,
+    "avg_active_cpu_ms": 28.0,
+    "io_wait_pct": 98.9,
+    "concurrency_per_container": 25
+  },
+  "ci_cost_avoidance_summary": {
+    "500_vu_local_usd": 0.0,
+    "500_vu_gpt4o_per_run_usd": 66.75,
+    "500_vu_claude_sonnet_per_run_usd": 90.0,
+    "500_vu_azure_ptu_per_run_usd": 400.0,
+    "500_vu_claude_sonnet_monthly_30_runs_usd": 2700.0
+  },
+  "cloud_hosting_comparison": {
+    "title": "Monthly Streaming Gateway Compute Cost Across Clouds",
+    "subtitle": "Measured 2-turn agent stream: 2,660 ms wall time (28 ms active CPU = 98.9% I/O wait), 1 vCPU / 1 GB, concurrency=25",
+    "headers": [
+      "Architecture / Cloud",
+      "50,000 req/mo",
+      "500,000 req/mo",
+      "5,000,000 req/mo",
+      "Billing Behavior"
+    ],
+    "rows": [
+      [
+        "Azure Container Apps (Consumption)",
+        "$0.16/mo",
+        "$1.64/mo",
+        "$16.36/mo",
+        "Scale-to-zero HTTP/SSE containers; billing pauses at 0 replicas."
+      ],
+      [
+        "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "$32.80/mo",
+        "$32.80/mo",
+        "$32.80/mo",
+        "Zero cold start, but pays 24/7 idle floor unless scaled down."
+      ],
+      [
+        "AWS Lambda (x86 / ARM64 Equivalent)",
+        "$2.23/mo",
+        "$22.27/mo",
+        "$222.68/mo",
+        "Per-ms billing; 30-min timeout (re:Invent 2026); pair with Lambda MicroVMs/Durable Functions for stateful agents."
+      ],
+      [
+        "Google Cloud Run (CPU Allocated During Request)",
+        "$0.16/mo",
+        "$1.61/mo",
+        "$16.10/mo",
+        "Scale-to-zero containers with concurrent requests per instance (L4 GPU tier adds $0.0001867/GPU-sec + 4 vCPU/16 GiB floor)."
+      ],
+      [
+        "Cloudflare Workers (Standard Paid)",
+        "$5.04/mo",
+        "$5.43/mo",
+        "$9.30/mo",
+        "0ms global edge cold start; billed on actual CPU-ms (not I/O wait time!); strict 128 MB isolate RAM cap."
+      ]
+    ],
+    "footnote": "Computed via shared/poc_tools/cost_tracker.py from measured PoC stream duration; AWS Lambda bills 1 request per invocation (concurrency=1 effective); excludes free-tier credits.",
+    "raw_usd": {
+      "Azure Container Apps (Consumption)": {
+        "50000": 0.16,
+        "500000": 1.64,
+        "5000000": 16.36
+      },
+      "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": {
+        "50000": 32.8,
+        "500000": 32.8,
+        "5000000": 32.8
+      },
+      "AWS Lambda (x86 / ARM64 Equivalent)": {
+        "50000": 2.23,
+        "500000": 22.27,
+        "5000000": 222.68
+      },
+      "Google Cloud Run (CPU Allocated During Request)": {
+        "50000": 0.16,
+        "500000": 1.61,
+        "5000000": 16.1
+      },
+      "Cloudflare Workers (Standard Paid)": {
+        "50000": 5.04,
+        "500000": 5.43,
+        "5000000": 9.3
+      }
+    }
+  }
+}

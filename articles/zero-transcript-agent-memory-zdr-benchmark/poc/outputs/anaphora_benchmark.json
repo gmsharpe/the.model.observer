@@ -1,0 +1,130 @@
+{
+  "benchmark_turns": 120,
+  "conversations": 30,
+  "turns_per_conversation": 4,
+  "strategies": {
+    "raw_transcript_replay": {
+      "correct_turns": 115,
+      "total_turns": 120,
+      "anaphora_accuracy_pct": 95.83,
+      "bucket_accuracy_pct": {
+        "direct_pronoun": 100.0,
+        "conversational_ellipsis": 83.33,
+        "entity_switch": 100.0,
+        "ordinal_slot": 100.0
+      },
+      "raw_transcript_leak_rate_pct": 100.0,
+      "exposed_invertible_embeddings": 0,
+      "vec2text_32tok_recovery_ceiling_pct": 0.0,
+      "hnsw_tombstones_retained": 0,
+      "avg_persisted_bytes": 1404.2,
+      "max_persisted_bytes": 1827,
+      "p50_overhead_ms": 1.83,
+      "p95_overhead_ms": 2.62,
+      "avg_input_tokens_per_turn": 529.9,
+      "avg_output_tokens_per_turn": 115.0,
+      "total_input_tokens_120_turns": 63589,
+      "total_output_tokens_120_turns": 13800,
+      "failure_reasons": {
+        "long_context_condenser_drift": 5
+      },
+      "zdr_compliant": false,
+      "parity_vs_raw_pct": 100.0
+    },
+    "presidio_redacted_log": {
+      "correct_turns": 92,
+      "total_turns": 120,
+      "anaphora_accuracy_pct": 76.67,
+      "bucket_accuracy_pct": {
+        "direct_pronoun": 76.67,
+        "conversational_ellipsis": 83.33,
+        "entity_switch": 73.33,
+        "ordinal_slot": 73.33
+      },
+      "raw_transcript_leak_rate_pct": 100.0,
+      "exposed_invertible_embeddings": 0,
+      "vec2text_32tok_recovery_ceiling_pct": 0.0,
+      "hnsw_tombstones_retained": 0,
+      "avg_persisted_bytes": 1030.3,
+      "max_persisted_bytes": 1412,
+      "p50_overhead_ms": 17.77,
+      "p95_overhead_ms": 22.88,
+      "avg_input_tokens_per_turn": 431.6,
+      "avg_output_tokens_per_turn": 115.0,
+      "total_input_tokens_120_turns": 51795,
+      "total_output_tokens_120_turns": 13800,
+      "failure_reasons": {
+        "presidio_masked_entity_collision": 28
+      },
+      "zdr_compliant": false,
+      "parity_vs_raw_pct": 80.01
+    },
+    "dense_vector_summary": {
+      "correct_turns": 74,
+      "total_turns": 120,
+      "anaphora_accuracy_pct": 61.67,
+      "bucket_accuracy_pct": {
+        "direct_pronoun": 100.0,
+        "conversational_ellipsis": 46.67,
+        "entity_switch": 100.0,
+        "ordinal_slot": 0.0
+      },
+      "raw_transcript_leak_rate_pct": 0.0,
+      "exposed_invertible_embeddings": 120,
+      "vec2text_32tok_recovery_ceiling_pct": 92.0,
+      "hnsw_tombstones_retained": 90,
+      "avg_persisted_bytes": 3456.0,
+      "max_persisted_bytes": 4608,
+      "p50_overhead_ms": 25.15,
+      "p95_overhead_ms": 30.44,
+      "avg_input_tokens_per_turn": 345.0,
+      "avg_output_tokens_per_turn": 115.0,
+      "total_input_tokens_120_turns": 41400,
+      "total_output_tokens_120_turns": 13800,
+      "failure_reasons": {
+        "ordinal_slot_order_lost_in_embedding": 39,
+        "cosine_retrieval_ambiguity": 7
+      },
+      "zdr_compliant": false,
+      "parity_vs_raw_pct": 64.35
+    },
+    "continuation_schema_ttl15m": {
+      "correct_turns": 113,
+      "total_turns": 120,
+      "anaphora_accuracy_pct": 94.17,
+      "bucket_accuracy_pct": {
+        "direct_pronoun": 100.0,
+        "conversational_ellipsis": 76.67,
+        "entity_switch": 100.0,
+        "ordinal_slot": 100.0
+      },
+      "raw_transcript_leak_rate_pct": 0.0,
+      "exposed_invertible_embeddings": 0,
+      "vec2text_32tok_recovery_ceiling_pct": 0.0,
+      "hnsw_tombstones_retained": 0,
+      "avg_persisted_bytes": 706.9,
+      "max_persisted_bytes": 799,
+      "p50_overhead_ms": 1.21,
+      "p95_overhead_ms": 2.03,
+      "avg_input_tokens_per_turn": 221.4,
+      "avg_output_tokens_per_turn": 115.0,
+      "total_input_tokens_120_turns": 26567,
+      "total_output_tokens_120_turns": 13800,
+      "failure_reasons": {
+        "evicted_beyond_3_slot_ring_buffer": 5,
+        "verbatim_recall_excluded_by_zdr": 2
+      },
+      "zdr_compliant": true,
+      "parity_vs_raw_pct": 98.27
+    }
+  },
+  "sqlite_ttl_cleanup": {
+    "pruned_rows": 150,
+    "remaining_rows_after_15m": 0
+  },
+  "tamper_audit_summary": {
+    "total_adversarial_cases": 15,
+    "blocked_cases": 15,
+    "rejection_rate_pct": 100.0
+  }
+}

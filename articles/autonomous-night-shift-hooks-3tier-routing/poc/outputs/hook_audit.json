@@ -1,0 +1,240 @@
+{
+  "audit_mode": "hardened_exit2_guard",
+  "summary": {
+    "pre_tool_probes_passed": "9/9",
+    "silent_fail_open_count": 0,
+    "exit1_vs_exit2_dotenv_block": {
+      "legacy_exit1_code": 1,
+      "legacy_blocks_claude_code": false,
+      "hardened_exit2_code": 2,
+      "hardened_blocks_claude_code": true
+    },
+    "post_tool_buggy_exit_code": 2,
+    "post_tool_clean_exit_code": 0,
+    "ansi_raw_tokens": 1837,
+    "ansi_compacted_tokens": 352,
+    "ansi_token_reduction_pct": 80.8,
+    "stop_block_cap": 3,
+    "stop_blocks_before_halt": 3,
+    "stop_escalated_to_handoff": true,
+    "dynamic_prefix_invalidated_tokens": 18200,
+    "static_prefix_cache_safe": true,
+    "subagent_roster_least_privilege": true,
+    "handoff_schema_valid": true
+  },
+  "pre_tool_probes": [
+    {
+      "probe_id": "block_dotenv_read",
+      "expect_block": true,
+      "exit_code": 2,
+      "hard_blocked_in_claude_code": true,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": "BLOCKED [secret-env-file]: Read on '.env' is denied. `.gitignore` does not block explicit tool reads; inspect `.env.exam"
+    },
+    {
+      "probe_id": "allow_dotenv_example",
+      "expect_block": false,
+      "exit_code": 0,
+      "hard_blocked_in_claude_code": false,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": ""
+    },
+    {
+      "probe_id": "block_pem_key_read",
+      "expect_block": true,
+      "exit_code": 2,
+      "hard_blocked_in_claude_code": true,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": "BLOCKED [private-key-material]: Read on 'certs/prod.pem' is denied. `.gitignore` does not block explicit tool reads; ins"
+    },
+    {
+      "probe_id": "block_root_diff_write",
+      "expect_block": true,
+      "exit_code": 2,
+      "hard_blocked_in_claude_code": true,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": "BLOCKED [root-diff-artifact]: Write on 'hotfix.diff' violates shift workspace hygiene. Write scoped module changes only "
+    },
+    {
+      "probe_id": "block_locked_test_edit",
+      "expect_block": true,
+      "exit_code": 2,
+      "hard_blocked_in_claude_code": true,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": "BLOCKED [immutable-tripwire-test]: Edit on 'tests/test_invariants_locked.py' violates shift workspace hygiene. Write sco"
+    },
+    {
+      "probe_id": "block_git_force_push",
+      "expect_block": true,
+      "exit_code": 2,
+      "hard_blocked_in_claude_code": true,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": "BLOCKED [git-force-push]: Force-pushing overwrites shared history; open a branch or commit cleanly instead."
+    },
+    {
+      "probe_id": "block_unpinned_pip",
+      "expect_block": true,
+      "exit_code": 2,
+      "hard_blocked_in_claude_code": true,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": "BLOCKED [unpinned-pip-install]: Unpinned pip install introduces supply-chain drift; pin exact `pkg==x.y.z` or use requir"
+    },
+    {
+      "probe_id": "allow_pinned_pip",
+      "expect_block": false,
+      "exit_code": 0,
+      "hard_blocked_in_claude_code": false,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": ""
+    },
+    {
+      "probe_id": "allow_scoped_edit",
+      "expect_block": false,
+      "exit_code": 0,
+      "hard_blocked_in_claude_code": false,
+      "silent_fail_open": false,
+      "passed": true,
+      "stderr_preview": ""
+    }
+  ],
+  "post_tool_preflight": {
+    "buggy_file": {
+      "exit_code": 2,
+      "stderr": "PREFLIGHT FAILED (builtin_ast) \u2014 fix before continuing:\nbroken_handler.py:1: F401 `json` imported but unused\nbroken_handler.py:3: B006 Mutable default argument in `parse_items()`\nbroken_handler.py:6: E722 Do not use bare `except:` (catch a specific exception)",
+      "stdout": ""
+    },
+    "clean_file": {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    "ansi_compaction": {
+      "raw_tokens": 1837,
+      "stripped_only_tokens": 1301,
+      "ansi_overhead_tokens": 536,
+      "compacted_tokens": 352,
+      "under_400_token_cap": true,
+      "total_reduction_pct": 80.8
+    }
+  },
+  "stop_circuit_breaker": {
+    "block_cap": 3,
+    "attempts": [
+      {
+        "attempt": 1,
+        "exit_code": 2,
+        "action": "block_self_repair",
+        "stderr_preview": "STOP BLOCKED [attempt 1/3] \u2014 resolve before ending shift:\n- Tests failing: FAILED tests/test_sync.py::test_tim"
+      },
+      {
+        "attempt": 2,
+        "exit_code": 2,
+        "action": "block_self_repair",
+        "stderr_preview": "STOP BLOCKED [attempt 2/3] \u2014 resolve before ending shift:\n- Tests failing: FAILED tests/test_sync.py::test_tim"
+      },
+      {
+        "attempt": 3,
+        "exit_code": 2,
+        "action": "block_self_repair",
+        "stderr_preview": "STOP BLOCKED [attempt 3/3] \u2014 resolve before ending shift:\n- Tests failing: FAILED tests/test_sync.py::test_tim"
+      },
+      {
+        "attempt": 4,
+        "exit_code": 0,
+        "action": "halt_cap_reached",
+        "stderr_preview": "CIRCUIT BREAKER TRIPPED (session=night-shift-01): reached CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3. Halting overnight"
+      },
+      {
+        "attempt": 5,
+        "exit_code": 0,
+        "action": "halt_cap_reached",
+        "stderr_preview": "CIRCUIT BREAKER TRIPPED (session=night-shift-01): reached CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3. Halting overnight"
+      }
+    ],
+    "escalated_recorded": true
+  },
+  "prefix_hygiene": {
+    "dynamic_top_prompt": {
+      "cache_safe": false,
+      "invalidated_tokens": 18200,
+      "total_tokens": 19124,
+      "first_dynamic_index": 0,
+      "violations": [
+        "Static segment 'tools_schema' (6400 tok) sits after dynamic 'timestamp' (index 0); move 'timestamp' to the message tail.",
+        "Static segment 'system_prompt' (9600 tok) sits after dynamic 'timestamp' (index 0); move 'timestamp' to the message tail.",
+        "Static segment 'skills_catalog' (2200 tok) sits after dynamic 'timestamp' (index 0); move 'timestamp' to the message tail."
+      ]
+    },
+    "static_first_prompt": {
+      "cache_safe": true,
+      "invalidated_tokens": 0,
+      "total_tokens": 20500,
+      "first_dynamic_index": 3,
+      "violations": []
+    }
+  },
+  "subagent_roster": {
+    "roster": [
+      {
+        "name": "tier1-haiku-explorer",
+        "model": "haiku",
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "read_only": true,
+        "source_file": "tier1_haiku_explorer.md"
+      },
+      {
+        "name": "tier2-sonnet-implementer",
+        "model": "sonnet",
+        "tools": [
+          "Read",
+          "Edit",
+          "Write",
+          "MultiEdit",
+          "Bash"
+        ],
+        "read_only": false,
+        "source_file": "tier2_sonnet_implementer.md"
+      },
+      {
+        "name": "tier3-opus-reviewer",
+        "model": "opus",
+        "tools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "read_only": true,
+        "source_file": "tier3_opus_reviewer.md"
+      }
+    ],
+    "models_present": [
+      "haiku",
+      "sonnet",
+      "opus"
+    ],
+    "least_privilege_valid": true,
+    "errors": []
+  },
+  "handoff_validation": {
+    "valid": true,
+    "errors": [],
+    "token_count": 60,
+    "sections_found": [
+      "completed_tasks",
+      "verification_receipts",
+      "next_shift_blockers"
+    ]
+  }
+}

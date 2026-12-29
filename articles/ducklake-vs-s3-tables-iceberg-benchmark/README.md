@@ -1,4 +1,4 @@
-# DuckLake Cuts Iceberg Files 2,001x—Until 90 Writers Stall Postgres
+# DuckLake vs. AWS S3 Tables Iceberg: 2,001x Fewer Files, SQL Limits
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

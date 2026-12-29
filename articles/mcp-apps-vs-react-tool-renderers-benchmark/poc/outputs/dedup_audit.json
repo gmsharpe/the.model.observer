@@ -1,0 +1,64 @@
+{
+  "audit": "card_deduplication_and_tool_split",
+  "dataset_id": "rag-5turn-multitool-sse-v1",
+  "turns_replayed": 5,
+  "active_run_passed": true,
+  "active_posture": {
+    "enable_card_key_dedup": true,
+    "enable_tool_split": true,
+    "expected_logical_cards": 7,
+    "rendered_cards": 7,
+    "duplicate_cards": 0,
+    "duplicate_card_rate_pct": 0.0,
+    "iframe_remount_flicker_events": 0,
+    "app_only_llm_reentries": 0,
+    "model_visible_tools_count": 3,
+    "app_only_tools_isolated": 4,
+    "schema_tokens_5turn": 2950,
+    "wasted_schema_tokens_5turn": 0
+  },
+  "comparison": {
+    "naive_append_no_split": {
+      "enable_card_key_dedup": false,
+      "enable_tool_split": false,
+      "expected_logical_cards": 7,
+      "rendered_cards": 22,
+      "duplicate_cards": 15,
+      "duplicate_card_rate_pct": 68.2,
+      "iframe_remount_flicker_events": 18,
+      "app_only_llm_reentries": 4,
+      "model_visible_tools_count": 7,
+      "app_only_tools_isolated": 0,
+      "schema_tokens_5turn": 5825,
+      "wasted_schema_tokens_5turn": 2875
+    },
+    "card_key_dedup_only": {
+      "enable_card_key_dedup": true,
+      "enable_tool_split": false,
+      "expected_logical_cards": 7,
+      "rendered_cards": 11,
+      "duplicate_cards": 4,
+      "duplicate_card_rate_pct": 36.4,
+      "iframe_remount_flicker_events": 0,
+      "app_only_llm_reentries": 4,
+      "model_visible_tools_count": 7,
+      "app_only_tools_isolated": 0,
+      "schema_tokens_5turn": 5825,
+      "wasted_schema_tokens_5turn": 2875
+    },
+    "card_key_plus_split_mcp_tools": {
+      "enable_card_key_dedup": true,
+      "enable_tool_split": true,
+      "expected_logical_cards": 7,
+      "rendered_cards": 7,
+      "duplicate_cards": 0,
+      "duplicate_card_rate_pct": 0.0,
+      "iframe_remount_flicker_events": 0,
+      "app_only_llm_reentries": 0,
+      "model_visible_tools_count": 3,
+      "app_only_tools_isolated": 4,
+      "schema_tokens_5turn": 2950,
+      "wasted_schema_tokens_5turn": 0
+    }
+  }
+}

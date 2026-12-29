@@ -1,4 +1,4 @@
-# Deleting 0.048% of LLM Weights Rivals GRPO—With Zero Catastrophic Forgetting
+# Deletion Tuning vs. GRPO & LoRA: Cut 0.048% of Weights, 0 Forgetting
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

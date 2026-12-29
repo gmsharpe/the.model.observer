@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0.0",
+  "article_slug": "medium-microsoft-classifiers-vs-llm-rag-audit",
+  "article_title": "CPU TF-IDF and DistilBERT Classifiers vs. LLM Pipelines: 10M-Document Cost Benchmark",
+  "mode": "dry-run",
+  "captured_utc": "2026-12-24T06:22:04Z",
+  "budget_cap_usd": 0.75,
+  "estimated_live_smoke_cost_usd": 0.25,
+  "actual_run_cost_usd": 0.0,
+  "concurrency": 8,
+  "warm_requests_per_provider": 20,
+  "preflight": [
+    {
+      "provider": "aws",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "aws",
+      "auth_env_vars_set": [
+        "AWS_ACCESS_KEY_ID"
+      ],
+      "provisioned_outputs_found": false,
+      "missing_expected_outputs": [
+        "name_prefix",
+        "ecr_repository_url",
+        "corpus_bucket"
+      ],
+      "est_smoke_cost_usd": 0.125,
+      "login_cmd": "aws sso login --profile <profile>  # or aws configure",
+      "orphan_check_cmd": "aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=medium-microsoft-classifiers-vs-llm-rag-audit"
+    },
+    {
+      "provider": "azure",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "az",
+      "auth_env_vars_set": [],
+      "provisioned_outputs_found": false,
+      "missing_expected_outputs": [
+        "resource_group_name",
+        "service_url"
+      ],
+      "est_smoke_cost_usd": 0.125,
+      "login_cmd": "az login && $env:ARM_SUBSCRIPTION_ID=(az account show --query id -o tsv)",
+      "orphan_check_cmd": "az group list --tag article=medium-microsoft-classifiers-vs-llm-rag-audit -o table"
+    }
+  ],
+  "providers": {
+    "aws": {
+      "workload": "Measure live CPU TF-IDF / DistilBERT classification throughput (docs/sec) and cold-start cost on AWS Lambda ARM64 vs Azure Container Apps.",
+      "infra_path": "poc/infra/aws/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 320.0,
+        "warm_p50_ms": 40.28,
+        "warm_p95_ms": 61.56,
+        "warm_p99_ms": 61.56,
+        "warm_mean_ms": 43.13,
+        "ttfb_p95_ms": 40.014
+      },
+      "finops": {
+        "profile_name": "AWS Lambda (x86 / ARM64 Equivalent)",
+        "est_smoke_cost_usd": 0.125,
+        "measured_wall_ms": 38.0,
+        "estimated_active_cpu_ms": 11.0,
+        "idle_wait_ratio_pct": 71.05,
+        "monthly_extrapolation_usd": {
+          "10k": 0.01,
+          "100k": 0.08,
+          "1m": 0.83
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.53,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 0.83,
+          "Google Cloud Run (CPU Allocated During Request)": 0.53,
+          "Cloudflare Workers (Standard Paid)": 5.52,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.53,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.01,
+          "Vercel Sandbox (Firecracker MicroVM)": 0.61,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 1.75
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "aws",
+          "probe_name": "cold_start_dry_run",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 320.0,
+          "ttfb_ms": 262.4,
+          "bytes_received": 512,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_dry_run_1",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 32.3,
+          "ttfb_ms": 20.995,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_dry_run_2",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 34.96,
+          "ttfb_ms": 22.724,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        }
+      ]
+    },
+    "azure": {
+      "workload": "Measure live CPU TF-IDF / DistilBERT classification throughput (docs/sec) and cold-start cost on AWS Lambda ARM64 vs Azure Container Apps.",
+      "infra_path": "poc/infra/azure/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 1850.0,
+        "warm_p50_ms": 65.72,
+        "warm_p95_ms": 100.44,
+        "warm_p99_ms": 100.44,
+        "warm_mean_ms": 70.37,
+        "ttfb_p95_ms": 65.286
+      },
+      "finops": {
+        "profile_name": "Azure Container Apps (Consumption)",
+        "est_smoke_cost_usd": 0.125,
+        "measured_wall_ms": 62.0,
+        "estimated_active_cpu_ms": 14.0,
+        "idle_wait_ratio_pct": 77.42,
+        "monthly_extrapolation_usd": {
+          "10k": 0.01,
+          "100k": 0.06,
+          "1m": 0.61
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.61,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 1.23,
+          "Google Cloud Run (CPU Allocated During Request)": 0.61,
+          "Cloudflare Workers (Standard Paid)": 5.58,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.6,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.12,
+          "Vercel Sandbox (Firecracker MicroVM)": 0.86,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 2.85
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "azure",
+          "probe_name": "cold_start_dry_run",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 1850.0,
+          "ttfb_ms": 1517.0,
+          "bytes_received": 512,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "azure",
+          "probe_name": "warm_dry_run_1",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 52.7,
+          "ttfb_ms": 34.255,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "azure",
+          "probe_name": "warm_dry_run_2",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 57.04,
+          "ttfb_ms": 37.076,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        }
+      ]
+    }
+  },
+  "teardown_commands": [
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article medium-microsoft-classifiers-vs-llm-rag-audit -Provider aws -Action destroy",
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article medium-microsoft-classifiers-vs-llm-rag-audit -Provider azure -Action destroy"
+  ]
+}

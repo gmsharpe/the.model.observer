@@ -1,0 +1,394 @@
+{
+  "slug": "durable-agents-financial-circuit-breakers",
+  "extension": "pydantic-ai-v2-fastmcp-v4-otel-normalization",
+  "captured_utc": "2026-12-23T01:45:17Z",
+  "api_cost_usd": 0.0,
+  "otel_cached_token_accounting": {
+    "cap_usd": 0.75,
+    "healthy_12turn_true_usd": 0.644616,
+    "modes": {
+      "unnormalized_otel_double_count": {
+        "mode": "Unnormalized OTel (pydantic-ai#4364)",
+        "cap_usd": 0.75,
+        "turns_completed": 3,
+        "total_turns": 12,
+        "false_trips": 1,
+        "tripped_at_turn": 4,
+        "true_spend_at_halt_usd": 0.24105,
+        "reported_spend_at_halt_usd": 0.60105,
+        "unhalted_12turn_reported_usd": 2.084616,
+        "true_12turn_usd": 0.644616,
+        "phantom_delta_12turn_usd": 1.44,
+        "phantom_inflation_pct": 223.39,
+        "per_turn_trace": [
+          {
+            "turn": 1,
+            "reported_turn_usd": 0.28815,
+            "true_turn_usd": 0.16815,
+            "reported_cumulative_usd": 0.28815,
+            "true_cumulative_usd": 0.16815,
+            "status": "OK"
+          },
+          {
+            "turn": 2,
+            "reported_turn_usd": 0.15555,
+            "true_turn_usd": 0.03555,
+            "reported_cumulative_usd": 0.4437,
+            "true_cumulative_usd": 0.2037,
+            "status": "OK"
+          },
+          {
+            "turn": 3,
+            "reported_turn_usd": 0.15735,
+            "true_turn_usd": 0.03735,
+            "reported_cumulative_usd": 0.60105,
+            "true_cumulative_usd": 0.24105,
+            "status": "OK"
+          },
+          {
+            "turn": 4,
+            "reported_turn_usd": 0.16275,
+            "true_turn_usd": 0.04275,
+            "reported_cumulative_usd": 0.60105,
+            "true_cumulative_usd": 0.24105,
+            "status": "FALSE_TRIP_PREFLIGHT"
+          }
+        ]
+      },
+      "unmapped_openinference_drop": {
+        "mode": "Unmapped OpenInference (langfuse#13571)",
+        "cap_usd": 0.75,
+        "turns_completed": 5,
+        "total_turns": 12,
+        "false_trips": 1,
+        "tripped_at_turn": 6,
+        "true_spend_at_halt_usd": 0.33195,
+        "reported_spend_at_halt_usd": 0.73395,
+        "unhalted_12turn_reported_usd": 1.802616,
+        "true_12turn_usd": 0.644616,
+        "phantom_delta_12turn_usd": 1.158,
+        "phantom_inflation_pct": 179.64,
+        "per_turn_trace": [
+          {
+            "turn": 1,
+            "reported_turn_usd": 0.13815,
+            "true_turn_usd": 0.16815,
+            "reported_cumulative_usd": 0.13815,
+            "true_cumulative_usd": 0.16815,
+            "status": "OK"
+          },
+          {
+            "turn": 2,
+            "reported_turn_usd": 0.14355,
+            "true_turn_usd": 0.03555,
+            "reported_cumulative_usd": 0.2817,
+            "true_cumulative_usd": 0.2037,
+            "status": "OK"
+          },
+          {
+            "turn": 3,
+            "reported_turn_usd": 0.14535,
+            "true_turn_usd": 0.03735,
+            "reported_cumulative_usd": 0.42705,
+            "true_cumulative_usd": 0.24105,
+            "status": "OK"
+          },
+          {
+            "turn": 4,
+            "reported_turn_usd": 0.15075,
+            "true_turn_usd": 0.04275,
+            "reported_cumulative_usd": 0.5778,
+            "true_cumulative_usd": 0.2838,
+            "status": "OK"
+          },
+          {
+            "turn": 5,
+            "reported_turn_usd": 0.15615,
+            "true_turn_usd": 0.04815,
+            "reported_cumulative_usd": 0.73395,
+            "true_cumulative_usd": 0.33195,
+            "status": "OK"
+          },
+          {
+            "turn": 6,
+            "reported_turn_usd": 0.144582,
+            "true_turn_usd": 0.036582,
+            "reported_cumulative_usd": 0.73395,
+            "true_cumulative_usd": 0.33195,
+            "status": "FALSE_TRIP_PREFLIGHT"
+          }
+        ]
+      },
+      "normalized_4way_otel": {
+        "mode": "Normalized 4-Way OTel",
+        "cap_usd": 0.75,
+        "turns_completed": 12,
+        "total_turns": 12,
+        "false_trips": 0,
+        "tripped_at_turn": null,
+        "true_spend_at_halt_usd": 0.644616,
+        "reported_spend_at_halt_usd": 0.644616,
+        "unhalted_12turn_reported_usd": 0.644616,
+        "true_12turn_usd": 0.644616,
+        "phantom_delta_12turn_usd": 0.0,
+        "phantom_inflation_pct": 0.0,
+        "per_turn_trace": [
+          {
+            "turn": 1,
+            "reported_turn_usd": 0.16815,
+            "true_turn_usd": 0.16815,
+            "reported_cumulative_usd": 0.16815,
+            "true_cumulative_usd": 0.16815,
+            "status": "OK"
+          },
+          {
+            "turn": 2,
+            "reported_turn_usd": 0.03555,
+            "true_turn_usd": 0.03555,
+            "reported_cumulative_usd": 0.2037,
+            "true_cumulative_usd": 0.2037,
+            "status": "OK"
+          },
+          {
+            "turn": 3,
+            "reported_turn_usd": 0.03735,
+            "true_turn_usd": 0.03735,
+            "reported_cumulative_usd": 0.24105,
+            "true_cumulative_usd": 0.24105,
+            "status": "OK"
+          },
+          {
+            "turn": 4,
+            "reported_turn_usd": 0.04275,
+            "true_turn_usd": 0.04275,
+            "reported_cumulative_usd": 0.2838,
+            "true_cumulative_usd": 0.2838,
+            "status": "OK"
+          },
+          {
+            "turn": 5,
+            "reported_turn_usd": 0.04815,
+            "true_turn_usd": 0.04815,
+            "reported_cumulative_usd": 0.33195,
+            "true_cumulative_usd": 0.33195,
+            "status": "OK"
+          },
+          {
+            "turn": 6,
+            "reported_turn_usd": 0.036582,
+            "true_turn_usd": 0.036582,
+            "reported_cumulative_usd": 0.368532,
+            "true_cumulative_usd": 0.368532,
+            "status": "OK"
+          },
+          {
+            "turn": 7,
+            "reported_turn_usd": 0.040134,
+            "true_turn_usd": 0.040134,
+            "reported_cumulative_usd": 0.408666,
+            "true_cumulative_usd": 0.408666,
+            "status": "OK"
+          },
+          {
+            "turn": 8,
+            "reported_turn_usd": 0.043686,
+            "true_turn_usd": 0.043686,
+            "reported_cumulative_usd": 0.452352,
+            "true_cumulative_usd": 0.452352,
+            "status": "OK"
+          },
+          {
+            "turn": 9,
+            "reported_turn_usd": 0.043638,
+            "true_turn_usd": 0.043638,
+            "reported_cumulative_usd": 0.49599,
+            "true_cumulative_usd": 0.49599,
+            "status": "OK"
+          },
+          {
+            "turn": 10,
+            "reported_turn_usd": 0.04719,
+            "true_turn_usd": 0.04719,
+            "reported_cumulative_usd": 0.54318,
+            "true_cumulative_usd": 0.54318,
+            "status": "OK"
+          },
+          {
+            "turn": 11,
+            "reported_turn_usd": 0.050742,
+            "true_turn_usd": 0.050742,
+            "reported_cumulative_usd": 0.593922,
+            "true_cumulative_usd": 0.593922,
+            "status": "OK"
+          },
+          {
+            "turn": 12,
+            "reported_turn_usd": 0.050694,
+            "true_turn_usd": 0.050694,
+            "reported_cumulative_usd": 0.644616,
+            "true_cumulative_usd": 0.644616,
+            "status": "OK"
+          }
+        ]
+      },
+      "normalized_4way_openinference": {
+        "mode": "Normalized 4-Way OpenInference",
+        "cap_usd": 0.75,
+        "turns_completed": 12,
+        "total_turns": 12,
+        "false_trips": 0,
+        "tripped_at_turn": null,
+        "true_spend_at_halt_usd": 0.644616,
+        "reported_spend_at_halt_usd": 0.644616,
+        "unhalted_12turn_reported_usd": 0.644616,
+        "true_12turn_usd": 0.644616,
+        "phantom_delta_12turn_usd": 0.0,
+        "phantom_inflation_pct": 0.0,
+        "per_turn_trace": [
+          {
+            "turn": 1,
+            "reported_turn_usd": 0.16815,
+            "true_turn_usd": 0.16815,
+            "reported_cumulative_usd": 0.16815,
+            "true_cumulative_usd": 0.16815,
+            "status": "OK"
+          },
+          {
+            "turn": 2,
+            "reported_turn_usd": 0.03555,
+            "true_turn_usd": 0.03555,
+            "reported_cumulative_usd": 0.2037,
+            "true_cumulative_usd": 0.2037,
+            "status": "OK"
+          },
+          {
+            "turn": 3,
+            "reported_turn_usd": 0.03735,
+            "true_turn_usd": 0.03735,
+            "reported_cumulative_usd": 0.24105,
+            "true_cumulative_usd": 0.24105,
+            "status": "OK"
+          },
+          {
+            "turn": 4,
+            "reported_turn_usd": 0.04275,
+            "true_turn_usd": 0.04275,
+            "reported_cumulative_usd": 0.2838,
+            "true_cumulative_usd": 0.2838,
+            "status": "OK"
+          },
+          {
+            "turn": 5,
+            "reported_turn_usd": 0.04815,
+            "true_turn_usd": 0.04815,
+            "reported_cumulative_usd": 0.33195,
+            "true_cumulative_usd": 0.33195,
+            "status": "OK"
+          },
+          {
+            "turn": 6,
+            "reported_turn_usd": 0.036582,
+            "true_turn_usd": 0.036582,
+            "reported_cumulative_usd": 0.368532,
+            "true_cumulative_usd": 0.368532,
+            "status": "OK"
+          },
+          {
+            "turn": 7,
+            "reported_turn_usd": 0.040134,
+            "true_turn_usd": 0.040134,
+            "reported_cumulative_usd": 0.408666,
+            "true_cumulative_usd": 0.408666,
+            "status": "OK"
+          },
+          {
+            "turn": 8,
+            "reported_turn_usd": 0.043686,
+            "true_turn_usd": 0.043686,
+            "reported_cumulative_usd": 0.452352,
+            "true_cumulative_usd": 0.452352,
+            "status": "OK"
+          },
+          {
+            "turn": 9,
+            "reported_turn_usd": 0.043638,
+            "true_turn_usd": 0.043638,
+            "reported_cumulative_usd": 0.49599,
+            "true_cumulative_usd": 0.49599,
+            "status": "OK"
+          },
+          {
+            "turn": 10,
+            "reported_turn_usd": 0.04719,
+            "true_turn_usd": 0.04719,
+            "reported_cumulative_usd": 0.54318,
+            "true_cumulative_usd": 0.54318,
+            "status": "OK"
+          },
+          {
+            "turn": 11,
+            "reported_turn_usd": 0.050742,
+            "true_turn_usd": 0.050742,
+            "reported_cumulative_usd": 0.593922,
+            "true_cumulative_usd": 0.593922,
+            "status": "OK"
+          },
+          {
+            "turn": 12,
+            "reported_turn_usd": 0.050694,
+            "true_turn_usd": 0.050694,
+            "reported_cumulative_usd": 0.644616,
+            "true_cumulative_usd": 0.644616,
+            "status": "OK"
+          }
+        ]
+      }
+    },
+    "ci_prefix_drift_gate": {
+      "baseline_prefix_sha256": "9ce5c03fd598f74b",
+      "turn2_clean_hit": true,
+      "timestamp_injection_caught": true,
+      "tool_array_mutation_caught": true,
+      "all_drift_checks_passed": true
+    }
+  },
+  "middleware_and_pooling_benchmark": {
+    "n_calls": 24,
+    "pydantic_ai_v2_route_guard": {
+      "bare_openai_caught": true,
+      "bare_openai_recommended": "openai-chat:gpt-4.1-mini",
+      "pinned_openai_chat_clean": true
+    },
+    "legacy_regex_urllib": {
+      "calls_attempted": 24,
+      "exact_payload_matches": 20,
+      "regex_truncation_failures": 4,
+      "exact_parity_pct": 83.3,
+      "tcp_connections_opened": 24,
+      "total_wall_ms": 147.35,
+      "p50_call_ms": 1.628,
+      "p95_call_ms": 21.851
+    },
+    "typed_pydantic_fastmcp_httpx": {
+      "calls_attempted": 24,
+      "calls_succeeded": 24,
+      "parse_failures": 0,
+      "parse_success_rate_pct": 100.0,
+      "total_wall_ms": 91.52,
+      "p50_call_ms": 3.261,
+      "p95_call_ms": 4.069,
+      "middleware_on_call_tool_p50_ms": 0.071,
+      "middleware_on_call_tool_p95_ms": 0.09,
+      "middleware_short_circuit_blocked": true,
+      "middleware_tool_body_skipped_on_trip": true,
+      "exact_payload_matches": 24,
+      "exact_parity_pct": 100.0,
+      "tcp_connections_opened": 1
+    },
+    "comparison": {
+      "tcp_connections_saved_pct": 95.8,
+      "wall_clock_speedup_x": 1.61,
+      "parity_gain_pp": 16.7
+    }
+  }
+}

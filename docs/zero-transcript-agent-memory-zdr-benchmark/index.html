@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — Azure ZDR Breaks AI Memory: PostgreSQL vs. Redis at 98.3% Parity</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: Azure ZDR Breaks AI Memory: PostgreSQL vs. Redis at 98.3% Parity</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>empirical-benchmark</code></span><span class="pill">Series: <code>agent-security</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/zero-transcript-agent-memory-zdr-benchmark/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 9</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 5</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 4</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (16)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (9)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (5)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (4)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Zero Data Retention Breaks AI Memory: 98.3% Parity Without Chat Logs</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>:</li>
+</ul>
+<ol>
+<li><strong>Deterministic ZDR Breakage (<code>../app/zdr_repro.py</code>)</strong>: Reproduces OpenAI/Azure Responses API HTTP <code>400</code> (<code>unsupported_parameter</code>) on <code>previous_response_id</code> under <code>store: false</code>/ZDR, the <code>30</code>-day abuse-log gap when <code>store: false</code> runs without org ZDR/MAM, and HTTP <code>400</code> (<code>invalid_encrypted_content</code>) when <code>reasoning.encrypted_content</code> crosses load-balanced multi-region Azure endpoints—then proves HTTP <code>200</code> cross-region success with stateless HMAC continuation metadata.</li>
+<li><strong>120-Turn 4-Strategy Empirical Shootout (<code>../app/anaphora_benchmark.py</code>)</strong>: Evaluates <code>raw_transcript_replay</code> (<code>95.83%</code>), <code>presidio_redacted_log</code> (<code>76.67%</code>), <code>dense_vector_summary</code> (<code>61.67%</code>), and <code>continuation_schema_ttl15m</code> (<code>94.17%</code> = <strong><code>98.27%</code> parity vs. raw replay</strong>) across 30 generalized 4-turn enterprise conversations spanning direct pronouns, entity switches, ordinal slots, and ellipses.</li>
+<li><strong>Zero-Transcript Privacy, Tamper Gate &amp; FinOps Cliff</strong>: Proves <code>0.0%</code> raw transcript leak, <code>0</code> invertible embeddings (vs. <code>120</code> embeddings at <code>92.0%</code> Vec2Text recovery ceiling), <code>15/15</code> (<code>100.0%</code>) adversarial tamper rejection, <code>150/150</code> SQLite rows pruned after 15 minutes (<code>0</code> lingering), <strong>58.2% fewer avg input tokens</strong> (<code>221.4</code> vs. <code>529.9</code>; <strong>75.6% fewer</strong> cumulative tokens over 12 turns), and <strong>13.9x–2,562.5x lower monthly storage cost</strong> at 100k turns/mo (<code>$14.80</code> Azure Postgres B1ms / <code>$5.04</code> Cloudflare DO / <code>$0.08</code> AWS DynamoDB TTL vs. <code>$205.00</code> Azure Managed Redis HA).</li>
+</ol>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [poc/app/zdr_repro.py] ──────────────────────────▶ [poc/outputs/zdr_failure_repro.json]
+  [poc/app/continuation_schema.py] ────────────────▶ [poc/outputs/tamper_audit.json]
+  [poc/app/anaphora_benchmark.py]
+    ├── Generates poc/data/{anaphora_benchmark_120,adversarial_tamper_cases}.json
+    ├── Evaluates raw_transcript_replay | presidio_redacted_log | dense_vector_summary | continuation_schema_ttl15m
+    ├── Meters gpt-4o-mini &amp; gpt-5-mini + 3-cloud TCO via shared/poc_tools/cost_tracker.py
+    └── Emits poc/outputs/{anaphora_benchmark,cost_report}.json
+         │
+         ├──▶ [poc/explore.ipynb] (thin Colab wrapper importing directly from poc/app/)</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Prerequisite &amp; Env Flag Exists</strong>:</li>
+<li><code>pydantic</code>: Enforces strict allowlist validation (<code>ConfigDict(extra=&quot;forbid&quot;)</code>, closed enums, <code>&lt;=80</code>-char regex titles, <code>&lt;=900s</code> TTL ceiling) before data ever touches storage.</li>
+<li><code>numpy</code> &amp; <code>pandas</code>: Deterministic 128-dim unit-norm embeddings for <code>dense_vector_summary</code> cosine retrieval, <code>p50</code>/<code>p95</code> latency percentiles, and notebook receipt tables.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents third-party Windows global pytest plugins from slowing startup (drops test suite runtime to <code>0.33s</code>).</li>
+<li><code>CHECKPOINT_DISABLE=1</code> &amp; <code>TF_IN_AUTOMATION=1</code>: Eliminates Terraform version-check network stalls on Windows during offline <code>validate</code>.</li>
+<li><strong>Step-by-Step Setup &amp; 30-Second Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+  pytest -v tests/test_zero_transcript_memory.py
+  # Expected: 8 passed in &lt;1.0s at $0.00 spend</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Complete Deterministic <code>$0.00</code> Pipeline</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python app/zdr_repro.py
+  python app/continuation_schema.py
+  python app/anaphora_benchmark.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — How to Read the Four <code>../outputs/</code> JSON Receipts</strong>:</li>
+<li><code>../outputs/zdr_failure_repro.json</code>: Inspect <code>summary.previous_response_id_http_status</code> (<code>400</code>), <code>summary.store_false_only_abuse_log_days</code> (<code>30</code>), <code>summary.cross_resource_encrypted_content_status</code> (<code>400</code>), and <code>summary.stateless_continuation_cross_region_status</code> (<code>200</code>).</li>
+<li><code>../outputs/tamper_audit.json</code>: Inspect <code>blocked_cases</code> (<code>15</code>), <code>total_adversarial_cases</code> (<code>15</code>), <code>rejection_rate_pct</code> (<code>100.0</code>), and individual <code>cases</code> (<code>TMP-01</code> through <code>TMP-15</code>).</li>
+<li><code>../outputs/anaphora_benchmark.json</code>: Inspect <code>strategies.&lt;name&gt;.anaphora_accuracy_pct</code>, <code>bucket_accuracy_pct</code> (note <code>dense_vector_summary.ordinal_slot == 0.0</code>), <code>raw_transcript_leak_rate_pct</code>, <code>vec2text_32tok_recovery_ceiling_pct</code>, <code>avg_input_tokens_per_turn</code>, <code>p95_overhead_ms</code> (<code>2.62</code>, <code>22.88</code>, <code>30.44</code>, <code>2.03</code>), and <code>sqlite_ttl_cleanup.remaining_rows_after_15m == 0</code>.</li>
+<li><code>../outputs/cost_report.json</code>: Inspect <code>model_unit_economics</code> (<code>gpt-4o-mini</code> vs. <code>gpt-5-mini</code>), <code>twelve_turn_session_trajectory</code> (<code>14,010</code> vs. <code>3,420</code> cumulative tokens = <code>-75.6%</code>), and <code>storage_tco_monthly_usd</code> (<code>$205.00</code> Redis vs. <code>$14.80</code> Postgres B1ms vs. <code>$5.04</code> Cloudflare DO vs. <code>$0.08</code> DynamoDB TTL at 100k turns/mo).</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Responses API ZDR &amp; Cross-Region Failure Simulator</strong> (<a href="../app/zdr_repro.py" target="_blank" rel="noopener">zdr_repro.py</a>):</li>
+<li><code>MockZDRResponsesGateway.create_response()</code> enforces Guard 1 (<code>previous_response_id</code> -&gt; HTTP <code>400</code> under <code>store=False</code>/<code>org_zdr_enabled=True</code>) and Guard 2 (<code>_verify_reasoning_blob</code> fails across <code>azure-eastus2-primary</code> -&gt; <code>azure-westus2-secondary</code> because each resource holds its own sealing secret). Mapped to <strong>Section 1</strong> of the companion article.</li>
+<li><strong>Stop 2 — Allowlist Schema, 3-Slot Ring Buffer &amp; Composite HMAC Scoping</strong> (<a href="../app/continuation_schema.py" target="_blank" rel="noopener">continuation_schema.py</a>):</li>
+<li><code>sign_continuation_handle()</code> / <code>verify_continuation_handle()</code> bind <code>(tenant_id, user_id, session_id, parent_response_id, expires_at)</code> with <code>HMAC-SHA256</code> and constant-time comparison (<code>hmac.compare_digest</code>) for stateless MCP (<code>SEP-2567</code>). Mapped to <strong>Section 2</strong> of the companion article.</li>
+<li><code>TurnContinuationSlot._validate_canonical_title()</code> enforces <code>CANONICAL_TITLE_PATTERN</code> (<code>&lt;=80</code> chars, <code>&lt;=10</code> words) and rejects emails, SSNs, phone numbers, sentence punctuation, and prompt-injection patterns; <code>update_ring_buffer()</code> keeps active state strictly bounded to 3 ordinal slots; <code>assert_zero_transcript_record()</code> enforces <code>&lt;1024 B</code>, zero forbidden keys, zero float arrays <code>&gt;=8</code> elements (blocking vector smuggling), and zero leaked 5-word utterance n-grams. Mapped to <strong>Section 4</strong> of the companion article.</li>
+<li><strong>Stop 3 — 120-Turn Benchmark &amp; Real Debugging Catches</strong> (<a href="../app/anaphora_benchmark.py" target="_blank" rel="noopener">anaphora_benchmark.py</a>):</li>
+<li>See <code>../the companion engineering notes: (1) catching an inverted </code>seed_entities<code> append order fixed </code>dense_vector_summary<code> so it realistically scores </code>100%<code> on direct pronouns/switches and collapses to </code>0.0%<code> on </code>ordinal_slot<code> (woven into **Section 3**); (2) separating compact LLM prompt projection from JSON storage bookkeeping cut continuation prompt tokens from </code>367.6<code> down to </code>221.4<code> avg input tokens/turn (</code>-58.2%` vs. raw replay; woven into <strong>Section 6</strong>).</li>
+<li><strong>Stop 4 — Ephemeral Multi-Cloud IaC</strong> (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">azure/main.tf</a>, <a href="../infra/aws/main.tf" target="_blank" rel="noopener">aws/main.tf</a>, <a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">cloudflare/main.tf</a>):</li>
+<li>All three stacks use local gitignored <code>.tfstate</code>, mandatory <code>ephemeral = &quot;true&quot;</code> tags, scale-minimal SKUs (<code>B_Standard_B1ms</code>, <code>PAY_PER_REQUEST</code> DynamoDB with free native TTL, Cloudflare D1), and validated cleanly offline (<code>terraform init -backend=false &amp;&amp; terraform validate</code>). Mapped to <strong>Section 7</strong> of the companion article.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets -&gt; article</code>), Thin Notebook &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All Visuals From PoC Telemetry</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
+<ul>
+<li><strong>Output / Live Command -&gt; Rendered Asset -&gt; Mapped Article Section</strong>:</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th><code>../</code> Seam or Output JSON</th><th>Rendered Asset in <code>./assets/</code></th><th>Mapped Section in the companion article &amp; <code>final.md</code></th></tr></thead>
+<tbody>
+<tr><td><code>anaphora_benchmark.json</code> + <code>tamper_audit.json</code> + <code>cost_report.json</code></td><td><code>./assets/diagrams/hero_cover.png</code></td><td>Cover Image beneath H3 Subtitle (Zero AI Art)</td></tr>
+<tr><td>All 4 <code>poc/outputs/*.json</code> + <code>poc/infra/</code></td><td><code>./assets/diagrams/poc_setup_overview.png</code></td><td>Figure 1: Opening PoC Setup &amp; Duplication Cost Blueprint</td></tr>
+<tr><td>Live <code>python app/zdr_repro.py</code> stdout</td><td><code>./assets/screenshots/zdr_repro_output.png</code></td><td>Figure 2 (Section 1): Why ZDR Breaks <code>previous_response_id</code> &amp; <code>encrypted_content</code></td></tr>
+<tr><td><code>zdr_failure_repro.json</code> + <code>continuation_schema.py</code></td><td><code>./assets/diagrams/excalidraw_zdr_boundary.png</code></td><td>Figure 3 (Section 2): Stateless MCP (<code>SEP-2567</code>) &amp; Scoped HMAC Trust Boundary</td></tr>
+<tr><td><code>anaphora_benchmark.json</code> (<code>presidio</code> vs <code>continuation</code>)</td><td><code>./assets/diagrams/scenario_presidio_vs_allowlist.png</code></td><td>Figure 4 (Section 3): Why PII Redaction Fails Both Privacy &amp; Anaphora</td></tr>
+<tr><td><code>arXiv:2310.06816</code> + <code>anaphora_benchmark.json</code></td><td><code>./assets/diagrams/sketchnote_vec2text_myth.png</code></td><td>Figure 5 (Section 3): Why Dense Vector Chat Summaries Are Not Privacy-Safe</td></tr>
+<tr><td><code>continuation_schema.py</code> + <code>anaphora_benchmark.json</code></td><td><code>./assets/animations/continuation_ring_buffer_flow.gif</code></td><td>Figure 6 (Section 4): Animated 3-Slot Ring Buffer &amp; 15-Min TTL Flow (<code>slate_blueprint</code>)</td></tr>
+<tr><td><code>anaphora_benchmark.json</code> + <code>tamper_audit.json</code></td><td><code>./assets/tables/benchmark_summary.png</code></td><td>Figure 7 (Section 5): 120-Turn 4-Strategy Empirical Scorecard</td></tr>
+<tr><td><code>anaphora_benchmark.json</code> (bucket breakdown)</td><td><code>./assets/charts/anaphora_bucket_accuracy.png</code></td><td>Figure 8 (Section 5): Where Each Strategy Breaks by Linguistic Bucket</td></tr>
+<tr><td>Live <code>python app/anaphora_benchmark.py</code> stdout</td><td><code>./assets/screenshots/benchmark_and_tamper_output.png</code></td><td>Figure 9 (Section 5): Verbatim Benchmark &amp; 15/15 Tamper Stdout Receipt</td></tr>
+<tr><td><code>cost_report.json</code> (12-turn trajectory)</td><td><code>./assets/diagrams/scenario_token_inflation_12turns.png</code></td><td>Figure 10 (Section 6): Quadratic <code>O(T^2)</code> Replay Token Cliff vs. <code>O(1)</code> Metadata</td></tr>
+<tr><td><code>cost_report.json</code> (<code>storage_tco_monthly_usd</code>)</td><td><code>./assets/animations/storage_tco_race.gif</code></td><td>Figure 11 (Section 6): Animated Cross-Cloud Storage TCO Race (<code>editorial_light</code>)</td></tr>
+<tr><td><code>cost_report.json</code> (<code>storage_tco_monthly_usd</code>)</td><td><code>./assets/charts/cost_crossover.png</code></td><td>Figure 12 (Section 6): Redis HA (<code>$205/mo</code>) vs. Postgres B1ms / CF DO / DynamoDB TTL</td></tr>
+<tr><td><code>cost_report.json</code> (<code>model_unit_economics</code>)</td><td><code>./assets/tables/cost_breakdown.png</code></td><td>Figure 13 (Section 6): <code>gpt-4o-mini</code> vs. <code>gpt-5-mini</code> Unit Economics</td></tr>
+<tr><td><code>cost_report.json</code> (<code>cloud_compute_comparison</code>)</td><td><code>./assets/tables/arch_cost_comparison.png</code></td><td>Figure 14 (Section 6): Cross-Cloud Stateless Compute Comparison</td></tr>
+<tr><td>Live <code>pytest -v</code> stdout</td><td><code>./assets/screenshots/pytest_suite_output.png</code></td><td>Figure 15 (Section 7): Reproducibility, Thin Notebook &amp; Verification Gate</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Thin-Wrapper Colab Notebook Verification</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  python shared/poc_tools/notebook_tools.py execute --slug &quot;zero-transcript-agent-memory-zdr-benchmark&quot;
+  python shared/poc_tools/notebook_tools.py audit --slug &quot;zero-transcript-agent-memory-zdr-benchmark&quot; --require-executed</code></pre></div>
+<ul>
+<li><strong>Verified <code>$0.00</code> Cloud Teardown (Only Needed If Optional Live Cloud Apply Was Run)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE=&quot;1&quot;; $env:TF_IN_AUTOMATION=&quot;1&quot;
+  .\shared\infra_templates\poc-infra.ps1 -Article zero-transcript-agent-memory-zdr-benchmark -Provider aws -Action destroy
+  .\shared\infra_templates\poc-infra.ps1 -Article zero-transcript-agent-memory-zdr-benchmark -Provider azure -Action destroy
+  .\shared\infra_templates\poc-infra.ps1 -Article zero-transcript-agent-memory-zdr-benchmark -Provider cloudflare -Action destroy</code></pre></div>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): How to Fix Azure ZDR AI Agent Memory: PostgreSQL vs. Redis Benchmark</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>zero-transcript-agent-memory-zdr-benchmark</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws,azure,cloudflare}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave B | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.55</code> | <strong>Hard Budget Cap</strong>: <code>$1.25</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Benchmark live &lt;1 KB TTL continuation-state p95 latency and monthly cost across Azure PG Flexible B1ms, AWS DynamoDB On-Demand, and Cloudflare D1.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: Azure PostgreSQL Flexible Server hourly billing while running ($12-$15/mo prorated); destroy right after latency sweep.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>76</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_dynamodb_table.continuation_state</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>dynamodb_table_name</code>, <code>aws_region</code></li>
+<li><strong><code>AZURE</code> Stack (<a href="../infra/azure/main.tf" target="_blank" rel="noopener">../infra/azure/main.tf</a>, <code>98</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>azurerm_resource_group.poc</code>, <code>azurerm_postgresql_flexible_server.continuation_store</code>, <code>azurerm_postgresql_flexible_server_database.continuation_db</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_azure.json</code>): <code>resource_group_name</code>, <code>postgres_server_fqdn</code></li>
+<li><strong><code>CLOUDFLARE</code> Stack (<a href="../infra/cloudflare/main.tf" target="_blank" rel="noopener">../infra/cloudflare/main.tf</a>, <code>53</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>cloudflare_d1_database.continuation_state</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_cloudflare.json</code>): <code>d1_database_id</code>, <code>d1_database_name</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug zero-transcript-agent-memory-zdr-benchmark
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+<tr><td><strong>Azure</strong></td><td><code>az login</code> + <code>$env:ARM_SUBSCRIPTION_ID</code></td><td><code>../infra/azure/main.tf</code></td></tr>
+<tr><td><strong>Cloudflare</strong></td><td><code>$env:CLOUDFLARE_API_TOKEN</code> + <code>account_id</code> in <code>terraform.tfvars</code></td><td><code>../infra/cloudflare/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article zero-transcript-agent-memory-zdr-benchmark -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article zero-transcript-agent-memory-zdr-benchmark -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws,azure,cloudflare `
+  --budget-cap-usd 1.25 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;, &quot;azure&quot;, &quot;cloudflare&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article zero-transcript-agent-memory-zdr-benchmark -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=zero-transcript-agent-memory-zdr-benchmark
+# Azure zero-orphan check:
+az group list --tag article=zero-transcript-agent-memory-zdr-benchmark -o table
+# Cloudflare zero-orphan check:
+npx wrangler deployments list` (verify `poc-zero-transcript-ag*` removed &amp; R2 emptied)
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/continuation_ring_buffer_flow.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/continuation_ring_buffer_flow.gif" alt="continuation_ring_buffer_flow.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>continuation_ring_buffer_flow.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/storage_tco_race.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/storage_tco_race.gif" alt="storage_tco_race.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>storage_tco_race.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_zdr_boundary.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_zdr_boundary.png" alt="excalidraw_zdr_boundary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_zdr_boundary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_presidio_vs_allowlist.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_presidio_vs_allowlist.png" alt="scenario_presidio_vs_allowlist.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_presidio_vs_allowlist.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/scenario_token_inflation_12turns.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/scenario_token_inflation_12turns.png" alt="scenario_token_inflation_12turns.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>scenario_token_inflation_12turns.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_vec2text_myth.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_vec2text_myth.png" alt="sketchnote_vec2text_myth.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_vec2text_myth.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/anaphora_bucket_accuracy.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/anaphora_bucket_accuracy.png" alt="anaphora_bucket_accuracy.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>anaphora_bucket_accuracy.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/cost_crossover.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/cost_crossover.png" alt="cost_crossover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_crossover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/arch_cost_comparison.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/arch_cost_comparison.png" alt="arch_cost_comparison.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>arch_cost_comparison.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/benchmark_summary.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/benchmark_summary.png" alt="benchmark_summary.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_summary.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/benchmark_and_tamper_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/benchmark_and_tamper_output.png" alt="benchmark_and_tamper_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>benchmark_and_tamper_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/pytest_suite_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/pytest_suite_output.png" alt="pytest_suite_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>pytest_suite_output.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/zdr_repro_output.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/zdr_repro_output.png" alt="zdr_repro_output.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>zdr_repro_output.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Zero Data Retention Breaks AI Memory: 98.3% Parity Without Chat Logs</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. ZDR &amp; Responses API Breakage] ──▶ [2. Stateless MCP &amp; Multi-Replica Boundaries] ──▶ [3. Threat Model: PII Logs &amp; Vec2Text] ──▶ [4. Allowlist Continuation Schema &amp; FinOps Crossover]</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>Verified PoC Source File</th><th>Measured Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>ZDR <code>previous_response_id</code> 400 &amp; <code>encrypted_content</code> mismatch repro</td><td><a href="../app/zdr_repro.py" target="_blank" rel="noopener">zdr_repro.py</a></td><td><a href="../outputs/zdr_failure_repro.json" target="_blank" rel="noopener">zdr_failure_repro.json</a></td></tr>
+<tr><td>Allowlist continuation schema, 15-min TTL, SQLite/LRU &amp; HMAC scoping</td><td><a href="../app/continuation_schema.py" target="_blank" rel="noopener">continuation_schema.py</a></td><td><a href="../outputs/tamper_audit.json" target="_blank" rel="noopener">tamper_audit.json</a></td></tr>
+<tr><td>4-strategy memory engines, 120-turn anaphora harness &amp; <code>CostTracker</code> TCO</td><td><a href="../app/anaphora_benchmark.py" target="_blank" rel="noopener">anaphora_benchmark.py</a></td><td><a href="../outputs/anaphora_benchmark.json" target="_blank" rel="noopener">anaphora_benchmark.json</a>, <a href="../outputs/cost_report.json" target="_blank" rel="noopener">cost_report.json</a></td></tr>
+<tr><td>Automated unit, security &amp; FinOps test suite (<code>8/8</code> passing)</td><td><a href="../tests/test_zero_transcript_memory.py" target="_blank" rel="noopener">test_zero_transcript_memory.py</a></td><td><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -v</code></td></tr>
+<tr><td>Ephemeral Azure B1ms, AWS DynamoDB TTL &amp; Cloudflare D1 Terraform</td><td><a href="../infra/" target="_blank" rel="noopener">poc/infra/</a></td><td>Offline <code>terraform validate</code> (<code>Success!</code>)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Why Zero Data Retention Breaks <code>previous_response_id</code> and <code>encrypted_content</code></h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Under the OpenAI and Azure AI Foundry Responses API, passing <code>previous_response_id</code> instructs the provider to look up the prior response&#x27;s input/output state in server-side storage (<code>store: true</code>).</li>
+<li>When an enterprise enables Zero Data Retention (ZDR) or sets <code>store: false</code> on the request, the provider never persists that response object. Any subsequent turn carrying <code>previous_response_id</code> immediately fails with HTTP <code>400</code> (<code>Previous response cannot be used for this organization due to Zero Data Retention</code>).</li>
+<li>For reasoning models, the API offers <code>reasoning.encrypted_content</code> so stateless clients can bounce encrypted reasoning tokens back on turn <code>t+1</code>. However, those blobs are encrypted under the originating organization/resource key—meaning a load balancer distributing traffic across multiple Azure OpenAI resources or regions fails decryption on the next hop.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Setting <code>store: false</code> makes our deployment Zero Data Retention.&quot;</em> — False. Default 30-day abuse-monitoring retention still applies on both OpenAI and Azure OpenAI unless organization-level ZDR or Azure Modified Abuse Monitoring (MAM) is formally approved and configured.</li>
+<li><em>&quot;We can just use <code>encrypted_content</code> across our multi-region Azure pool.&quot;</em> — False unless sticky-routed to the exact resource that minted the blob, defeating horizontal failover.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Disabling <code>previous_response_id</code> in agent SDKs (<code>openai-agents-python</code>, <code>agno</code>) avoids the <code>400</code> crash only by falling back to full client-side prompt replay—which shifts the privacy and token-inflation burden directly onto your application backend.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Confirmed in <code>../outputs/zdr_failure_repro.json</code>: Turn 2 <code>previous_response_id</code> returns HTTP <code>400</code> (<code>unsupported_parameter</code>), <code>store: false</code> without org ZDR still retains <code>30</code>-day abuse logs (<code>store_false_only_abuse_log_days: 30</code> vs. <code>0</code> under org ZDR), cross-region <code>reasoning.encrypted_content</code> fails with HTTP <code>400</code> (<code>invalid_encrypted_content</code>), and stateless continuation metadata succeeds cross-region with HTTP <code>200</code>.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>Live terminal stdout receipt: <code>./assets/screenshots/zdr_repro_output.png</code></li>
+<li>Excalidraw ZDR &amp; multi-region boundary sketch: <code>./assets/diagrams/excalidraw_zdr_boundary.png</code></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li><code>previous_response_id</code> is a server-side database lookup at the model provider, so turning on Zero Data Retention (<code>store: false</code>) deletes the lookup target and triggers an HTTP <code>400</code>. Meanwhile, <code>encrypted_content</code> avoids server storage but pins your request to the exact cloud resource key that encrypted it, breaking multi-resource load balancing.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Stateless MCP (<code>SEP-2567</code>) and Scoped Multi-Tenant State Handles</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>Classic MCP transports relied on an initialization handshake and <code>Mcp-Session-Id</code> sticky routing, pinning clients to one stateful container instance.</li>
+<li><code>SEP-2567</code> (Sessionless MCP) and <code>SEP-2575</code> eliminate protocol-level sticky sessions so any container replica on Kubernetes, Azure Container Apps, or App Service can serve any tool call.</li>
+<li>Continuity moves to explicit, server-minted state handles passed in metadata. Because any replica can receive any handle, the server must treat the handle as untrusted input—computing and verifying an HMAC over <code>(tenant_id, user_id, session_id, parent_response_id, expires_at)</code> against the authenticated caller&#x27;s JWT/claims before reading state.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;A random UUID <code>session_id</code> or <code>parent_response_id</code> is enough for stateless isolation.&quot;</em> — Only if you also bind and enforce caller ownership (<code>tenant_id</code>, <code>user_id</code>) and cryptographic authenticity on every lookup; otherwise leaked or guessed handles become cross-tenant IDOR vectors.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Stateless MCP improves horizontal autoscaling and zero-downtime deploys, but forces externalizing any multi-turn state into a shared store (or in-memory LRU + durable fallback) with bounded TTLs.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Verified in <code>../outputs/tamper_audit.json</code>: <code>15/15</code> (<code>100.0%</code>) adversarial cases blocked across cross-tenant IDOR (<code>TMP-01</code>), cross-user replay (<code>TMP-02</code>), cross-session hijack (<code>TMP-03</code>), <code>parent_response_id</code> swap (<code>TMP-04</code>), expired TTL at <code>+901s</code> (<code>TMP-05</code>), TTL extension tamper (<code>TMP-06</code>), forged HMAC (<code>TMP-07</code>), prompt-injection titles (<code>TMP-09</code>), PII smuggling (<code>TMP-10</code>/<code>TMP-11</code>), and vector smuggling (<code>TMP-15</code>), while legitimate callers authenticate cleanly.</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>Trust-boundary Excalidraw sketch: <code>./assets/diagrams/excalidraw_zdr_boundary.png</code></li>
+<li>Animated ring-buffer &amp; HMAC verification walkthrough: <code>./assets/animations/continuation_ring_buffer_flow.gif</code></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Removing <code>Mcp-Session-Id</code> lets any backend replica handle any turn, which fixes sticky-session scaling bottlenecks. The catch is that your continuation ID can no longer be a bare lookup key—it must be cryptographically bound to <code>(tenant_id, user_id, session_id, parent_response_id)</code> so replicas never hydrate another user&#x27;s context.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Why Presidio Redaction and Dense Vector Summaries Fail Zero-Transcript Privacy</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: ai-specialist</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Presidio Redaction</strong>: Named-entity scrubbers replace tokens like names, emails, and IDs with placeholders (<code>&lt;PERSON&gt;</code>, <code>&lt;ID&gt;</code>). However, the surrounding conversational text (<em>&quot;because my dependent needs specialist orthodontic surgery next quarter&quot;</em>) remains stored verbatim—and scrubbing specific entity IDs destroys the exact antecedent an anaphoric follow-up (<em>&quot;when is that due?&quot;</em>) needs.</li>
+<li><strong>Dense Vector Summaries + Vec2Text</strong>: Embedding turn summaries into a vector store looks &quot;unreadable&quot; to humans, yet <code>Vec2Text</code> (<code>arXiv:2310.06816</code>) iteratively optimizes candidate text until its embedding matches the stored vector—recovering up to <strong>92% of 32-token inputs</strong> including names and clinical notes. Furthermore, HNSW vector indexes retain deleted vectors as tombstones until segment compaction.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Vectors are one-way hashes like SHA-256.&quot;</em> — False. Embeddings are smooth, geometry-preserving representations specifically trained so nearby semantics produce nearby vectors, making gradient-free black-box inversion viable.</li>
+<li><em>&quot;LangGraph <code>PostgresSaver</code> behaves like <code>RedisSaver</code> with TTLs.&quot;</em> — False. <code>PostgresSaver</code> serializes full <code>StateSnapshot</code> payloads with no native row-level TTL expiration unless you enforce allowlist filtering and scheduled <code>expires_at</code> pruning.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Dimensionality reduction and aggressive noise (<code>arXiv:2402.12784</code>) dampen Vec2Text reconstruction accuracy at the cost of retrieval quality, whereas <strong>not embedding chat turns at all</strong> eliminates the inversion surface entirely.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Verified in <code>../outputs/anaphora_benchmark.json</code>: <code>presidio_redacted_log</code> drops to <code>76.67%</code> accuracy (<code>28</code> masked-ID collisions) while STILL leaking <code>100.0%</code> of sensitive non-PII user clauses (<code>22.88 ms</code> p95). <code>dense_vector_summary</code> drops to <code>61.67%</code> accuracy (collapsing to <code>0.0%</code> on <code>ordinal_slot</code> <em>&quot;the second option&quot;</em>) while exposing <code>120</code> invertible embeddings (<code>92.0%</code> Vec2Text ceiling) and retaining <code>90</code> HNSW tombstones (<code>30.44 ms</code> p95).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>Whiteboard Vec2Text misconception sketchnote: <code>./assets/diagrams/sketchnote_vec2text_myth.png</code></li>
+<li>Side-by-side Presidio vs. allowlist scenario: <code>./assets/diagrams/scenario_presidio_vs_allowlist.png</code></li>
+<li>4-strategy benchmark scorecard &amp; bucket chart: <code>./assets/tables/benchmark_summary.png</code>, <code>./assets/charts/anaphora_bucket_accuracy.png</code></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>PII redaction leaves sensitive non-entity phrasing behind while often stripping the exact nouns needed for pronoun resolution, and dense embeddings of chat summaries can be inverted back into 92% of the original words via Vec2Text. True zero-transcript memory stores neither raw sentences nor text embeddings—only allowlisted state slots.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Allowlist Continuation Metadata &amp; Cross-Cloud Storage FinOps</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: agent-security</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>To resolve anaphora (<em>&quot;when is that due?&quot;</em>, <em>&quot;compare it with the first one&quot;</em>) without transcripts, the backend extracts a strict <strong>allowlist-sanitized continuation record</strong> on each turn: closed-vocabulary <code>entity_type</code> / <code>topic_bucket</code> enums, regex-validated entity identifiers/titles, boolean intent flags, and a 3-slot recency ring buffer—written with a 15-minute <code>expires_at</code> timestamp.</li>
+<li>Because each record is tiny (<code>706.9 B</code> avg, <code>799 B</code> max, strictly <code>&lt;1 KB</code>) and strictly ephemeral, storing it in a per-replica in-memory LRU backed by <strong>Azure PostgreSQL Flexible Server Burstable B1ms</strong> (<code>$14.80/mo</code>), <strong>AWS DynamoDB On-Demand TTL</strong> (<code>$0.08/mo</code> at 100k turns/mo), or <strong>Cloudflare Durable Objects / D1</strong> (<code>$5.04/mo</code> at 100k turns/mo) avoids the <code>$205.00/mo</code> provisioned RAM floor of <strong>Azure Managed Redis</strong>.</li>
+<li>Meanwhile, keeping turn context bounded prevents <code>O(T^2)</code> prompt replay token inflation across <code>gpt-4o-mini</code> (<code>$0.15/$0.075/$0.60</code> per 1M) and <code>gpt-5-mini</code> (<code>$0.25/$0.03/$2.00</code> per 1M).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Every stateful agent needs Managed Redis from day one.&quot;</em> — At low-to-moderate traffic (10k–100k turns/month), provisioned HA Redis costs <code>13.9x</code>–<code>2,562.5x</code> more per month than Burstable Postgres B1ms or DynamoDB TTL for tiny <code>&lt;1 KB</code> continuation records.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li>Allowlist continuation schemas cannot answer open-ended verbatim recall questions (<em>&quot;quote the exact third word I typed four turns ago&quot;</em>). They trade arbitrary verbatim recall—which ZDR forbids anyway—for structured, entity-grounded multi-turn continuity.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality</h3>
+<ul>
+<li>Verified in <code>../outputs/anaphora_benchmark.json</code> &amp; <code>../outputs/cost_report.json</code>: <code>continuation_schema_ttl15m</code> achieves <code>94.17%</code> accuracy (<code>113/120</code>, <code>98.27%</code> parity vs. <code>95.83%</code> raw replay; missing only <code>5</code> deep 4th-slot evictions and <code>2</code> verbatim-quote turns), <code>0.0%</code> raw leak, <code>706.9 B</code> avg persisted size (<code>max 799 B</code>), <code>2.03 ms</code> p95 overhead, <code>221.4</code> avg input tokens/turn (<code>-58.2%</code> vs. raw; <code>-75.6%</code> cumulative over 12 turns), and <code>$14.80/mo</code> (Postgres B1ms) / <code>$5.04/mo</code> (Cloudflare DO) / <code>$0.08/mo</code> (AWS DynamoDB TTL) vs. <code>$205.00/mo</code> (Azure Managed Redis HA) at 100k turns/mo (<code>13.9x</code> cheaper, <code>$2,282.40/yr</code> saved).</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li>Animated cross-cloud storage cost race: <code>./assets/animations/storage_tco_race.gif</code></li>
+<li>12-turn token inflation scenario &amp; TCO crossover chart: <code>./assets/diagrams/scenario_token_inflation_12turns.png</code>, <code>./assets/charts/cost_crossover.png</code></li>
+<li>Unit economics &amp; compute tables: <code>./assets/tables/cost_breakdown.png</code>, <code>./assets/tables/arch_cost_comparison.png</code></li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Storing a 3-slot ring buffer of allowlisted entity titles and closed-vocabulary flags with a 15-minute TTL resolves follow-up pronouns at flat token cost while keeping zero raw user text. And because those records are tiny and short-lived, Burstable Postgres, DynamoDB TTL, or Cloudflare Durable Objects avoid a <code>$205/mo</code> Managed Redis idle tax.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: You Don&#x27;t Need Chat History for Multi-Turn AI: Benchmarking Zero-Transcript Agent Memory Under ZDR</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Measured Value in Our PoC</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td>Vec2Text 32-token reconstruction ceiling (<code>arXiv:2310.06816</code>)</td><td><code>92.0%</code> (<code>120</code> vectors exposed in <code>dense_vector_summary</code>)</td><td>Dense embeddings of chat summaries are not anonymized storage</td></tr>
+<tr><td>Continuation metadata expiration window (TTL)</td><td><code>15 min</code> (<code>900 s</code>; <code>150/150</code> rows auto-pruned)</td><td>Bounds ephemeral disambiguation window without retaining chat history</td></tr>
+<tr><td>Azure Managed Redis HA vs. Postgres B1ms / CF DO / DynamoDB TTL (100k/mo)</td><td><code>$205.00</code> vs. <code>$14.80</code> / <code>$5.04</code> / <code>$0.08</code> per month</td><td>Provisioned cache idle floor is <code>13.9x</code>–<code>2,562x</code> pricier than TTL stores (<code>$2,282/yr</code> saved)</td></tr>
+<tr><td><code>gpt-4o-mini</code> vs. <code>gpt-5-mini</code> standard input rate (per 1M tokens)</td><td><code>$0.15</code> vs. <code>$0.25</code> (<code>-58.2%</code> avg input tokens; <code>-75.6%</code> by Turn 12)</td><td><code>O(T^2)</code> raw history replay compounds quadratically while continuation metadata stays <code>O(1)</code></td></tr>
+<tr><td>Anaphora resolution accuracy across 4 strategies (120 follow-ups)</td><td><code>95.8%</code> raw · <code>94.2%</code> continuation (<code>98.3%</code> parity) · <code>76.7%</code> Presidio · <code>61.7%</code> vectors</td><td>Allowlist 3-slot ring buffer matches raw replay on pronouns, switches &amp; ordinals (<code>100%</code>)</td></tr>
+<tr><td>Raw transcript leak rate &amp; adversarial tamper rejection (<code>continuation_schema_ttl15m</code>)</td><td><code>0.0%</code> raw leak · <code>0</code> vectors · <code>15/15</code> (<code>100.0%</code>) tamper blocked</td><td>Verified absence of raw utterances, invertible embeddings, and cross-tenant IDOR</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>store: false</code> (Request Flag)</strong> vs. <strong>Zero Data Retention / MAM (Org Policy)</strong></td><td><code>store: false</code> disables Responses API object persistence for <code>previous_response_id</code>; ZDR/MAM disables the cloud provider&#x27;s default 30-day abuse-monitoring log retention.</td><td>Shipping <code>store: false</code> alone still leaves prompts in 30-day provider abuse logs unless org-level ZDR or Azure Modified Abuse Monitoring is active.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong><code>previous_response_id</code></strong> vs. <strong>Scoped Continuation Handle (<code>parent_response_id</code>)</strong></td><td><code>previous_response_id</code> tells the LLM provider to hydrate server-side transcript state; a scoped continuation handle is an application-owned HMAC key pointing to sanitized non-transcript metadata.</td><td>Passing <code>previous_response_id</code> under ZDR throws HTTP <code>400</code>; treating an unverified ID as a bearer token causes cross-tenant leakage.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>PII Redaction (Presidio)</strong> vs. <strong>Allowlist Continuation Schema</strong></td><td>Redaction blacklists known PII patterns (<code>&lt;PERSON&gt;</code>, <code>&lt;EMAIL&gt;</code>) inside raw text; an allowlist schema rejects all raw text and persists only closed-vocabulary enums and bounded entity titles.</td><td>Redacted transcripts still retain clinical/educational/business context and often erase the exact entity names needed to resolve follow-up pronouns.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong>Dense Vector Chat Summary</strong> vs. <strong>Zero-Transcript Storage</strong></td><td>Vector summaries encode natural-language text into high-dimensional floats; zero-transcript storage retains no text-reconstructible representations.</td><td>Vec2Text (<code>arXiv:2310.06816</code>) recovers up to 92% of 32-token inputs from embeddings, and HNSW tombstones linger after deletion.</td><td><code>reach: ai-specialist</code></td></tr>
+<tr><td><strong><code>Mcp-Session-Id</code> (Sticky Transport)</strong> vs. <strong>Stateless MCP Handle (<code>SEP-2567</code>)</strong></td><td>Sticky transport pins a client to one stateful server process in memory; <code>SEP-2567</code> threads explicit, server-minted handles across stateless horizontal replicas.</td><td>Relying on in-memory sticky sessions breaks Kubernetes/App Service autoscaling and drops multi-turn context on replica churn.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Azure Managed Redis</strong> vs. <strong>In-Memory LRU + Burstable Postgres B1ms (<code>expires_at</code>)</strong></td><td>Managed Redis reserves dedicated 24/7 RAM (~$200+/mo HA); LRU + Burstable Postgres (~$12–$15/mo) serves hot reads from pod memory with durable indexed TTL fallback.</td><td>Provisioning HA Redis for small/mid-traffic continuation state adds ~$2,200+/yr in idle cloud spend for kilobytes of active metadata.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p><p><strong>Zero-setup option:</strong> Prefer running Python in the browser? <a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/zero-transcript-agent-memory-zdr-benchmark/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Launch <code>poc/explore.ipynb</code> in Google Colab &nearr;</strong></a> (imports directly from <code>app/</code>; <code>$0.00</code>).</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: Reproducing ZDR HTTP <code>400</code> (<code>previous_response_id</code>) &amp; Cross-Region <code>encrypted_content</code> Failure (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If you set <code>store: false</code> on an OpenAI/Azure Responses API call without org-level ZDR/MAM, does the provider still log prompts for 30 days? And what happens when a load balancer sends Turn 2&#x27;s <code>reasoning.encrypted_content</code> to a backup region?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/zdr_repro.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/zdr_failure_repro.json</code>: verify <code>previous_response_id_http_status: 400</code>, <code>store_false_only_abuse_log_days: 30</code> vs. <code>org_zdr_abuse_log_days: 0</code>, <code>cross_resource_encrypted_content_status: 400</code>, and <code>stateless_continuation_cross_region_status: 200</code>.</li>
+<li>Trace <code>MockZDRResponsesGateway.create_response()</code> in <code>../app/zdr_repro.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Temporarily pass <code>endpoint=&quot;azure-eastus2-primary&quot;</code> on Scenario D (<code>multi_resource_encrypted_content_mismatch</code>) in <code>../app/zdr_repro.py</code> and re-run. Observe that <code>encrypted_content</code> switches from <code>400</code> to <code>200</code> ONLY when sticky-routed to the exact originating resource—confirming why multi-region active-active load balancing breaks it. Revert your edit afterward.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Did you assume <code>store: false</code> alone disabled 30-day provider abuse logs before seeing <code>store_false_only_abuse_log_days: 30</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: 120-Turn Anaphora Shootout — Where Presidio &amp; Dense Vectors Collapse (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Between <code>presidio_redacted_log</code>, <code>dense_vector_summary</code>, and <code>continuation_schema_ttl15m</code>, which strategy collapses to <code>0.0%</code> on ordinal follow-ups (</em>&quot;the second option&quot;<em>) and which still leaks <code>100.0%</code> of sensitive conversational context?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/anaphora_benchmark.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Open <code>../outputs/anaphora_benchmark.json</code>: compare <code>continuation_schema_ttl15m</code> (<code>94.17%</code> accuracy / <code>98.27%</code> parity, <code>0.0%</code> raw leak, <code>221.4</code> avg input tokens) against <code>presidio_redacted_log</code> (<code>76.67%</code>, <code>100.0%</code> contextual leak) and <code>dense_vector_summary</code> (<code>61.67%</code>, <strong><code>0.0%</code> on <code>ordinal_slot</code></strong>, <code>92.0%</code> Vec2Text ceiling).</li>
+<li>Check the honest <code>failure_reasons</code> on <code>continuation_schema_ttl15m</code>: <code>5</code> deep 4th-slot evictions + <code>2</code> verbatim-quote turns excluded by ZDR.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Change <code>max_slots=3</code> to <code>max_slots=1</code> in <code>update_ring_buffer(...)</code> inside <code>../app/anaphora_benchmark.py</code> (<code>--no-write</code> mode) and re-run. Watch <code>ordinal_slot</code> accuracy collapse from <code>100.0%</code> to <code>0.0%</code>—proving why a single-entity slot is too small for comparisons and why a 3-slot ring buffer is the minimal sweet spot. Restore <code>max_slots=3</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which failure mode surprised you more: Presidio breaking entity IDs while leaving medical/financial context untouched, or dense vectors scoring <code>0.0%</code> on <code>&quot;the second option&quot;</code>?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: Adversarial Cross-Tenant IDOR, TTL Expiry &amp; Prompt-Injection Audit (<code>~3 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Under stateless MCP (<code>SEP-2567</code>), what happens if a valid <code>parent_response_id</code> handle is replayed by a different tenant, 1 second past the 15-minute TTL, or stuffed with a prompt-injection title?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/continuation_schema.py
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;
+   pytest -v tests/test_zero_transcript_memory.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/tamper_audit.json</code> (<code>15/15</code> blocked = <code>100.0%</code>, <code>legit_caller_verified: true</code>, <code>ttl_prune_verified_rows_deleted: 1</code>).</li>
+<li>Trace <code>verify_continuation_handle()</code> and <code>assert_zero_transcript_record()</code> in <code>../app/continuation_schema.py</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Temporarily remove <code>scope.tenant_id</code> from the HMAC payload in <code>sign_continuation_handle()</code> and re-run <code>python app/continuation_schema.py</code>. Watch <code>TMP-01</code> (<code>cross_tenant_idor</code>) immediately flip from <code>blocked: true</code> to <code>blocked: false</code> and <code>pytest</code> fail! Restore <code>scope.tenant_id</code> immediately and confirm <code>8 passed</code>.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>How fast did dropping one field from the composite HMAC key turn a stateless handle into a cross-tenant IDOR?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-3">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="3" onchange="toggleLab(3, this.checked)"/>
+                  <span class="lab-title">Lab 4: Cross-Cloud Storage Cost Cliff &amp; Offline Terraform Validation (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>At 100,000 turns/month, how many times cheaper is Azure Burstable Postgres B1ms (or AWS DynamoDB Native TTL) than provisioned Azure Managed Redis HA for <code>&lt;1 KB</code> 15-minute continuation rows?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE=&quot;1&quot;; $env:TF_IN_AUTOMATION=&quot;1&quot;
+   foreach ($p in @(&quot;azure&quot;, &quot;aws&quot;, &quot;cloudflare&quot;)) {
+     terraform -chdir=&quot;infra/$p&quot; fmt -check
+     terraform -chdir=&quot;infra/$p&quot; validate
+   }</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>../outputs/cost_report.json</code>: at 100k turns/mo, Azure Managed Redis HA = <code>$205.00/mo</code> vs. Azure Burstable Postgres B1ms = <code>$14.80/mo</code> (<code>13.9x</code> cheaper, <code>$2,282.40/yr</code> saved), Cloudflare DO/D1 = <code>$5.04/mo</code>, AWS DynamoDB Native TTL = <code>$0.08/mo</code>.</li>
+<li>Open <code>../infra/aws/main.tf</code> and verify the <code>ttl { attribute_name = &quot;expires_at_epoch&quot;; enabled = true }</code> block (free native TTL deletes).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Open <code>../explore.ipynb</code> (or the <strong>Unit-Economics Calculator</strong> tab in <code>interactive_study.html</code>) and drag monthly turns from <code>100,000</code> to <code>2,000,000</code>. Observe Postgres B1ms stepping to B2s (<code>$49.60/mo</code>) while still sitting <code>4.1x</code> below Managed Redis HA (<code>$205.00/mo</code>).</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Write your 3-bullet mental-model shift in <code>notes.md</code> and `../the companion engineering notes while the numbers are fresh.</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: You Don&#x27;t Need Chat History for Multi-Turn AI: Benchmarking Zero-Transcript Agent Memory Under ZDR</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td><code>previous_response_id</code> requires <code>store: true</code> and fails under <code>store: false</code> or Zero Data Retention</td><td><a href="https://developers.openai.com/api/docs/guides/conversation-state" target="_blank" rel="noopener">Conversation State — OpenAI API Guides</a></td><td>Conversation state modes (<code>store: false</code>, <code>previous_response_id</code>, <code>encrypted_content</code>)</td></tr>
+<tr><td>Enabling ZDR causes HTTP <code>400</code> errors when frameworks pass <code>previous_response_id</code></td><td><a href="https://github.com/openai/openai-agents-python/issues/605" target="_blank" rel="noopener">GitHub Issue #605: Zero Data Retention error with previous_response_id</a></td><td>Production traceback: <code>Previous response cannot be used for this organization due to Zero Data Retention</code></td></tr>
+<tr><td><code>reasoning.encrypted_content</code> is bound to originating resource/org keys</td><td><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses" target="_blank" rel="noopener">How to use the Responses API in Azure OpenAI</a></td><td>Stateless <code>/openai/v1/responses</code> execution &amp; <code>encrypted_content</code> scoping</td></tr>
+<tr><td>Default 30-day prompt logging applies unless Modified Abuse Monitoring / ZDR is approved</td><td><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring" target="_blank" rel="noopener">Data, privacy, and security / Abuse monitoring — Azure OpenAI</a></td><td>Limited Access MAM eligibility &amp; post-Jan 15, 2027 model note</td></tr>
+<tr><td>Dense text embeddings reconstruct up to 92% of 32-token inputs (names, clinical notes)</td><td><a href="https://arxiv.org/abs/2310.06816" target="_blank" rel="noopener">Text Embeddings Reveal (Almost) As Much As Text</a></td><td>Vec2Text reconstruction accuracy table (<code>32-token</code> inputs, <code>92%</code>)</td></tr>
+<tr><td>Stateless MCP removes <code>Mcp-Session-Id</code> sticky sessions in favor of explicit state handles</td><td><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2567-sessionless-mcp.md" target="_blank" rel="noopener">SEP-2567: Sessionless MCP</a></td><td>Session removal &amp; server-minted explicit handle threading</td></tr>
+<tr><td><code>gpt-4o-mini</code> ($0.15/$0.075/$0.60) vs. <code>gpt-5-mini</code> ($0.25/$0.03/$2.00) per 1M tokens</td><td><a href="https://azure.microsoft.com/en-us/pricing/details/azure-openai/" target="_blank" rel="noopener">Azure OpenAI Service Pricing</a></td><td>Standard vs. cached input token rates &amp; Regional Data Zone premium</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://developers.openai.com/api/docs/guides/conversation-state" target="_blank" rel="noopener">Conversation State — OpenAI API Guides</a></strong> — <em>OpenAI</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes the exact API contract dividing stateful <code>previous_response_id</code> chaining from stateless <code>store: false</code> execution.</li>
+<li><strong>Exact Section to Focus On</strong>: Manual conversation state vs. <code>previous_response_id</code> and <code>encrypted_content</code> reasoning item rules.</li>
+<li><strong>Active Reading Question</strong>: <em>Why does flipping <code>store: false</code> immediately invalidate <code>previous_response_id</code>, and what breaks if a load balancer routes turn 2 to a different Azure OpenAI resource?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2310.06816" target="_blank" rel="noopener">Text Embeddings Reveal (Almost) As Much As Text</a></strong> — <em>John X. Morris et al.</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Refutes the common misconception that embedding &quot;chat summaries&quot; into a vector database satisfies GDPR/HIPAA/FERPA zero-transcript rules.</li>
+<li><strong>Exact Section to Focus On</strong>: Iterative Vec2Text inversion methodology and the 32-token clinical/name reconstruction results (<code>92%</code>).</li>
+<li><strong>Active Reading Question</strong>: <em>Why does storing dense vectors of turn summaries carry nearly the same regulatory liability as storing raw chat logs?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2567-sessionless-mcp.md" target="_blank" rel="noopener">SEP-2567: Sessionless MCP</a></strong> — <em>Model Context Protocol (MCP)</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Shows why protocol-level sticky sessions (<code>Mcp-Session-Id</code>) were removed in 2026 and how explicit state handles shift security boundaries to the application layer.</li>
+<li><strong>Exact Section to Focus On</strong>: Motivation, handle propagation semantics, and multi-replica horizontal scaling behavior.</li>
+<li><strong>Active Reading Question</strong>: <em>When <code>Mcp-Session-Id</code> disappears, what composite fields must accompany a continuation handle so one tenant cannot replay another tenant&#x27;s state?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2507.07847" target="_blank" rel="noopener">From Ambiguity to Accuracy: The Transformative Effect of Coreference Resolution on Retrieval-Augmented Generation systems</a></strong> — <em>Youngjoon Jang et al.</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Quantifies how unresolved pronouns and conversational omissions cause retrieval failures—especially for smaller, cost-efficient models.</li>
+<li><strong>Exact Section to Focus On</strong>: Coreference ambiguity categories and retrieval/generation delta on compact models.</li>
+<li><strong>Active Reading Question</strong>: <em>Which minimum fields must a zero-transcript continuation schema retain to resolve <code>&quot;when is that due?&quot;</code> or <code>&quot;the second option&quot;</code> without storing raw messages?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring" target="_blank" rel="noopener">Data, privacy, and security / Abuse monitoring — Azure OpenAI</a></strong> — <em>Microsoft Azure AI Foundry</em> (<code>~9 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Clarifies the difference between <code>store: false</code> at the request layer and default 30-day abuse-monitoring retention at the cloud tenant layer.</li>
+<li><strong>Exact Section to Focus On</strong>: Modified Abuse Monitoring (MAM) application scope and post-January 15, 2027 policy notes.</li>
+<li><strong>Active Reading Question</strong>: <em>Why is <code>store: false</code> necessary—but insufficient—if an enterprise tenant has not also enabled Modified Abuse Monitoring or organization ZDR?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong><a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener">Your Data — OpenAI API Guides</a></strong> — <em>OpenAI</em> (<code>~6 min</code>): Focus on default 30-day retention vs. ZDR eligibility and endpoints excluded from ZDR.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses" target="_blank" rel="noopener">How to use the Responses API in Azure OpenAI</a></strong> — <em>Microsoft Azure AI Foundry</em> (<code>~8 min</code>): Focus on <code>/openai/v1/responses</code>, <code>store: false</code>, and <code>encrypted_content</code> key binding.</li>
+<li><strong><a href="https://code.claude.com/docs/en/zero-data-retention" target="_blank" rel="noopener">Zero Data Retention — Claude Docs</a></strong> — <em>Anthropic</em> (<code>~5 min</code>): Focus on organization-level ZDR guarantees vs. stateful tools/files exclusions.</li>
+<li><strong><a href="https://azure.microsoft.com/en-us/pricing/details/azure-openai/" target="_blank" rel="noopener">Azure OpenAI Service Pricing</a></strong> — <em>Microsoft Azure</em> (<code>~5 min</code>): Focus on <code>gpt-4o-mini</code> vs. <code>gpt-5-mini</code> standard/cached input rates and Regional Data Zone ~10% pricing uplift.</li>
+<li><strong><a href="https://developers.openai.com/api/docs/guides/conversation-state" target="_blank" rel="noopener">Conversation State — OpenAI API Guides</a></strong> — <em>OpenAI</em> (<code>~8 min</code>): Reference contract for <code>previous_response_id</code> vs. client-managed state.</li>
+<li><strong><a href="https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring" target="_blank" rel="noopener">Data, privacy, and security / Abuse monitoring — Azure OpenAI</a></strong> — <em>Microsoft Azure AI Foundry</em> (<code>~9 min</code>): Reference contract for 30-day retention opt-out.</li>
+<li><strong><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2567-sessionless-mcp.md" target="_blank" rel="noopener">SEP-2567: Sessionless MCP</a></strong> — <em>Model Context Protocol</em> (<code>~8 min</code>): Protocol specification for sessionless handle threading.</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2601.05461" target="_blank" rel="noopener">RECOR: Reasoning-focused Multi-turn Conversational Retrieval Benchmark</a></strong> — <em>Mohammed Ali et al.</em> (<code>~12 min</code>): Evaluates multi-turn coreferences, omissions, and reasoning hops across turns (note: assumes full raw history, forming the baseline our PoC constrains).</li>
+<li><strong><a href="https://arxiv.org/abs/2501.03468" target="_blank" rel="noopener">MTRAG: A Multi-Turn Conversational Benchmark for Evaluating Retrieval-Augmented Generation Systems</a></strong> — <em>Yannis Katsis, Sara Rosenthal, et al. (IBM Research)</em> (<code>~12 min</code>): Human-authored multi-turn RAG benchmark exposing drop-offs on context-dependent follow-ups.</li>
+<li><strong><a href="https://aclanthology.org/2025.findings-naacl.72/" target="_blank" rel="noopener">CORAL: Benchmarking Multi-turn Conversational Retrieval-Augmented Generation</a></strong> — <em>Yiruo Cheng et al. (NAACL 2025 Findings)</em> (<code>~10 min</code>): Covers topic shifts and referential dependencies across multi-turn dialogues.</li>
+<li><strong><a href="https://arxiv.org/abs/2505.15776" target="_blank" rel="noopener">ConvSearch-R1: Enhancing Query Reformulation for Conversational Search with Reasoning via Reinforcement Learning</a></strong> — <em>Shen Wang et al.</em> (<code>~10 min</code>): Shows compact 3B models can reformulate conversational omissions without frontier models.</li>
+<li><strong><a href="https://arxiv.org/abs/2402.12784" target="_blank" rel="noopener">Understanding and Mitigating the Threat of Vec2Text to Dense Retrieval Systems</a></strong> — <em>Shengyao Zhuang et al.</em> (<code>~10 min</code>): Quantifies accuracy vs. inversion-defense trade-offs for dimensionality reduction and noise transformations.</li>
+<li><strong><a href="https://arxiv.org/abs/2507.07847" target="_blank" rel="noopener">From Ambiguity to Accuracy: The Transformative Effect of Coreference Resolution on Retrieval-Augmented Generation systems</a></strong> — <em>Youngjoon Jang et al.</em> (<code>~10 min</code>): Demonstrates retrieval gains from explicit entity resolution.</li>
+<li><strong><a href="https://arxiv.org/abs/2310.06816" target="_blank" rel="noopener">Text Embeddings Reveal (Almost) As Much As Text</a></strong> — <em>John X. Morris et al.</em> (<code>~10 min</code>): Core Vec2Text inversion paper.</li>
+</ul>
+<h3>Tier 3 — SDKs, Pricing Mechanics &amp; PoC Troubleshooting Docs</h3>
+<ul>
+<li><strong><a href="https://github.com/openai/openai-agents-python/issues/605" target="_blank" rel="noopener">GitHub Issue #605: Zero Data Retention error with previous_response_id</a></strong> — <em>openai/openai-agents-python contributors</em> (<code>~5 min</code>): Reproduces the exact <code>400</code> ZDR error when SDKs auto-forward <code>previous_response_id</code>.</li>
+<li><strong><a href="https://github.com/agno-agi/agno/issues/4511" target="_blank" rel="noopener">GitHub Issue #4511: OpenAIResponses ZDR previous_response_id failure</a></strong> — <em>agno-agi/agno contributors</em> (<code>~5 min</code>): Framework reproduction of <code>400 unsupported_parameter</code> under ZDR organizations.</li>
+<li><strong><a href="https://pypi.org/project/langgraph-checkpoint-redis/" target="_blank" rel="noopener">langgraph-checkpoint-redis PyPI Package</a></strong> — <em>LangChain / Redis</em> (<code>~6 min</code>): Reference <code>ttl_config</code> (<code>default_ttl</code>, <code>refresh_on_read</code>) mechanics vs. full <code>StateSnapshot</code> serialization defaults.</li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Contrarian Perspectives</h3>
+<ul>
+<li><strong><a href="https://medium.com/aingineer/the-session-id-was-never-just-an-ops-problem-2f04b067a064" target="_blank" rel="noopener">The Session ID Was Never Just an Ops Problem</a></strong> — <em>Gaurav Nigam (<a href="https://medium.com/@gauravnigam" target="_blank" rel="noopener">@gauravnigam</a>)</em> (<code>~7 min</code>): Security and tenant-boundary analysis of removing <code>Mcp-Session-Id</code>.</li>
+<li><strong><a href="https://medium.com/@aslam.iit.ju41/stateless-mcp-in-production-sep-2575-mrtr-and-agentgateway-cel-policies-e9e112920e74" target="_blank" rel="noopener">Stateless MCP in Production: SEP-2575, MRTR, and agentgateway CEL Policies</a></strong> — <em>Aslam Hossin (<a href="https://medium.com/@aslam.iit.ju41" target="_blank" rel="noopener">@aslam.iit.ju41</a>)</em> (<code>~8 min</code>): Production SEP-2575 gateway routing without sticky SSE sessions.</li>
+<li><strong><a href="https://medium.com/@sathishkraju/mcp-killed-the-session-heres-why-that-s-a-big-deal-4e484b331c27" target="_blank" rel="noopener">MCP Killed the Session. Here’s Why That’s a Big Deal</a></strong> — <em>Sathish Raju (<a href="https://medium.com/@sathishkraju" target="_blank" rel="noopener">@sathishkraju</a>)</em> (<code>~6 min</code>): Protocol timeline and migration implications of sessionless MCP.</li>
+<li><strong><a href="https://techcommunity.microsoft.com/blog/appsonazureblog/mcp-just-went-stateless-%E2%80%94-what-the-2026-spec-changes-about-scaling-on-app-servic/4530222" target="_blank" rel="noopener">MCP Just Went Stateless — What the 2026 Spec Changes About Scaling on App Service</a></strong> — <em>jordanselig (Microsoft Apps on Azure Blog)</em> (<code>~7 min</code>): Azure App Service ARR affinity removal and explicit handle patterns.</li>
+<li><strong><a href="https://dsebastien.medium.com/where-your-ai-prompts-really-go-a-practical-guide-to-ai-privacy-cb40efaf1b4f" target="_blank" rel="noopener">Where Your AI Prompts Really Go: A Practical Guide to AI Privacy</a></strong> — <em>Sébastien Dubois (<a href="https://medium.com/@dsebastien" target="_blank" rel="noopener">@dsebastien</a>)</em> (<code>~8 min</code>): Provider-by-provider breakdown of prompt retention and abuse monitoring.</li>
+<li><strong><a href="https://medium.com/@adnanmasood/ai-governance-and-enterprise-slas-building-contractual-trust-in-non-deterministic-systems-3976ed867008" target="_blank" rel="noopener">AI Governance and Enterprise SLAs: Building Contractual Trust in Non-Deterministic Systems</a></strong> — <em>Adnan Masood, PhD (<a href="https://medium.com/@adnanmasood" target="_blank" rel="noopener">@adnanmasood</a>)</em> (<code>~8 min</code>): Enterprise MAM and ZDR SLA contract mechanics.</li>
+<li><strong><a href="https://medium.com/@angelozero/microsoft-presidio-langchain-and-langgraph-01779b4f2b45" target="_blank" rel="noopener">Microsoft Presidio, LangChain and LangGraph</a></strong> — <em>angelozero (<a href="https://medium.com/@angelozero" target="_blank" rel="noopener">@angelozero</a>)</em> (<code>~6 min</code>): Typical Presidio-before-LangGraph redaction pattern our benchmark evaluates against allowlist schemas.</li>
+<li><strong><a href="https://medium.com/@ratneshyadav_26063/part-4-managing-chatbot-memory-with-expiration-policies-in-redis-80e5606fe324" target="_blank" rel="noopener">Part 4 — Managing Chatbot Memory with Expiration Policies in Redis</a></strong> — <em>Ratnesh Yadav (<a href="https://medium.com/@ratneshyadav_26063" target="_blank" rel="noopener">@ratneshyadav_26063</a>)</em> (<code>~6 min</code>): Redis TTL configuration over raw chat memory.</li>
+<li><strong><a href="https://medium.com/@roberto.g.infante/advanced-rag-techniques-with-langchain-7d71d25323c5" target="_blank" rel="noopener">Advanced RAG techniques with LangChain</a></strong> — <em>Roberto Infante (<a href="https://medium.com/@roberto.g.infante" target="_blank" rel="noopener">@roberto.g.infante</a>)</em> (<code>~7 min</code>): Classic <code>Rewrite-Retrieve-Read</code> baseline assuming full raw history.</li>
+<li><strong><a href="https://levelup.gitconnected.com/query-preprocessing-for-rag-systems-7096d0c06711" target="_blank" rel="noopener">Query Preprocessing for RAG Systems</a></strong> — <em>Rahul Gite (Level Up Coding)</em> (<code>~6 min</code>): History-dependent coreference rewriting patterns.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "zero-transcript-agent-memory-zdr-benchmark", "title": "Azure ZDR Breaks AI Memory: PostgreSQL vs. Redis at 98.3% Parity", "public_reader": true, "flashcards": [{"term": "Zero Data Retention (ZDR)", "category": "Core Domain & Protocol Terms", "intuition": "A strict contractual and technical mode where the AI model provider promises not to save your prompts or model replies after returning the response.", "definition": "Organization-level data governance configuration (offered by OpenAI, Azure OpenAI via Modified Abuse Monitoring, and Anthropic) that disables default 30-day abuse-monitoring logging and disables server-side stateful response storage.", "relevance": "Enabling ZDR immediately breaks `previous_response_id` chaining with HTTP `400`, forcing engineering teams to manage multi-turn continuity externally without violating the zero-transcript mandate that motivated ZDR.", "contrast": "Client-side `store: false` alone, which stops Responses API object chaining but does not remove default 30-day provider abuse-monitoring logs without ZDR/MAM approval.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Anaphora Resolution", "category": "Core Domain & Protocol Terms", "intuition": "Figuring out what words like *\"it\"*, *\"that deadline\"*, or *\"the second option\"* refer to based on earlier turns in a conversation.", "definition": "The linguistic and retrieval task of linking a pronominal, elliptical, or definite-noun-phrase reference in turn $t$ back to its antecedent entity or topic established in turns $< t$.", "relevance": "Anaphora is the #1 reason teams feel forced to store raw chat transcripts; our benchmark tests 120 anaphoric follow-ups across 4 memory strategies to measure resolution without raw history.", "contrast": "General long-term episodic user memory (remembering facts across weeks or months), which falls outside short-lived turn continuity.", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "Allowlist-Sanitized Continuation Schema", "category": "Core Domain & Protocol Terms", "intuition": "A tiny, strictly typed cheat-sheet of active topic tags and sanitized entity titles—never sentences—that expires in 15 minutes.", "definition": "A bounded state payload storing only closed-vocabulary designators (`entity_type`, `slot_role`, `topic_bucket`), regex-allowlisted entity labels, boolean intent flags, and a 3-slot entity ring buffer with `expires_at` TTL, rejecting arbitrary free-form user or assistant text.", "relevance": "It is the proposed architecture under test, designed to preserve anaphora accuracy while guaranteeing `0.0%` raw-transcript persistence and zero Vec2Text attack surface.", "contrast": "Blacklist PII redaction (e.g., Presidio anonymization), which leaves surrounding raw conversational phrasing intact.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Reasoning Encrypted Content (`reasoning.encrypted_content`)", "category": "Core Domain & Protocol Terms", "intuition": "An opaque encrypted blob the model returns so a stateless client can pass reasoning context back on the next turn without the server saving it.", "definition": "Encrypted reasoning-state tokens emitted by the OpenAI/Azure Responses API under `store: false` so clients can round-trip internal reasoning across stateless calls.", "relevance": "In Azure OpenAI multi-resource or multi-region load-balanced deployments, `encrypted_content` is bound to the originating resource/organization key—causing verification failures when turn 2 hits a different backend endpoint.", "contrast": "Application-level continuation metadata stored in an external database and verifiable across any backend replica.", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "Stateless MCP (`SEP-2567` / `SEP-2575`)", "category": "Core Domain & Protocol Terms", "intuition": "Running Model Context Protocol tool servers like normal stateless HTTP APIs instead of pinning each user to one long-lived server process.", "definition": "2026 Model Context Protocol specifications removing mandatory `Mcp-Session-Id` sticky transport sessions in favor of explicit, server-minted state handles threaded across requests.", "relevance": "Stateless MCP removes load-balancer sticky-session bottlenecks on Kubernetes and App Service, making scoped, HMAC-verified external continuation handles mandatory for multi-turn tool-using agents.", "contrast": "Transport-level SSE connection state, which dies whenever a container scales in or restarts.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Provisioned Cache Idle Floor (Azure Managed Redis vs. Burstable Postgres B1ms)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Paying `$200+/mo` 24/7 for reserved Redis RAM even when nobody is chatting at 3 a.m., versus paying `~$12–$15/mo` for a tiny burstable database with a TTL column.", "definition": "The fixed minimum monthly infrastructure cost of memory-provisioned high-availability cache tiers (Azure Managed Redis) relative to burstable relational storage (Azure PostgreSQL Flexible Server B1ms) or pay-per-request serverless stores (AWS DynamoDB TTL, Cloudflare Durable Objects/D1).", "relevance": "Because continuation metadata records are tiny (<1 KB) and expire in 15 minutes, a per-pod in-memory LRU backed by Burstable Postgres or DynamoDB TTL avoids a >10x idle-cost penalty at low-to-medium traffic.", "contrast": "High-throughput vector search or sub-millisecond session caching at 100k+ QPS, where dedicated Redis eventually wins on latency/throughput economics.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Prompt Replay Token Inflation ($O(T^2)$ Growth)", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Sending the whole conversation back to the LLM on every turn means turn 10 costs 10x more input tokens than turn 1, compounding quadratically over a session.", "definition": "Quadratic cumulative input-token growth $\\sum_{t=1}^{T} t \\cdot \\bar{n}$ incurred when stateless (`store: false`) clients replay full raw chat histories instead of fixed-size continuation metadata.", "relevance": "Quantifies the unit-economics gap between `raw_transcript_replay` and `continuation_schema_ttl15m` across `gpt-4o-mini` and `gpt-5-mini` pricing tiers.", "contrast": "Provider prompt caching discounts (`$0.075/1M` on `gpt-4o-mini`, `$0.03/1M` on `gpt-5-mini`), which reduce per-token cache-hit cost on static prefixes but still bill uncached growing history tails.", "reach": "broad-swe", "series_cluster": "agent-security"}, {"term": "Vec2Text Embedding Inversion Risk", "category": "Evaluation, Security & Statistical Metrics", "intuition": "An attack that runs an AI translator in reverse—turning a \"safe\" numerical embedding vector back into the original private sentence.", "definition": "Iterative black-box optimization (Morris et al., `arXiv:2310.06816`) that reconstructs exact or near-exact input tokens (up to 92% F1 on 32-token sequences) from dense text embeddings without access to the raw text.", "relevance": "Disqualifies the `dense_vector_summary` strategy as a privacy-safe alternative to raw transcripts and motivates storing structured closed-vocabulary metadata instead of embedded chat summaries.", "contrast": "Embeddings of public, static knowledge-base documents (RAG corpora), which contain no private user chat utterances.", "reach": "ai-specialist", "series_cluster": "agent-security"}, {"term": "Composite Scoped HMAC Verification", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Tying a continuation token cryptographically to the exact tenant, user, and session so nobody can steal or guess someone else's conversation state ID.", "definition": "Keyed hash message authentication (`HMAC-SHA256`) computed over `(tenant_id, user_id, session_id, parent_response_id)` and verified on every continuation read before database/cache hydration.", "relevance": "Prevents cross-tenant state-handle hijacking under stateless MCP and multi-replica API gateways; tested explicitly in our adversarial tamper suite.", "contrast": "Opaque random UUIDs stored without caller-identity binding, which remain vulnerable to IDOR if leaked or forwarded across sessions.", "reach": "broad-swe", "series_cluster": "agent-security"}], "defense_qa": [{"question": "Isn't storing entity titles in continuation metadata still storing user data?", "answer_html": "Only closed-vocabulary enums (<code>EntityType</code>, <code>SlotRole</code>, <code>TopicBucket</code>) and regex-allowlisted canonical catalog/document titles (<code>&lt;=80</code> chars, <code>&lt;=10</code> words—blocking emails, SSNs, phone numbers, sentence punctuation, and prompt injections) pass <code>TurnContinuationSlot</code>, and <code>assert_zero_transcript_record()</code> verifies zero 5-word user utterance n-grams and zero dense float arrays before write. Every row expires in <code>900s</code> (<code>150/150</code> rows pruned cleanly in <code>anaphora_benchmark.json</code>)."}, {"question": "Why not just use `store: false` with `reasoning.encrypted_content` and call it done?", "answer_html": "Per Azure OpenAI Responses API documentation and our <code>zdr_failure_repro.json</code> receipt, <code>reasoning.encrypted_content</code> is sealed to the originating organization/resource key and returns HTTP <code>400</code> (<code>invalid_encrypted_content</code>) when a load balancer routes Turn 2 to a secondary region (<code>azure-westus2-secondary</code>). Also, <code>store: false</code> alone still leaves prompts in 30-day abuse-monitoring logs (<code>store_false_only_abuse_log_days: 30</code>) unless org ZDR or Azure Modified Abuse Monitoring is active."}, {"question": "What happens if a user asks a verbatim recall question like \"repeat what I just told you\" under zero-transcript memory?", "answer_html": "By design, verbatim user utterances are never persisted; our benchmark explicitly tests those turns and records <code>2/120</code> intentional misses (<code>verbatim_recall_excluded_by_zdr</code>) plus <code>5/120</code> deep 4th-slot evictions (<code>evicted_beyond_3_slot_ring_buffer</code>), yielding <code>94.17%</code> (<code>113/120</code>) vs. raw replay&#x27;s <code>95.83%</code> (<code>115/120</code>) = <code>98.27%</code> parity."}, {"question": "At what request volume does Azure Managed Redis actually beat Burstable Postgres B1ms or DynamoDB TTL?", "answer_html": "In <code>poc/outputs/cost_report.json</code>, Managed Redis HA stays at a <code>$205.00/mo</code> floor all the way through <code>5,000,000</code> turns/mo, while Postgres B1ms (<code>$14.80/mo</code> up to 1M, scaling to B2s <code>$49.60/mo</code> at 5M), Cloudflare Durable Objects/D1 (<code>$5.04/mo</code> at 100k, <code>$8.10/mo</code> at 5M), and AWS DynamoDB On-Demand TTL (<code>$0.08/mo</code> at 100k, <code>$3.85/mo</code> at 5M) stay dramatically cheaper. Redis only justifies its <code>$205/mo</code> floor when you exceed ~10M–20M+ ops/month or require sub-millisecond shared locks/rate-limiting across hundreds of stateless replicas."}, {"question": "Isn't the local benchmark deterministic rather than calling live LLMs on all 120 turns?", "answer_html": "Yes—and we state that scope boundary explicitly. The default <code>--mode replay</code> track runs real Pydantic allowlist validation, real HMAC-SHA256 verification, real SQLite TTL pruning, real 128-dim cosine retrieval, and exact token/TCO accounting at <code>$0.00</code> so every reader can reproduce and audit the invariants. Live LLM phrasing variance on ambiguous multi-entity turns can shift absolute accuracy by a few points, which is why we also provide <code>--mode live-preflight</code> and recommend validating against your own catalog before production rollout."}], "readings": [{"title": "Conversation State — OpenAI API Guides", "url": "https://developers.openai.com/api/docs/guides/conversation-state", "meta": "OpenAI* (`~8 min`)"}, {"title": "Text Embeddings Reveal (Almost) As Much As Text", "url": "https://arxiv.org/abs/2310.06816", "meta": "John X. Morris et al.* (`~10 min`)"}, {"title": "SEP-2567: Sessionless MCP", "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2567-sessionless-mcp.md", "meta": "Model Context Protocol (MCP)* (`~8 min`)"}, {"title": "From Ambiguity to Accuracy: The Transformative Effect of Coreference Resolution on Retrieval-Augmented Generation systems", "url": "https://arxiv.org/abs/2507.07847", "meta": "Youngjoon Jang et al.* (`~10 min`)"}, {"title": "Data, privacy, and security / Abuse monitoring — Azure OpenAI", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring", "meta": "Microsoft Azure AI Foundry* (`~9 min`)"}, {"title": "Your Data — OpenAI API Guides", "url": "https://developers.openai.com/api/docs/guides/your-data", "meta": "OpenAI* (`~6 min`): Focus on default 30-day retention vs. ZDR eligibility and endpoints excluded from ZDR."}, {"title": "How to use the Responses API in Azure OpenAI", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses", "meta": "Microsoft Azure AI Foundry* (`~8 min`): Focus on `/openai/v1/responses`, `store: false`, and `encrypted_content` key binding."}, {"title": "Zero Data Retention — Claude Docs", "url": "https://code.claude.com/docs/en/zero-data-retention", "meta": "Anthropic* (`~5 min`): Focus on organization-level ZDR guarantees vs. stateful tools/files exclusions."}, {"title": "Azure OpenAI Service Pricing", "url": "https://azure.microsoft.com/en-us/pricing/details/azure-openai/", "meta": "Microsoft Azure* (`~5 min`): Focus on `gpt-4o-mini` vs. `gpt-5-mini` standard/cached input rates and Regional Data Zone ~10% pricing uplift."}, {"title": "Conversation State — OpenAI API Guides", "url": "https://developers.openai.com/api/docs/guides/conversation-state", "meta": "OpenAI* (`~8 min`): Reference contract for `previous_response_id` vs. client-managed state."}, {"title": "Data, privacy, and security / Abuse monitoring — Azure OpenAI", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/abuse-monitoring", "meta": "Microsoft Azure AI Foundry* (`~9 min`): Reference contract for 30-day retention opt-out."}, {"title": "SEP-2567: Sessionless MCP", "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2567-sessionless-mcp.md", "meta": "Model Context Protocol* (`~8 min`): Protocol specification for sessionless handle threading."}], "labs_count": 4, "wt_count": 9, "calculators": [{"title": "Continuation-Store Monthly TCO Crossover (Azure vs. AWS vs. Cloudflare)", "description": "Drag monthly agent turns (1k to 5M) to compare storing <1 KB allowlist continuation records (15-min TTL) across Azure Managed Redis HA, Azure Burstable Postgres B1ms (+ pod LRU), Cloudflare Durable Objects/D1, and AWS DynamoDB On-Demand TTL.", "sliders": [{"id": "monthly_turns", "label": "Monthly Multi-Turn Requests", "min": 1000, "max": 5000000, "step": 10000, "default": 100000, "unit": " turns/mo"}], "series": [{"label": "Azure Managed Redis (Balanced HA Floor)", "color": "#ef4444", "format": "usd", "expr": "205.0"}, {"label": "Azure Burstable Postgres B1ms (+ Pod LRU)", "color": "#38bdf8", "format": "usd", "expr": "monthly_turns <= 1500000 ? 14.80 : 49.60"}, {"label": "Cloudflare Durable Objects / D1 (Workers Paid)", "color": "#f59e0b", "format": "usd", "expr": "5.00 + Math.max(0, (monthly_turns * 2 - 1000000) / 1000000) * 0.15 + (monthly_turns / 1000000) * 0.35"}, {"label": "AWS DynamoDB On-Demand (+ Native TTL)", "color": "#10b981", "format": "usd", "expr": "Math.max(0.01, (monthly_turns / 1000000) * 0.77)"}], "insight_expr": "'At ' + monthly_turns.toLocaleString() + ' turns/mo, Azure Burstable Postgres B1ms saves $' + ((205.0 - (monthly_turns <= 1500000 ? 14.80 : 49.60)) * 12).toFixed(0) + '/yr vs. Managed Redis HA, while DynamoDB TTL costs ~$' + Math.max(0.01, (monthly_turns / 1000000) * 0.77).toFixed(2) + '/mo.'"}, {"title": "Stateless Session Token Burn: O(T^2) Raw Replay vs. O(1) Continuation Schema", "description": "Compare cumulative input tokens sent to a ZDR (store: false) LLM over a single multi-turn conversation as turn depth grows.", "sliders": [{"id": "turns", "label": "Turns per Session", "min": 2, "max": 20, "step": 1, "default": 12, "unit": " turns"}, {"id": "tokens_per_turn", "label": "Avg New Tokens Added per Turn", "min": 80, "max": 300, "step": 15, "default": 155, "unit": " tok"}], "series": [{"label": "Raw Transcript Replay (Cumulative Input Tokens)", "color": "#ef4444", "format": "int", "expr": "turns * 160 + tokens_per_turn * (turns * (turns + 1) / 2)"}, {"label": "Allowlist Continuation Schema (Cumulative Input Tokens)", "color": "#10b981", "format": "int", "expr": "turns * 285"}], "insight_expr": "'Over ' + turns + ' turns, flat continuation metadata cuts cumulative input tokens by ' + (100 * (1 - (turns * 285) / (turns * 160 + tokens_per_turn * (turns * (turns + 1) / 2)))).toFixed(1) + '%.'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

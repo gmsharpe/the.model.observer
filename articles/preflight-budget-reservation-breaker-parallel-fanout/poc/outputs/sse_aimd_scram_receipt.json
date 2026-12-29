@@ -1,0 +1,258 @@
+{
+  "benchmark": "sse_aimd_scram_admission",
+  "replay_cost_usd": 0.0,
+  "topology": {
+    "replicas": 4,
+    "asyncpg_pool_per_replica": 25,
+    "total_db_pool_slots": 100,
+    "pod_rss_limit_mb": 2048.0,
+    "burst_budget_cap_usd": 36.0,
+    "slo_p95_ttft_ms": 1200.0,
+    "calibrated_confidence_threshold": 0.85
+  },
+  "summary_500vu": {
+    "unbounded_db_pool_timeouts": 380,
+    "unbounded_p95_ttft_ms": 10473.0,
+    "unbounded_peak_pod_rss_mb": 3920.0,
+    "unbounded_budget_overrun_pct": 373.3,
+    "static_admitted_streams": 19,
+    "static_admitted_per_dollar": 0.7,
+    "adaptive_admitted_streams": 60,
+    "adaptive_admitted_per_dollar": 2.58,
+    "adaptive_p95_ttft_ms": 1094.0,
+    "adaptive_fast_shed_p95_ms": 0.009,
+    "adaptive_peak_pod_rss_mb": 840.0,
+    "adaptive_db_pool_timeouts": 0,
+    "adaptive_budget_overrun_usd": 0.0,
+    "admitted_streams_multiplier_vs_static": 3.16,
+    "throughput_per_dollar_multiplier_vs_static": 3.69
+  },
+  "results": [
+    {
+      "strategy": "unbounded_post_response",
+      "label": "Unbounded Post-Response Limiter",
+      "concurrent_vus": 50,
+      "admitted_streams": 50,
+      "shed_requests": 0,
+      "db_pool_timeouts": 0,
+      "p95_ttft_ms": 932.0,
+      "slo_ttft_met": true,
+      "fast_shed_p95_ms": 0.0,
+      "peak_pod_rss_mb": 784.0,
+      "oom_cascade_risk": false,
+      "reserved_peak_usd": 0.0,
+      "actual_spent_usd": 71.0,
+      "budget_overrun_usd": 35.0,
+      "budget_overrun_pct": 97.2,
+      "admitted_streams_per_dollar": 0.7
+    },
+    {
+      "strategy": "static_preflight_budget_and_slots",
+      "label": "Static Redis Lua Budget + Slot Cap",
+      "concurrent_vus": 50,
+      "admitted_streams": 19,
+      "shed_requests": 31,
+      "db_pool_timeouts": 0,
+      "p95_ttft_ms": 849.7,
+      "slo_ttft_met": true,
+      "fast_shed_p95_ms": 0.009,
+      "peak_pod_rss_mb": 560.0,
+      "oom_cascade_risk": false,
+      "reserved_peak_usd": 35.15,
+      "actual_spent_usd": 26.98,
+      "budget_overrun_usd": 0.0,
+      "budget_overrun_pct": 0.0,
+      "admitted_streams_per_dollar": 0.7
+    },
+    {
+      "strategy": "adaptive_aimd_scram_nano_routing",
+      "label": "Adaptive AIMD/SCRAM 503 + Calibrated Nano",
+      "concurrent_vus": 50,
+      "admitted_streams": 50,
+      "shed_requests": 0,
+      "shed_breakdown": {
+        "HTTP_503_SCRAM_SLOT_LIMIT": 0,
+        "HTTP_429_BUDGET_EXHAUSTED": 0
+      },
+      "db_pool_timeouts": 0,
+      "p95_ttft_ms": 884.1,
+      "slo_ttft_met": true,
+      "fast_shed_p95_ms": 0.0,
+      "retry_after_window_s": [
+        0,
+        0
+      ],
+      "peak_pod_rss_mb": 784.0,
+      "oom_cascade_risk": false,
+      "reserved_peak_usd": 20.05,
+      "actual_spent_usd": 14.79,
+      "reconciled_refund_usd": 5.26,
+      "budget_overrun_usd": 0.0,
+      "budget_overrun_pct": 0.0,
+      "admitted_streams_per_dollar": 3.38,
+      "tier_breakdown": {
+        "nano": 35,
+        "mid": 7,
+        "frontier": 8
+      },
+      "aimd_final_slot_limit": 66,
+      "aimd_limit_trace": [
+        60,
+        62,
+        64,
+        66
+      ]
+    },
+    {
+      "strategy": "unbounded_post_response",
+      "label": "Unbounded Post-Response Limiter",
+      "concurrent_vus": 250,
+      "admitted_streams": 120,
+      "shed_requests": 0,
+      "db_pool_timeouts": 130,
+      "p95_ttft_ms": 5385.3,
+      "slo_ttft_met": false,
+      "fast_shed_p95_ms": 0.0,
+      "peak_pod_rss_mb": 2184.0,
+      "oom_cascade_risk": true,
+      "reserved_peak_usd": 0.0,
+      "actual_spent_usd": 170.4,
+      "budget_overrun_usd": 134.4,
+      "budget_overrun_pct": 373.3,
+      "admitted_streams_per_dollar": 0.7
+    },
+    {
+      "strategy": "static_preflight_budget_and_slots",
+      "label": "Static Redis Lua Budget + Slot Cap",
+      "concurrent_vus": 250,
+      "admitted_streams": 19,
+      "shed_requests": 231,
+      "db_pool_timeouts": 0,
+      "p95_ttft_ms": 847.6,
+      "slo_ttft_met": true,
+      "fast_shed_p95_ms": 0.008,
+      "peak_pod_rss_mb": 560.0,
+      "oom_cascade_risk": false,
+      "reserved_peak_usd": 35.15,
+      "actual_spent_usd": 26.98,
+      "budget_overrun_usd": 0.0,
+      "budget_overrun_pct": 0.0,
+      "admitted_streams_per_dollar": 0.7
+    },
+    {
+      "strategy": "adaptive_aimd_scram_nano_routing",
+      "label": "Adaptive AIMD/SCRAM 503 + Calibrated Nano",
+      "concurrent_vus": 250,
+      "admitted_streams": 66,
+      "shed_requests": 184,
+      "shed_breakdown": {
+        "HTTP_503_SCRAM_SLOT_LIMIT": 184,
+        "HTTP_429_BUDGET_EXHAUSTED": 0
+      },
+      "db_pool_timeouts": 0,
+      "p95_ttft_ms": 1040.8,
+      "slo_ttft_met": true,
+      "fast_shed_p95_ms": 0.011,
+      "retry_after_window_s": [
+        1,
+        2
+      ],
+      "peak_pod_rss_mb": 896.0,
+      "oom_cascade_risk": false,
+      "reserved_peak_usd": 31.8,
+      "actual_spent_usd": 23.58,
+      "reconciled_refund_usd": 8.22,
+      "budget_overrun_usd": 0.0,
+      "budget_overrun_pct": 0.0,
+      "admitted_streams_per_dollar": 2.8,
+      "tier_breakdown": {
+        "nano": 40,
+        "mid": 13,
+        "frontier": 13
+      },
+      "aimd_final_slot_limit": 66,
+      "aimd_limit_trace": [
+        60,
+        62,
+        64,
+        66,
+        66
+      ]
+    },
+    {
+      "strategy": "unbounded_post_response",
+      "label": "Unbounded Post-Response Limiter",
+      "concurrent_vus": 500,
+      "admitted_streams": 120,
+      "shed_requests": 0,
+      "db_pool_timeouts": 380,
+      "p95_ttft_ms": 10473.0,
+      "slo_ttft_met": false,
+      "fast_shed_p95_ms": 0.0,
+      "peak_pod_rss_mb": 3920.0,
+      "oom_cascade_risk": true,
+      "reserved_peak_usd": 0.0,
+      "actual_spent_usd": 170.4,
+      "budget_overrun_usd": 134.4,
+      "budget_overrun_pct": 373.3,
+      "admitted_streams_per_dollar": 0.7
+    },
+    {
+      "strategy": "static_preflight_budget_and_slots",
+      "label": "Static Redis Lua Budget + Slot Cap",
+      "concurrent_vus": 500,
+      "admitted_streams": 19,
+      "shed_requests": 481,
+      "db_pool_timeouts": 0,
+      "p95_ttft_ms": 846.2,
+      "slo_ttft_met": true,
+      "fast_shed_p95_ms": 0.006,
+      "peak_pod_rss_mb": 560.0,
+      "oom_cascade_risk": false,
+      "reserved_peak_usd": 35.15,
+      "actual_spent_usd": 26.98,
+      "budget_overrun_usd": 0.0,
+      "budget_overrun_pct": 0.0,
+      "admitted_streams_per_dollar": 0.7
+    },
+    {
+      "strategy": "adaptive_aimd_scram_nano_routing",
+      "label": "Adaptive AIMD/SCRAM 503 + Calibrated Nano",
+      "concurrent_vus": 500,
+      "admitted_streams": 60,
+      "shed_requests": 440,
+      "shed_breakdown": {
+        "HTTP_503_SCRAM_SLOT_LIMIT": 440,
+        "HTTP_429_BUDGET_EXHAUSTED": 0
+      },
+      "db_pool_timeouts": 0,
+      "p95_ttft_ms": 1094.0,
+      "slo_ttft_met": true,
+      "fast_shed_p95_ms": 0.009,
+      "retry_after_window_s": [
+        1,
+        2
+      ],
+      "peak_pod_rss_mb": 840.0,
+      "oom_cascade_risk": false,
+      "reserved_peak_usd": 31.32,
+      "actual_spent_usd": 23.28,
+      "reconciled_refund_usd": 8.04,
+      "budget_overrun_usd": 0.0,
+      "budget_overrun_pct": 0.0,
+      "admitted_streams_per_dollar": 2.58,
+      "tier_breakdown": {
+        "nano": 34,
+        "mid": 13,
+        "frontier": 13
+      },
+      "aimd_final_slot_limit": 60,
+      "aimd_limit_trace": [
+        60,
+        60,
+        60,
+        60
+      ]
+    }
+  ]
+}

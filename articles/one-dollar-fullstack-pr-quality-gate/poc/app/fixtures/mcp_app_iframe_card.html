@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR Eval Scorecard — MCP App Widget (ui://pr-gate/eval-scorecard-card)</title>
+  <!-- Embedded MCP Apps v2.2.0 metadata contract (text/html;profile=mcp-app) -->
+  <script type="application/json" id="mcp-app-meta">
+  {
+    "extension": "io.modelcontextprotocol/ui",
+    "specVersion": "2026-01-26",
+    "sdkVersion": "@modelcontextprotocol/ext-apps@2.2.0",
+    "aiSdkAdapter": "@ai-sdk/mcp@2.0.121",
+    "mimeType": "text/html;profile=mcp-app",
+    "resourceUri": "ui://pr-gate/eval-scorecard-card",
+    "_meta": {
+      "ui": {
+        "resourceUri": "ui://pr-gate/eval-scorecard-card",
+        "csp": {
+          "connectDomains": ["https://api.themodelobserver.internal"],
+          "resourceDomains": ["https://static.themodelobserver.internal"],
+          "frameDomains": []
+        }
+      }
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Single-iframe sandboxed isolation compliant with ext-apps Issue #716 (no allow-same-origin escape) -->
+  <main role="main" aria-label="PR Quality Gate Host">
+    <section aria-label="Embedded MCP App Scorecard Container">
+      <iframe
+        id="mcp-app-eval-scorecard"
+        title="PR Eval Promotion Scorecard"
+        src="ui://pr-gate/eval-scorecard-card"
+        sandbox="allow-scripts"
+        data-mcp-mime="text/html;profile=mcp-app"
+        data-react-runtime="react@19"
+      ></iframe>
+    </section>
+  </main>
+  <script type="module">
+    // React 19 + @ai-sdk/mcp tool-input-partial chunk deduplicator
+    const mountedCards = new Map();
+    export function reduceToolInputPartial(events) {
+      const seenSeq = new Set();
+      for (const evt of events) {
+        if (evt.type !== "tool-input-partial" && evt.type !== "tool-output-available") continue;
+        const dedupKey = `${evt.toolCallId}:${evt.chunkSeq}`;
+        if (seenSeq.has(dedupKey)) continue;
+        seenSeq.add(dedupKey);
+        mountedCards.set(evt.toolCallId, {
+          toolCallId: evt.toolCallId,
+          verdict: evt.payload?.verdict ?? "PENDING",
+          lastSeq: evt.chunkSeq
+        });
+      }
+      return Array.from(mountedCards.values());
+    }
+  </script>
+</body>
+</html>

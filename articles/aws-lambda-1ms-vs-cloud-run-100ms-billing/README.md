@@ -1,4 +1,4 @@
-# Why Making Python 10x Faster Saves $0 on Google Cloud Run
+# AWS Lambda (1 ms) vs. Cloud Run (100 ms): Serverless Billing Math
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

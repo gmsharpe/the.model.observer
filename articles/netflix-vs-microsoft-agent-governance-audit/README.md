@@ -1,4 +1,4 @@
-# Cloud Agent Identity Catches Only 33.3% of Threats Without OS Sandboxes
+# Microsoft Foundry RBAC vs. Netflix Bubblewrap MITM for AI Agents
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

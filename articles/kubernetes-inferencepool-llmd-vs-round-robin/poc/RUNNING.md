@@ -30,10 +30,13 @@ From this PoC directory (`poc/` inside the studio repo, or the root of the expor
 # 1. Install lightweight Python dependencies
 pip install -r requirements.txt
 
-# 2. Run all 3 tracks (Track 1A proxy isolation, Track 1B 32-turn prefix-cache + non-RDMA P/D ablation, Track 1C unit economics)
+# 2. Run Track 1A (proxy isolation), Track 1B (32-turn prefix-cache + non-RDMA P/D ablation), and Track 1C (unit economics)
 python app/benchmark_runner.py
 
-# 3. Verify all 8 unit, loopback-benchmark, Kubernetes YAML, and Terraform hygiene tests
+# 3. Run Track 2A (`prompt_cache_key` prefix-stability audit + CI SHA-256 gate) & Track 2B ($0.00 GuideLLM-style 50/150/250-VU SSE sweep)
+python app/prefix_stability_and_sse_load_sweep.py
+
+# 4. Verify all 11 unit, loopback-benchmark, prefix-stability, SSE-sweep, K8s YAML, and Terraform hygiene tests
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
 pytest -v tests/
 ```
@@ -43,6 +46,7 @@ pytest -v tests/
 - `outputs/disagg_ablation.json` — Non-RDMA VPC TCP disaggregation ablation (`aggregated_llmd_epp` vs. `unconditional_non_rdma_pd` vs. `conditional_disagg_handler >= 4,096`).
 - `outputs/cost_report.json` — `CostTracker` receipts and `$/10,000` 32-turn agent sessions across GKE Spot L4 (`$0.423/hr`), On-Demand L4 (`$0.7068/hr`), Cloud Run L4 (`$1.1617/GPU-hr`), and Frontier API baselines.
 - `outputs/arch_cost_comparison.json` — Cross-architecture monthly cost matrix (`1k`, `100k`, `1M` sessions/mo) + gateway control-plane hosting comparison.
+- `outputs/prefix_stability_and_sse_sweep.json` — Track 2A live `llm-d` EPP `prompt_cache_key` prefix-stability audit (Clean vs. Volatile Timestamp vs. Unsorted MCP Tool Dict vs. Prepended Turn Hint + CI SHA-256 gate receipts) and Track 2B `$0.00` seeded GuideLLM-style 50/150/250-VU SSE TTFT/ITL/stuck-stream load-sweep receipts.
 
 ## Optional Stage 2: Ephemeral GKE Spot L4 Provisioning & `$0.00` Teardown
 
@@ -80,4 +84,30 @@ terraform -chdir=infra/gcp destroy
 
 # Post-destroy zero-orphan FinOps check (must return 0 resources)
 gcloud asset search-all-resources --query="labels.article:kubernetes-inferencepool-llmd-vs-round-robin"
+```
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/gcp/main.tf`](./infra/gcp/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$2.20` (hard `--budget-cap-usd 4.50`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug kubernetes-inferencepool-llmd-vs-round-robin
+python articles/kubernetes-inferencepool-llmd-vs-round-robin/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("gcp")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article kubernetes-inferencepool-llmd-vs-round-robin -Provider $p -Action up
+}
+python articles/kubernetes-inferencepool-llmd-vs-round-robin/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 4.50
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("gcp")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article kubernetes-inferencepool-llmd-vs-round-robin -Provider $p -Action destroy -AutoApprove
+}
 ```

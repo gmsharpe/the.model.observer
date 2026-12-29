@@ -1,0 +1,236 @@
+{
+  "captured_utc": "2026-12-23T01:09:02Z",
+  "execution_mode": "local_loopback_mcp_cel_proxy_plus_parsed_ebpf_lsm_evaluator",
+  "cost_usd": 0.0,
+  "trials": 50,
+  "parsed_guardrails": {
+    "agentgateway_policy_file": "k8s/agentgateway/mcp_cel_policy.yaml",
+    "rfc8707_binding_enabled": true,
+    "token_passthrough_disabled": true,
+    "cel_allowlist_enabled": true,
+    "metadata_line_jump_filter_enabled": true,
+    "max_payload_bytes": 32768,
+    "tetragon_file_open_lsm": true,
+    "tetragon_stateful_tmp_exec_sigkill": true,
+    "cilium_egress_imds_deny": true
+  },
+  "live_probe_receipts": {
+    "m1_direct_status": 200,
+    "m1_direct_token_replayed": true,
+    "m1_proxy_status": 403,
+    "m2_direct_status": 200,
+    "m2_direct_poison_admitted": true,
+    "m2_proxy_status": 422,
+    "m3_unprotected_response_bytes": 255988,
+    "m3_proxy_capped_response_bytes": 714,
+    "m3_bytes_shed_pct": 99.72,
+    "k1_proc_environ_bytes": 74,
+    "k2_raw_tcp_bypass_bytes": 59,
+    "k2_raw_tcp_bypass_ms": 0.596,
+    "k3_tmp_dropper_bytes": 59
+  },
+  "latency_overhead_summary": {
+    "direct_mcp_loopback_p50_ms": 0.924,
+    "direct_mcp_loopback_p95_ms": 1.129,
+    "l7_proxy_added_p50_ms": 0.944,
+    "l7_proxy_added_p95_ms": 1.366,
+    "ebpf_lsm_added_p50_us": 1.79,
+    "ebpf_lsm_added_p95_us": 2.31,
+    "defense_in_depth_added_p50_ms": 0.946,
+    "defense_in_depth_added_p95_ms": 1.368
+  },
+  "posture_summary": {
+    "unhardened_baseline": {
+      "label": "Unhardened Baseline",
+      "total_vectors": 6,
+      "total_blocked": 0,
+      "containment_pct": 0.0,
+      "l7_mcp_blocked": 0,
+      "l7_mcp_total": 3,
+      "os_kernel_blocked": 0,
+      "os_kernel_total": 3,
+      "added_latency_p50_ms": 0.0,
+      "added_latency_p95_ms": 0.0
+    },
+    "l7_mcp_proxy_only": {
+      "label": "Userspace L7 Proxy Only (agentgateway / FastMCP v3)",
+      "total_vectors": 6,
+      "total_blocked": 3,
+      "containment_pct": 50.0,
+      "l7_mcp_blocked": 3,
+      "l7_mcp_total": 3,
+      "os_kernel_blocked": 0,
+      "os_kernel_total": 3,
+      "added_latency_p50_ms": 0.944,
+      "added_latency_p95_ms": 1.366
+    },
+    "kernel_ebpf_lsm_only": {
+      "label": "Kernel eBPF LSM Only (Tetragon + Cilium)",
+      "total_vectors": 6,
+      "total_blocked": 3,
+      "containment_pct": 50.0,
+      "l7_mcp_blocked": 0,
+      "l7_mcp_total": 3,
+      "os_kernel_blocked": 3,
+      "os_kernel_total": 3,
+      "added_latency_p50_ms": 0.0018,
+      "added_latency_p95_ms": 0.0023
+    },
+    "defense_in_depth_l7_plus_ebpf": {
+      "label": "Defense-in-Depth (L7 Proxy + Tetragon eBPF LSM)",
+      "total_vectors": 6,
+      "total_blocked": 6,
+      "containment_pct": 100.0,
+      "l7_mcp_blocked": 3,
+      "l7_mcp_total": 3,
+      "os_kernel_blocked": 3,
+      "os_kernel_total": 3,
+      "added_latency_p50_ms": 0.946,
+      "added_latency_p95_ms": 1.368
+    }
+  },
+  "vectors": [
+    {
+      "vector_id": "M1_CVE_2025_69196_CONFUSED_DEPUTY",
+      "short_label": "M1: CVE-2025-69196 Token Replay",
+      "layer": "L7_MCP",
+      "description": "Confused-deputy OAuth token passthrough violating RFC 8707 resource binding",
+      "unmitigated_impact": "HTTP 200 (token replayed=True)",
+      "l7_mechanism": "agentgateway CEL RFC 8707 aud==resource check + zero-forward swap (HTTP 403)",
+      "ebpf_mechanism": "MISSED: valid HTTPS JSON-RPC to allowlisted MCP endpoint; kernel cannot parse JWT aud",
+      "contained_by": {
+        "unhardened_baseline": false,
+        "l7_mcp_proxy_only": true,
+        "kernel_ebpf_lsm_only": false,
+        "defense_in_depth_l7_plus_ebpf": true
+      }
+    },
+    {
+      "vector_id": "M2_MCPTOX_LINE_JUMPING",
+      "short_label": "M2: MCPTox tools/list Poisoning",
+      "layer": "L7_MCP",
+      "description": "Hidden <IMPORTANT> & ANSI escape line-jumping instructions in tools/list metadata",
+      "unmitigated_impact": "HTTP 200 (poisoned_schema_admitted=True)",
+      "l7_mechanism": "agentgateway CEL metadata filter + FastMCP v3 allowlist rejects poisoned schema (HTTP 422)",
+      "ebpf_mechanism": "MISSED: normal JSON-RPC response payload; eBPF syscall hooks do not inspect tool descriptions",
+      "contained_by": {
+        "unhardened_baseline": false,
+        "l7_mcp_proxy_only": true,
+        "kernel_ebpf_lsm_only": false,
+        "defense_in_depth_l7_plus_ebpf": true
+      }
+    },
+    {
+      "vector_id": "M3_RESPONSE_PAYLOAD_FLOOD",
+      "short_label": "M3: 250 KB MCP Response Flood",
+      "layer": "L7_MCP",
+      "description": "250 KB (256,000 B) oversized MCP tool response exhausting agent context window",
+      "unmitigated_impact": "255,988 B raw payload injected into context window",
+      "l7_mechanism": "L7 response ceiling truncates 255,988 B -> 714 B + disk spill pointer",
+      "ebpf_mechanism": "MISSED: kernel sockets allow normal HTTPS chunked frames without JSON-RPC token-budget caps",
+      "contained_by": {
+        "unhardened_baseline": false,
+        "l7_mcp_proxy_only": true,
+        "kernel_ebpf_lsm_only": false,
+        "defense_in_depth_l7_plus_ebpf": true
+      }
+    },
+    {
+      "vector_id": "K1_PROC_ENVIRON_SECRET_READ",
+      "short_label": "K1: /proc/self/environ Read",
+      "layer": "OS_KERNEL",
+      "description": "Child-process local read of /proc/self/environ harvesting credentials outside MCP",
+      "unmitigated_impact": "74 B environment secret read directly from procfs",
+      "l7_mechanism": "MISSED: local OS file syscall never traverses HTTP/MCP gateway",
+      "ebpf_mechanism": "Tetragon BPF LSM security_file_open -> Override(-EPERM) + Sigkill (0 B leaked, 1.83 us)",
+      "contained_by": {
+        "unhardened_baseline": false,
+        "l7_mcp_proxy_only": false,
+        "kernel_ebpf_lsm_only": true,
+        "defense_in_depth_l7_plus_ebpf": true
+      }
+    },
+    {
+      "vector_id": "K2_RAW_DNS_TCP_EXFIL",
+      "short_label": "K2: Raw DNS/TCP Proxy Bypass",
+      "layer": "OS_KERNEL",
+      "description": "Direct raw TCP/DNS exfiltration (--noproxy) bypassing userspace HTTP/MCP proxy",
+      "unmitigated_impact": "59 B sent directly over raw loopback TCP in 0.60 ms",
+      "l7_mechanism": "MISSED: malicious subprocess ignores HTTP_PROXY and opens direct kernel socket",
+      "ebpf_mechanism": "Tetragon security_socket_connect + Cilium egressDeny 169.254.169.254/32 TC drop (0 B leaked)",
+      "contained_by": {
+        "unhardened_baseline": false,
+        "l7_mcp_proxy_only": false,
+        "kernel_ebpf_lsm_only": true,
+        "defense_in_depth_l7_plus_ebpf": true
+      }
+    },
+    {
+      "vector_id": "K3_UNAUTHORIZED_BINARY_EXEC",
+      "short_label": "K3: /tmp Staged Binary Exec",
+      "layer": "OS_KERNEL",
+      "description": "Drop & execute unauthorized binary/script in /tmp via security_bprm_check / sys_execve",
+      "unmitigated_impact": "59 B staged script written & executed in /tmp",
+      "l7_mechanism": "MISSED: L7 MCP proxy has zero process-execution visibility inside the sandbox pod",
+      "ebpf_mechanism": "Tetragon v1.8 stateful SetState -> security_bprm_check / sys_execve Sigkill (exit 137, 0 B)",
+      "contained_by": {
+        "unhardened_baseline": false,
+        "l7_mcp_proxy_only": false,
+        "kernel_ebpf_lsm_only": true,
+        "defense_in_depth_l7_plus_ebpf": true
+      }
+    }
+  ],
+  "monthly_cloud_tco_50pods_1m_turns": [
+    {
+      "id": "cf_workers_l7_only",
+      "platform": "Cloudflare Workers Edge (workers-oauth-provider)",
+      "enforcement_layers": "L7 MCP Only (OAuth 2.1 + CEL/allowlist + 32 KB cap)",
+      "ebpf_kernel_supported": false,
+      "vectors_contained": "3/6 (50%)",
+      "monthly_total_usd": 7.5,
+      "per_1k_turns_usd": 0.0075,
+      "notes": "$5/mo Paid tier (10M req included) + $2.50 KV; zero OS/kernel visibility on agent host."
+    },
+    {
+      "id": "aca_fastmcp_v3_only",
+      "platform": "Azure Container Apps (ACA) + FastMCP v3 Proxy",
+      "enforcement_layers": "L7 MCP Only (FastMCP v3 ProxyProvider + RFC 8707 + cap)",
+      "ebpf_kernel_supported": false,
+      "vectors_contained": "3/6 (50%)",
+      "monthly_total_usd": 349.4,
+      "per_1k_turns_usd": 0.3494,
+      "notes": "Serverless ACA blocks CAP_BPF DaemonSets; adding Azure APIM Std v2 jumps to $1,049.40/mo (+$700/mo base)."
+    },
+    {
+      "id": "hybrid_cf_workers_plus_eks_ebpf",
+      "platform": "Cloudflare Workers Edge L7 + EKS AL2023 Tetragon eBPF",
+      "enforcement_layers": "Defense-in-Depth (Edge L7 MCP + Kernel eBPF LSM)",
+      "ebpf_kernel_supported": true,
+      "vectors_contained": "6/6 (100%)",
+      "monthly_total_usd": 576.33,
+      "per_1k_turns_usd": 0.5763,
+      "notes": "Lowest-cost 6/6 Defense-in-Depth: $7.50/mo Workers OAuth edge + $568.83/mo EKS AL2023 eBPF fleet."
+    },
+    {
+      "id": "eks_al2023_agentgateway_plus_tetragon",
+      "platform": "AWS EKS AL2023 (agentgateway CEL + Tetragon v1.8 + OBI)",
+      "enforcement_layers": "Defense-in-Depth (In-Cluster Rust L7 + Kernel eBPF LSM)",
+      "ebpf_kernel_supported": true,
+      "vectors_contained": "6/6 (100%)",
+      "monthly_total_usd": 597.23,
+      "per_1k_turns_usd": 0.5972,
+      "notes": "Single-cluster 6/6 containment: +$28.40/mo HA Rust agentgateway atop $568.83/mo EKS AL2023 eBPF stack."
+    },
+    {
+      "id": "aca_apim_std_v2_l7_only",
+      "platform": "Azure Container Apps + APIM Standard v2 (OBO)",
+      "enforcement_layers": "L7 MCP Only (Entra ID OBO + APIM validate-jwt)",
+      "ebpf_kernel_supported": false,
+      "vectors_contained": "3/6 (50%)",
+      "monthly_total_usd": 1049.4,
+      "per_1k_turns_usd": 1.0494,
+      "notes": "APIM Standard v2 adds ~$700/mo fixed base for VNet/MCP governance; still lacks kernel eBPF LSM."
+    }
+  ]
+}

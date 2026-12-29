@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Interactive Companion Lab & Calculator — Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</title>
+  <title>Interactive Companion Lab & Calculator — Stop +722% AI Budget Overruns With Atomic Redis Lua Pre-Flight Leases</title>
   <style>
     :root[data-theme="dark"] {
       --bg: #0b1120;
@@ -270,7 +270,7 @@
   <header>
     <div class="header-top">
       <div class="title-group">
-        <h1>Interactive Companion Lab: Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</h1>
+        <h1>Interactive Companion Lab: Stop +722% AI Budget Overruns With Atomic Redis Lua Pre-Flight Leases</h1>
         <div class="meta-pills">
           <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>ai-finops</code></span><span class="pill">Local Replay: <code>$0.00</code></span><span class="pill"><a href="https://colab.research.google.com/github/gmsharpe/the.model.observer/blob/main/articles/preflight-budget-reservation-breaker-parallel-fanout/poc/explore.ipynb" target="_blank" rel="noopener"><strong>Open Notebook in Colab &nearr;</strong></a></span>
         </div>
@@ -281,20 +281,20 @@
       </div>
     </div>
     <div class="progress-strip">
-      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 9</span></div>
       <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 0</span></div>
       <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 2</span></div>
-      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 2</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
     </div>
   </header>
 
   <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
-    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (9)</button>
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (9)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (10)</button>
     <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (0)</button>
     <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (2)</button>
     <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
-    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (2)</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
     <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
   </nav>
 
@@ -368,6 +368,9 @@
 <li>Isolates the check-then-act race directly: post-response admits all <code>parallel_calls</code>, whereas the pre-flight reservation breaker admits <code>min(parallel_calls, int(remaining_guardrail_usd // cost_per_inflight_call))</code> (<code>floor(4.50 / 1.85) = 2</code> calls).</li>
 <li><strong>Stop 3 — Atomic Reserve-and-Reconcile Seam</strong> (<a href="../explore.ipynb" target="_blank" rel="noopener"><code>../explore.ipynb</code></a>):</li>
 <li>Demonstrates <code>BEGIN IMMEDIATE</code> in Python&#x27;s stdlib <a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener"><code>sqlite3</code></a> (mirroring single-threaded Redis Lua <code>EVALSHA</code>) so balance checks and hold increments cannot interleave, followed by post-response delta refunds.</li>
+<li><strong>Stop 4 — 500-VU SSE Concurrent-Stream Admission, AIMD/SCRAM <code>503 Retry-After</code> &amp; Calibrated Nano Routing</strong> (<a href="../app/sse_aimd_scram_admission.py" target="_blank" rel="noopener"><code>../app/sse_aimd_scram_admission.py</code></a> &amp; <a href="../app/test_sse_aimd_scram_admission.py" target="_blank" rel="noopener"><code>../app/test_sse_aimd_scram_admission.py</code></a>):</li>
+<li>Extends <code>AtomicDualGate</code> (<code>BEGIN IMMEDIATE</code>) to count both <code>held_cents</code> and <code>active_sse_slots</code> with lease TTL sweeps across <code>50</code>, <code>250</code>, and <code>500</code> concurrent streaming VUs against a 4-replica <a href="https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse" target="_blank" rel="noopener">FastAPI <code>StreamingResponse</code></a> + <a href="https://magicstack.github.io/asyncpg/current/api/index.html" target="_blank" rel="noopener"><code>asyncpg</code></a> (<code>100</code> pool slots, <code>2,048 MB</code> pod RSS ceiling, <code>$36.00</code> burst budget, <code>1,200 ms</code> p95 TTFT SLO) topology.</li>
+<li>Emits <a href="../outputs/sse_aimd_scram_receipt.json" target="_blank" rel="noopener"><code>../outputs/sse_aimd_scram_receipt.json</code></a> proving <code>0</code> DB pool timeouts, <code>840.0 MB</code> peak RSS, <code>1,094.0 ms</code> p95 TTFT, <code>440</code> fast <code>&lt;1 ms</code> (<code>0.009 ms</code> local SQLite p95) <code>HTTP 503 Retry-After</code> sheds, <code>$0.00</code> budget overrun, and <code>3.69x</code> admitted streams per dollar (<code>2.58</code> vs. <code>0.70</code> streams/<code>$</code>).</li>
 </ul></div>
                     </div>
 <div class="lab-card" id="wt-card-4">
@@ -378,12 +381,115 @@
                         </label>
                       </div>
                       <div class="lab-body"><ul>
-<li><strong>Regenerating All 8 Net-New Visuals</strong>:</li>
+<li><strong>Regenerating All 9 Net-New Visuals</strong>:</li>
 </ul>
 <div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"></code></pre></div>
 <ul>
 <li><strong>Teardown Verification</strong>: Zero cloud resources provisioned (<code>cloud_providers: []</code>) — teardown cost is <strong><code>$0.00</code></strong>.</li>
-</ul></div>
+</ul>
+<hr/>
+<h1>Guided Self-Study PoC Walkthrough (Part 2 — Cloud IaC, FinOps &amp; Performance Benchmarking): How to Stop +722% AI Budget Overruns With Atomic Redis Lua Pre-Flight Rate Limiters</h1>
+<blockquote><strong>Optional Cloud Testing Guide (<code>preflight-budget-reservation-breaker-parallel-fanout</code>)</strong>: Extends the <code>$0.00</code> local PoC with reproducible Terraform stacks (<code>../infra/{aws}</code>), a budget-capped live performance &amp; FinOps runner (<code>../app/cloud_benchmark_runner.py</code>), and verified <strong><code>$0.00</code> teardown</strong>.</blockquote>
+<blockquote>- <strong>Execution Wave</strong>: Wave B | <strong>Estimated Live Smoke Spend</strong>: <code>~$0.35</code> | <strong>Hard Budget Cap</strong>: <code>$0.75</code></blockquote>
+<blockquote>- <strong>Primary Benchmark Goal</strong>: Run 20-way parallel fan-out against live AWS ElastiCache Serverless Valkey Lua pre-flight reservations to verify &lt;2 ms admission latency and $0.00 budget overrun.</blockquote>
+<blockquote>- <strong>Key FinOps Traps Guarded</strong>: ElastiCache Serverless Valkey bills ~$0.125/GB-hr minimum when enabled; destroy within 30 minutes.</blockquote>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-5">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="5" onchange="toggleWalkthrough(5, this.checked)"/>
+                          <span class="lab-title">Phase 6: Cloud Architecture, Terraform Seams &amp; <code>$0.00</code> Offline Validation (Zero Credentials)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Before logging into any cloud account or spending a penny, inspect the exact Terraform resources and run both offline schema validation and the <code>$0.00</code> benchmark dry-run.</p>
+<h3>1. Inspect the Provisioned Cloud Seams</h3>
+<ul>
+<li><strong><code>AWS</code> Stack (<a href="../infra/aws/main.tf" target="_blank" rel="noopener">../infra/aws/main.tf</a>, <code>102</code> lines)</strong>:</li>
+<li>Provisioned resources: <code>random_id.suffix</code>, <code>aws_vpc.poc</code>, <code>aws_subnet.sub_a</code>, <code>aws_security_group.valkey</code>, <code>aws_elasticache_serverless_cache.lua_breaker</code>, <code>aws_cloudwatch_log_group.fanout</code></li>
+<li>Exported outputs (<code>poc/outputs/infra_aws.json</code>): <code>name_prefix</code>, <code>valkey_endpoint</code></li>
+</ul>
+<h3>2. Run Offline Terraform Validation &amp; <code>$0.00</code> Benchmark Dry-Run</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Offline Terraform fmt + schema + FinOps guardrail audit ($0.00, zero cloud login)
+python shared/infra_templates/validate_all_infra.py --slug preflight-budget-reservation-breaker-parallel-fanout
+
+# 2. Zero-credential benchmark dry-run (verifies preflight checks, budget cap, and FinOps math)
+python app/cloud_benchmark_runner.py --mode dry-run</code></pre></div>
+<p>Inspect <code>outputs/cloud_benchmark_dry_run.json</code> to verify all providers report <code>main_tf_exists: true</code>, <code>tfvars_example_exists: true</code>, and valid <code>10k / 100k / 1m</code> FinOps extrapolations.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-6">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="6" onchange="toggleWalkthrough(6, this.checked)"/>
+                          <span class="lab-title">Phase 7: Credentials, Local <code>terraform.tfvars</code> &amp; Ephemeral Provisioning (<code>poc-infra.ps1</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><blockquote><strong>Cost Guardrail</strong>: Never commit real <code>terraform.tfvars</code>, <code>.env</code>, or <code>.tfstate</code> files (root <code>.gitignore</code> blocks them). Always run <code>plan</code> before <code>up</code>, and destroy immediately after capturing <code>live_cloud_benchmark.json</code>.</blockquote>
+<h3>1. Authenticate Only the Providers You Want to Benchmark</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Cloud</th><th>Non-Secret Auth Command / Env Var</th><th>Terraform Stack</th></tr></thead>
+<tbody>
+<tr><td><strong>AWS</strong></td><td><code>aws sso login</code> / <code>$env:AWS_PROFILE</code></td><td><code>../infra/aws/main.tf</code></td></tr>
+</tbody>
+</table></div>
+<h3>2. Copy Gitignored <code>terraform.tfvars.example</code> Templates &amp; Preview Plan</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    $dir = &quot;infra/$prov&quot;
+    if (-not (Test-Path &quot;$dir/terraform.tfvars&quot;)) {
+        Copy-Item &quot;$dir/terraform.tfvars.example&quot; &quot;$dir/terraform.tfvars&quot;
+    }
+    .\shared\infra_templates\poc-infra.ps1 -Article preflight-budget-reservation-breaker-parallel-fanout -Provider $prov -Action plan
+}</code></pre></div>
+<h3>3. Provision Ephemeral Stacks (<code>-Action up</code>)</h3>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article preflight-budget-reservation-breaker-parallel-fanout -Provider $prov -Action up
+}</code></pre></div>
+<p>Each <code>up</code> run automatically exports sanitized non-secret outputs to <code>outputs/infra_&lt;provider&gt;.json</code>.</p>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-7">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="7" onchange="toggleWalkthrough(7, this.checked)"/>
+                          <span class="lab-title">Phase 8: Live Performance &amp; FinOps Benchmarking (<code>--mode live</code>)</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>With ephemeral resources live, run the standardized performance &amp; FinOps harness with an explicit hard spend cap:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">python app/cloud_benchmark_runner.py `
+  --mode live `
+  --providers aws `
+  --budget-cap-usd 0.75 `
+  --concurrency 8 `
+  --requests 20</code></pre></div>
+<h3>What <code>poc/outputs/live_cloud_benchmark.json</code> Captures</h3>
+<ul>
+<li><strong>Latency &amp; Cold Starts</strong>: <code>cold_start_ms</code>, <code>warm_p50_ms</code>, <code>warm_p95_ms</code>, <code>warm_p99_ms</code>, <code>ttfb_p95_ms</code>, and <code>error_rate_pct</code> per provider.</li>
+<li><strong>Idle-Wait vs. Active-CPU FinOps Split</strong>: <code>measured_wall_ms</code>, <code>estimated_active_cpu_ms</code>, <code>idle_wait_ratio_pct</code>, and <code>10k / 100k / 1M</code> monthly projections via <code>shared/poc_tools/cost_tracker.py</code>.</li>
+<li><strong>Reproducible Receipts</strong>: Exact UTC timestamp, provider output verification, and copy-paste teardown commands.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-8">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="8" onchange="toggleWalkthrough(8, this.checked)"/>
+                          <span class="lab-title">Phase 9: Mandatory <code>$0.00</code> Teardown &amp; Zero-Orphan Cloud Audit</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><p>Never leave ephemeral benchmark infrastructure running after capturing <code>live_cloud_benchmark.json</code>:</p>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell"># 1. Destroy every provisioned Terraform stack back to $0.00
+foreach ($prov in @(&quot;aws&quot;)) {
+    .\shared\infra_templates\poc-infra.ps1 -Article preflight-budget-reservation-breaker-parallel-fanout -Provider $prov -Action destroy -AutoApprove
+    terraform -chdir=&quot;infra/$prov&quot; state list
+}
+
+# 2. Verify zero lingering cloud resources by mandatory ephemeral tag/label
+# AWS zero-orphan check:
+aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=preflight-budget-reservation-breaker-parallel-fanout
+
+# 3. Confirm zero untracked state/secret files in git
+git status -s </code></pre></div></div>
                     </div>
     </section>
 
@@ -428,6 +534,13 @@
               <div class="asset-caption"><code>toctou_race_timeline.png</code></div>
             </div>
 <div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/sse_aimd_scram_500vu_admission.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/sse_aimd_scram_500vu_admission.png" alt="sse_aimd_scram_500vu_admission.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sse_aimd_scram_500vu_admission.png</code></div>
+            </div>
+<div class="asset-card">
               <div class="asset-badge">Tables</div>
               <a href="./assets/tables/burst_breaker_comparison.png" target="_blank" title="Open full size">
                 <img src="./assets/tables/burst_breaker_comparison.png" alt="burst_breaker_comparison.png" loading="lazy"/>
@@ -459,14 +572,15 @@
       <div class="panel"><h1>Self-Study Key Topics: Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out</h1>
 <hr/>
 <h2>Concept Dependency Map (Study in This Order)</h2>
-<div class="code-card"><pre><code class="lang-text">[1. Variance Pooling (V1 -&gt; V2)] ──▶ [2. Check-Then-Act (TOCTOU) Race] ──▶ [3. Atomic Reserve &amp; Reconcile] ──▶ [4. Lease TTL &amp; Over-Reservation Bounds]</code></pre></div>
+<div class="code-card"><pre><code class="lang-text">[1. Variance Pooling (V1 -&gt; V2)] ──▶ [2. Check-Then-Act (TOCTOU) Race] ──▶ [3. Atomic Reserve &amp; Reconcile] ──▶ [4. 500-VU SSE AIMD/SCRAM &amp; Calibrated Nano]</code></pre></div>
 <h2>Where Concepts Live in PoC &amp; Notebook</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Concept / Mechanism</th><th>Source File</th><th>Captured Evidence</th></tr></thead>
 <tbody>
 <tr><td>V1 Personal Buckets vs. V2 Rolling 28d Shared Pools</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code></a> (<code>simulate_pinterest_shared_pools</code>)</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json</code></a> (<code>v1_personal_buckets</code>, <code>v2_shared_pool_rolling_28d</code>)</td></tr>
 <tr><td>Post-Response TOCTOU Race vs. Pre-Flight Breaker</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/finops_triad_audit.py</code></a> (<code>simulate_inflight_burst</code>)</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/outputs/audit_results.json</code></a> (<code>inflight_concurrency_overrun</code>)</td></tr>
-<tr><td>Automated Invariant Verification (<code>pytest</code>)</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py</code></a></td><td><code>test_pinterest_v2_cuts_escalations_and_exposes_burst_overrun</code></td></tr>
+<tr><td>500-VU SSE Concurrent-Stream Admission, AIMD/SCRAM <code>503</code> &amp; Calibrated Nano</td><td><a href="../app/sse_aimd_scram_admission.py" target="_blank" rel="noopener"><code>../app/sse_aimd_scram_admission.py</code></a> (<code>AtomicDualGate</code>, <code>AimdGradientController</code>)</td><td><a href="../outputs/sse_aimd_scram_receipt.json" target="_blank" rel="noopener"><code>../outputs/sse_aimd_scram_receipt.json</code></a> (<code>summary_500vu</code>, <code>results</code>)</td></tr>
+<tr><td>Automated Invariant Verification (<code>pytest</code>)</td><td><a href="../../pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py" target="_blank" rel="noopener"><code>../../pinterest-microsoft-walmart-finops-audit/poc/app/test_finops_triad_audit.py</code></a> &amp; <a href="../app/test_sse_aimd_scram_admission.py" target="_blank" rel="noopener"><code>../app/test_sse_aimd_scram_admission.py</code></a></td><td><code>3/3</code> pool/burst invariants + <code>6/6</code> 500-VU SSE AIMD/SCRAM invariants PASS</td></tr>
 <tr><td>Interactive Replay &amp; SQLite <code>BEGIN IMMEDIATE</code> Proof</td><td><a href="../explore.ipynb" target="_blank" rel="noopener"><code>../explore.ipynb</code></a></td><td>Executed cells 1–4 (<code>$0.00</code> local / Colab)</td></tr>
 </tbody>
 </table></div>
@@ -530,6 +644,19 @@
 <h3>3. Visual Mental Models</h3>
 <ul>
 <li>See <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" rel="noopener"><code>./assets/diagrams/poc_setup_overview.png</code></a> and <a href="./assets/screenshots/poc_fanout_perturbation_receipt.png" target="_blank" rel="noopener"><code>./assets/screenshots/poc_fanout_perturbation_receipt.png</code></a>.</li>
+</ul>
+<hr/>
+<h2>Topic 4: Scaling to 500-VU SSE Streams — AIMD/SCRAM <code>503 Retry-After</code> &amp; Calibrated Nano Routing</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ai-finops</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li>When <code>500</code> concurrent AI agents open long-lived FastAPI <code>StreamingResponse</code> Server-Sent Events (<code>SSE</code>) connections against a 4-replica backend (<code>100</code> <code>asyncpg</code> DB connections, <code>2,048 MB</code> pod RSS cap), unbounded post-response admission triggers <code>380</code> DB pool timeouts, <code>3,920.0 MB</code> peak pod RSS (OOM cascade risk), <code>10,473.0 ms</code> <code>p95 TTFT</code>, and <code>+373.3%</code> budget overrun (<code>$170.40</code> vs. <code>$36.00</code> cap).</li>
+<li>Extending the exact same atomic Redis Lua / SQLite <code>BEGIN IMMEDIATE</code> gate to count <code>active_sse_slots</code> alongside <code>held_cents</code> lets an AIMD / Gradient2 controller shed excess traffic in <code>&lt;2 ms</code> (<code>0.009 ms</code> local SQLite p95) via <code>HTTP 503 Retry-After</code> (<code>1–2 s</code>).</li>
+<li>Placing a calibrated FastEmbed semantic router (<code>0.85</code> fail-closed probability threshold) ahead of the gate shrinks per-request pre-flight holds from flat <code>$1.85</code> down to <code>$0.08</code> (nano) and <code>$0.35</code> (mid-tier) for confident routine traffic—multiplying 500-VU admitted streams from <code>19</code> to <code>60</code> (<code>3.16x</code>) and streams per dollar from <code>0.70</code> to <code>2.58</code> (<code>3.69x</code>) while maintaining <code>0</code> DB timeouts, <code>840.0 MB</code> RSS, <code>1,094.0 ms</code> <code>p95 TTFT</code> (<code>&lt;= 1,200 ms</code> SLO), and <code>$0.00</code> budget overrun.</li>
+</ul>
+<h3>2. Visual Mental Models</h3>
+<ul>
+<li>See <a href="./assets/charts/sse_aimd_scram_500vu_admission.png" target="_blank" rel="noopener"><code>./assets/charts/sse_aimd_scram_500vu_admission.png</code></a>.</li>
 </ul>
 <hr/></div>
     </section>
@@ -634,6 +761,28 @@
 </ol>
 <ul>
 <li>Change the reconciliation step in Cell 4 to omit decrementing <code>held_cents</code> (simulating a crashed worker with no lease TTL) and observe how the <code>$3.70</code> hold stays permanently leaked—demonstrating why every reservation must carry an <code>expires_at</code> lease TTL.</li>
+</ul>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: 500-VU SSE Concurrent-Stream Admission, AIMD/SCRAM <code>503</code> &amp; Calibrated Nano Routing (<code>~4 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>In a 4-replica FastAPI + <code>asyncpg</code> cluster (<code>100</code> DB connections, <code>2,048 MB</code> pod RSS cap, <code>$36.00</code> burst budget), how many streams pass a flat <code>$1.85</code> static Redis Lua gate vs. an adaptive AIMD/SCRAM gate fed by a calibrated nano-tier router at <code>500</code> concurrent VUs?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   python app/sse_aimd_scram_admission.py
+   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&quot;1&quot;; pytest app/test_sse_aimd_scram_admission.py -v</code></pre></div>
+<ol>
+<li><strong>What to Inspect in Code &amp; Outputs</strong>:</li>
+</ol>
+<ul>
+<li>Inspect <code>AtomicDualGate.try_admit()</code> and <code>AimdGradientController.update()</code> in <a href="../app/sse_aimd_scram_admission.py" target="_blank" rel="noopener"><code>../app/sse_aimd_scram_admission.py</code></a>.</li>
+<li>Confirm in <a href="../outputs/sse_aimd_scram_receipt.json" target="_blank" rel="noopener"><code>../outputs/sse_aimd_scram_receipt.json</code></a> that unbounded admission suffers <code>380</code> DB pool timeouts, <code>3,920.0 MB</code> peak RSS, and <code>10,473.0 ms</code> <code>p95 TTFT</code>, whereas Adaptive AIMD/SCRAM + Calibrated Nano admits <code>60</code> streams (<code>3.16x</code> static <code>19</code>), delivers <code>2.58</code> streams/<code>$</code> (<code>3.69x</code>), holds <code>0</code> DB timeouts, keeps <code>p95 TTFT</code> at <code>1,094.0 ms</code> (<code>&lt;= 1,200 ms</code> SLO), and sheds <code>440</code> requests via <code>HTTP 503 Retry-After</code> with <code>$0.00</code> budget overrun.</li>
 </ul></div>
             </div>
     </section>
@@ -654,6 +803,13 @@
 <tr><td>Gateway-level request rate limiting, caching, and analytics controls</td><td><a href="https://developers.cloudflare.com/ai-gateway/" target="_blank" rel="noopener">Cloudflare AI Gateway Documentation</a></td><td><code>official_docs</code></td></tr>
 <tr><td>Dependency-free fail-closed middleware separating pre-call <code>check()</code> from post-call <code>record()</code></td><td><a href="https://github.com/major-matters/budget-guard" target="_blank" rel="noopener">BudgetGuard (major-matters/budget-guard)</a></td><td><code>repo</code></td></tr>
 <tr><td>In-process hard USD session caps, nested child budgets, and loop detection</td><td><a href="https://github.com/AgentBudget/agentbudget" target="_blank" rel="noopener">AgentBudget (AgentBudget/agentbudget)</a></td><td><code>repo</code></td></tr>
+<tr><td>TCP-inspired adaptive concurrency limits (AIMD, Gradient2) replacing brittle static RPS limits</td><td><a href="https://github.com/Netflix/concurrency-limits" target="_blank" rel="noopener">Netflix/concurrency-limits</a></td><td><code>repo</code></td></tr>
+<tr><td>Progressive gateway prioritized load shedding ahead of cascading retry storms</td><td><a href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94" target="_blank" rel="noopener">Keeping Netflix Reliable Using Prioritized Load Shedding</a> (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>)</td><td><code>medium_practitioner</code></td></tr>
+<tr><td>Porting Netflix adaptive concurrency control into Python services before pool exhaustion</td><td><a href="https://klaviyo.tech/adaptive-concurrency-control-for-mixed-analytical-workloads-51350439aeec" target="_blank" rel="noopener">Adaptive Concurrency Control for Mixed Analytical Workloads (Klaviyo)</a></td><td><code>practitioner_article</code></td></tr>
+<tr><td>Bounded PostgreSQL <code>asyncpg</code> pool limits (<code>max_size</code>, <code>timeout</code>) and FastAPI <code>StreamingResponse</code> SSE generators</td><td><a href="https://magicstack.github.io/asyncpg/current/api/index.html" target="_blank" rel="noopener">asyncpg Pool API Documentation</a> &amp; <a href="https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse" target="_blank" rel="noopener">FastAPI StreamingResponse</a></td><td><code>official_docs</code></td></tr>
+<tr><td>Calibrated semantic routing (<code>fit()</code>) and isotonic uncertainty cascades for nano-tier reservation sizing</td><td><a href="https://github.com/aurelio-labs/semantic-router" target="_blank" rel="noopener">aurelio-labs/semantic-router</a> &amp; <a href="https://arxiv.org/abs/2605.18796" target="_blank" rel="noopener">UCCI (<code>arXiv:2605.18796</code>)</a></td><td><code>repo</code> / <code>academic_paper</code></td></tr>
+<tr><td>AI streaming load testing focused on token cost, TTFT, and inter-token latency</td><td><a href="https://medium.com/locust/what-makes-performance-testing-ai-different-cost-tooling-and-metrics-ae334866db45" target="_blank" rel="noopener">Performance Testing AI is Different! Cost, Tooling and Metrics</a> (<a href="https://medium.com/@cyberw" target="_blank" rel="noopener">@cyberw</a>)</td><td><code>medium_practitioner</code></td></tr>
+<tr><td>Embedding-based pre-LLM traffic control steering routine queries to cheaper model tiers</td><td><a href="https://pub.towardsai.net/semantic-router-the-ai-traffic-controller-e932b271bc97" target="_blank" rel="noopener">Semantic Router: The AI Traffic Controller</a> (<a href="https://medium.com/@mcikalmerdeka" target="_blank" rel="noopener">@mcikalmerdeka</a>)</td><td><code>medium_practitioner</code></td></tr>
 </tbody>
 </table></div>
 <hr/>
@@ -689,6 +845,9 @@
 <li><a href="https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae" target="_blank" rel="noopener">Shared Pools, Individual Limits: How Pinterest Budgets AI Tools</a> by <a href="https://medium.com/@Pinterest_Engineering" target="_blank" rel="noopener">@Pinterest_Engineering</a> — Rolling 28-day shared AI team pools, individual guardrails, and post-response metering.</li>
 <li><a href="https://medium.com/@adnanmasood/llm-gateways-for-enterprise-risk-building-an-ai-control-plane-e7bed1fdcd9c" target="_blank" rel="noopener">LLM Gateways for Enterprise Risk — Building an AI Control Plane</a> by <a href="https://medium.com/@adnanmasood" target="_blank" rel="noopener">@adnanmasood</a> — Enterprise AI gateway control planes enforcing virtual keys, hard budget caps, and audit trails.</li>
 <li><a href="https://medium.com/@mohamedmsatfi1/i-spent-0-20-reproducing-the-multi-agent-loop-that-cost-someone-47k-7f57c51f3c06" target="_blank" rel="noopener">I Spent $0.20 Reproducing the Multi-Agent Loop That Cost Someone $47K</a> by <a href="https://medium.com/@mohamedmsatfi1" target="_blank" rel="noopener">@mohamedmsatfi1</a> — Hands-on reproduction showing how missing financial circuit breakers amplify autonomous agent loops.</li>
+<li><a href="https://netflixtechblog.com/keeping-netflix-reliable-using-prioritized-load-shedding-6cc827b02f94" target="_blank" rel="noopener">Keeping Netflix Reliable Using Prioritized Load Shedding</a> by Manuel Correa et al. (<a href="https://medium.com/@netflixtechblog" target="_blank" rel="noopener">@netflixtechblog</a>) — Progressive prioritized load shedding to prevent cascading overload and retry storms.</li>
+<li><a href="https://medium.com/locust/what-makes-performance-testing-ai-different-cost-tooling-and-metrics-ae334866db45" target="_blank" rel="noopener">Performance Testing AI is Different! Cost, Tooling and Metrics</a> by <a href="https://medium.com/@cyberw" target="_blank" rel="noopener">@cyberw</a> — Token-aware AI load testing centered on TTFT and streaming concurrency.</li>
+<li><a href="https://pub.towardsai.net/semantic-router-the-ai-traffic-controller-e932b271bc97" target="_blank" rel="noopener">Semantic Router: The AI Traffic Controller</a> by <a href="https://medium.com/@mcikalmerdeka" target="_blank" rel="noopener">@mcikalmerdeka</a> — Embedding-based pre-LLM routing to offload routine queries onto smaller model tiers.</li>
 </ul>
 <h3>2. Secondary Video Walkthroughs &amp; Talks (YouTube)</h3>
 <ul>
@@ -698,6 +857,12 @@
 <h3>3. Official Documentation &amp; Open-Source Reference Middleware</h3>
 <ul>
 <li><a href="https://docs.python.org/3/library/sqlite3.html" target="_blank" rel="noopener">Python sqlite3 — DB-API 2.0 Interface for SQLite Databases</a> — Python Software Foundation: Atomic <code>BEGIN IMMEDIATE</code> transaction control for local state ledgers.</li>
+<li><a href="https://github.com/Netflix/concurrency-limits" target="_blank" rel="noopener">Netflix/concurrency-limits</a> — Netflix: AIMD and Gradient2 adaptive concurrency limit algorithms.</li>
+<li><a href="https://klaviyo.tech/adaptive-concurrency-control-for-mixed-analytical-workloads-51350439aeec" target="_blank" rel="noopener">Adaptive Concurrency Control for Mixed Analytical Workloads</a> — Klaviyo Engineering: Python adaptive concurrency control ahead of pool exhaustion.</li>
+<li><a href="https://magicstack.github.io/asyncpg/current/api/index.html" target="_blank" rel="noopener">asyncpg Pool API Documentation</a> — MagicStack: Bounded PostgreSQL pool acquisition limits and timeouts.</li>
+<li><a href="https://fastapi.tiangolo.com/advanced/custom-response/#streamingresponse" target="_blank" rel="noopener">FastAPI StreamingResponse Documentation</a> — FastAPI: Async generator pattern for Server-Sent Events (<code>SSE</code>) streams.</li>
+<li><a href="https://github.com/aurelio-labs/semantic-router" target="_blank" rel="noopener">aurelio-labs/semantic-router</a> — Aurelio Labs: Calibrated <code>fit()</code> probability routing for fast pre-LLM tiering.</li>
+<li><a href="https://arxiv.org/abs/2605.18796" target="_blank" rel="noopener">UCCI: Calibrated Uncertainty for Cost-Optimal LLM Cascade Routing</a> — Varun Kotte: Isotonic-regression uncertainty calibration for cost-optimal cascades.</li>
 <li><a href="https://developers.cloudflare.com/ai-gateway/" target="_blank" rel="noopener">Cloudflare AI Gateway Documentation</a> — Cloudflare: Gateway-level request rate limiting, caching, and spend analytics.</li>
 <li><a href="https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/" target="_blank" rel="noopener">OpenTelemetry Semantic Conventions: GenAI Registry Attributes</a> — OpenTelemetry Project: Standard <code>gen_ai.usage.*</code> fields for reconciling actual post-response token spend.</li>
 <li><a href="https://github.com/AgentBudget/agentbudget" target="_blank" rel="noopener">AgentBudget: Real-time cost enforcement for AI agent sessions</a> — AgentBudget Contributors: Hard USD session ceilings, nested child budgets, and loop breakers.</li>
@@ -707,7 +872,7 @@
   </main>
 
   <script>
-    const DECK = {"slug": "preflight-budget-reservation-breaker-parallel-fanout", "title": "Why Post-Response Rate Limiters Overshoot +722% Under Parallel Fan-Out", "public_reader": true, "flashcards": [], "defense_qa": [{"question": "Doesn't a pre-flight reservation hurt throughput because you don't know exact LLM output tokens in advance?", "answer_html": "You already know exact input tokens before dispatch and you control <code>max_tokens</code> (the hard ceiling on output tokens). Reserving <code>input_cost + clamped_output_estimate</code> takes <code>&lt;2 ms</code> in Redis Lua or SQLite <code>BEGIN IMMEDIATE</code>—under <code>0.1%</code> of a multi-second LLM call—and the reconciliation step refunds unused output headroom as soon as the stream closes."}, {"question": "What happens if a worker crashes or the upstream provider times out before reconciliation runs?", "answer_html": "Every reservation row or Redis hash entry stores an <code>expires_at</code> lease TTL (typically <code>1.5x</code> the upstream HTTP timeout, e.g., <code>90–180 s</code>). The next <code>reserve()</code> call—or Redis key expiration—sweeps expired holds automatically so orphaned reservations never permanently lock team budget."}], "readings": [{"title": "Shared Pools, Individual Limits: How Pinterest Budgets AI Tools", "url": "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae", "meta": "Pinterest Engineering (Tan Wang, [@Pinterest_Engineering](https://medium.com/@Pinterest_Engineering))* (`~10 min`)"}, {"title": "LLM Gateways for Enterprise Risk — Building an AI Control Plane", "url": "https://medium.com/@adnanmasood/llm-gateways-for-enterprise-risk-building-an-ai-control-plane-e7bed1fdcd9c", "meta": "Adnan Masood, PhD ([@adnanmasood](https://medium.com/@adnanmasood))* (`~8 min`)"}, {"title": "Python sqlite3 — DB-API 2.0 Interface for SQLite Databases", "url": "https://docs.python.org/3/library/sqlite3.html", "meta": "Python Software Foundation* (`~7 min`)"}, {"title": "OpenTelemetry Semantic Conventions: GenAI Registry Attributes", "url": "https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/", "meta": "OpenTelemetry Project* (`~5 min`)"}], "labs_count": 2, "wt_count": 5, "calculators": [{"title": "TOCTOU Fan-Out Overrun vs. Pre-Flight Reservation Breaker", "description": "Drag remaining guardrail balance, worst-case cost per parallel call, and concurrent fan-out depth to compare unguarded post-response metering against an atomic pre-flight reservation breaker.", "sliders": [{"id": "cap", "label": "Remaining Guardrail Balance", "min": 1.0, "max": 25.0, "step": 0.5, "default": 4.5, "unit": " USD"}, {"id": "unit_cost", "label": "Cost per Parallel In-Flight Call", "min": 0.25, "max": 5.0, "step": 0.05, "default": 1.85, "unit": " USD"}, {"id": "fanout", "label": "Parallel Fan-Out Concurrency (N)", "min": 1, "max": 50, "step": 1, "default": 20, "unit": " calls"}], "series": [{"label": "Post-Response Metering Spend (TOCTOU Race)", "color": "#ef4444", "format": "usd", "expr": "fanout * unit_cost"}, {"label": "Remaining Guardrail Cap", "color": "#38bdf8", "format": "usd", "expr": "cap"}, {"label": "Atomic Pre-Flight Reservation Breaker Spend", "color": "#10b981", "format": "usd", "expr": "Math.min(fanout, Math.floor(cap / unit_cost)) * unit_cost"}], "insight_expr": "'Post-response metering overshoots by $' + Math.max(0, fanout * unit_cost - cap).toFixed(2) + ' (+' + (Math.max(0, fanout * unit_cost - cap) / cap * 100).toFixed(1) + '%) vs. $0.00 overrun with pre-flight reservation (' + Math.min(fanout, Math.floor(cap / unit_cost)) + ' calls admitted, ' + Math.max(0, fanout - Math.floor(cap / unit_cost)) + ' rejected with HTTP 429).'"}]};
+    const DECK = {"slug": "preflight-budget-reservation-breaker-parallel-fanout", "title": "Stop +722% AI Budget Overruns With Atomic Redis Lua Pre-Flight Leases", "public_reader": true, "flashcards": [], "defense_qa": [{"question": "Doesn't a pre-flight reservation hurt throughput because you don't know exact LLM output tokens in advance?", "answer_html": "You already know exact input tokens before dispatch and you control <code>max_tokens</code> (the hard ceiling on output tokens). Reserving <code>input_cost + clamped_output_estimate</code> takes <code>&lt;2 ms</code> in Redis Lua or SQLite <code>BEGIN IMMEDIATE</code>—under <code>0.1%</code> of a multi-second LLM call—and the reconciliation step refunds unused output headroom as soon as the stream closes."}, {"question": "What happens if a worker crashes or the upstream provider times out before reconciliation runs?", "answer_html": "Every reservation row or Redis hash entry stores an <code>expires_at</code> lease TTL (typically <code>1.5x</code> the upstream HTTP timeout, e.g., <code>90–180 s</code>). The next <code>reserve()</code> call—or Redis key expiration—sweeps expired holds automatically so orphaned reservations never permanently lock team budget."}], "readings": [{"title": "Shared Pools, Individual Limits: How Pinterest Budgets AI Tools", "url": "https://medium.com/pinterest-engineering/shared-pools-individual-limits-how-pinterest-budgets-ai-tools-d2d35f4390ae", "meta": "Pinterest Engineering (Tan Wang, [@Pinterest_Engineering](https://medium.com/@Pinterest_Engineering))* (`~10 min`)"}, {"title": "LLM Gateways for Enterprise Risk — Building an AI Control Plane", "url": "https://medium.com/@adnanmasood/llm-gateways-for-enterprise-risk-building-an-ai-control-plane-e7bed1fdcd9c", "meta": "Adnan Masood, PhD ([@adnanmasood](https://medium.com/@adnanmasood))* (`~8 min`)"}, {"title": "Python sqlite3 — DB-API 2.0 Interface for SQLite Databases", "url": "https://docs.python.org/3/library/sqlite3.html", "meta": "Python Software Foundation* (`~7 min`)"}, {"title": "OpenTelemetry Semantic Conventions: GenAI Registry Attributes", "url": "https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/", "meta": "OpenTelemetry Project* (`~5 min`)"}], "labs_count": 3, "wt_count": 9, "calculators": [{"title": "TOCTOU Fan-Out Overrun vs. Pre-Flight Reservation Breaker", "description": "Drag remaining guardrail balance, worst-case cost per parallel call, and concurrent fan-out depth to compare unguarded post-response metering against an atomic pre-flight reservation breaker.", "sliders": [{"id": "cap", "label": "Remaining Guardrail Balance", "min": 1.0, "max": 25.0, "step": 0.5, "default": 4.5, "unit": " USD"}, {"id": "unit_cost", "label": "Cost per Parallel In-Flight Call", "min": 0.25, "max": 5.0, "step": 0.05, "default": 1.85, "unit": " USD"}, {"id": "fanout", "label": "Parallel Fan-Out Concurrency (N)", "min": 1, "max": 50, "step": 1, "default": 20, "unit": " calls"}], "series": [{"label": "Post-Response Metering Spend (TOCTOU Race)", "color": "#ef4444", "format": "usd", "expr": "fanout * unit_cost"}, {"label": "Remaining Guardrail Cap", "color": "#38bdf8", "format": "usd", "expr": "cap"}, {"label": "Atomic Pre-Flight Reservation Breaker Spend", "color": "#10b981", "format": "usd", "expr": "Math.min(fanout, Math.floor(cap / unit_cost)) * unit_cost"}], "insight_expr": "'Post-response metering overshoots by $' + Math.max(0, fanout * unit_cost - cap).toFixed(2) + ' (+' + (Math.max(0, fanout * unit_cost - cap) / cap * 100).toFixed(1) + '%) vs. $0.00 overrun with pre-flight reservation (' + Math.min(fanout, Math.floor(cap / unit_cost)) + ' calls admitted, ' + Math.max(0, fanout - Math.floor(cap / unit_cost)) + ' rejected with HTTP 429).'"}, {"title": "500-VU SSE Concurrent-Stream Admission & Calibrated Nano-Tier Throughput", "description": "Compare static flat-frontier pre-flight holds against calibrated nano-tier reservation sizing + AIMD SSE slot limits across concurrent streaming bursts.", "sliders": [{"id": "burst_budget", "label": "Shared Burst Budget Cap", "min": 10.0, "max": 60.0, "step": 2.0, "default": 36.0, "unit": " USD"}, {"id": "nano_share", "label": "Calibrated Nano-Tier Traffic Share", "min": 0, "max": 85, "step": 5, "default": 65, "unit": "%"}, {"id": "aimd_slots", "label": "AIMD Max Concurrent SSE Slots", "min": 16, "max": 80, "step": 4, "default": 60, "unit": " slots"}], "series": [{"label": "Static Flat-Frontier Admitted Streams ($1.85 Hold)", "color": "#2563eb", "format": "number", "expr": "Math.min(aimd_slots, Math.floor(burst_budget / 1.85))"}, {"label": "Adaptive AIMD/SCRAM + Calibrated Nano Admitted Streams", "color": "#10b981", "format": "number", "expr": "Math.min(aimd_slots, Math.floor(burst_budget / ((nano_share / 100) * 0.08 + 0.20 * 0.35 + Math.max(0.05, 1 - nano_share / 100 - 0.20) * 1.85)))"}], "insight_expr": "'Calibrated nano-tier holds admit ' + Math.min(aimd_slots, Math.floor(burst_budget / ((nano_share / 100) * 0.08 + 0.20 * 0.35 + Math.max(0.05, 1 - nano_share / 100 - 0.20) * 1.85))) + ' concurrent SSE streams vs. ' + Math.min(aimd_slots, Math.floor(burst_budget / 1.85)) + ' under flat frontier holds—bounded cleanly by AIMD (' + aimd_slots + ' slots) with 0 DB pool timeouts and $0.00 overrun.'"}]};
     const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
     if (!state.wtDone) state.wtDone = {};

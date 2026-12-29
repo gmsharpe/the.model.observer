@@ -43,3 +43,29 @@ Open `explore.ipynb` locally in VS Code/Jupyter or via 1-click Google Colab to s
 
 ## Teardown (Cloud Resources -> `$0`)
 Zero cloud resources are provisioned by this lab. After completing the Step 3b perturbation, revert `node_ram_limit_mb` back to `64.0` in `app/netflix_stack_audit.py` so `git diff` is clean and ongoing spend stays **`$0.00`**.
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.15` (hard `--budget-cap-usd 0.50`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug async-sidecar-byte-budget-vs-per-stream-oom-lab
+python articles/async-sidecar-byte-budget-vs-per-stream-oom-lab/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article async-sidecar-byte-budget-vs-per-stream-oom-lab -Provider $p -Action up
+}
+python articles/async-sidecar-byte-budget-vs-per-stream-oom-lab/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 0.50
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article async-sidecar-byte-budget-vs-per-stream-oom-lab -Provider $p -Action destroy -AutoApprove
+}
+```

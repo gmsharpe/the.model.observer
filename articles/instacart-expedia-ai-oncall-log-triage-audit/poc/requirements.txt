@@ -1,5 +1,8 @@
-# Core PoC modules in `app/` run on Python 3.11+ standard library only ($0.00 local replay).
-# Optional packages below power test execution and interactive notebook exploration.
+# Core audit modules in `app/` run on Python 3.11+ standard library only ($0.00 local replay).
+# PydanticAI v2 + FastMCP v4 strangler refactor benchmark (`app/pydantic_fastmcp_storm_refactor.py`)
+# uses Pydantic v2 (`@field_validator`) and pooled `httpx.AsyncClient`.
+pydantic>=2.10.0
+httpx>=0.28.0
 pytest>=8.0.0
 nbformat>=5.10.0
 ipykernel>=6.29.0

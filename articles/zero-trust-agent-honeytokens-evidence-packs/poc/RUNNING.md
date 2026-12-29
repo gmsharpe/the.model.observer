@@ -23,7 +23,8 @@ Local-first **`$0.00`** reproducible Proof of Concept demonstrating a **4-layer 
 | **Python stdlib (`sqlite3`, `ast`, `hmac`, `hashlib`, `tracemalloc`, `tempfile`)** | Implements the byte-level Aho-Corasick automaton + `64 KiB` overlap-window streaming scanner, SQLite WAL SHA-256 hash-chained audit ledger, Python AST CodeHealth scorer, isolated temp-dir DRA execution, and HMAC-SHA256 Evidence Pack signing. |
 | **`PyYAML` (`>=6.0.1`)** | Parses `poc/policies/agentspec.yaml` (`default` vs. `hardened` AISecS/AgentSpec taint and exit-tool rule profiles). |
 | **`PyJWT` (`>=2.8.0`) + `cryptography` (`>=42.0.0`)** | Generates ephemeral in-memory ECDSA P-256 (`ES256`) keys and mints/verifies short-lived SPIFFE JWT-SVIDs (`ttl=300s`) and RFC 8693 OAuth 2.0 nested `act` delegation tokens. |
-| **`pytest` (`>=8.0.0`)** | Drives real `PostToolUse` multi-turn self-repair checks, real counterfactual DRA hunk-revert trials inside isolated temporary directories, and the 12-test PoC verification suite. |
+| **`pytest` (`>=8.0.0`)** | Drives real `PostToolUse` multi-turn self-repair checks, real counterfactual DRA hunk-revert trials inside isolated temporary directories, real OS subprocess exit-code-2 hook verification, and the 17-test PoC verification suite. |
+| **Claude Code Hooks + FastMCP v3 Proxy (`poc/.claude/settings.json`, `poc/app/claude_hooks_and_fastmcp_proxy.py`)** | Drop-in `.claude/settings.json` (`PreToolUse`/`Stop` with `exit 2`, `--color never`, and `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3`) plus FastMCP v3 zero-forward proxy simulation (`Visibility`, `Namespace` + metadata sanitizer, RFC 8707 token stripping, `8 KiB` response cap). |
 | **`anthropic` (`>=0.40.0`, optional)** | Used **only** in opt-in `--mode live-smoke` (`<$0.50` cap) after a free `client.models.list()` pre-flight check. |
 | **Rust Reference Crate (`poc/rust_gateway/`)** | Reference `axum` + `tokio` + `aho-corasick` + `cedar-policy` + `rusqlite` HTTP gateway ready for `docker compose up`. |
 
@@ -51,7 +52,10 @@ pip install -r articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/requ
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
 python articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/run_security_gate.py --mode replay --compare-fail-modes
 
-# 3. Run the 12-test pytest verification suite (~3.5s)
+# 3. Run the Claude Code exit-code-2 hooks + FastMCP v3 zero-forward proxy benchmark (~1s)
+python articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/claude_hooks_and_fastmcp_proxy.py --benchmark --iterations 200
+
+# 4. Run the full 17-test pytest verification suite (~5.4s)
 $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"
 python -m pytest articles/zero-trust-agent-honeytokens-evidence-packs/poc/app -q
 ```
@@ -88,6 +92,7 @@ python articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/run_security
 - `poc/outputs/evidence_pack_metrics.json` — Per-PR OpenSpec v2.4.1, `DeltaReceipt`, bounded vs. unbounded DRA recall & CI seconds, AST CodeHealth scores, and HMAC-SHA256 verification.
 - `poc/outputs/sample_evidence_card.md` — Compact 1-page reviewer Markdown Evidence Card for `PR-01`.
 - `poc/outputs/cost_report.json` — `$0.00` local replay receipt, CodeHealth token-cliff USD model, and crossover thresholds.
+- `poc/outputs/claude_hooks_fastmcp_receipt.json` — Claude Code `exit 2` (`--color never`) vs. `exit 1` hook receipt, `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP=3` circuit breaker trace, real subprocess returncode verification, and FastMCP v3 zero-forward proxy (`4/4` exploits caught, `0.0085 ms` p50 combined with AgentSpec + Cedar).
 - `assets/tables/arch_cost_comparison.json` — Ready-to-render cross-architecture monthly TCO table (`CostTracker.compare_cloud_hosting`).
 
 ---
@@ -101,4 +106,30 @@ This PoC provisions **zero** cloud resources (`cloud_providers: []`).
 
 ```powershell
 docker compose -f articles/zero-trust-agent-honeytokens-evidence-packs/poc/docker-compose.yml down -v --remove-orphans
+```
+
+---
+
+## Optional Cloud Benchmarking & FinOps Testing (Terraform)
+
+- **Detailed Step-by-Step Cloud Walkthrough**: [self-study/poc_walkthrough_cloud_iac.md](../self-study/poc_walkthrough_cloud_iac.md)
+- **Terraform Stacks**: [`infra/aws/main.tf`](./infra/aws/main.tf) · [`infra/azure/main.tf`](./infra/azure/main.tf)
+- **Cloud Performance & FinOps Runner**: [`app/cloud_benchmark_runner.py`](./app/cloud_benchmark_runner.py)
+- **Estimated Live Smoke Spend / Cap**: `~$0.30` (hard `--budget-cap-usd 0.75`; `$0.00` offline dry-run & teardown)
+
+```powershell
+# 1. Validate Terraform stacks & run $0.00 dry-run (zero cloud credentials needed)
+python shared/infra_templates/validate_all_infra.py --slug zero-trust-agent-honeytokens-evidence-packs
+python articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/cloud_benchmark_runner.py --mode dry-run
+
+# 2. Optional live cloud run (requires provider login + explicit approval; destroy right after)
+foreach ($p in @("aws", "azure")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article zero-trust-agent-honeytokens-evidence-packs -Provider $p -Action up
+}
+python articles/zero-trust-agent-honeytokens-evidence-packs/poc/app/cloud_benchmark_runner.py --mode live --budget-cap-usd 0.75
+
+# 3. Mandatory $0.00 teardown
+foreach ($p in @("aws", "azure")) {
+    .\shared\infra_templates\poc-infra.ps1 -Article zero-trust-agent-honeytokens-evidence-packs -Provider $p -Action destroy -AutoApprove
+}
 ```

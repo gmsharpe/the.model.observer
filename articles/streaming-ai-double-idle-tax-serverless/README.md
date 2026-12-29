@@ -1,4 +1,4 @@
-# Your Streaming AI Agent Sits 99.6% Idle—Yet Pays Twice to Wait
+# Cloudflare Workers vs. Cloud Run: Why Streaming AI Sits 99.6% Idle
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

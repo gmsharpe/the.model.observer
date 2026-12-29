@@ -1,0 +1,7 @@
+# Preferred: keep all credentials & budget settings in ONE central vault outside git:
+#   .\shared\infra_templates\poc-bootstrap.ps1 -InitVault
+account_id               = "your-cloudflare-account-id"
+token_name               = "poc-tmo-benchmark-runner"
+token_expires_on         = ""
+allowed_ip_cidrs         = []
+monthly_budget_alert_usd = 25

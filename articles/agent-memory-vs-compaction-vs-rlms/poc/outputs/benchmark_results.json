@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "mode": "replay",
   "actual_live_api_spend_usd": 0.0,
-  "captured_utc": "2026-12-17T19:20:36Z",
+  "captured_utc": "2026-12-23T01:49:21Z",
   "seed": 20261216,
   "corpus_summary": {
     "turn_count": 60,
@@ -619,7 +619,7 @@
           }
         ]
       },
-      "local_exec_ms": 286.17
+      "local_exec_ms": 188.5
     },
     "arm1_1h_ttl": {
       "arm_id": "arm1",
@@ -1212,7 +1212,7 @@
           }
         ]
       },
-      "local_exec_ms": 146.34
+      "local_exec_ms": 91.7
     },
     "arm2a": {
       "arm_id": "arm2a",
@@ -1237,9 +1237,9 @@
       },
       "latency_ms": {
         "p50": 1909.7,
-        "p75": 2038.2,
-        "p95": 2289.6,
-        "avg_fts5_query_ms": 0.343,
+        "p75": 2038.1,
+        "p95": 2289.2,
+        "avg_fts5_query_ms": 0.234,
         "total_wall_seconds": 115.07
       },
       "cost_usd": {
@@ -1874,7 +1874,7 @@
           }
         ]
       },
-      "local_exec_ms": 101.28
+      "local_exec_ms": 70.73
     },
     "arm2a_1h_ttl": {
       "arm_id": "arm2a",
@@ -1899,10 +1899,10 @@
       },
       "latency_ms": {
         "p50": 1909.7,
-        "p75": 2038.0,
-        "p95": 2289.1,
-        "avg_fts5_query_ms": 0.257,
-        "total_wall_seconds": 115.07
+        "p75": 2037.9,
+        "p95": 2288.8,
+        "avg_fts5_query_ms": 0.174,
+        "total_wall_seconds": 115.06
       },
       "cost_usd": {
         "session_total_usd": 0.640304,
@@ -2536,7 +2536,7 @@
           }
         ]
       },
-      "local_exec_ms": 98.01
+      "local_exec_ms": 66.7
     },
     "arm2b": {
       "arm_id": "arm2b",
@@ -2560,10 +2560,10 @@
         "total_output_tokens": 7088
       },
       "latency_ms": {
-        "p50": 2283.7,
-        "p75": 2411.9,
-        "p95": 2669.2,
-        "avg_fts5_query_ms": 0.328,
+        "p50": 2283.6,
+        "p75": 2411.8,
+        "p95": 2668.9,
+        "avg_fts5_query_ms": 0.219,
         "total_wall_seconds": 137.49
       },
       "cost_usd": {
@@ -3198,7 +3198,7 @@
           }
         ]
       },
-      "local_exec_ms": 624.94
+      "local_exec_ms": 380.54
     },
     "arm2b_1h_ttl": {
       "arm_id": "arm2b",
@@ -3222,10 +3222,10 @@
         "total_output_tokens": 7088
       },
       "latency_ms": {
-        "p50": 2283.7,
+        "p50": 2283.6,
         "p75": 2411.8,
-        "p95": 2669.4,
-        "avg_fts5_query_ms": 0.325,
+        "p95": 2668.9,
+        "avg_fts5_query_ms": 0.221,
         "total_wall_seconds": 137.49
       },
       "cost_usd": {
@@ -3860,7 +3860,7 @@
           }
         ]
       },
-      "local_exec_ms": 613.36
+      "local_exec_ms": 380.73
     },
     "arm3": {
       "arm_id": "arm3_80k",
@@ -4520,7 +4520,7 @@
           }
         ]
       },
-      "local_exec_ms": 1366.54
+      "local_exec_ms": 636.82
     },
     "arm4a": {
       "arm_id": "arm4a",
@@ -5175,7 +5175,7 @@
           }
         ]
       },
-      "local_exec_ms": 368.48
+      "local_exec_ms": 511.19
     },
     "arm4b": {
       "arm_id": "arm4b",
@@ -5834,7 +5834,7 @@
           }
         ]
       },
-      "local_exec_ms": 99.72
+      "local_exec_ms": 101.52
     },
     "arm5a": {
       "arm_id": "arm5a_docker",
@@ -6320,7 +6320,7 @@
           "cumulative_usd": 2.12964
         }
       ],
-      "local_exec_ms": 30.21
+      "local_exec_ms": 40.94
     },
     "arm5b": {
       "arm_id": "arm5b",
@@ -7058,7 +7058,7 @@
           }
         ]
       },
-      "local_exec_ms": 847.56
+      "local_exec_ms": 449.09
     },
     "80k": {
       "arm_id": "arm3_80k",
@@ -7718,7 +7718,7 @@
           }
         ]
       },
-      "local_exec_ms": 1366.54
+      "local_exec_ms": 636.82
     },
     "120k": {
       "arm_id": "arm3_120k",
@@ -8377,7 +8377,7 @@
           }
         ]
       },
-      "local_exec_ms": 1747.15
+      "local_exec_ms": 1271.42
     }
   },
   "rlm_runtime_ablations": {
@@ -8865,7 +8865,7 @@
           "cumulative_usd": 2.12964
         }
       ],
-      "local_exec_ms": 30.21
+      "local_exec_ms": 40.94
     },
     "local_sequential": {
       "arm_id": "arm5a_local",
@@ -9351,7 +9351,7 @@
           "cumulative_usd": 2.12964
         }
       ],
-      "local_exec_ms": 35.41
+      "local_exec_ms": 36.89
     },
     "docker_parallel": {
       "arm_id": "arm5a_docker_parallel",
@@ -9837,7 +9837,7 @@
           "cumulative_usd": 2.12964
         }
       ],
-      "local_exec_ms": 45.19
+      "local_exec_ms": 42.56
     },
     "local_spec_ptc": {
       "arm_id": "arm5a_spec_ptc",
@@ -10323,7 +10323,7 @@
           "cumulative_usd": 2.232753
         }
       ],
-      "local_exec_ms": 30.33
+      "local_exec_ms": 37.48
     },
     "selfhosted_vllm_scaffold_drift": {
       "arm_id": "arm5b",
@@ -10413,7 +10413,7 @@
         "composite_accuracy_pct": 88.33,
         "exact_id_recall_pct": 100.0,
         "per_1k_sessions_usd": 598.99,
-        "p95_latency_ms": 2289.3
+        "p95_latency_ms": 2289.2
       },
       "arm3_compaction_80k": {
         "composite_accuracy_pct": 100.0,
@@ -10441,7 +10441,7 @@
         "composite_accuracy_pct": 80.0,
         "exact_id_recall_pct": 100.0,
         "per_1k_sessions_usd": 598.58,
-        "p95_latency_ms": 2289.6
+        "p95_latency_ms": 2289.3
       },
       "arm3_compaction_80k": {
         "composite_accuracy_pct": 65.0,
@@ -10469,7 +10469,7 @@
         "composite_accuracy_pct": 80.0,
         "exact_id_recall_pct": 100.0,
         "per_1k_sessions_usd": 598.42,
-        "p95_latency_ms": 2289.3
+        "p95_latency_ms": 2289.5
       },
       "arm3_compaction_80k": {
         "composite_accuracy_pct": 70.0,
@@ -10497,7 +10497,7 @@
         "composite_accuracy_pct": 80.0,
         "exact_id_recall_pct": 100.0,
         "per_1k_sessions_usd": 598.42,
-        "p95_latency_ms": 2290.8
+        "p95_latency_ms": 2290.3
       },
       "arm3_compaction_80k": {
         "composite_accuracy_pct": 70.0,
@@ -10514,5 +10514,5 @@
       }
     }
   },
-  "total_local_replay_seconds": 15.206
+  "total_local_replay_seconds": 13.831
 }

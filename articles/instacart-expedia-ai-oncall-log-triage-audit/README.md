@@ -1,4 +1,4 @@
-# AI On-Call Triage Cuts Log Noise 99%—Then Breaks 52x in Alert Storms
+# OpenTelemetry Drain3 for AI On-Call Triage: Stop 52x Alert Storms
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -1,4 +1,4 @@
-# 98% Unit Tests Passed, 6.6% Real Parity: Fuzzing Python-to-Rust Ports
+# How to Catch 5 Silent Python-to-Rust PyO3 0.30 Bugs With Fuzzing
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

@@ -1,0 +1,11 @@
+# Preferred: keep all credentials & budget settings in ONE central vault outside git:
+#   .\shared\infra_templates\poc-bootstrap.ps1 -InitVault
+project_id                 = "your-gcp-project-id"
+region                     = "us-central1"
+admin_user_email           = "you@example.com"
+runner_account_id          = "tmo-poc-runner"
+enable_gke_gpu_permissions = true
+billing_account_id         = "000000-000000-000000"
+monthly_budget_alert_usd   = 25
+budget_warn_close_pct      = 70
+budget_warn_closer_pct     = 90

@@ -1,4 +1,4 @@
-# Mounting MCP as Bash Cuts LLM Costs 92.9%—But Read-Only FUSE Isn’t Enough
+# FreeHand mcpfs vs. Batched MCP: 92.9% Lower Cost, Yet FUSE Fails
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

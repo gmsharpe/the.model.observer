@@ -1,4 +1,4 @@
-# The 2 ms Network Myth: Why Remote CPU Serving Costs +19%—Yet GPUs Save 68%
+# Triton CPU RPC vs. Shared GPU vLLM Pools: Latency and AWS Cost Benchmark
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 

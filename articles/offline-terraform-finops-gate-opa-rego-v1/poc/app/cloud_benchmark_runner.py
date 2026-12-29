@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Optional Cloud Performance & FinOps Benchmark Runner for:
+Block $32.35/mo AWS NAT Traps in CI With Offline Terraform & OPA Rego (`offline-terraform-finops-gate-opa-rego-v1`).
+
+Runs in `$0.00` offline `--mode dry-run` by default (zero cloud credentials required) to
+verify Terraform stack readiness, expected outputs, budget caps, and FinOps extrapolations.
+Once Terraform stacks under `poc/infra/` are provisioned with `poc-infra.ps1 -Action up`,
+switch to `--mode live --budget-cap-usd 0.25` to capture live cloud
+latency and FinOps receipts in `poc/outputs/live_cloud_benchmark.json`.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+POC_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = POC_DIR.parents[2]
+sys.path.insert(0, str(REPO_ROOT / "shared" / "poc_tools"))
+
+from cloud_benchmark_harness import CloudBenchmarkHarness, ProviderSpec  # noqa: E402
+
+
+def build_harness() -> CloudBenchmarkHarness:
+    """Construct the article-specific multi-cloud performance and FinOps harness.
+
+    Returns:
+        Configured `CloudBenchmarkHarness` wired to this article's Terraform stacks.
+    """
+    providers = [
+    ProviderSpec(
+        provider='aws',
+        infra_dir='aws',
+        expected_outputs=['name_prefix', 'nat_trap_enabled', 'plan_receipts_bucket'],
+        profile_name='AWS Lambda (x86 / ARM64 Equivalent)',
+        est_smoke_cost_usd=0.05,
+        workload_description='Run live `terraform plan -out=tfplan` with enable_nat_trap=true vs false, pipe `terraform show -json` into OPA Rego v1, and optionally apply the clean Zero-NAT stack.',
+        endpoint_output_key='',
+        dry_run_cold_ms=320.0,
+        dry_run_warm_ms=38.0,
+        dry_run_cpu_ms=11.0,
+    ),
+    ]
+    return CloudBenchmarkHarness(
+        article_slug='offline-terraform-finops-gate-opa-rego-v1',
+        article_title='Block $32.35/mo AWS NAT Traps in CI With Offline Terraform & OPA Rego',
+        poc_dir=POC_DIR,
+        providers=providers,
+        default_budget_cap_usd=0.25,
+        concurrency=8,
+        warm_requests=20,
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint for dry-run ($0.00) or live credentialed cloud benchmarking."""
+    return build_harness().cli(argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

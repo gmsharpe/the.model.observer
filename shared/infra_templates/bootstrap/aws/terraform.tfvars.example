@@ -1,0 +1,15 @@
+# Preferred: keep all credentials & budget settings in ONE central vault outside git:
+#   .\shared\infra_templates\poc-bootstrap.ps1 -InitVault
+# poc-bootstrap.ps1 reads %USERPROFILE%\.tmo-cloud-admin\admin.env automatically!
+# (Local gitignored terraform.tfvars is optional if you prefer overriding per-cloud.)
+aws_region                     = "us-west-2"
+admin_principal_arn            = "arn:aws:iam::123456789012:user/your-admin-user"
+runner_role_name               = "tmo-poc-benchmark-runner"
+allowed_regions                = ["us-west-2", "us-east-1", "us-east-2"]
+allow_nat_gateway_trap_demo    = false
+enable_gpu_and_eks_permissions = true
+monthly_budget_alert_usd       = 25
+budget_alert_email             = "you@example.com"
+budget_warn_close_pct          = 70
+budget_warn_closer_pct         = 90
+enable_hard_stop_budget_action = true

@@ -1,0 +1,392 @@
+{
+  "dataset_id": "rag-5turn-multitool-sse-v1",
+  "description": "Deterministic 5-turn multi-tool RAG SSE replay trace exercising ui/notifications/tool-input-partial deltas, overlapping tool calls, model-visible vs. app-only UI tools, and _meta.ui.csp policies.",
+  "session_id": "sess_rag_2026_001",
+  "client_capabilities": {
+    "extensions": {
+      "io.modelcontextprotocol/ui": {
+        "mimeTypes": [
+          "text/html;profile=mcp-app"
+        ]
+      }
+    }
+  },
+  "tool_registry": [
+    {
+      "name": "retrieve_corpus_citations",
+      "description": "Search vector index and return ranked document citations with interactive evidence drawer.",
+      "visibility": ["model", "app"],
+      "estimated_schema_tokens": 185,
+      "meta_ui": {
+        "resourceUri": "ui://rag-studio/citation-drawer",
+        "csp": {
+          "connectDomains": ["https://api.rag-studio.example"],
+          "resourceDomains": ["https://cdn.rag-studio.example"],
+          "frameDomains": []
+        }
+      }
+    },
+    {
+      "name": "render_latency_chart",
+      "description": "Render interactive latency and cost breakdown chart from benchmark telemetry.",
+      "visibility": ["model", "app"],
+      "estimated_schema_tokens": 210,
+      "meta_ui": {
+        "resourceUri": "ui://rag-studio/metrics-chart",
+        "csp": {
+          "connectDomains": ["https://api.rag-studio.example"],
+          "resourceDomains": ["https://cdn.rag-studio.example"],
+          "frameDomains": []
+        }
+      }
+    },
+    {
+      "name": "compare_policy_matrix",
+      "description": "Render side-by-side compliance and sandbox policy comparison matrix.",
+      "visibility": ["model", "app"],
+      "estimated_schema_tokens": 195,
+      "meta_ui": {
+        "resourceUri": "ui://rag-studio/policy-matrix",
+        "csp": {
+          "connectDomains": ["https://api.rag-studio.example"],
+          "resourceDomains": [],
+          "frameDomains": []
+        }
+      }
+    },
+    {
+      "name": "paginate_citations",
+      "description": "UI-local pagination offset update inside the citation drawer widget.",
+      "visibility": ["app"],
+      "estimated_schema_tokens": 145,
+      "meta_ui": {
+        "resourceUri": "ui://rag-studio/citation-drawer"
+      }
+    },
+    {
+      "name": "filter_chart_series",
+      "description": "UI-local series toggle inside the latency chart widget.",
+      "visibility": ["app"],
+      "estimated_schema_tokens": 155,
+      "meta_ui": {
+        "resourceUri": "ui://rag-studio/metrics-chart"
+      }
+    },
+    {
+      "name": "sort_evidence_rows",
+      "description": "UI-local sort column toggle inside the evidence and policy matrix widgets.",
+      "visibility": ["app"],
+      "estimated_schema_tokens": 140,
+      "meta_ui": {
+        "resourceUri": "ui://rag-studio/policy-matrix"
+      }
+    },
+    {
+      "name": "expand_snippet_preview",
+      "description": "UI-local passage expansion inside the citation drawer.",
+      "visibility": ["app"],
+      "estimated_schema_tokens": 135,
+      "meta_ui": {
+        "resourceUri": "ui://rag-studio/citation-drawer"
+      }
+    }
+  ],
+  "turns": [
+    {
+      "turn_id": "turn-01",
+      "user_prompt": "Retrieve 2026 MCP Apps sandbox specs and show primary source citations.",
+      "sse_wall_ms": 3400,
+      "edge_cpu_ms": 36,
+      "llm_input_tokens": 1420,
+      "llm_output_tokens": 380,
+      "events": [
+        {
+          "seq": 1,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t1_cit_01",
+          "tool_name": "retrieve_corpus_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "partial_args": {"query": "MCP Apps sandbox"},
+          "is_final": false
+        },
+        {
+          "seq": 2,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t1_cit_01",
+          "tool_name": "retrieve_corpus_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "partial_args": {"query": "MCP Apps sandbox Issue 716", "top_k": 5},
+          "is_final": false
+        },
+        {
+          "seq": 3,
+          "method": "tools/result",
+          "tool_call_id": "call_t1_cit_01",
+          "tool_name": "retrieve_corpus_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "payload": {
+            "query": "MCP Apps sandbox Issue 716",
+            "citations": [
+              {"id": "cit-1", "title": "SEP-1865 MCP Apps Extension", "score": 0.96, "snippet": "Standardizes ui:// HTML resources over JSON-RPC postMessage."},
+              {"id": "cit-2", "title": "ext-apps Issue #716", "score": 0.94, "snippet": "Decouples spec from strictly requiring a double-sandboxed proxy."},
+              {"id": "cit-3", "title": "Sunpeak CSP Deep Dive", "score": 0.89, "snippet": "Default-deny _meta.ui.csp allowlists for connectDomains."}
+            ]
+          },
+          "is_final": true
+        }
+      ]
+    },
+    {
+      "turn_id": "turn-02",
+      "user_prompt": "Now compare bundle overhead and chart hydration latency while keeping citations visible.",
+      "sse_wall_ms": 4250,
+      "edge_cpu_ms": 44,
+      "llm_input_tokens": 2180,
+      "llm_output_tokens": 460,
+      "events": [
+        {
+          "seq": 4,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t2_chart_01",
+          "tool_name": "render_latency_chart",
+          "resource_uri": "ui://rag-studio/metrics-chart",
+          "partial_args": {"metric": "hydration_ms"},
+          "is_final": false
+        },
+        {
+          "seq": 5,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t2_cit_02",
+          "tool_name": "retrieve_corpus_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "partial_args": {"query": "ext-apps v2.2.0 bundle size"},
+          "is_final": false
+        },
+        {
+          "seq": 6,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t2_chart_01",
+          "tool_name": "render_latency_chart",
+          "resource_uri": "ui://rag-studio/metrics-chart",
+          "partial_args": {"metric": "hydration_ms", "configs": ["hardcoded_react", "mcp_apps", "declarative_json"]},
+          "is_final": false
+        },
+        {
+          "seq": 7,
+          "method": "tools/result",
+          "tool_call_id": "call_t2_cit_02",
+          "tool_name": "retrieve_corpus_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "payload": {
+            "query": "ext-apps v2.2.0 bundle size",
+            "citations": [
+              {"id": "cit-4", "title": "@mcp-ui/client v7.1.1", "score": 0.95, "snippet": "698 KB unpacked package wrapping ext-apps AppRenderer."},
+              {"id": "cit-5", "title": "@modelcontextprotocol/ext-apps v2.2.0", "score": 0.93, "snippet": "1.24 MB unpacked SDK for host-guest JSON-RPC."}
+            ]
+          },
+          "is_final": true
+        },
+        {
+          "seq": 8,
+          "method": "tools/result",
+          "tool_call_id": "call_t2_chart_01",
+          "tool_name": "render_latency_chart",
+          "resource_uri": "ui://rag-studio/metrics-chart",
+          "payload": {
+            "metric": "hydration_ms",
+            "series": [
+              {"config": "hardcoded_react_renderers", "p50": 14.2, "p95": 24.8},
+              {"config": "declarative_json_catalog", "p50": 21.6, "p95": 35.4},
+              {"config": "mcp_apps_single_frame", "p50": 68.5, "p95": 112.0},
+              {"config": "mcp_apps_double_proxy", "p50": 119.4, "p95": 184.0}
+            ]
+          },
+          "is_final": true
+        },
+        {
+          "seq": 9,
+          "method": "ui/app-action",
+          "tool_call_id": "call_t2_ui_page_01",
+          "tool_name": "paginate_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "parent_tool_call_id": "call_t2_cit_02",
+          "payload": {"page": 2, "page_size": 5},
+          "is_final": true
+        }
+      ]
+    },
+    {
+      "turn_id": "turn-03",
+      "user_prompt": "Filter out the double-proxy outlier and audit nested LMS iframe CSP headers.",
+      "sse_wall_ms": 3850,
+      "edge_cpu_ms": 41,
+      "llm_input_tokens": 2890,
+      "llm_output_tokens": 410,
+      "events": [
+        {
+          "seq": 10,
+          "method": "ui/app-action",
+          "tool_call_id": "call_t3_ui_filter_01",
+          "tool_name": "filter_chart_series",
+          "resource_uri": "ui://rag-studio/metrics-chart",
+          "parent_tool_call_id": "call_t2_chart_01",
+          "payload": {"exclude": ["mcp_apps_double_proxy"]},
+          "is_final": true
+        },
+        {
+          "seq": 11,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t3_policy_01",
+          "tool_name": "compare_policy_matrix",
+          "resource_uri": "ui://rag-studio/policy-matrix",
+          "partial_args": {"host_context": "nested_lms_iframe"},
+          "is_final": false
+        },
+        {
+          "seq": 12,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t3_policy_01",
+          "tool_name": "compare_policy_matrix",
+          "resource_uri": "ui://rag-studio/policy-matrix",
+          "partial_args": {"host_context": "nested_lms_iframe", "checks": ["chips", "frame-ancestors", "srcdoc-sandbox"]},
+          "is_final": false
+        },
+        {
+          "seq": 13,
+          "method": "tools/result",
+          "tool_call_id": "call_t3_policy_01",
+          "tool_name": "compare_policy_matrix",
+          "resource_uri": "ui://rag-studio/policy-matrix",
+          "payload": {
+            "host_context": "nested_lms_iframe",
+            "rows": [
+              {"control": "CHIPS Partitioned Cookie", "naive": "FAIL", "hardened": "PASS"},
+              {"control": "frame-ancestors Allowlist", "naive": "FAIL", "hardened": "PASS"},
+              {"control": "sandbox allow-scripts only", "naive": "FAIL", "hardened": "PASS"}
+            ]
+          },
+          "is_final": true
+        }
+      ]
+    },
+    {
+      "turn_id": "turn-04",
+      "user_prompt": "Re-query streaming billing citations and update the chart with Azure vs. Cloudflare crossover.",
+      "sse_wall_ms": 4600,
+      "edge_cpu_ms": 48,
+      "llm_input_tokens": 3540,
+      "llm_output_tokens": 520,
+      "events": [
+        {
+          "seq": 14,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t4_cit_01",
+          "tool_name": "retrieve_corpus_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "partial_args": {"query": "Azure Container Apps Consumption SSE"},
+          "is_final": false
+        },
+        {
+          "seq": 15,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t4_chart_01",
+          "tool_name": "render_latency_chart",
+          "resource_uri": "ui://rag-studio/metrics-chart",
+          "partial_args": {"metric": "monthly_usd"},
+          "is_final": false
+        },
+        {
+          "seq": 16,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t4_chart_01",
+          "tool_name": "render_latency_chart",
+          "resource_uri": "ui://rag-studio/metrics-chart",
+          "partial_args": {"metric": "monthly_usd", "tiers": [1000, 10000, 100000]},
+          "is_final": false
+        },
+        {
+          "seq": 17,
+          "method": "tools/result",
+          "tool_call_id": "call_t4_cit_01",
+          "tool_name": "retrieve_corpus_citations",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "payload": {
+            "query": "Azure Container Apps Consumption SSE",
+            "citations": [
+              {"id": "cit-6", "title": "Azure Container Apps Pricing", "score": 0.97, "snippet": "Bills $0.000024/vCPU-s + $0.000003/GiB-s across active SSE wall time."},
+              {"id": "cit-7", "title": "Cloudflare Workers Pricing", "score": 0.96, "snippet": "Bills CPU-ms only ($0.02/1M CPU-ms) + $5/mo base; I/O waits unbilled."}
+            ]
+          },
+          "is_final": true
+        },
+        {
+          "seq": 18,
+          "method": "tools/result",
+          "tool_call_id": "call_t4_chart_01",
+          "tool_name": "render_latency_chart",
+          "resource_uri": "ui://rag-studio/metrics-chart",
+          "payload": {
+            "metric": "monthly_usd",
+            "tiers": [1000, 10000, 100000]
+          },
+          "is_final": true
+        },
+        {
+          "seq": 19,
+          "method": "ui/app-action",
+          "tool_call_id": "call_t4_ui_expand_01",
+          "tool_name": "expand_snippet_preview",
+          "resource_uri": "ui://rag-studio/citation-drawer",
+          "parent_tool_call_id": "call_t4_cit_01",
+          "payload": {"citation_id": "cit-6"},
+          "is_final": true
+        }
+      ]
+    },
+    {
+      "turn_id": "turn-05",
+      "user_prompt": "Sort the policy matrix by severity and emit the final deployment recommendation.",
+      "sse_wall_ms": 3100,
+      "edge_cpu_ms": 36,
+      "llm_input_tokens": 4120,
+      "llm_output_tokens": 390,
+      "events": [
+        {
+          "seq": 20,
+          "method": "ui/app-action",
+          "tool_call_id": "call_t5_ui_sort_01",
+          "tool_name": "sort_evidence_rows",
+          "resource_uri": "ui://rag-studio/policy-matrix",
+          "parent_tool_call_id": "call_t3_policy_01",
+          "payload": {"sort_by": "severity", "direction": "desc"},
+          "is_final": true
+        },
+        {
+          "seq": 21,
+          "method": "ui/notifications/tool-input-partial",
+          "tool_call_id": "call_t5_policy_01",
+          "tool_name": "compare_policy_matrix",
+          "resource_uri": "ui://rag-studio/policy-matrix",
+          "partial_args": {"host_context": "production_decision", "include_cost": true},
+          "is_final": false
+        },
+        {
+          "seq": 22,
+          "method": "tools/result",
+          "tool_call_id": "call_t5_policy_01",
+          "tool_name": "compare_policy_matrix",
+          "resource_uri": "ui://rag-studio/policy-matrix",
+          "payload": {
+            "host_context": "production_decision",
+            "rows": [
+              {"scenario": "Host owns all tools", "recommended": "hardcoded_react_renderers"},
+              {"scenario": "Standardized enterprise cards", "recommended": "declarative_json_catalog"},
+              {"scenario": "Third-party MCP widgets", "recommended": "mcp_apps_ui_iframe"}
+            ]
+          },
+          "is_final": true
+        }
+      ]
+    }
+  ]
+}

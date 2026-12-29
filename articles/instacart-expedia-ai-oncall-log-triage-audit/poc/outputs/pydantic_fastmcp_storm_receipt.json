@@ -1,0 +1,176 @@
+{
+  "seed": 42,
+  "local_replay_cost_usd": 0.0,
+  "source_incident_bundle": {
+    "incident_id": "INC-25",
+    "raw_log_lines": 341,
+    "raw_payload_bytes": 155097,
+    "raw_tokens": 38749,
+    "drain3_dossier_compression_pct": 99.02
+  },
+  "refactored_architecture": {
+    "framework": "PydanticAI v2 Capability + Pydantic v2 @field_validator + FastMCP v4 on_call_tool + httpx.AsyncClient",
+    "openai_v2_default_wire_api": "responses_api",
+    "hard_tool_payload_cap_bytes": 8192,
+    "drain3_cluster_cap": 8,
+    "httpx_pool_limits": {
+      "max_connections": 32,
+      "max_keepalive_connections": 32
+    }
+  },
+  "concurrency_sweeps": [
+    {
+      "concurrent_alerts": 50,
+      "legacy": {
+        "alert_count": 50,
+        "stack": "legacy_regex_urllib_unbounded",
+        "llm_passes_executed": 50,
+        "tcp_connections_opened": 100,
+        "tool_payload_bytes_per_alert": 155097,
+        "context_tokens_per_alert": 53275,
+        "total_storm_input_tokens": 2663750,
+        "schema_validation_pass_pct": 82.0,
+        "p50_triage_latency_ms": 1197.44,
+        "p95_triage_latency_ms": 2146.71,
+        "wall_clock_total_ms": 2252.4,
+        "max_event_loop_stall_ms": 2242.34,
+        "storm_cost_claude_sonnet_usd": 7.087,
+        "storm_cost_gpt4o_chat_usd": 6.32
+      },
+      "refactored": {
+        "alert_count": 50,
+        "stack": "pydantic_ai_v2_fastmcp_v4_pooled_httpx",
+        "capability_name": "oncall_log_triage_v2",
+        "resolved_openai_wire_api": "responses_api",
+        "llm_passes_executed": 1,
+        "instant_cached_sibling_links": 49,
+        "tcp_connections_opened": 14,
+        "middleware_calls_intercepted": 1,
+        "middleware_payloads_truncated": 1,
+        "tool_payload_bytes_per_alert": 1462,
+        "hard_payload_cap_bytes": 8192,
+        "drain3_cluster_cap": 8,
+        "context_tokens_per_alert": 2771,
+        "total_storm_input_tokens": 9426,
+        "schema_validation_pass_pct": 100.0,
+        "p50_triage_latency_ms": 145.85,
+        "p95_triage_latency_ms": 201.77,
+        "wall_clock_total_ms": 203.6,
+        "max_event_loop_stall_ms": 7.66,
+        "storm_cost_claude_sonnet_usd": 0.0258,
+        "storm_cost_gpt4o_responses_usd": 0.0263
+      },
+      "deltas": {
+        "payload_bytes_reduction_pct": 99.06,
+        "per_alert_context_token_reduction_pct": 94.8,
+        "total_storm_token_reduction_pct": 99.65,
+        "p95_latency_speedup_x": 10.6,
+        "event_loop_stall_reduction_pct": 99.7,
+        "cost_reduction_sonnet_x": 274.7,
+        "cost_reduction_gpt4o_x": 240.3
+      }
+    },
+    {
+      "concurrent_alerts": 150,
+      "legacy": {
+        "alert_count": 150,
+        "stack": "legacy_regex_urllib_unbounded",
+        "llm_passes_executed": 150,
+        "tcp_connections_opened": 300,
+        "tool_payload_bytes_per_alert": 155097,
+        "context_tokens_per_alert": 53275,
+        "total_storm_input_tokens": 7991250,
+        "schema_validation_pass_pct": 83.3,
+        "p50_triage_latency_ms": 2980.69,
+        "p95_triage_latency_ms": 5608.69,
+        "wall_clock_total_ms": 5899.7,
+        "max_event_loop_stall_ms": 5889.66,
+        "storm_cost_claude_sonnet_usd": 21.26,
+        "storm_cost_gpt4o_chat_usd": 18.96
+      },
+      "refactored": {
+        "alert_count": 150,
+        "stack": "pydantic_ai_v2_fastmcp_v4_pooled_httpx",
+        "capability_name": "oncall_log_triage_v2",
+        "resolved_openai_wire_api": "responses_api",
+        "llm_passes_executed": 1,
+        "instant_cached_sibling_links": 149,
+        "tcp_connections_opened": 0,
+        "middleware_calls_intercepted": 1,
+        "middleware_payloads_truncated": 1,
+        "tool_payload_bytes_per_alert": 1462,
+        "hard_payload_cap_bytes": 8192,
+        "drain3_cluster_cap": 8,
+        "context_tokens_per_alert": 2771,
+        "total_storm_input_tokens": 9426,
+        "schema_validation_pass_pct": 100.0,
+        "p50_triage_latency_ms": 294.58,
+        "p95_triage_latency_ms": 475.37,
+        "wall_clock_total_ms": 497.6,
+        "max_event_loop_stall_ms": 5.32,
+        "storm_cost_claude_sonnet_usd": 0.0258,
+        "storm_cost_gpt4o_responses_usd": 0.0263
+      },
+      "deltas": {
+        "payload_bytes_reduction_pct": 99.06,
+        "per_alert_context_token_reduction_pct": 94.8,
+        "total_storm_token_reduction_pct": 99.88,
+        "p95_latency_speedup_x": 11.8,
+        "event_loop_stall_reduction_pct": 99.9,
+        "cost_reduction_sonnet_x": 824.0,
+        "cost_reduction_gpt4o_x": 720.9
+      }
+    },
+    {
+      "concurrent_alerts": 250,
+      "legacy": {
+        "alert_count": 250,
+        "stack": "legacy_regex_urllib_unbounded",
+        "llm_passes_executed": 250,
+        "tcp_connections_opened": 500,
+        "tool_payload_bytes_per_alert": 155097,
+        "context_tokens_per_alert": 53275,
+        "total_storm_input_tokens": 13318750,
+        "schema_validation_pass_pct": 83.2,
+        "p50_triage_latency_ms": 4873.35,
+        "p95_triage_latency_ms": 9367.03,
+        "wall_clock_total_ms": 9929.9,
+        "max_event_loop_stall_ms": 9919.88,
+        "storm_cost_claude_sonnet_usd": 35.433,
+        "storm_cost_gpt4o_chat_usd": 31.6
+      },
+      "refactored": {
+        "alert_count": 250,
+        "stack": "pydantic_ai_v2_fastmcp_v4_pooled_httpx",
+        "capability_name": "oncall_log_triage_v2",
+        "resolved_openai_wire_api": "responses_api",
+        "llm_passes_executed": 1,
+        "instant_cached_sibling_links": 249,
+        "tcp_connections_opened": 0,
+        "middleware_calls_intercepted": 1,
+        "middleware_payloads_truncated": 1,
+        "tool_payload_bytes_per_alert": 1462,
+        "hard_payload_cap_bytes": 8192,
+        "drain3_cluster_cap": 8,
+        "context_tokens_per_alert": 2771,
+        "total_storm_input_tokens": 9426,
+        "schema_validation_pass_pct": 100.0,
+        "p50_triage_latency_ms": 482.89,
+        "p95_triage_latency_ms": 805.46,
+        "wall_clock_total_ms": 828.1,
+        "max_event_loop_stall_ms": 9.3,
+        "storm_cost_claude_sonnet_usd": 0.0258,
+        "storm_cost_gpt4o_responses_usd": 0.0263
+      },
+      "deltas": {
+        "payload_bytes_reduction_pct": 99.06,
+        "per_alert_context_token_reduction_pct": 94.8,
+        "total_storm_token_reduction_pct": 99.93,
+        "p95_latency_speedup_x": 11.6,
+        "event_loop_stall_reduction_pct": 99.9,
+        "cost_reduction_sonnet_x": 1373.4,
+        "cost_reduction_gpt4o_x": 1201.5
+      }
+    }
+  ]
+}

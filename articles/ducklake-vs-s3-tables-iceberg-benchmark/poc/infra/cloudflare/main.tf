@@ -71,3 +71,15 @@ output "teardown_reminder" {
   description = "Required pre-destroy step because cloudflare_r2_bucket omits force_destroy"
   value       = "Empty bucket objects via `npx wrangler r2 object delete` or AWS S3-compatible CLI before `terraform destroy`."
 }
+
+output "finops_tags" {
+  description = "Standardized 6-key FinOps attribution metadata exported to infra_cloudflare.json"
+  value = {
+    project     = "medium-poc"
+    article     = var.article_slug
+    cost_center = "the-model-observer"
+    wave        = "wave-a"
+    ephemeral   = "true"
+    managed_by  = "terraform"
+  }
+}

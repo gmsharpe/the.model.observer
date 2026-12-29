@@ -82,3 +82,15 @@ output "kv_policy_namespace_id" {
   description = "Workers KV namespace ID storing circuit-breaker caps"
   value       = cloudflare_workers_kv_namespace.breaker_policy_kv.id
 }
+
+output "finops_tags" {
+  description = "Standardized 6-key FinOps attribution metadata exported to infra_cloudflare.json"
+  value = {
+    project     = "medium-poc"
+    article     = var.article_slug
+    cost_center = "the-model-observer"
+    wave        = "wave-a"
+    ephemeral   = "true"
+    managed_by  = "terraform"
+  }
+}

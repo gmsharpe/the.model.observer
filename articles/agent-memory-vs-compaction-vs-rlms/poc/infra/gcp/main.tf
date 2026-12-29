@@ -73,10 +73,12 @@ resource "random_id" "suffix" {
 locals {
   name_prefix = "poc-${substr(var.article_slug, 0, min(18, length(var.article_slug)))}-${random_id.suffix.hex}"
   common_labels = {
-    project    = "medium-poc"
-    article    = replace(var.article_slug, "_", "-")
-    ephemeral  = "true"
-    managed_by = "terraform"
+    project     = "medium-poc"
+    article     = substr(replace(var.article_slug, "_", "-"), 0, min(63, length(var.article_slug)))
+    cost_center = "the-model-observer"
+    wave        = "wave-a"
+    ephemeral   = "true"
+    managed_by  = "terraform"
   }
 }
 

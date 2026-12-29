@@ -1,0 +1,238 @@
+{
+  "module": "eval_promotion_gate",
+  "captured_utc": "2026-12-23T01:09:07Z",
+  "vcr_fixture_replay": {
+    "cassette_file": "poc/app/fixtures/vcr_eval_cassettes.jsonl",
+    "mode": "replay",
+    "replay_hits": 360,
+    "vcr_replay_usd_per_pr": 0.0,
+    "live_judge_k4_usd_per_pr": 1.5912,
+    "monthly_savings_1000_prs_usd": 1591.2,
+    "maiorano_live_linear_wall_sec_30_tests": 179.9,
+    "vcr_replay_wall_sec": 0.04
+  },
+  "policy": {
+    "static_threshold": 0.85,
+    "non_inferiority_margin": -0.02,
+    "max_timeout_rate_pct": 2.0,
+    "bootstrap_resamples": 2000,
+    "cluster_repeats_k": 4,
+    "alpha": 0.05
+  },
+  "scenarios": {
+    "six_week_drift_093_to_087": {
+      "scenario": "six_week_drift_093_to_087",
+      "cases": 30,
+      "cluster_repeats_k": 4,
+      "baseline_mean": 0.9269,
+      "candidate_true_mean": 0.8736,
+      "candidate_naive_dropped_mean": 0.8736,
+      "mean_delta": -0.0533,
+      "timeout_cases": 0,
+      "timeout_rate_pct": 0.0,
+      "cost_delta_pct": 0.0,
+      "latency_delta_pct": 4.0,
+      "mcnemar": {
+        "method": "exact_binomial",
+        "regressed_b": 5,
+        "improved_c": 0,
+        "discordant_pairs": 5,
+        "p_value": 0.0625
+      },
+      "wilcoxon": {
+        "non_zero_pairs": 30,
+        "w_plus": 57.0,
+        "w_minus": 408.0,
+        "z_stat": -3.5995,
+        "p_value": 0.000319
+      },
+      "bca_cluster_k4": {
+        "mean_delta": -0.0533,
+        "ci_low": -0.0786,
+        "ci_high": -0.0318,
+        "ci_width": 0.0468,
+        "z0": -0.01,
+        "acceleration": -0.0206
+      },
+      "bca_single_k1": {
+        "mean_delta": -0.0465,
+        "ci_low": -0.0744,
+        "ci_high": -0.0178,
+        "ci_width": 0.0566,
+        "z0": 0.0113,
+        "acceleration": -0.0115
+      },
+      "cluster_ci_width_reduction_pct": 17.3,
+      "verdicts": {
+        "static_085_threshold": "PASS",
+        "mlflow_assert_improved": "FAIL",
+        "paired_bca_non_inferiority_gate": "BLOCK_REGRESSION"
+      },
+      "reason": "Paired BCa 95% CI [-0.0786, -0.0318] breaches non-inferiority margin -0.02 (Wilcoxon p=0.0003)."
+    },
+    "valid_cost_latency_refactor": {
+      "scenario": "valid_cost_latency_refactor",
+      "cases": 30,
+      "cluster_repeats_k": 4,
+      "baseline_mean": 0.9283,
+      "candidate_true_mean": 0.9301,
+      "candidate_naive_dropped_mean": 0.9301,
+      "mean_delta": 0.0018,
+      "timeout_cases": 0,
+      "timeout_rate_pct": 0.0,
+      "cost_delta_pct": -41.0,
+      "latency_delta_pct": -38.0,
+      "mcnemar": {
+        "method": "exact_binomial",
+        "regressed_b": 0,
+        "improved_c": 0,
+        "discordant_pairs": 0,
+        "p_value": 1.0
+      },
+      "wilcoxon": {
+        "non_zero_pairs": 30,
+        "w_plus": 248.0,
+        "w_minus": 217.0,
+        "z_stat": 0.3085,
+        "p_value": 0.757683
+      },
+      "bca_cluster_k4": {
+        "mean_delta": 0.0018,
+        "ci_low": -0.0055,
+        "ci_high": 0.0091,
+        "ci_width": 0.0146,
+        "z0": 0.0113,
+        "acceleration": 0.0037
+      },
+      "bca_single_k1": {
+        "mean_delta": 0.0046,
+        "ci_low": -0.0129,
+        "ci_high": 0.0225,
+        "ci_width": 0.0354,
+        "z0": 0.0677,
+        "acceleration": -0.0075
+      },
+      "cluster_ci_width_reduction_pct": 58.8,
+      "verdicts": {
+        "static_085_threshold": "PASS",
+        "mlflow_assert_improved": "FAIL",
+        "paired_bca_non_inferiority_gate": "PROMOTE_NON_INFERIOR"
+      },
+      "reason": "Paired BCa 95% CI [-0.0055, +0.0091] stays above -0.02 margin with 0.0% timeouts."
+    },
+    "judge_timeout_survivorship_trap": {
+      "scenario": "judge_timeout_survivorship_trap",
+      "cases": 30,
+      "cluster_repeats_k": 4,
+      "baseline_mean": 0.9324,
+      "candidate_true_mean": 0.823,
+      "candidate_naive_dropped_mean": 0.9496,
+      "mean_delta": -0.1093,
+      "timeout_cases": 4,
+      "timeout_rate_pct": 13.33,
+      "cost_delta_pct": -8.0,
+      "latency_delta_pct": 22.0,
+      "mcnemar": {
+        "method": "exact_binomial",
+        "regressed_b": 2,
+        "improved_c": 0,
+        "discordant_pairs": 2,
+        "p_value": 0.5
+      },
+      "wilcoxon": {
+        "non_zero_pairs": 30,
+        "w_plus": 215.0,
+        "w_minus": 250.0,
+        "z_stat": -0.3497,
+        "p_value": 0.726586
+      },
+      "bca_cluster_k4": {
+        "mean_delta": -0.1093,
+        "ci_low": -0.265,
+        "ci_high": -0.0256,
+        "ci_width": 0.2393,
+        "z0": -0.0967,
+        "acceleration": -0.0681
+      },
+      "bca_single_k1": {
+        "mean_delta": -0.1035,
+        "ci_low": -0.2564,
+        "ci_high": -0.0222,
+        "ci_width": 0.2341,
+        "z0": -0.1118,
+        "acceleration": -0.0643
+      },
+      "cluster_ci_width_reduction_pct": -2.2,
+      "verdicts": {
+        "static_085_threshold": "PASS",
+        "mlflow_assert_improved": "FAIL",
+        "paired_bca_non_inferiority_gate": "BLOCK_SURVIVORSHIP_BIAS"
+      },
+      "reason": "Candidate judge timeout rate 13.3% exceeds 2.0% cap (dropping 4 timeouts inflated naive mean from 0.823 to 0.950)."
+    }
+  },
+  "mcp_apps_iframe_validation": {
+    "protocol": "io.modelcontextprotocol/ui",
+    "sdk_package": "@modelcontextprotocol/ext-apps@2.2.0",
+    "ai_sdk_package": "@ai-sdk/mcp@2.0.121",
+    "hardened_widget": {
+      "resource_uri": "ui://pr-gate/eval-scorecard-card",
+      "passed": true,
+      "violation_count": 0,
+      "violations": [],
+      "streaming_events_total": 6,
+      "duplicate_partial_chunks_seen": 2,
+      "mounted_card_instances": 1,
+      "aria_mounted_regions": 1,
+      "aria_snapshot_tokens": 114,
+      "pixel_loop_tokens": 6320,
+      "aria_token_reduction_pct": 98.2
+    },
+    "broken_pr_candidate": {
+      "resource_uri": "https://untrusted-widget.example.com/card.html",
+      "passed": false,
+      "violation_count": 8,
+      "violations": [
+        {
+          "rule": "mcp-app-uri-scheme",
+          "detail": "Expected ui:// resourceUri, got 'https://untrusted-widget.example.com/card.html'"
+        },
+        {
+          "rule": "mcp-app-mime-profile",
+          "detail": "Expected MIME 'text/html;profile=mcp-app', got 'text/html'"
+        },
+        {
+          "rule": "mcp-app-sandbox-escape",
+          "detail": "Forbidden sandbox token(s) enable host escape: ['allow-same-origin', 'allow-top-navigation']"
+        },
+        {
+          "rule": "wcag-iframe-accessible-name",
+          "detail": "Sandboxed <iframe> missing accessible title attribute (WCAG 4.1.2)"
+        },
+        {
+          "rule": "mcp-app-csp-default-deny",
+          "detail": "_meta.ui.csp.connectDomains contains unsafe directive '*'"
+        },
+        {
+          "rule": "mcp-app-csp-default-deny",
+          "detail": "_meta.ui.csp.resourceDomains contains unsafe directive ''unsafe-eval''"
+        },
+        {
+          "rule": "mcp-app-csp-default-deny",
+          "detail": "_meta.ui.csp.frameDomains contains unsafe directive '*'"
+        },
+        {
+          "rule": "mcp-app-tool-input-partial-dedup",
+          "detail": "Expected exactly 1 hydrated card after tool-input-partial dedup, found reducer=2, aria_regions=2"
+        }
+      ],
+      "streaming_events_total": 4,
+      "duplicate_partial_chunks_seen": 1,
+      "mounted_card_instances": 2,
+      "aria_mounted_regions": 2,
+      "aria_snapshot_tokens": 114,
+      "pixel_loop_tokens": 6320,
+      "aria_token_reduction_pct": 98.2
+    }
+  }
+}

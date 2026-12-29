@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "article_slug": "async-sidecar-byte-budget-vs-per-stream-oom-lab",
+  "article_title": "How to Fix OOM Crashes in Async Envoy ext_proc Sidecars With Byte Budgets",
+  "mode": "dry-run",
+  "captured_utc": "2026-12-24T06:22:04Z",
+  "budget_cap_usd": 0.5,
+  "estimated_live_smoke_cost_usd": 0.15,
+  "actual_run_cost_usd": 0.0,
+  "concurrency": 8,
+  "warm_requests_per_provider": 20,
+  "preflight": [
+    {
+      "provider": "aws",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "aws",
+      "auth_env_vars_set": [
+        "AWS_ACCESS_KEY_ID"
+      ],
+      "provisioned_outputs_found": false,
+      "missing_expected_outputs": [
+        "name_prefix",
+        "ecs_cluster_name",
+        "task_definition_arn"
+      ],
+      "est_smoke_cost_usd": 0.15,
+      "login_cmd": "aws sso login --profile <profile>  # or aws configure",
+      "orphan_check_cmd": "aws resourcegroupstaggingapi get-resources --tag-filters Key=Article,Values=async-sidecar-byte-budget-vs-per-stream-oom-lab"
+    }
+  ],
+  "providers": {
+    "aws": {
+      "workload": "Trigger live AWS ECS Fargate `512 MiB` cgroup OOMKill (`ExitCode 137`) under per-stream caps vs `0` crashes under global byte-budget backpressure.",
+      "infra_path": "poc/infra/aws/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 14200.0,
+        "warm_p50_ms": 50.88,
+        "warm_p95_ms": 77.76,
+        "warm_p99_ms": 77.76,
+        "warm_mean_ms": 54.48,
+        "ttfb_p95_ms": 50.544
+      },
+      "finops": {
+        "profile_name": "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "est_smoke_cost_usd": 0.15,
+        "measured_wall_ms": 48.0,
+        "estimated_active_cpu_ms": 15.0,
+        "idle_wait_ratio_pct": 68.75,
+        "monthly_extrapolation_usd": {
+          "10k": 32.8,
+          "100k": 32.8,
+          "1m": 32.8
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.56,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 1.0,
+          "Google Cloud Run (CPU Allocated During Request)": 0.56,
+          "Cloudflare Workers (Standard Paid)": 5.6,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.61,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.15,
+          "Vercel Sandbox (Firecracker MicroVM)": 0.82,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 2.21
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "aws",
+          "probe_name": "cold_start_dry_run",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 14200.0,
+          "ttfb_ms": 11644.0,
+          "bytes_received": 512,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_dry_run_1",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 40.8,
+          "ttfb_ms": 26.52,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_dry_run_2",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 44.16,
+          "ttfb_ms": 28.704,
+          "bytes_received": 1024,
+          "error": "",
+          "metadata": {
+            "simulated": true
+          }
+        }
+      ]
+    }
+  },
+  "teardown_commands": [
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article async-sidecar-byte-budget-vs-per-stream-oom-lab -Provider aws -Action destroy"
+  ]
+}

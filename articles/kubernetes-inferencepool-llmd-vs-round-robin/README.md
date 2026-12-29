@@ -1,4 +1,4 @@
-# Round-Robin Breaks Multi-Turn Agents—11.6× Slower Even Behind Rust Proxies
+# Kubernetes InferencePool & llm-d vs. Round-Robin: 11.6x Faster vLLM
 
 > Companion Proof-of-Concept for **[The Model Observer](https://medium.com/the-model-observer)**.
 
