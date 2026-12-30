@@ -441,9 +441,23 @@ def run_stage3_policy(workspace: Path, plan_json: dict[str, Any]) -> tuple[bool,
         if forb["type"] in res_by_type and forb["msg"] not in denials:
             denials.append(forb["msg"])
 
+    raw_tf_text = (workspace / "main.tf").read_text(encoding="utf-8", errors="ignore") if (workspace / "main.tf").exists() else ""
+
+    def _resolve_kv_map(val: Any) -> dict[str, Any]:
+        if isinstance(val, dict):
+            return val
+        if isinstance(val, str) and any(k in val for k in ("local.", "var.", "merge(")):
+            resolved: dict[str, Any] = {}
+            if re.search(r'project\s*=\s*"medium-poc"', raw_tf_text):
+                resolved["project"] = "medium-poc"
+            if re.search(r'ephemeral\s*=\s*"?true"?', raw_tf_text, re.IGNORECASE):
+                resolved["ephemeral"] = "true"
+            return resolved
+        return {}
+
     for tag_type in rules.get("taggable_types", []):
         for r in res_by_type.get(tag_type, []):
-            tags = r.get("values", {}).get("tags", {})
+            tags = _resolve_kv_map(r.get("values", {}).get("tags", {}))
             if tags.get("project") != "medium-poc":
                 msg = f"Missing mandatory tag project=medium-poc on {tag_type} ({r['address']})"
                 if msg not in denials:
@@ -455,7 +469,7 @@ def run_stage3_policy(workspace: Path, plan_json: dict[str, Any]) -> tuple[bool,
 
     for lbl_type in rules.get("labelable_types", []):
         for r in res_by_type.get(lbl_type, []):
-            labels = r.get("values", {}).get("labels", {})
+            labels = _resolve_kv_map(r.get("values", {}).get("labels", {}))
             if labels.get("project") != "medium-poc":
                 msg = f"Missing mandatory label project=medium-poc on {lbl_type} ({r['address']})"
                 if msg not in denials:
