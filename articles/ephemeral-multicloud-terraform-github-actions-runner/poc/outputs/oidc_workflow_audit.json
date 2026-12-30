@@ -1,0 +1,54 @@
+{
+  "captured_utc": "2026-12-30T00:27:15Z",
+  "workflow_audit": {
+    "workflow_file": "cloud-poc-runner.yml",
+    "total_actions_checked": 11,
+    "unpinned_actions": [],
+    "controls_passed": 9,
+    "controls_total": 9,
+    "all_passed": true,
+    "controls": {
+      "workflow_dispatch_only": true,
+      "all_actions_sha_pinned": true,
+      "terraform_wrapper_disabled": true,
+      "concurrency_no_cancel_in_progress": true,
+      "pre_oidc_main_branch_gate": true,
+      "pre_oidc_confirm_live_apply_gate": true,
+      "oidc_step_excludes_cloudflare_and_llm_secrets": true,
+      "llm_job_has_zero_oidc_permissions": true,
+      "pre_upload_secret_scan_present": true
+    }
+  },
+  "oidc_2026_audit": {
+    "immutable_sub_claim": "repo:example-org@1048576/multicloud-poc-demo@987654321:environment:live-cloud-poc",
+    "legacy_sub_claim": "repo:example-org/multicloud-poc-demo:environment:live-cloud-poc",
+    "all_invariants_verified": true,
+    "cases": [
+      {
+        "scenario": "legacy_policy_vs_2026_immutable_token",
+        "expected": "breakage_detected",
+        "aws_allowed": false,
+        "azure_entra_allowed": false,
+        "gcp_cel_string_only_allowed": true,
+        "note": "AWS and Azure Entra reject July 2026 immutable JWTs unless trust policies query .sub_claim_prefix."
+      },
+      {
+        "scenario": "immutable_policy_vs_2026_immutable_token",
+        "expected": "all_pass",
+        "aws_allowed": true,
+        "azure_entra_allowed": true,
+        "gcp_cel_numeric_ids_allowed": true,
+        "note": "Querying GET /repos/{owner}/{repo}/actions/oidc/customization/sub aligns all 3 clouds."
+      },
+      {
+        "scenario": "name_recycling_spoof_vs_immutable_policy",
+        "expected": "all_blocked",
+        "aws_allowed": false,
+        "azure_entra_allowed": false,
+        "gcp_cel_numeric_ids_allowed": false,
+        "gcp_cel_string_only_vulnerable": true,
+        "note": "Immutable numeric owner_id/repo_id blocks deleted-org name-recycling attacks across all 3 clouds."
+      }
+    ]
+  }
+}

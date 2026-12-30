@@ -1,0 +1,242 @@
+name: "Cloud PoC Live Runner (OIDC + S3 Native Lockfile + Ephemeral Teardown)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "PoC project slug under articles/ (kebab-case)"
+        required: true
+        type: string
+      provider:
+        description: "Cloud provider to run ('all' discovers every provider under poc/infra/)"
+        required: true
+        default: "aws"
+        type: choice
+        options:
+          - aws
+          - azure
+          - gcp
+          - cloudflare
+          - all
+      action:
+        description: "Lifecycle action (plan = read-only; run-and-destroy = apply -> verify -> destroy)"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - run-and-destroy
+          - destroy-only
+      confirm_live_apply:
+        description: "Type APPLY to confirm live cloud spend when action is run-and-destroy"
+        required: false
+        default: ""
+        type: string
+      budget_cap_usd:
+        description: "Hard USD spend cap passed to pre-flight budget guard"
+        required: false
+        default: "2.00"
+        type: string
+      llm_providers:
+        description: "Optional comma-separated LLM APIs (runs in an isolated zero-IAM job)"
+        required: false
+        default: ""
+        type: string
+      destroy_on_failure:
+        description: "Always run terraform destroy in finally: if apply or verification fails"
+        required: false
+        default: true
+        type: boolean
+
+# Least-privilege token permissions: OIDC federation + read-only checkout
+permissions:
+  id-token: write
+  contents: read
+
+# Never cancel an active Terraform apply mid-flight (prevents orphaned cloud state)
+concurrency:
+  group: cloud-poc-${{ inputs.slug }}
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: "Pre-OIDC Branch, Confirm & Provider Discovery Gate"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      providers: ${{ steps.discover.outputs.providers }}
+    steps:
+      - name: Enforce default-branch and explicit APPLY gate before minting any OIDC token
+        env:
+          GITHUB_REF_NAME_VAL: ${{ github.ref }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_CONFIRM: ${{ inputs.confirm_live_apply }}
+        run: |
+          if [ "$GITHUB_REF_NAME_VAL" != "refs/heads/main" ]; then
+            echo "::error::Blocked: workflow may only execute from refs/heads/main (got '$GITHUB_REF_NAME_VAL')."
+            exit 1
+          fi
+          if [ "$INPUT_ACTION" = "run-and-destroy" ] && [ "$INPUT_CONFIRM" != "APPLY" ]; then
+            echo "::error::Blocked: action=run-and-destroy requires confirm_live_apply=APPLY."
+            exit 1
+          fi
+
+      - name: Checkout repository (SHA-pinned)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12 (SHA-pinned)
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Discover target provider stacks
+        id: discover
+        env:
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_PROVIDER: ${{ inputs.provider }}
+        run: |
+          PROVIDERS=$(python3 poc/app/run_cloud_poc.py \
+            --discover-providers \
+            --slug "$INPUT_SLUG" \
+            --provider "$INPUT_PROVIDER")
+          echo "providers=$PROVIDERS" >> "$GITHUB_OUTPUT"
+
+  run-cloud-poc:
+    name: "Cloud PoC (${{ matrix.provider }} :: ${{ inputs.action }})"
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: live-cloud-poc
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: ${{ fromJson(needs.discover.outputs.providers) }}
+    steps:
+      - name: Checkout repository (SHA-pinned)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12 (SHA-pinned)
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Terraform 1.11 (GA S3 native lockfile; wrapper disabled for clean JSON)
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: "1.11.4"
+          terraform_wrapper: false
+
+      # Lane 1a: AWS OIDC (always active when TF_STATE_BUCKET is configured for S3 native state)
+      - name: Authenticate AWS Runner Role via GitHub OIDC
+        if: matrix.provider == 'aws' || vars.TF_STATE_BUCKET != ''
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_POC_RUNNER_ROLE_ARN }}
+          aws-region: ${{ vars.TF_STATE_REGION || 'us-west-2' }}
+          role-session-name: poc-gha-${{ github.run_id }}-${{ matrix.provider }}
+          role-duration-seconds: 3600
+
+      # Lane 1b: Azure Entra Federated Identity Credential OIDC
+      - name: Authenticate Azure Runner Service Principal via GitHub OIDC
+        if: matrix.provider == 'azure'
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        with:
+          client-id: ${{ vars.AZURE_POC_RUNNER_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Lane 1c: GCP Workload Identity Federation OIDC
+      - name: Authenticate GCP Runner Service Account via WIF
+        if: matrix.provider == 'gcp'
+        uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_POC_RUNNER_SA_EMAIL }}
+
+      - name: Set up gcloud CLI (for post-destroy Cloud Asset zero-orphan check)
+        if: matrix.provider == 'gcp'
+        uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
+
+      # Lane 1 Execution: OIDC clouds NEVER receive CLOUDFLARE_POC_RUNNER_TOKEN or LLM API keys
+      - name: Execute bounded ephemeral lifecycle (OIDC providers)
+        if: matrix.provider != 'cloudflare'
+        env:
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_PROVIDER: ${{ matrix.provider }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_BUDGET_CAP: ${{ inputs.budget_cap_usd }}
+          INPUT_CONFIRM_LIVE_APPLY: ${{ inputs.confirm_live_apply }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          TF_STATE_REGION: ${{ vars.TF_STATE_REGION || 'us-west-2' }}
+          ARM_USE_OIDC: "true"
+          ARM_CLIENT_ID: ${{ vars.AZURE_POC_RUNNER_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+        run: |
+          python3 poc/app/run_cloud_poc.py \
+            --slug "$INPUT_SLUG" \
+            --provider "$INPUT_PROVIDER" \
+            --action "$INPUT_ACTION" \
+            --budget-cap-usd "$INPUT_BUDGET_CAP" \
+            --confirm-live-apply "$INPUT_CONFIRM_LIVE_APPLY"
+
+      # Lane 2 Execution: Cloudflare receives ONLY scoped CLOUDFLARE_POC_RUNNER_TOKEN (zero LLM keys)
+      - name: Execute bounded ephemeral lifecycle (Cloudflare isolated step)
+        if: matrix.provider == 'cloudflare'
+        env:
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_PROVIDER: cloudflare
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_BUDGET_CAP: ${{ inputs.budget_cap_usd }}
+          INPUT_CONFIRM_LIVE_APPLY: ${{ inputs.confirm_live_apply }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          TF_STATE_REGION: ${{ vars.TF_STATE_REGION || 'us-west-2' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_POC_RUNNER_TOKEN }}
+        run: |
+          python3 poc/app/run_cloud_poc.py \
+            --slug "$INPUT_SLUG" \
+            --provider cloudflare \
+            --action "$INPUT_ACTION" \
+            --budget-cap-usd "$INPUT_BUDGET_CAP" \
+            --confirm-live-apply "$INPUT_CONFIRM_LIVE_APPLY"
+
+      - name: Pre-upload secret scan on sanitized PoC outputs
+        if: always()
+        run: |
+          python3 poc/app/offline_infra_gate.py --scan-secrets poc/outputs
+
+      - name: Upload sanitized teardown & benchmark receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cloud-poc-outputs-${{ inputs.slug }}-${{ matrix.provider }}-${{ github.run_id }}
+          path: |
+            poc/outputs/infra_${{ matrix.provider }}.json
+            poc/outputs/gha_run_${{ matrix.provider }}.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # Lane 3: Optional LLM API Matrix — ZERO cloud IAM or OIDC permissions
+  run-llm-matrix:
+    name: "Isolated LLM Benchmark Matrix (${{ inputs.slug }})"
+    needs: [discover, run-cloud-poc]
+    if: inputs.llm_providers != '' && inputs.action == 'run-and-destroy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: live-cloud-poc
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository (SHA-pinned)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Run budgeted LLM API probe (isolated from cloud IAM)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "Running budgeted LLM checks with zero cloud OIDC credentials..."

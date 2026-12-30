@@ -1,0 +1,56 @@
+{
+  "captured_utc": "2026-12-30T00:27:15Z",
+  "scenarios_passed": 7,
+  "scenarios_total": 7,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "id": "S1_readonly_plan",
+      "passed": true,
+      "outcome": "passed",
+      "detail": "Read-only plan succeeded without APPLY confirmation or remote state mutation."
+    },
+    {
+      "id": "S2_missing_apply_gate_blocked",
+      "passed": true,
+      "outcome": "BLOCKED",
+      "detail": "Live apply blocked: pass --confirm-live-apply APPLY when action is 'run-and-destroy'."
+    },
+    {
+      "id": "S3_missing_remote_state_blocked",
+      "passed": true,
+      "outcome": "BLOCKED",
+      "detail": "TF_STATE_BUCKET is required for 'run-and-destroy' and 'destroy-only' on ephemeral CI runners to prevent lost .tfstate and orphaned cloud resources."
+    },
+    {
+      "id": "S4_unsafe_tf_var_override_blocked",
+      "passed": true,
+      "outcome": "BLOCKED",
+      "detail": "Blocked override of security/cost-sensitive Terraform variable 'enable_nat_trap' via extra_tf_vars_json."
+    },
+    {
+      "id": "S5_setup_terraform_wrapper_corruption_proof",
+      "passed": true,
+      "outcome": "JSONDecodeError_proven",
+      "detail": "Default terraform_wrapper: true prepends [command] banner, breaking json.loads / jq."
+    },
+    {
+      "id": "S6_crash_recovery_retry_redaction_and_cleanup",
+      "passed": true,
+      "outcome": "RECOVERED_TO_ZERO_ORPHANS",
+      "destroy_attempts": 2,
+      "override_tf_injected": true,
+      "override_tf_use_lockfile": true,
+      "override_tf_cleaned_up": true,
+      "redacted_secret_output": "<REDACTED_SENSITIVE>",
+      "orphan_count": 0,
+      "detail": "Benchmark crashed -> finally: retried destroy (2/2 PASS), deleted override.tf, redacted secret, 0 orphans."
+    },
+    {
+      "id": "S7_negative_control_orphan_detected",
+      "passed": true,
+      "outcome": "ORPHAN_ALARM_FIRED",
+      "detail": "Orphaned resources detected after destroy: ['rg-poc-runner-straggler-demo']"
+    }
+  ]
+}

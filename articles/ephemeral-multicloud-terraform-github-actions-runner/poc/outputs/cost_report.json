@@ -1,0 +1,78 @@
+{
+  "captured_utc": "2026-12-30T00:27:15Z",
+  "poc_local_execution_usd": 0.0,
+  "optional_live_4cloud_smoke_usd": 0.15,
+  "assumptions": {
+    "gha_minutes_per_4cloud_run": 6.0,
+    "gha_linux_rate_per_min_usd": 0.008,
+    "gha_free_tier_minutes_per_month": 2000,
+    "ephemeral_4cloud_smoke_compute_usd": 0.15,
+    "s3_native_lockfile_per_run_usd": 0.0003,
+    "always_on_4cloud_sandbox_idle_floor_usd": 115.25
+  },
+  "scale_projections": [
+    {
+      "monthly_runs": 1,
+      "local_offline_replay_usd": 0.0,
+      "ephemeral_gha_s3_lockfile_usd": 0.16,
+      "legacy_gha_dynamodb_lock_usd": 1.41,
+      "always_on_4cloud_sandbox_usd": 115.3,
+      "savings_vs_always_on_pct": 99.9
+    },
+    {
+      "monthly_runs": 10,
+      "local_offline_replay_usd": 0.0,
+      "ephemeral_gha_s3_lockfile_usd": 1.51,
+      "legacy_gha_dynamodb_lock_usd": 2.77,
+      "always_on_4cloud_sandbox_usd": 115.75,
+      "savings_vs_always_on_pct": 98.7
+    },
+    {
+      "monthly_runs": 100,
+      "local_offline_replay_usd": 0.0,
+      "ephemeral_gha_s3_lockfile_usd": 15.04,
+      "legacy_gha_dynamodb_lock_usd": 16.41,
+      "always_on_4cloud_sandbox_usd": 120.25,
+      "savings_vs_always_on_pct": 87.5
+    },
+    {
+      "monthly_runs": 1000,
+      "local_offline_replay_usd": 0.0,
+      "ephemeral_gha_s3_lockfile_usd": 182.31,
+      "legacy_gha_dynamodb_lock_usd": 184.76,
+      "always_on_4cloud_sandbox_usd": 165.25,
+      "savings_vs_always_on_pct": -10.3
+    }
+  ],
+  "cost_tracker_receipt": {
+    "run_name": "ephemeral-multicloud-terraform-github-actions-runner",
+    "captured_utc": "2026-12-30T00:27:15Z",
+    "unit_label": "ephemeral_4cloud_run",
+    "units_processed": 1,
+    "total_events": 1,
+    "total_input_tokens": 0,
+    "total_output_tokens": 0,
+    "total_api_cost_usd": 0.0,
+    "cost_per_unit_usd": 0.0,
+    "projected_cost_usd": {
+      "per_1k_ephemeral_4cloud_runs": 0.0,
+      "per_100k_ephemeral_4cloud_runs": 0.0,
+      "per_1m_ephemeral_4cloud_runs": 0.0
+    },
+    "cost_by_stage_usd": {
+      "offline_4cloud_validation_and_sim": 0.0
+    },
+    "events": [
+      {
+        "label": "offline_4cloud_validation_and_sim",
+        "model_or_service": "local_python_and_terraform_cli",
+        "input_tokens": 0,
+        "cached_input_tokens": 0,
+        "output_tokens": 0,
+        "unit_cost_override_usd": 0.0,
+        "latency_ms": 0.0,
+        "cost_usd": 0.0
+      }
+    ]
+  }
+}

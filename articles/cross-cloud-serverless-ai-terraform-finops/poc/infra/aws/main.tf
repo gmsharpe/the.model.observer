@@ -200,6 +200,22 @@ resource "aws_lambda_function_url" "llm_webhook" {
   authorization_type = "NONE"
 }
 
+# AWS Oct 2025+ dual-permission requirement for public Function URLs (InvokeFunctionUrl + InvokeFunction)
+resource "aws_lambda_permission" "allow_function_url" {
+  statement_id           = "AllowPublicFunctionUrl"
+  action                 = "lambda:InvokeFunctionUrl"
+  function_name          = aws_lambda_function.llm_webhook.function_name
+  principal              = "*"
+  function_url_auth_type = "NONE"
+}
+
+resource "aws_lambda_permission" "allow_public_invoke" {
+  statement_id  = "AllowPublicInvokeForFunctionUrl"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.llm_webhook.function_name
+  principal     = "*"
+}
+
 # ECS Fargate cluster & ARM64 task definition (multiplexed container crossover comparison target)
 resource "aws_ecs_cluster" "ai_benchmark" {
   name = "${local.name_prefix}-ecs"

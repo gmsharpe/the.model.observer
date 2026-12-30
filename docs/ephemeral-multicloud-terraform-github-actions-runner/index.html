@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Companion Lab & Calculator — GitHub Actions OIDC vs. Always-On Sandbox: Cut Terraform Costs 87.5%</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: #2a395c;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --code-bg: #090e1a;
+    }
+    :root[data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .title-group h1 { margin: 0 0 0.3rem 0; font-size: 1.25rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .controls { display: flex; align-items: center; gap: 0.75rem; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #08101d; border-color: var(--accent); font-weight: 600; }
+    button.success { background: var(--accent-2); color: #051b14; border-color: var(--accent-2); font-weight: 600; }
+    .progress-strip {
+      max-width: 1280px;
+      margin: 0.85rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-val { font-weight: 700; color: var(--accent); }
+    nav.tabs {
+      max-width: 1280px;
+      margin: 1.1rem auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0 2rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #08101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main { max-width: 1280px; margin: 1.25rem auto 4rem; padding: 0 2rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 0.12rem 0.35rem;
+      border-radius: 0.3rem;
+    }
+    .code-card { position: relative; margin: 0.85rem 0; }
+    .code-card pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.6rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin: 0;
+    }
+    .code-card pre code { background: transparent; padding: 0; color: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; }
+    blockquote {
+      border-left: 4px solid var(--accent);
+      margin: 0.85rem 0;
+      padding: 0.5rem 1rem;
+      background: var(--surface-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      margin: 0.75rem 0;
+    }
+    summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .asset-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .asset-card img { width: 100%; height: auto; border-radius: 0.4rem; background: #fff; }
+    .asset-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .asset-caption { font-size: 0.8rem; color: var(--muted); }
+    /* Flashcards */
+    .flashcard-stage { max-width: 780px; margin: 0 auto; }
+    .flashcard {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 0.9rem;
+      min-height: 270px;
+      padding: 1.75rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flashcard:hover { border-color: var(--accent); }
+    .fc-cat { font-size: 0.78rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .fc-term { font-size: 1.4rem; font-weight: 700; margin: 1rem 0; }
+    .fc-hint { font-size: 0.85rem; color: var(--muted); }
+    .fc-back-block { margin: 0.55rem 0; font-size: 0.94rem; }
+    .fc-label { font-weight: 700; color: var(--accent); }
+    .fc-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+    /* Defense Quiz */
+    .qa-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .qa-q { font-weight: 700; font-size: 1.02rem; margin-bottom: 0.65rem; }
+    .qa-draft {
+      width: 100%;
+      min-height: 68px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      font-family: inherit;
+      margin-bottom: 0.6rem;
+    }
+    .qa-ans {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 0 0.5rem 0.5rem 0;
+    }
+    /* Interactive Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+    @media (max-width: 860px) { .calc-grid { grid-template-columns: 1fr; } }
+    .slider-row { margin-bottom: 0.9rem; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.25rem; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .bar-row { margin-bottom: 0.8rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.2rem; }
+    .bar-track { background: var(--bg); border-radius: 999px; height: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .callout-insight {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface-2);
+      border-left: 4px solid var(--warn);
+      border-radius: 0 0.5rem 0.5rem 0;
+      font-size: 0.9rem;
+    }
+    .lab-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .lab-title { font-weight: 700; font-size: 1.08rem; margin-left: 0.4rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-group">
+        <h1>Interactive Companion Lab: GitHub Actions OIDC vs. Always-On Sandbox: Cut Terraform Costs 87.5%</h1>
+        <div class="meta-pills">
+          <span class="pill">Companion for <a href="https://medium.com/the-model-observer" target="_blank" rel="noopener"><strong>The Model Observer</strong></a></span><span class="pill">Archetype: <code>build-tutorial</code></span><span class="pill">Series: <code>ephemeral-multicloud-poc-infra</code></span><span class="pill">Local Replay: <code>$0.00</code></span>
+        </div>
+      </div>
+      <div class="controls">
+        <button onclick="toggleTheme()">Dark / Light</button>
+        <button onclick="resetProgress()">Reset Progress</button>
+      </div>
+    </div>
+    <div class="progress-strip">
+      <div class="stat-box"><span>PoC Walkthrough Phases</span><span class="stat-val" id="stat-wt">0 / 5</span></div>
+      <div class="stat-box"><span>Flashcards Mastered</span><span class="stat-val" id="stat-fc">0 / 16</span></div>
+      <div class="stat-box"><span>HN Defense Q&amp;As Practiced</span><span class="stat-val" id="stat-qa">0 / 3</span></div>
+      <div class="stat-box"><span>15-Min Micro-Labs Run</span><span class="stat-val" id="stat-labs">0 / 3</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('walkthrough', this)">1. Guided PoC Walkthrough (5)</button>
+    <button class="tab-btn" onclick="switchTab('concepts', this)">2. Concepts &amp; Visuals (10)</button>
+    <button class="tab-btn" onclick="switchTab('flashcards', this)">3. Glossary Flashcards (16)</button>
+    <button class="tab-btn" onclick="switchTab('defense', this)">4. Reader Defense Quiz (3)</button>
+    <button class="tab-btn" onclick="switchTab('simulators', this)">5. Interactive Cost &amp; Crossover Lab</button>
+    <button class="tab-btn" onclick="switchTab('labs', this)">6. Break-and-Fix Labs (3)</button>
+    <button class="tab-btn" onclick="switchTab('resources', this)">7. Further Reading Path</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: GUIDED POC WALKTHROUGH -->
+    <section id="tab-walkthrough" class="tab-pane active">
+      <div class="panel"><h1>Guided Self-Study PoC Walkthrough: Local to GitHub Actions: Zero-Secret 4-Cloud Terraform PoC Runner</h1>
+<hr/></div>
+<div class="lab-card" id="wt-card-0">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="0" onchange="toggleWalkthrough(0, this.checked)"/>
+                          <span class="lab-title">Phase 1: Big-Picture Architecture &amp; Verified Hypotheses</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>What This PoC Proves</strong>:</li>
+<li>One Terraform codebase can simultaneously give developers <strong>$0.00 zero-bootstrap local authoring</strong> (local gitignored <code>.tfstate</code>, parallel offline validation) and a <strong>zero-secret, <code>$0.00</code>-idle GitHub Actions multi-cloud runner</strong> across <strong>AWS, Azure, GCP, and Cloudflare</strong>—without DynamoDB lock tables, without static AWS/Azure/GCP keys, and without risking orphaned resources when a CI run crashes mid-benchmark.</li>
+</ul>
+<ul>
+<li><strong>End-to-End Execution Flow</strong>:</li>
+</ul>
+<div class="code-card"><pre><code class="lang-text">  [Developer Workstation ($0.00)]
+    ├── Local gitignored .tfstate (required_version &gt;= 1.6.0 for zero forced local upgrades)
+    └── poc/app/offline_infra_gate.py (TF_PLUGIN_CACHE_DIR -&gt; fmt, init -backend=false, validate, 6-tag &amp; FinOps checks)
+            │
+            ▼  (git push -&gt; manual workflow_dispatch on refs/heads/main)
+  [GitHub Actions: discover Job (Pre-OIDC, Zero Secrets)]
+    ├── Enforces refs/heads/main &amp; concurrency (cancel-in-progress: false)
+    └── Mutating run-and-destroy? ──▶ Requires confirm_live_apply == &quot;APPLY&quot; (works even on GitHub Free private repos)
+            │
+            ▼  (40-char SHA-pinned Actions, Terraform 1.11.4, terraform_wrapper: false)
+  [GitHub Actions: 3-Lane Credential Isolation]
+    ├── Lane 1 (AWS/Azure/GCP OIDC): zero Cloudflare/LLM secrets
+    ├── Lane 2 (Cloudflare Step): scoped CLOUDFLARE_POC_RUNNER_TOKEN only
+    └── Lane 3 (run-llm-matrix Job): permissions: { contents: read }, ZERO id-token: write / cloud IAM
+            │
+            ▼  (poc/app/run_cloud_poc.py)
+  [Bounded Ephemeral Execution &amp; Guaranteed $0 Teardown]
+    ├── 1. Fail-closed check on TF_STATE_BUCKET -&gt; inject temporary gitignored override.tf (S3 use_lockfile = true)
+    ├── 2. terraform init -reconfigure -&gt; apply -&gt; sanitize outputs (&lt;REDACTED_SENSITIVE&gt;)
+    ├── 3. Benchmark + Azure-hosted runner RTT vantage disclosure
+    └── 4. finally: terraform destroy (2-attempt retry) -&gt; remove override.tf -&gt; 3-Cloud Zero-Orphan Audit -&gt; secret scan</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-1">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="1" onchange="toggleWalkthrough(1, this.checked)"/>
+                          <span class="lab-title">Phase 2: Guided Environment &amp; Zero-Secret Setup</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Why Each Env Flag Exists</strong>:</li>
+<li><code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code>: Suppresses HashiCorp&#x27;s outbound version-check pings (which stall Windows CLI runs for 30–58 seconds) and trims interactive prompts.</li>
+<li><code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>: Prevents globally installed <code>pytest11</code> plugins from firing network version checks on every test run.</li>
+<li><code>TF_PLUGIN_CACHE_DIR</code>: Auto-detected by <code>offline_infra_gate.py</code> so offline <code>terraform init -backend=false</code> across 4+ stacks reuses local provider binaries instead of re-downloading hundreds of megabytes.</li>
+<li><strong>30-Second Setup Sanity Check (From Companion Repo Root)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE=&#x27;1&#x27;; $env:TF_IN_AUTOMATION=&#x27;1&#x27;; $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&#x27;1&#x27;
+  python --version
+  terraform version
+  python app/offline_infra_gate.py</code></pre></div>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-2">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="2" onchange="toggleWalkthrough(2, this.checked)"/>
+                          <span class="lab-title">Phase 3: Running the <code>$0.00</code> Replay &amp; Reading the Output Receipts</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Step 1 — Execute the Complete <code>$0.00</code> Verification Harness</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE=&#x27;1&#x27;; $env:TF_IN_AUTOMATION=&#x27;1&#x27;; $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&#x27;1&#x27;
+  python app/run_demo_simulation.py
+  pytest -v tests/test_runner_and_gates.py</code></pre></div>
+<ul>
+<li><strong>Step 2 — Reading the Four Emitted JSON Receipts in <code>../outputs/</code></strong>:</li>
+</ul>
+<ol>
+<li><a href="../outputs/offline_gate_report.json" target="_blank" rel="noopener"><code>offline_gate_report.json</code></a>: Inspect <code>stacks_passed</code> (<code>4/4</code>), each provider&#x27;s <code>fmt_status</code> (<code>clean</code>) and <code>finops_issues</code> (<code>[]</code>), plus <code>nat_trap_perturbation.caught_nat_and_cidr_trap</code> (<code>true</code>, <code>2</code> violations caught).</li>
+<li><a href="../outputs/oidc_workflow_audit.json" target="_blank" rel="noopener"><code>oidc_workflow_audit.json</code></a>: Inspect <code>workflow_audit.controls_passed</code> (<code>9/9</code>, <code>11</code> SHA-pinned Actions, <code>0</code> unpinned) and <code>oidc_2026_audit.cases</code> proving legacy mutable trust policies break on July 15, 2026 immutable JWTs while <code>.sub_claim_prefix</code> policies accept valid tokens and block name-recycling spoofs.</li>
+<li><a href="../outputs/lifecycle_simulation_receipt.json" target="_blank" rel="noopener"><code>lifecycle_simulation_receipt.json</code></a>: Inspect <code>scenarios_passed</code> (<code>7/7</code>), especially <code>S6_crash_recovery_retry_redaction_and_cleanup</code> (<code>destroy_attempts: 2</code>, <code>override_tf_injected: true</code>, <code>override_tf_use_lockfile: true</code>, <code>override_tf_cleaned_up: true</code>, <code>redacted_secret_output: &quot;&lt;REDACTED_SENSITIVE&gt;&quot;</code>, <code>orphan_count: 0</code>) and <code>S7_negative_control_orphan_detected</code> (<code>ORPHAN_ALARM_FIRED</code>).</li>
+<li><a href="../outputs/cost_report.json" target="_blank" rel="noopener"><code>cost_report.json</code></a>: Inspect <code>poc_local_execution_usd</code> (<code>0.0</code>), <code>optional_live_4cloud_smoke_usd</code> (<code>0.15</code>), and <code>scale_projections</code> across <code>1 / 10 / 100 / 1,000</code> monthly runs comparing Ephemeral GHA + S3 Native Lockfile vs. Legacy DynamoDB vs. Always-On 4-Cloud Sandbox (<code>$115.25/mo</code> idle floor).</li>
+</ol>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-3">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="3" onchange="toggleWalkthrough(3, this.checked)"/>
+                          <span class="lab-title">Phase 4: Chronological Guided Code Tour — Key Seams &amp; What Broke</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Stop 1 — Dual-Mode State Switching (<code>../app/run_cloud_poc.py</code>, lines 110–145 &amp; 335–420)</strong>:</li>
+<li><em>What happens here</em>: <code>build_remote_backend_hcl()</code> synthesizes a temporary gitignored <code>override.tf</code> with <code>backend &quot;s3&quot; { encrypt = true; use_lockfile = true }</code> isolated to <code>articles/&lt;slug&gt;/&lt;provider&gt;/terraform.tfstate</code>. Inside <code>execute_cloud_poc()</code>, <code>override.tf</code> is written right before <code>terraform init -reconfigure</code> and unlinked unconditionally in <code>finally:</code>.</li>
+<li><em>Build Scar #1 (the companion engineering notes)</em>: Putting <code>required_version = &quot;&gt;= 1.11.0&quot;</code> inside tracked <code>main.tf</code> broke local offline validation <code>4/4</code> on Terraform <code>1.9.3</code>. Keeping <code>&gt;= 1.6.0</code> in tracked local files while pinning <code>terraform_version: &quot;1.11.4&quot;</code> exclusively in <code>cloud-poc-runner.yml</code> preserves zero-friction local clones alongside GA S3 native locking in CI.</li>
+<li><strong>Stop 2 — Pre-OIDC Gating &amp; 3-Lane Secret Isolation (<code>../workflows/cloud-poc-runner.yml</code>, lines 55–220 &amp; <code>../app/offline_infra_gate.py</code>, lines 370–440)</strong>:</li>
+<li><em>What happens here</em>: The <code>discover</code> job executes with <code>permissions: { contents: read }</code> (zero <code>id-token: write</code>) and blocks any non-<code>main</code> ref or mutating run missing <code>confirm_live_apply == &quot;APPLY&quot;</code>. Downstream, OIDC steps receive zero Cloudflare/LLM secrets, Cloudflare runs in an isolated step with only <code>CLOUDFLARE_POC_RUNNER_TOKEN</code>, and <code>run-llm-matrix</code> runs in a separate job with zero cloud IAM.</li>
+<li><em>Build Scar #2 (the companion engineering notes)</em>: Our static workflow auditor initially scored <code>8/9</code> because slicing text between steps included the <code># Lane 2</code> YAML comment immediately above the Cloudflare step—proving static CI auditors must strip comment lines before scanning secret references.</li>
+<li><strong>Stop 3 — Crash-Safe <code>finally:</code> Destroy, 3-Cloud Zero-Orphan Audits &amp; Vantage Disclosure (<code>../app/run_cloud_poc.py</code>, lines 215–315 &amp; 390–455)</strong>:</li>
+<li><em>What happens here</em>: Even when <code>benchmark_hook</code> raises an exception mid-run, <code>finally:</code> runs <code>terraform destroy</code> up to twice (retrying after transient cloud eventual consistency), runs read-only orphan sweeps (<code>aws resourcegroupstaggingapi get-resources</code>, <code>az group list --tag</code>, <code>gcloud asset search-all-resources</code>), redacts sensitive outputs (<code>sanitize_terraform_outputs</code>), and writes an explicit Azure-hosted US GitHub runner RTT vantage note to <code>$GITHUB_STEP_SUMMARY</code>.</li>
+<li><strong>Stop 4 — Offline 4-Cloud Gate &amp; 2026 Immutable OIDC Fixture Validator (<code>../app/offline_infra_gate.py</code>, lines 50–365)</strong>:</li>
+<li><em>What happens here</em>: Enforces 6 uniform lowercase FinOps tags, <code>aws_ecr_repository.force_delete = true</code>, S3 public-access blocks, IMDSv2, and no unguarded <code>$32.85/mo</code> <code>aws_nat_gateway</code> across all 4 stacks, and verifies legacy vs. July 15, 2026 immutable <code>repo:owner@id/repo@id:environment:...</code> matching across AWS STS, Azure Entra exact-match, and GCP WIF CEL.</li>
+</ul>
+<hr/></div>
+                    </div>
+<div class="lab-card" id="wt-card-4">
+                      <div class="lab-header">
+                        <label class="check-row">
+                          <input type="checkbox" class="wt-check" data-idx="4" onchange="toggleWalkthrough(4, this.checked)"/>
+                          <span class="lab-title">Phase 5: Visual Lineage (<code>outputs -&gt; assets</code>), Article Seam Map &amp; <code>$0.00</code> Teardown</span>
+                        </label>
+                      </div>
+                      <div class="lab-body"><ul>
+<li><strong>Regenerating All 10 Visuals From PoC Telemetry (<code>0</code> QA Warnings)</strong>:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">  $env:CHECKPOINT_DISABLE=&#x27;1&#x27;; $env:TF_IN_AUTOMATION=&#x27;1&#x27;; $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&#x27;1&#x27;
+  python shared/asset_tools/qa_visuals.py --slug &quot;ephemeral-multicloud-terraform-github-actions-runner&quot; --strict</code></pre></div>
+<ul>
+<li><strong>Inline Code Seams in the companion article (Synced 1:1 to <code>../</code>)</strong>:</li>
+<li><strong>Code Seam 1 (<code>python</code>)</strong>: <code>build_remote_backend_hcl()</code> from <code>../app/run_cloud_poc.py</code> -&gt; Section 2 (<em>Invert override.tf to Keep Local $0 and Lock CI State in S3</em>).</li>
+<li><strong>Code Seam 2 (<code>yaml</code>)</strong>: <code>concurrency</code>, pre-OIDC <code>discover</code> gate, and <code>terraform_wrapper: false</code> from <code>../workflows/cloud-poc-runner.yml</code> -&gt; Section 3 (<em>Isolate Secrets Into 3 Lanes Before Minting Any OIDC Token</em>).</li>
+<li><strong>Code Seam 3 (<code>python</code>)</strong>: <code>evaluate_oidc_trust_policies()</code> from <code>../app/offline_infra_gate.py</code> -&gt; Section 4 (<em>Align AWS, Azure, GCP &amp; Cloudflare for July 2026 Immutable OIDC</em>).</li>
+<li><strong>Code Seam 4 (<code>python</code>)</strong>: <code>finally:</code> destroy-retry + 3-cloud zero-orphan check + <code>override.tf</code> unlink from <code>../app/run_cloud_poc.py</code> -&gt; Section 5 (<em>Survive Mid-Run Crashes With finally: Destroy and 3-Cloud Audits</em>).</li>
+<li><strong>Verified <code>$0.00</code> Teardown</strong>:</li>
+<li>Local: <code>.\shared\infra_templates\poc-infra.ps1 -Article ephemeral-multicloud-terraform-github-actions-runner -Provider &lt;aws|azure|gcp|cloudflare&gt; -Action destroy -UseRunnerRole</code></li>
+<li>CI emergency sweep: <code>gh workflow run cloud-poc-runner.yml -f slug=ephemeral-multicloud-terraform-github-actions-runner -f provider=all -f action=destroy-only</code></li>
+</ul></div>
+                    </div>
+    </section>
+
+    <!-- TAB 2: CONCEPTS & VISUALS -->
+    <section id="tab-concepts" class="tab-pane">
+      <div class="panel">
+        <h2>Visual Mental Models Gallery</h2>
+        <p>Click any rendered diagram, Manim-dark animation, equation card, or benchmark chart to inspect full-resolution details alongside the concept explainers below.</p>
+        <div class="asset-grid"><div class="asset-card">
+              <div class="asset-badge">Animations</div>
+              <a href="./assets/animations/ephemeral_lifecycle_flow.gif" target="_blank" title="Open full size">
+                <img src="./assets/animations/ephemeral_lifecycle_flow.gif" alt="ephemeral_lifecycle_flow.gif" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ephemeral_lifecycle_flow.gif</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/excalidraw_3lane_secret_isolation.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/excalidraw_3lane_secret_isolation.png" alt="excalidraw_3lane_secret_isolation.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>excalidraw_3lane_secret_isolation.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/hero_cover.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/hero_cover.png" alt="hero_cover.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>hero_cover.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/poc_setup_overview.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/poc_setup_overview.png" alt="poc_setup_overview.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>poc_setup_overview.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Diagrams</div>
+              <a href="./assets/diagrams/sketchnote_override_tf_paradox.png" target="_blank" title="Open full size">
+                <img src="./assets/diagrams/sketchnote_override_tf_paradox.png" alt="sketchnote_override_tf_paradox.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>sketchnote_override_tf_paradox.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Charts</div>
+              <a href="./assets/charts/ci_security_baseline_vs_runner.png" target="_blank" title="Open full size">
+                <img src="./assets/charts/ci_security_baseline_vs_runner.png" alt="ci_security_baseline_vs_runner.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>ci_security_baseline_vs_runner.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/cost_breakdown.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/cost_breakdown.png" alt="cost_breakdown.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>cost_breakdown.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Tables</div>
+              <a href="./assets/tables/four_cloud_runner_matrix.png" target="_blank" title="Open full size">
+                <img src="./assets/tables/four_cloud_runner_matrix.png" alt="four_cloud_runner_matrix.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>four_cloud_runner_matrix.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/offline_gate_pass.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/offline_gate_pass.png" alt="offline_gate_pass.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>offline_gate_pass.png</code></div>
+            </div>
+<div class="asset-card">
+              <div class="asset-badge">Screenshots</div>
+              <a href="./assets/screenshots/runner_crash_teardown_receipt.png" target="_blank" title="Open full size">
+                <img src="./assets/screenshots/runner_crash_teardown_receipt.png" alt="runner_crash_teardown_receipt.png" loading="lazy"/>
+              </a>
+              <div class="asset-caption"><code>runner_crash_teardown_receipt.png</code></div>
+            </div></div>
+      </div>
+      <div class="panel"><h1>Self-Study Key Topics: Local to GitHub Actions: Zero-Secret 4-Cloud Terraform PoC Runner</h1>
+<hr/>
+<h2>Concept Dependency Map (Study in This Order)</h2>
+<div class="code-card"><pre><code class="lang-text">[1. Local-vs-CI State Paradox] ──▶ [2. 4-Cloud Zero-Secret OIDC] ──▶ [3. Pre-OIDC Gates &amp; Isolation] ──▶ [4. Guaranteed Teardown &amp; 3-Cloud Audits] ──▶ [5. Vantage Honesty &amp; Offline Gates]
+  (override.tf + S3 use_lockfile)    (2026 Immutable sub + ABAC/CEL)    (confirm_live_apply + SHA pins)      (finally: destroy + Tag/ARG/CAI)             (Azure runner RTT + 78-stack policy scan)</code></pre></div>
+<h2>Where Concepts Live in <code>../</code></h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Concept / Mechanism</th><th>PoC Source Seam</th><th>Verified Evidence in <code>../outputs/</code></th></tr></thead>
+<tbody>
+<tr><td>Dynamic <code>override.tf</code> + S3 <code>use_lockfile = true</code> swap</td><td><a href="../app/run_cloud_poc.py" target="_blank" rel="noopener"><code>../app/run_cloud_poc.py</code></a> (<code>build_remote_backend_hcl</code>, <code>execute_cloud_poc</code>)</td><td><a href="../outputs/lifecycle_simulation_receipt.json" target="_blank" rel="noopener"><code>../outputs/lifecycle_simulation_receipt.json</code></a> (<code>S3</code>, <code>S6</code>)</td></tr>
+<tr><td>2026 Immutable OIDC <code>sub_claim_prefix</code> fixture validator</td><td><a href="../app/offline_infra_gate.py" target="_blank" rel="noopener"><code>../app/offline_infra_gate.py</code></a> (<code>evaluate_oidc_trust_policies</code>)</td><td><a href="../outputs/oidc_workflow_audit.json" target="_blank" rel="noopener"><code>../outputs/oidc_workflow_audit.json</code></a> (<code>oidc_2026_audit</code>)</td></tr>
+<tr><td>Job secret isolation, <code>confirm_live_apply</code> &amp; <code>terraform_wrapper: false</code></td><td><a href="../workflows/cloud-poc-runner.yml" target="_blank" rel="noopener"><code>../workflows/cloud-poc-runner.yml</code></a> + <a href="../app/offline_infra_gate.py" target="_blank" rel="noopener"><code>../app/offline_infra_gate.py</code></a> (<code>audit_github_workflow</code>)</td><td><a href="../outputs/oidc_workflow_audit.json" target="_blank" rel="noopener"><code>../outputs/oidc_workflow_audit.json</code></a> (<code>9/9</code> controls, <code>11/11</code> SHA-pinned)</td></tr>
+<tr><td>Guaranteed <code>finally:</code> destroy + 3-cloud zero-orphan audit</td><td><a href="../app/run_cloud_poc.py" target="_blank" rel="noopener"><code>../app/run_cloud_poc.py</code></a> (<code>run_orphan_check</code>, <code>finally:</code> retry)</td><td><a href="../outputs/lifecycle_simulation_receipt.json" target="_blank" rel="noopener"><code>../outputs/lifecycle_simulation_receipt.json</code></a> (<code>S6</code> 2-attempt recovery, <code>S7</code> negative control)</td></tr>
+<tr><td>4-Cloud Offline Gate, NAT trap perturbation &amp; Unit Economics</td><td><a href="../app/offline_infra_gate.py" target="_blank" rel="noopener"><code>../app/offline_infra_gate.py</code></a> + <a href="../app/run_demo_simulation.py" target="_blank" rel="noopener"><code>../app/run_demo_simulation.py</code></a></td><td><a href="../outputs/offline_gate_report.json" target="_blank" rel="noopener"><code>../outputs/offline_gate_report.json</code></a> (<code>4/4 PASS</code>) &amp; <a href="../outputs/cost_report.json" target="_blank" rel="noopener"><code>../outputs/cost_report.json</code></a> (<code>$0.00</code> local)</td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Topic 1: Solving the Local-vs-CI Terraform State Paradox (<code>override.tf</code> + S3 <code>use_lockfile = true</code>)</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ephemeral-multicloud-poc-infra</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>The Paradox</strong>: If you commit <code>backend &quot;s3&quot; { ... }</code> inside a public PoC repo, every reader who clones it hits an immediate AWS bootstrap wall before running a single <code>terraform validate</code>. Conversely, if GitHub Actions runs on local <code>.tfstate</code>, a cancelled or timed-out ephemeral runner VM evaporates with the only copy of state—leaving live, billable cloud resources orphaned forever.</li>
+<li><strong>Two-Pass <code>override.tf</code> Loading</strong>: Terraform loads all standard <code>.tf</code> files first, then loads <code>override.tf</code> and <code>*_override.tf</code> lexicographically in a second pass. For <code>terraform { backend &quot;...&quot; {} }</code> blocks, an override file replaces the entire backend configuration <strong>wholesale</strong> (not key-by-key).</li>
+<li><strong>DynamoDB-Free S3 Native Locking</strong>: Promoted to GA in Terraform <code>v1.11.0</code>, <code>use_lockfile = true</code> inside <code>backend &quot;s3&quot;</code> uses S3 conditional writes (<code>PutObject</code> with <code>If-None-Match</code>) to atomically create <code>&lt;key&gt;.tflock</code> right beside <code>&lt;key&gt;</code> (<code>articles/&lt;slug&gt;/&lt;provider&gt;/terraform.tfstate</code>), then issues <code>s3:DeleteObject</code> on <code>&lt;key&gt;.tflock</code> upon unlock. No DynamoDB table is provisioned or billed.</li>
+<li><strong>Fail-Closed CI Execution</strong>: Inside <code>.github/scripts/run_cloud_poc.py</code>, mutating CI runs assert <code>TF_STATE_BUCKET</code> is present, write a temporary gitignored <code>override.tf</code>, execute <code>terraform init -reconfigure</code>, run the lifecycle, and delete <code>override.tf</code> inside <code>finally:</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Denying <code>s3:DeleteObject</code> on the entire state bucket is safe best practice.&quot;</em> — <strong>False</strong> under <code>use_lockfile = true</code>. Terraform must delete <code>&lt;key&gt;.tflock</code> to release every lock; <code>s3:DeleteObject</code> must be scoped specifically to <code>*.tflock</code> while remaining denied on <code>*.tfstate</code>.</li>
+<li><em>&quot;S3 native locking has zero bucket maintenance.&quot;</em> — <strong>False</strong> on versioned state buckets (which you want for <code>.tfstate</code> recovery). Every lock/unlock cycle creates a non-current <code>.tflock</code> object version and a delete marker; without an S3 Lifecycle rule expiring non-current <code>.tflock</code> versions, version clutter accumulates indefinitely.</li>
+<li><em>&quot;I can just use <code>-backend-config</code> flags without <code>override.tf</code>.&quot;</em> — Partial backend config still requires declaring <code>backend &quot;s3&quot; {}</code> inside tracked <code>.tf</code> files, breaking <code>$0.00</code> zero-config local runs unless readers pass <code>-backend=false</code> or edit source files.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Mixed-Version Cutover Hazard</strong>: Dropping <code>dynamodb_table</code> before every local and CI caller upgrades to Terraform <code>&gt;= 1.11.0</code> leaves older callers writing unlocked state while newer callers lock <code>.tflock</code>—dual-locking (<code>use_lockfile = true</code> + <code>dynamodb_table</code>) is required during team transitions.</li>
+<li><strong>Stray Override Desync</strong>: If a developer accidentally commits <code>override.tf</code>, local runs silently target shared CI state. <code>.gitignore</code> enforcement plus a CI pre-check rejecting tracked <code>*_override.tf</code> files is mandatory.</li>
+<li><strong>S3-Compatible Object Store Caveat</strong>: Early <code>1.11.x</code> releases surfaced header compatibility quirks (<code>x-amz-content-sha256</code>) on some non-AWS S3-compatible stores; pinning AWS S3 for state while targeting Cloudflare R2 as a workload stack avoids backend-driver edge cases.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Empirical Questions for /article-poc </code>)</h3>
+<ul>
+<li><strong>Q1.1</strong>: What exact IAM JSON error does Terraform <code>v1.11+</code> emit if <code>s3:DeleteObject</code> is omitted on <code>*.tflock</code>, and does our scoped policy (<code>Allow</code> on <code>*.tflock</code>, <code>Deny</code> on <code>*.tfstate</code>) cleanly acquire and release locks?</li>
+<li><strong>Q1.2</strong>: Does our local <code>$0.00</code> replay harness deterministically prove that <code>override.tf</code> swaps local -&gt; S3 <code>use_lockfile</code> cleanly, fails closed when <code>TF_STATE_BUCKET</code> is empty on mutating runs, and leaves <code>git status</code> clean in <code>finally:</code>?</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><em>Planned</em>: Local-vs-CI dual-mode state diagram (<code>assets/diagrams/architecture.png</code>) and <code>override.tf</code> before/after backend-swap diff visual.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Tracked PoC files stay on local gitignored <code>.tfstate</code> so anyone can validate for <code>$0.00</code> locally, while GitHub Actions temporarily writes a gitignored <code>override.tf</code> that replaces the backend wholesale with AWS S3 native locking (<code>use_lockfile = true</code>, <code>$0</code> DynamoDB). Scoping <code>s3:DeleteObject</code> exclusively to <code>*.tflock</code> and adding a lifecycle rule for non-current lockfile versions prevents both unlock 403s and version bloat.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 2: Zero-Secret 4-Cloud Federation &amp; GitHub&#x27;s July 2026 Immutable OIDC Shift</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ephemeral-multicloud-poc-infra</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Short-Lived OIDC Token Exchange</strong>: A GitHub Actions job with <code>permissions: { id-token: write }</code> requests a signed JWT from GitHub&#x27;s OIDC issuer (<code>token.actions.githubusercontent.com</code>). Each cloud&#x27;s official action (<code>aws-actions/configure-aws-credentials</code>, <code>azure/login</code>, <code>google-github-actions/auth</code>) sends that JWT to its respective Security Token Service (AWS STS, Microsoft Entra Workload ID, GCP STS), which verifies GitHub&#x27;s JWKS signature and checks the token&#x27;s <code>sub</code>, <code>aud</code>, and repository claims against a pre-registered trust policy before minting ephemeral credentials.</li>
+<li><strong>July 15, 2026 Immutable Subject Claims</strong>: Previously, <code>sub</code> looked like <code>repo:octo-org/octo-repo:ref:refs/heads/main</code>. If an org renamed or deleted a repo, an attacker squatting the old name could mint a matching <code>sub</code>. Starting July 15, 2026, new, renamed, and transferred github.com repositories default to <code>repo:owner@owner_id/repo@repo_id:...</code> (<code>use_immutable_subject = true</code>). Teams inspect the active prefix via <code>GET /repos/{owner}/{repo}/actions/oidc/customization/sub</code> (<code>.sub_claim_prefix</code>).</li>
+<li><strong>4-Cloud Native Ceilings</strong>:</li>
+<li><strong>AWS</strong>: OIDC trust policy on <code>sub</code> + <code>aud = sts.amazonaws.com</code>, bounded by an <strong>AWS IAM Permissions Boundary</strong> (maximum permission ceiling).</li>
+<li><strong>Azure</strong>: Entra Workload ID federated credential matching exact immutable/mutable <code>subject</code>, constrained by <strong>Azure ABAC <code>conditionVersion = &quot;2.0&quot;</code></strong> (<code>ActionMatches</code> / <code>GuidEquals</code>).</li>
+<li><strong>GCP</strong>: Workload Identity Pool Provider with mandatory <strong>CEL <code>attribute_condition</code></strong> (<code>assertion.repository_owner</code> + <code>assertion.repository</code>), required because GitHub&#x27;s issuer URI is shared globally across all GitHub users.</li>
+<li><strong>Cloudflare</strong>: No first-party OIDC federation yet; use an account-scoped least-privilege <code>CLOUDFLARE_API_TOKEN</code> isolated strictly to the Cloudflare step (or evaluate community OIDC exchange <a href="https://github.com/cf-contrib/cloudflare-sts" target="_blank" rel="noopener"><code>cf-contrib/cloudflare-sts</code></a>).</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;Enabling OIDC automatically makes my CI pipeline least-privilege.&quot;</em> — <strong>False</strong>. OIDC only eliminates <em>static key storage</em>. If the federated AWS role holds <code>AdministratorAccess</code> without a Permissions Boundary, or a GCP WIF pool omits <code>attribute_condition</code>, any compromised workflow—or in GCP&#x27;s case, any public GitHub repository—gains full blast radius.</li>
+<li><em>&quot;Old 2024 OIDC tutorials still work verbatim on new repositories.&quot;</em> — <strong>False</strong> after July 15, 2026. Legacy <code>repo:owner/repo:*</code> trust policies reject immutable <code>repo:owner@owner_id/repo@repo_id:*</code> JWTs until AWS, Entra, and GCP policies are updated in lockstep.</li>
+<li><em>&quot;Cloudflare supports native GitHub OIDC just like AWS, Azure, and GCP.&quot;</em> — <strong>False</strong>. First-party Cloudflare OIDC federation does not exist yet; pretending it does leads to broken configs or leaked Global API Keys.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Cross-Cloud Lockstep Migration</strong>: Toggling <code>use_immutable_subject</code> on a repository without simultaneously updating AWS STS, Entra Workload ID, and GCP WIF breaks all three clouds at once.</li>
+<li><strong>GCP Custom Attribute Mapping Trap</strong>: Any custom claim referenced inside a GCP WIF CEL <code>attribute_condition</code> must first be explicitly mapped in the provider&#x27;s <code>attribute_mapping</code> block, or token exchange fails silently/cryptically.</li>
+<li><strong>Azure ABAC Negation-OR Syntax</strong>: Writing a plain positive condition on an Azure role assignment inadvertently blocks unrelated actions on that role; Microsoft requires <code>((!(ActionMatches{...})) OR (...))</code> syntax under <code>conditionVersion: &quot;2.0&quot;</code>.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Empirical Questions for /article-poc </code>)</h3>
+<ul>
+<li><strong>Q2.1</strong>: Can our <code>$0.00</code> offline OIDC claim fixture validator accurately detect when a legacy <code>repo:owner/repo</code> trust policy rejects a July 2026 immutable <code>repo:owner@owner_id/repo@repo_id</code> JWT—and verify that our updated AWS/Azure/GCP policies accept only <code>refs/heads/main</code>?</li>
+<li><strong>Q2.2</strong>: What exact credentials are present in <code>env</code> inside each isolated step/job of <code>cloud-poc-runner.yml</code> (confirming zero cross-cloud or LLM key leakage)?</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><em>Planned</em>: 4-cloud OIDC &amp; least-privilege boundary comparison table (<code>assets/tables/tradeoffs.png</code>) and JWT claim-to-cloud trust handshake flow diagram.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>GitHub Actions OIDC replaces static cloud keys with short-lived signed JWTs exchanged directly with AWS, Azure, and GCP, while Cloudflare stays isolated behind a scoped Account API token (or community <code>cloudflare-sts</code>). Because GitHub&#x27;s July 15, 2026 rollout embeds permanent numeric owner/repo IDs in <code>sub</code> and GCP shares GitHub&#x27;s issuer globally, safe 4-cloud federation requires inspecting <code>.sub_claim_prefix</code>, locking GCP with CEL <code>attribute_condition</code>, and capping roles with AWS Permissions Boundaries and Azure ABAC v2.0.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 3: Defense-in-Depth CI Gating, Job Secret Isolation &amp; <code>terraform_wrapper: false</code> Hygiene</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ephemeral-multicloud-poc-infra</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>The Empirical Gap</strong>: <a href="https://arxiv.org/abs/2612.39463" target="_blank" rel="noopener">Malireddy &amp; Karthik (2026)</a> found 40.9% of public Terraform GitHub Actions workflows lack any visible human approval gate and 96.9% bypass interactive prompts (<code>-auto-approve</code>), while <a href="https://arxiv.org/abs/2512.11602" target="_blank" rel="noopener">Moazen et al. (2025)</a> found 46.3% of GitHub Actions jobs are overprivileged and <a href="https://doi.org/10.1109/SP63933.2026.00067" target="_blank" rel="noopener">Tystahl et al. (IEEE S&amp;P 2026)</a> showed minimal <code>GITHUB_TOKEN</code> scoping downgrades 76% of high-severity code injection bugs.</li>
+<li><strong>Pre-OIDC <code>discover</code> Gate (<code>confirm_live_apply</code>)</strong>: Before any job requests an OIDC token, a lightweight <code>discover</code> job enforces three invariants: (1) trigger is <code>workflow_dispatch</code> (never automatic <code>push</code> or PR), (2) ref is <code>refs/heads/main</code>, and (3) mutating <code>run-and-destroy</code> requires exact string <code>confirm_live_apply == &quot;APPLY&quot;</code>. Read-only <code>plan</code> and emergency <code>destroy-only</code> stay frictionless. This works identically on GitHub Free private repos (where Deployment Environment Required Reviewers return HTTP 422) and pairs seamlessly with Environment reviewers on paid/public repos.</li>
+<li><strong>Strict Job/Step Credential Isolation &amp; SHA Pinning</strong>: Every third-party Action is pinned to a full 40-char commit SHA. Cloud OIDC steps receive zero Cloudflare or LLM secrets; Cloudflare receives only <code>CLOUDFLARE_POC_RUNNER_TOKEN</code>; LLM benchmark jobs run in a separate job with <code>permissions: { contents: read }</code> and no <code>id-token: write</code>. <code>concurrency: { group: cloud-poc-${{ inputs.slug }}, cancel-in-progress: false }</code> prevents mid-apply cancellations.</li>
+<li><strong>Clean Output Pipeline (<code>terraform_wrapper: false</code>)</strong>: Disabling <code>hashicorp/setup-terraform</code>&#x27;s default Node wrapper stops stdout contamination of <code>terraform output -json</code>, allowing <code>sanitize_terraform_outputs</code> to redact every <code>sensitive: true</code> value to <code>&lt;REDACTED_SENSITIVE&gt;</code> and <code>secret_scanner.py --public</code> to audit <code>poc/outputs/</code> before <code>actions/upload-artifact</code>.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;GitHub Deployment Environments work on every repository.&quot;</em> — <strong>False</strong>. Required Reviewers on private repositories require GitHub Team/Enterprise; on Free private repos the API returns HTTP 422, leaving teams unprotected unless they also implement a pre-OIDC input gate.</li>
+<li><em>&quot;Pinning Actions to <code>@v4</code> or <code>@v6</code> prevents supply-chain tampering.&quot;</em> — <strong>False</strong>. Mutable major-version tags can be force-pushed; only full 40-character commit SHAs lock execution to an immutable tree.</li>
+<li><em>&quot;Setting <code>cancel-in-progress: true</code> saves CI minutes.&quot;</em> — Dangerous for Terraform: cancelling an active <code>apply</code> leaves half-created cloud resources and stale <code>.tflock</code> files.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Friction vs. Speed</strong>: Typing <code>APPLY</code> adds ~3 seconds of deliberate friction to <code>run-and-destroy</code>, while keeping <code>plan</code> and <code>destroy-only</code> zero-friction so emergency cleanup is never blocked.</li>
+<li><strong>GitHub <code>if:</code> Secret Limitation</strong>: GitHub Actions forbids referencing <code>secrets.*</code> directly inside job-level <code>if:</code> expressions (<a href="https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment" target="_blank" rel="noopener">Managing Environments Docs</a>); optional steps must gate on <code>vars.*</code> or <code>inputs.*</code> instead.</li>
+<li><strong>Artifact Secret Leakage</strong>: Even with zero static cloud keys, Terraform outputs (connection strings, generated SAS tokens, API keys) can leak into uploaded CI artifacts unless <code>sensitive: true</code> redaction and pre-upload secret scanning run deterministically.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Empirical Questions for /article-poc </code>)</h3>
+<ul>
+<li><strong>Q3.1</strong>: Can we reproduce the exact <code>stdout</code> corruption caused by <code>terraform_wrapper: true</code> vs. clean JSON parsing with <code>terraform_wrapper: false</code>?</li>
+<li><strong>Q3.2</strong>: Does our workflow static auditor confirm 100% 40-char SHA pinning, zero cross-job secret exposure, <code>cancel-in-progress: false</code>, and deterministic redaction of <code>sensitive: true</code> Terraform outputs before artifact upload?</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><em>Planned</em>: Job-isolation &amp; secret-boundary swimlane diagram showing <code>discover</code> -&gt; <code>cloud-poc</code> (per-cloud isolated steps) -&gt; <code>run-llm-matrix</code> (<code>contents: read</code> only).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Before minting any cloud token, a pre-OIDC <code>discover</code> gate restricts live applies to manual <code>refs/heads/main</code> dispatches with an explicit <code>confirm_live_apply = APPLY</code> string, while SHA-pinned jobs isolate AWS/Azure/GCP OIDC, Cloudflare tokens, and LLM keys into separate trust boundaries. Setting <code>terraform_wrapper: false</code> and <code>cancel-in-progress: false</code> guarantees clean JSON output redaction and prevents mid-apply cancellations from stranding <code>.tflock</code> locks or cloud resources.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 4: Guaranteed <code>$0</code> Teardown, Anti-Self-Lockout Realities &amp; 3-Cloud Zero-Orphan Audits</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ephemeral-multicloud-poc-infra</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Why Cloud Budgets Cannot Guard a 10-Minute PoC</strong>: AWS Cost Allocation Tags take up to 24 hours to appear plus up to 24 hours post-activation to populate budgets (non-retroactively); Azure Cost Management carries 8–24 hours of usage latency with 24-hour budget evaluation cycles; GCP Cloud Billing lags by hours and caps budgets at one label filter. By the time a cloud budget trips, a forgotten NAT gateway or GPU instance has already burned hours of spend—and naïve deny-all budget actions can block <code>terraform destroy</code> itself (self-lockout).</li>
+<li><strong>Guaranteed <code>finally:</code> Teardown With Retry</strong>: <code>run_cloud_poc.py</code> wraps <code>apply -&gt; output export -&gt; live benchmark</code> in <code>try ... finally:</code>, guaranteeing <code>terraform destroy</code> executes even if a benchmark throws an exception, with an automatic 15-second retry to absorb transient cloud eventual-consistency errors (e.g., ENI detachment or IAM propagation).</li>
+<li><strong>Non-Destructive 3-Cloud Zero-Orphan Verification</strong>: Because <code>terraform state list</code> only reports what Terraform <em>knows</em>, a post-destroy audit queries each cloud&#x27;s native control plane for any surviving resource carrying <code>article=&lt;slug&gt;</code>:</li>
+<li><strong>AWS</strong>: <code>resourcegroupstaggingapi get-resources</code> across enabled regions.</li>
+<li><strong>Azure</strong>: Azure Resource Graph KQL / <code>az group list --tag article=&lt;slug&gt;</code>.</li>
+<li><strong>GCP</strong>: Cloud Asset Inventory <code>search-all-resources --query=labels.article:&lt;slug&gt;</code>.</li>
+</ul>
+<p>Any non-zero result fails the CI job loudly so stragglers are caught immediately while teardown context is warm.</p>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;If <code>terraform destroy</code> exits 0, my cloud account is guaranteed to be at <code>$0.00</code>.&quot;</em> — <strong>False</strong>. Untracked child resources (auto-created CloudWatch log groups, S3 bucket objects blocking destroy unless <code>force_destroy</code>/<code>force_delete</code> is set, or partially created resources from a prior interrupted apply) survive outside Terraform state.</li>
+<li><em>&quot;I can just run <code>aws-nuke</code> after every CI test.&quot;</em> — High-risk in shared sandbox accounts: <code>aws-nuke</code> is an allowlist-based destructive wiper where one missing exclusion can delete your OIDC identity provider or S3 state bucket. Non-destructive tag/asset audits verify zero orphans safely first.</li>
+<li><em>&quot;AWS/Azure/GCP budgets act like real-time circuit breakers.&quot;</em> — <strong>False</strong>. They are asynchronous 8–48h billing-pipeline backstops, not synchronous pre-apply controls.</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Tag Coverage Gaps</strong>: Not every AWS resource type supports tagging or appears in <code>GetResources</code> in all regions—so PoC stacks must stick to taggable, scale-to-zero SKUs and sweep every enabled region.</li>
+<li><strong>Eventual Consistency Lag</strong>: Azure Resource Graph and GCP Cloud Asset Inventory can take a few seconds after ARM/GCP deletion to reflect zero resources; a short settle delay or single retry prevents flaky false positives.</li>
+<li><strong>Cloudflare <code>force_destroy = true</code></strong>: In Cloudflare Terraform Provider v5, <code>cloudflare_r2_bucket</code> supports <code>force_destroy = true</code>, which permanently purges bucket objects during destroy—ideal for ephemeral PoCs, catastrophic if copied blindly into production.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Empirical Questions for /article-poc </code>)</h3>
+<ul>
+<li><strong>Q4.1</strong>: If we intentionally inject a simulated benchmark failure after <code>terraform apply</code>, does <code>finally:</code> reliably execute <code>terraform destroy</code> (with 15s retry behavior tested via mock/fault injection) and return all 3 cloud orphan audits to <code>0</code>?</li>
+<li><strong>Q4.2</strong>: What is the end-to-end wall-clock duration and exact dollar receipt (<code>cost_tracker.py</code>) of a bounded 4-cloud ephemeral smoke cycle (<code>init -&gt; apply -&gt; verify -&gt; destroy -&gt; orphan audit</code>)?</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><em>Planned</em>: Ephemeral teardown lifecycle diagram highlighting the <code>try / finally:</code> boundary, 15s retry loop, and 3-cloud inventory audit gates + unit economics / PoC cost receipt table (<code>assets/tables/cost_breakdown.png</code>).</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Cloud billing budgets lag by 8 to 48 hours and can even lock out <code>terraform destroy</code>, so short-lived PoCs must treat guaranteed <code>finally:</code> teardown as the primary <code>$0</code>-idle defense. Pairing <code>terraform destroy</code> with read-only post-destroy inventory sweeps across AWS Tagging API, Azure Resource Graph, and GCP Cloud Asset Inventory proves zero stragglers exist outside Terraform state without risking destructive account wipers.</li>
+</ul>
+</details>
+<hr/>
+<h2>Topic 5: Benchmark Vantage Honesty &amp; Studio-Wide <code>$0.00</code> Offline Policy Gates</h2>
+<blockquote><strong>Concept Tags</strong>: <code>reach: broad-swe</code> · <code>series_cluster: ephemeral-multicloud-poc-infra</code></blockquote>
+<h3>1. Under-the-Hood Mechanics (<code>ELI5 -&gt; Staff Engineer</code>)</h3>
+<ul>
+<li><strong>Why Syntactic Validation Is Not Enough</strong>: <a href="https://arxiv.org/abs/2608.02672" target="_blank" rel="noopener">Vargas et al. (2026)</a> showed AI-generated Terraform frequently passes <code>terraform validate</code> while failing security scanners (0% Checkov compliance on WizardCoder-33B despite 77.8% syntax pass), and <a href="https://arxiv.org/abs/2607.20478" target="_blank" rel="noopener">Jouini (2026)</a> proved staged verification loops (<code>validate -&gt; plan -&gt; policy eval</code>) dramatically cut failures.</li>
+<li><strong>Parallel Offline Gate (<code>validate_all_infra.py</code>)</strong>: Before spending a cent or minting an OIDC token, our offline gate validates 78 Terraform stacks in parallel using a shared <code>TF_PLUGIN_CACHE_DIR</code> (<code>$0.00</code>, zero credentials), enforcing: <code>terraform fmt -check</code>, <code>init -backend=false</code>, <code>validate</code>, 6 mandatory lowercase FinOps tags (<code>project</code>, <code>article</code>, <code>cost_center</code>, <code>wave</code>, <code>ephemeral</code>, <code>managed_by</code>), ECR <code>force_delete = true</code>, IMDSv2 <code>http_tokens = &quot;required&quot;</code>, S3 public-access blocks, zero <code>0.0.0.0/0</code> default ingress, and zero unguarded <code>aws_nat_gateway</code>.</li>
+<li><strong>Azure-Hosted Runner Vantage-Point Disclosure</strong>: Standard GitHub-hosted <code>ubuntu-latest</code> runners launch on ephemeral <strong>Microsoft Azure VMs in US data centers</strong> with dynamic shared Azure IPs (<code>GET /meta</code> <code>.actions</code>). Every CI run records runner region/IP-pool metadata and prints a mandatory <strong>Runner Vantage-Point Disclosure</strong> in <code>$GITHUB_STEP_SUMMARY</code> and <code>gha_run_&lt;provider&gt;.json</code> so readers immediately see why client-side RTT to Azure endpoints is structurally favored over AWS, GCP, and Cloudflare.</li>
+</ul>
+<h3>2. Common Misconceptions</h3>
+<ul>
+<li><em>&quot;GitHub Actions <code>ubuntu-latest</code> is a neutral third-party cloud client for cross-cloud latency benchmarks.&quot;</em> — <strong>False</strong>. It runs predominantly on US Microsoft Azure infrastructure, giving Azure endpoints an internal/backbone proximity advantage.</li>
+<li><em>&quot;Validating 78 Terraform stacks offline takes forever because each stack downloads provider binaries.&quot;</em> — <strong>False</strong> when you share a single <code>TF_PLUGIN_CACHE_DIR</code> across parallel workers (<code>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1</code>, <code>CHECKPOINT_DISABLE=1</code>, <code>TF_IN_AUTOMATION=1</code> on Windows).</li>
+</ul>
+<h3>3. Trade-Offs &amp; Engineering Sharp Edges</h3>
+<ul>
+<li><strong>Windows CLI &amp; Cache Concurrency</strong>: On Windows, skipping <code>CHECKPOINT_DISABLE=1</code> and <code>TF_IN_AUTOMATION=1</code> adds unnecessary network update checks; initializing provider downloads into <code>TF_PLUGIN_CACHE_DIR</code> concurrently can trigger race errors unless plugins are pre-warmed or locked safely.</li>
+<li><strong>Enterprise Region Pinning Cost</strong>: Eliminating Azure runner vantage bias requires self-hosted runners or GitHub Enterprise Larger Runners + Azure VNet injection (costly/complex)—so for <code>$0</code>-idle PoCs, transparent vantage disclosure plus local workstation comparison is the highest-integrity engineering trade-off.</li>
+</ul>
+<h3>4. Theory vs. Measured PoC Reality (<code> Empirical Questions for /article-poc </code>)</h3>
+<ul>
+<li><strong>Q5.1</strong>: How fast does our offline gate validate all target stacks with shared <code>TF_PLUGIN_CACHE_DIR</code> at <code>$0.00</code>, and which real AI-assisted HCL bugs (missing FinOps tags, <code>force_destroy</code> vs <code>force_delete</code>, IMDSv2, unguarded NAT gateway) does it catch automatically?</li>
+<li><strong>Q5.2</strong>: What is the measurable RTT difference between probing AWS, Azure, GCP, and Cloudflare endpoints from a GitHub-hosted <code>ubuntu-latest</code> Azure VM versus a local developer workstation?</li>
+</ul>
+<h3>5. Visual Mental Models</h3>
+<ul>
+<li><em>Planned</em>: Before/after guardrails table contrasting naive AI-generated HCL vs. offline-gate-validated HCL + Runner Vantage RTT disclosure chart.</li>
+</ul>
+<details>
+<summary><strong>Feynman 30-Second Self-Check (Try explaining in 2 sentences before clicking!)</strong></summary>
+<ul>
+<li>Because passing <code>terraform validate</code> does not guarantee secure or <code>$0</code>-safe infrastructure, a parallel <code>$0.00</code> offline policy gate with shared <code>TF_PLUGIN_CACHE_DIR</code> catches missing FinOps tags, NAT gateways, and security lapses before any cloud API is touched. And because standard GitHub-hosted runners execute inside US Microsoft Azure data centers, logging an explicit Runner Vantage-Point Disclosure prevents Azure&#x27;s network proximity from being misread as a neutral benchmark win.</li>
+</ul>
+</details>
+<hr/></div>
+    </section>
+
+    <!-- TAB 2: ACTIVE-RECALL FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-pane">
+      <div class="panel">
+        <div class="flashcard-stage">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>Active-Recall Deck</strong> <span style="color:var(--muted);font-size:0.85rem;">(Click card or press <code>Space</code> to flip; <code>&larr;</code>/<code>&rarr;</code> to navigate)</span></div>
+            <label style="font-size:0.85rem;"><input type="checkbox" id="fc-unmastered-only" onchange="renderFlashcard()"/> Show unmastered only</label>
+          </div>
+          <div id="flashcard-box" class="flashcard" onclick="flipCard()"></div>
+          <div class="fc-controls">
+            <div>
+              <button onclick="stepCard(-1)">&larr; Previous</button>
+              <button onclick="stepCard(1)">Next &rarr;</button>
+            </div>
+            <span id="fc-counter" style="font-size:0.88rem;color:var(--muted);"></span>
+            <div>
+              <button onclick="markCard(false)">Still Fuzzy</button>
+              <button class="success" onclick="markCard(true)">Got It (&check;)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Pocket Cheat Sheet &amp; Commonly Confused Distinctions</h2>
+        <h1>Self-Study Glossary: Local to GitHub Actions: Zero-Secret 4-Cloud Terraform PoC Runner</h1>
+<h2>Pocket Cheat Sheet — Numbers Worth Memorizing</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Metric / Threshold</th><th>Research Baseline / PoC Target</th><th>Plain-English Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Public Terraform CI Static Secrets vs. OIDC</strong></td><td><code>40.9%</code> static vs. <code>40.9%</code> OIDC (<code>14.2%</code> HIGH risk)</td><td>Two in five public Terraform GitHub Actions workflows still rely on long-lived static cloud keys, and 40.9% lack any visible human gate (<a href="https://arxiv.org/abs/2612.39463" target="_blank" rel="noopener">Malireddy &amp; Karthik, 2026</a>).</td></tr>
+<tr><td><strong>Overprivileged GitHub Actions Jobs</strong></td><td><code>46.3%</code> of <code>12,915</code> jobs (Granite)</td><td>Nearly half of workflow jobs hold wider permissions than steps actually use; step/job isolation slashes blast radius.</td></tr>
+<tr><td><strong>S3 Native Lockfile GA Version</strong></td><td><code>Terraform &gt;= 1.11.0</code> (<code>$0.00</code> DynamoDB)</td><td>Replaces dedicated DynamoDB lock tables with S3 conditional writes (<code>use_lockfile = true</code>, <code>&lt;key&gt;.tflock</code>).</td></tr>
+<tr><td><strong>Immutable OIDC Subject Default Cutover</strong></td><td><code>July 15, 2026</code> (<code>repo:owner@id/repo@id:...</code>)</td><td>New, renamed, and transferred github.com repos emit numeric-ID <code>sub</code> claims that break legacy <code>repo:owner/repo</code> cloud trust policies.</td></tr>
+<tr><td><strong>Cloud Billing Alert Latency Window</strong></td><td><code>8–48 hours</code> across AWS / Azure / GCP</td><td>Cloud budgets are asynchronous backstops—too slow to stop a 15-minute runaway PoC deploy on their own.</td></tr>
+<tr><td><strong>Local Authoring / Offline Validation Cost</strong></td><td><code>$0.00</code> (<code>4/4</code> stacks + <code>13/13</code> pytest in <code>8.05 s</code>)</td><td>Zero cloud credentials or remote state required on a developer workstation; CI injects <code>override.tf</code> only on live runs.</td></tr>
+<tr><td><strong>Optional Live 4-Cloud Ephemeral Smoke Run</strong></td><td><code>~$0.15/run</code> (<code>$0.00</code> idle post-destroy vs. <code>$115.25/mo</code> always-on)</td><td>End-to-end <code>apply -&gt; verify -&gt; finally: destroy -&gt; 3-cloud orphan audit</code> (<code>99.9%</code> cheaper than always-on at 1 run/mo; <code>87.5%</code> cheaper at 100 runs/mo; crosses over around <code>~890</code> runs/mo).</td></tr>
+</tbody>
+</table></div>
+<h2>Commonly Confused Pairs (Side-by-Side Distinctions)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Often Confused Pair</th><th>How They Differ Under the Hood</th><th>Why Mixing Them Up Breaks Production</th><th>Audience Reach</th></tr></thead>
+<tbody>
+<tr><td><strong><code>override.tf</code> Backend Block vs. Deep HCL Merge</strong></td><td>Terraform loads <code>override.tf</code> / <code>*_override.tf</code> in a second lexicographical pass and replaces matching top-level <code>backend</code> blocks <strong>wholesale</strong>, not key-by-key.</td><td>Committing a local <code>override.tf</code> or omitting <code>terraform init -reconfigure</code> silently redirects CI or workstation runs to the wrong state file, causing split-brain infrastructure and orphaned bills.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>S3 <code>use_lockfile = true</code> vs. Legacy <code>dynamodb_table</code> Locking</strong></td><td><code>use_lockfile</code> uses atomic S3 conditional writes (<code>If-None-Match</code>) to create and delete a <code>&lt;key&gt;.tflock</code> object; <code>dynamodb_table</code> writes a lock item to a separate DynamoDB table (deprecated in Terraform <code>v1.11.0</code>).</td><td>Denying <code>s3:DeleteObject</code> across the whole state bucket breaks <code>use_lockfile</code> unlock; skipping S3 Lifecycle rules accumulates non-current <code>.tflock</code> versions forever; dropping <code>dynamodb_table</code> before every caller reaches <code>&gt;= 1.11.0</code> causes race conditions.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Mutable OIDC <code>sub</code> (<code>repo:org/repo</code>) vs. Immutable OIDC <code>sub</code> (<code>repo:org@id/repo@id</code>)</strong></td><td>Legacy <code>sub</code> claims encode human-readable names; post-July 15, 2026 immutable <code>sub</code> claims embed permanent numeric GitHub owner and repository IDs (<code>sub_claim_prefix</code>).</td><td>Legacy trust policies on AWS STS, Microsoft Entra Workload ID, and GCP WIF reject tokens from new, renamed, or transferred repositories—while mutable policies remain vulnerable to namespace-recycling/repo-squatting attacks.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>AWS IAM Permissions Boundary vs. AWS Organizations SCP</strong></td><td>A Permissions Boundary is attached to an individual IAM role/user (intersection of identity policy + boundary); a Service Control Policy (SCP) constrains an entire AWS account or Organizational Unit (OU).</td><td>Treating a boundary as a grant creates zero access; misconfiguring either without teardown carve-outs can trigger self-lockout when <code>terraform destroy</code> runs.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>GitHub Environment Protection vs. <code>confirm_live_apply</code> Input Gate</strong></td><td>Deployment Environments pause a job in GitHub&#x27;s control plane for required reviewers and isolate environment secrets; <code>confirm_live_apply = APPLY</code> is a pre-OIDC workflow input check inside <code>discover</code>.</td><td>GitHub Free private repositories return HTTP 422 on Environment Required Reviewers; without a pre-OIDC input gate, accidental <code>workflow_dispatch</code> clicks can trigger live cloud mutations immediately.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Non-Destructive Orphan Audit vs. Destructive Account Nuke (<code>aws-nuke</code>)</strong></td><td>Tag/asset inventory queries (<code>GetResources</code>, Azure Resource Graph, GCP <code>searchAllResources</code>) read-only assert zero stragglers for <code>article=&lt;slug&gt;</code>; <code>aws-nuke</code> deletes everything not explicitly allowlisted.</td><td>Running a misconfigured destructive cleaner can wipe shared OIDC identity providers, remote state buckets, or production guardrails; read-only audits verify <code>0</code> leaks safely after <code>terraform destroy</code>.</td><td><code>reach: broad-swe</code></td></tr>
+<tr><td><strong>Syntactic Validity (<code>terraform validate</code>) vs. Policy/Security Compliance</strong></td><td><code>terraform validate</code> checks HCL grammar and provider schemas locally; Checkov, Trivy, and OPA Rego inspect security posture (IMDSv2, public buckets, wildcard ingress, mandatory FinOps tags).</td><td>Academic benchmarks (Vargas et al., 2026) show AI-generated Terraform can hit <code>77.8%</code> <code>validate</code> pass rate with <code>0%</code> Checkov compliance—syntax checks alone ship insecure infrastructure.</td><td><code>reach: broad-swe</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF / HN DEFENSE SIMULATOR -->
+    <section id="tab-defense" class="tab-pane">
+      <div class="panel">
+        <h2>Staff-Engineer &amp; Hacker News Defense Simulator</h2>
+        <p>Cognitive science rule: <strong>retrieve before revealing</strong>. Jot a quick 1–2 sentence answer to each skeptical reader question before clicking <em>Reveal Grounded PoC Receipt</em>.</p>
+        <div id="qa-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE CROSSOVER & COST SIMULATORS -->
+    <section id="tab-simulators" class="tab-pane">
+      <div id="calc-container"></div>
+    </section>
+
+    <!-- TAB 5: HANDS-ON POC MICRO-LABS -->
+    <section id="tab-labs" class="tab-pane">
+      <div class="panel">
+        <h2>15-Minute Hands-On PoC Micro-Labs (<code>$0.00</code> Local Experiments)</h2>
+        <p>Run these 3–5 minute <code>$0.00</code> experiments from the companion repository root, then try each <strong>Break It On Purpose</strong> perturbation to verify the engineering mechanics firsthand.</p>
+      </div>
+      <div class="lab-card" id="lab-card-0">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="0" onchange="toggleLab(0, this.checked)"/>
+                  <span class="lab-title">Lab 1: 4-Cloud Offline Gate &amp; <code>$32.85/mo</code> NAT Gateway Perturbation (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>Before running the gate, if an AI coding assistant generates a syntactically valid <code>aws_nat_gateway</code> block and <code>default = &quot;0.0.0.0/0&quot;</code> CIDR inside <code>poc/infra/aws/main.tf</code>, will <code>terraform validate</code> catch it—or only the FinOps static gate?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE=&#x27;1&#x27;; $env:TF_IN_AUTOMATION=&#x27;1&#x27;
+   python app/offline_infra_gate.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect</strong>:</li>
+</ol>
+<ul>
+<li>Confirm <code>4/4</code> stacks (<code>aws</code>, <code>azure</code>, <code>gcp</code>, <code>cloudflare</code>) report <code>PASS</code>, <code>fmt=clean</code>, <code>finops_issues=0</code>, and <code>workflow controls=9/9</code> (<code>11/11</code> SHA-pinned).</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run the built-in non-destructive NAT + open-CIDR injection knob (creates an isolated temp copy, never mutates your repo):</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/offline_infra_gate.py --inject-nat-trap
+     echo &quot;Exit code: $LASTEXITCODE&quot;</code></pre></div>
+<ul>
+<li>Observe <code>baseline=0 issues -&gt; perturbed=2 BLOCKED (exit 2)</code> printing exact <code>[DENY]</code> lines for both <code>aws_nat_gateway.accidental_idle_trap</code> (<code>$32.85/mo</code>) and open <code>&quot;0.0.0.0/0&quot;</code> ingress.</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Which FinOps or security bug in your own Terraform repos would slip past <code>terraform validate</code> today?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-1">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="1" onchange="toggleLab(1, this.checked)"/>
+                  <span class="lab-title">Lab 2: Mid-Benchmark Crash Recovery, <code>override.tf</code> Cleanup &amp; Straggler Orphan Alarm (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If a live benchmark script throws an unhandled exception halfway through a GitHub Actions run, what happens to (a) the temporary <code>override.tf</code> file, (b) a transient first-attempt <code>terraform destroy</code> failure, and (c) a lingering Azure Resource Group missed by Terraform state?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:CHECKPOINT_DISABLE=&#x27;1&#x27;; $env:TF_IN_AUTOMATION=&#x27;1&#x27;; $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=&#x27;1&#x27;
+   python app/run_demo_simulation.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect</strong>:</li>
+</ol>
+<ul>
+<li>Open <code>../outputs/lifecycle_simulation_receipt.json</code> and check <code>S6_crash_recovery_retry_redaction_and_cleanup</code> (<code>destroy_attempts: 2</code>, <code>override_tf_injected: true</code>, <code>override_tf_use_lockfile: true</code>, <code>override_tf_cleaned_up: true</code>, <code>redacted_secret_output: &quot;&lt;REDACTED_SENSITIVE&gt;&quot;</code>, <code>orphan_count: 0</code>) and <code>S7_negative_control_orphan_detected</code> (<code>ORPHAN_ALARM_FIRED</code>).</li>
+<li>Confirm <code>Test-Path infra/aws/override.tf</code> returns <code>False</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Run the orchestrator CLI directly without <code>--confirm-live-apply APPLY</code> or without <code>--state-bucket</code> to watch both fail-closed gates trip <code>exit 2</code> before <code>terraform init</code> ever runs:</li>
+</ul>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">     python app/run_cloud_poc.py --slug ephemeral-multicloud-terraform-github-actions-runner --provider aws --action run-and-destroy
+     echo &quot;Exit code: $LASTEXITCODE&quot;</code></pre></div>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Why is <code>terraform state list</code> alone insufficient to prove <code>$0.00</code> teardown compared to AWS Tagging API / Azure Resource Group / GCP Cloud Asset sweeps?</em></li>
+</ol>
+<hr/></div>
+            </div>
+<div class="lab-card" id="lab-card-2">
+              <div class="lab-header">
+                <label class="check-row">
+                  <input type="checkbox" class="lab-check" data-idx="2" onchange="toggleLab(2, this.checked)"/>
+                  <span class="lab-title">Lab 3: July 2026 Immutable OIDC Breakage &amp; <code>terraform_wrapper: true</code> JSON Corruption (<code>~5 min</code>, <code>$0.00</code>)</span>
+                </label>
+              </div>
+              <div class="lab-body"><ol>
+<li><strong>Predict First</strong>: <em>If a brand-new repository created after July 15, 2026 emits <code>repo:example-org@1048576/multicloud-poc-demo@987654321:environment:live-cloud-poc</code>, which of AWS STS, Microsoft Entra, and GCP WIF (string-only CEL) fail—and which one stays vulnerable to deleted-org name recycling?</em></li>
+<li><strong>Run From Companion Repo Root</strong>:</li>
+</ol>
+<div class="code-card"><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="lang-powershell">   $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+   pytest -v tests/test_runner_and_gates.py</code></pre></div>
+<ol>
+<li><strong>What to Inspect</strong>:</li>
+</ol>
+<ul>
+<li>Open <code>../outputs/oidc_workflow_audit.json</code> and read <code>oidc_2026_audit.cases</code>:</li>
+<li>Case 1 (<code>legacy_policy_vs_2026_immutable_token</code>): <code>aws_allowed: false</code>, <code>azure_entra_allowed: false</code>.</li>
+<li>Case 3 (<code>name_recycling_spoof_vs_immutable_policy</code>): immutable numeric IDs block spoofing across all 3 clouds, while <code>gcp_cel_string_only_vulnerable: true</code>.</li>
+</ul>
+<p>3b. <strong>Break It On Purpose (Perturbation Knob)</strong>:</p>
+<ul>
+<li>Inspect <code>S5_setup_terraform_wrapper_corruption_proof</code> in <code>../outputs/lifecycle_simulation_receipt.json</code>—or temporarily flip <code>terraform_wrapper: false</code> to <code>terraform_wrapper: true</code> in <code>../workflows/cloud-poc-runner.yml</code> and run <code>pytest -k workflow</code> to watch <code>test_github_workflow_passes_all_9_security_and_isolation_controls</code> fail loudly, then restore <code>terraform_wrapper: false</code>!</li>
+</ul>
+<ol>
+<li><strong>Reflection Prompt</strong>: <em>Capture your 3-bullet mental-model shift in <code>notes.md</code> right after finishing Lab 3.</em></li>
+</ol></div>
+            </div>
+    </section>
+
+    <!-- TAB 6: READING PATH & PERSONAL NOTES -->
+    <section id="tab-resources" class="tab-pane">
+      
+      <div class="panel"><h1>Self-Study Resources: Local to GitHub Actions: Zero-Secret 4-Cloud Terraform PoC Runner</h1>
+<h2>Claim -&gt; Primary Source Quick-Lookup</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Core Claim or Mechanism in Article</th><th>Primary Verified Source</th><th>Exact Section / Metric to Check</th></tr></thead>
+<tbody>
+<tr><td>Terraform v1.11.0 promotes S3 native locking (<code>use_lockfile = true</code>, <code>&lt;key&gt;.tflock</code> via <code>If-None-Match</code>) to GA and deprecates <code>dynamodb_table</code></td><td><a href="https://github.com/hashicorp/terraform/releases/tag/v1.11.0" target="_blank" rel="noopener">Terraform v1.11.0 Release</a> · <a href="https://developer.hashicorp.com/terraform/language/backend/s3" target="_blank" rel="noopener">HashiCorp S3 Backend Docs</a></td><td><code>use_lockfile</code> attribute, IAM <code>s3:DeleteObject</code> requirement on <code>.tflock</code>, and dual-locking migration guidance</td></tr>
+<tr><td><code>override.tf</code> loads in a second lexicographical pass and replaces matching top-level <code>backend</code> blocks wholesale</td><td><a href="https://developer.hashicorp.com/terraform/language/files/override" target="_blank" rel="noopener">Terraform Override Files Spec</a></td><td>Merging Behavior for <code>terraform</code> / <code>backend</code> blocks and <code>-reconfigure</code> discipline</td></tr>
+<tr><td><code>hashicorp/setup-terraform</code> defaults to <code>terraform_wrapper: true</code>, injecting wrapper output that breaks <code>output -raw</code> and <code>jq</code> pipes</td><td><a href="https://github.com/hashicorp/setup-terraform/releases" target="_blank" rel="noopener">hashicorp/setup-terraform Releases</a></td><td><code>v3.0.0</code>+ wrapper output breaking changes and <code>terraform_wrapper: false</code> option</td></tr>
+<tr><td>40.9% of public Terraform GitHub Actions workflows still use static secrets, 40.9% lack human gates, 7.0% run security scans, and 14.2% are HIGH risk</td><td><a href="https://arxiv.org/abs/2612.39463" target="_blank" rel="noopener">Malireddy &amp; Karthik (2026)</a></td><td>Empirical audit of 127 public Terraform/OpenTofu workflows across 21 variables</td></tr>
+<tr><td>Across 338,812 GitHub Actions repos, security-hardening adoption sits at 0.6%–52.9% due to unawareness (71.6%) and IAM friction</td><td><a href="https://www.ndss-symposium.org/ndss-paper/action-required-a-mixed-methods-study-of-security-practices-in-github-actions/" target="_blank" rel="noopener">Kubo et al. (NDSS 2026)</a></td><td>Mixed-methods static measurement + developer survey on OIDC and token scoping</td></tr>
+<tr><td>46.3% of GitHub Actions jobs are overprivileged; least-privilege permission reduction cuts high-severity code injection by 76%</td><td><a href="https://arxiv.org/abs/2512.11602" target="_blank" rel="noopener">Moazen et al. (2025) — Granite</a> · <a href="https://doi.org/10.1109/SP63933.2026.00067" target="_blank" rel="noopener">Tystahl et al. (IEEE S&amp;P 2026) — COSSETER</a></td><td>Granite: 500 workflows (12,915 jobs), ~83.3% per-job reduction; COSSETER: 1,842 vulnerable workflows</td></tr>
+<tr><td>GitHub&#x27;s July 15, 2026 immutable OIDC subject claims (<code>repo:owner@owner_id/repo@repo_id:...</code>) break legacy <code>repo:org/repo</code> trust policies</td><td><a href="https://blog.github.com/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/" target="_blank" rel="noopener">GitHub Immutable OIDC Changelog</a> · <a href="https://docs.github.com/en/rest/actions/oidc" target="_blank" rel="noopener">GitHub OIDC REST API</a></td><td><code>use_immutable_subject</code>, <code>.sub_claim_prefix</code>, and July 15, 2026 default rollout for new/renamed/transferred repos</td></tr>
+<tr><td>GCP Workload Identity Federation shares a global GitHub issuer URI and requires a strict CEL <code>attribute_condition</code></td><td><a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines" target="_blank" rel="noopener">GCP WIF Deployment Pipelines</a></td><td><code>--attribute-condition</code> filtering on <code>assertion.repository_owner</code> and <code>assertion.repository</code></td></tr>
+<tr><td>Cloud billing budgets lag by 8–48h and cannot protect short-lived PoCs alone (plus deny-all actions risk <code>terraform destroy</code> self-lockout)</td><td><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-configure.html" target="_blank" rel="noopener">AWS Budgets Actions</a> · <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets" target="_blank" rel="noopener">Azure Budgets Tutorial</a> · <a href="https://cloud.google.com/billing/docs/how-to/budgets" target="_blank" rel="noopener">GCP Cloud Billing Budgets</a></td><td>AWS 24h+24h Cost Allocation Tag lag; Azure 8–24h data + 24h eval lag; GCP 1-label cap &amp; hours of lag</td></tr>
+<tr><td>Zero-orphan audits across AWS, Azure, and GCP rely on native non-destructive inventory APIs</td><td><a href="https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/Welcome.html" target="_blank" rel="noopener">AWS Resource Groups Tagging API</a> · <a href="https://learn.microsoft.com/en-us/azure/governance/resource-graph/" target="_blank" rel="noopener">Azure Resource Graph</a> · <a href="https://cloud.google.com/asset-inventory/docs/overview" target="_blank" rel="noopener">GCP Cloud Asset Inventory</a></td><td><code>GetResources</code> (multi-region), KQL cross-subscription queries, and <code>searchAllResources</code></td></tr>
+<tr><td>Standard GitHub-hosted <code>ubuntu-latest</code> runners execute predominantly on US Microsoft Azure VMs with dynamic IP pools</td><td><a href="https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners" target="_blank" rel="noopener">GitHub-hosted Runners Docs</a></td><td>Azure hosting architecture, ephemeral VM isolation, and <code>GET /meta</code> <code>.actions</code> IP range disclosure</td></tr>
+<tr><td>Syntactic Terraform validity (<code>terraform validate</code>) is orthogonal to security compliance (Checkov/Trivy)</td><td><a href="https://arxiv.org/abs/2608.02672" target="_blank" rel="noopener">Vargas et al. (2026)</a> · <a href="https://arxiv.org/abs/2607.20478" target="_blank" rel="noopener">Jouini (2026)</a></td><td>WizardCoder-33B 77.8% validate vs 0% Checkov; staged verifier loops lifting pass@1</td></tr>
+<tr><td>Cloudflare R2 free tier (10 GB-mo, 1M Class A, 10M Class B, <code>$0</code> egress), paid <code>$0.0185/GB-mo</code>, v5 <code>force_destroy = true</code>, and static API tokens</td><td><a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">Cloudflare R2 Pricing</a> · <a href="https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/r2_bucket" target="_blank" rel="noopener"><code>cloudflare_r2_bucket</code> v5 Registry</a> · <a href="https://developers.cloudflare.com/terraform/get-started/create-api-tokens/" target="_blank" rel="noopener">Cloudflare API Tokens</a></td><td>Standard storage rate transition (<code>$0.015</code> -&gt; <code>$0.0185/GB-mo</code>), v5 OpenAPI schema, and scoped <code>CLOUDFLARE_API_TOKEN</code></td></tr>
+</tbody>
+</table></div>
+<hr/>
+<h2>Quick-Start 45-Minute Core Reading Path (Read These First)</h2>
+<ol>
+<li><strong><a href="https://developer.hashicorp.com/terraform/language/backend/s3" target="_blank" rel="noopener">Backend Type: s3 | Terraform | HashiCorp Developer</a></strong> — <em>HashiCorp</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Establishes exact S3 conditional-write locking mechanics (<code>use_lockfile = true</code>), IAM permissions (<code>s3:DeleteObject</code> on <code>.tflock</code>), and versioning interactions.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>S3 State Locking</code> and <code>Permissions Required</code>.</li>
+<li><strong>Active Reading Question</strong>: <em>If your IAM policy denies <code>s3:DeleteObject</code> on the entire state bucket to protect <code>.tfstate</code>, what happens the first time Terraform finishes an apply with <code>use_lockfile = true</code>?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://developer.hashicorp.com/terraform/language/files/override" target="_blank" rel="noopener">Override Files - Configuration Language | Terraform</a></strong> — <em>HashiCorp</em> (<code>~7 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Explains the exact two-pass merge rule that lets a single repo stay local-state <code>$0</code> on a workstation while swapping to S3 <code>use_lockfile</code> inside GitHub Actions.</li>
+<li><strong>Exact Section to Focus On</strong>: <code>Merging Behavior</code> (specifically how <code>terraform</code> / <code>backend</code> blocks replace wholesale rather than deep-merging).</li>
+<li><strong>Active Reading Question</strong>: <em>Why does leaving an uncommitted <code>override.tf</code> behind after a failed CI or local run silently desynchronize state, and why must <code>terraform init -reconfigure</code> accompany any backend swap?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://docs.github.com/en/actions/concepts/security/openid-connect" target="_blank" rel="noopener">OpenID Connect (OIDC) security hardening in GitHub Actions</a></strong> + <strong><a href="https://blog.github.com/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/" target="_blank" rel="noopener">Immutable subject claims changelog</a></strong> — <em>GitHub</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Details the July 15, 2026 immutable subject claim format (<code>repo:owner@owner_id/repo@repo_id:...</code>) that breaks 2024–2025 copy-pasted cloud trust policies on new or renamed repositories.</li>
+<li><strong>Exact Section to Focus On</strong>: Subject claim customization (<code>sub_claim_prefix</code>, <code>use_immutable_subject</code>) and <code>id-token: write</code> job scoping.</li>
+<li><strong>Active Reading Question</strong>: <em>How does embedding numeric owner/repo IDs in <code>sub</code> neutralize repository-renaming or namespace-recycling attacks, and how do you verify a repo&#x27;s active prefix before deploying cloud IAM?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://arxiv.org/abs/2612.39463" target="_blank" rel="noopener">How Safe Is Your Terraform Pipeline? A Study of CI/CD Gating Practices in Public GitHub Workflows</a></strong> — <em>Nithin Malireddy, Ram Karthik</em> (<code>~10 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Supplies the primary empirical baseline for why our runner pairs OIDC + <code>confirm_live_apply</code> + offline security gates + <code>finally:</code> teardown.</li>
+<li><strong>Exact Section to Focus On</strong>: Taxonomy of 21 gating/auth variables across 127 public Terraform/OpenTofu workflows and the 14.2% HIGH-risk cohort definition.</li>
+<li><strong>Active Reading Question</strong>: <em>Why do 96.9% of public Terraform workflows bypass interactive prompts yet 40.9% omit any visible human approval gate—and how does our <code>confirm_live_apply = APPLY</code> input bridge GitHub Free private repos?</em></li>
+</ul>
+<ol>
+<li><strong><a href="https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners" target="_blank" rel="noopener">GitHub-hosted runners — GitHub Docs</a></strong> — <em>GitHub</em> (<code>~8 min</code>)</li>
+</ol>
+<ul>
+<li><strong>Why Read This</strong>: Primary proof that standard <code>ubuntu-latest</code> runners run inside US Microsoft Azure infrastructure with dynamic shared IP ranges (<code>GET /meta</code>).</li>
+<li><strong>Exact Section to Focus On</strong>: Cloud hosting infrastructure, VM isolation, and IP addresses.</li>
+<li><strong>Active Reading Question</strong>: <em>If you time Terraform apply or object-storage RTT across AWS, Azure, GCP, and Cloudflare from <code>ubuntu-latest</code>, why is Azure latency systematically advantaged?</em></li>
+</ul>
+<hr/>
+<h2>Deep-Dive Tiers</h2>
+<h3>Tier 1 — Official Specifications &amp; Protocol Internals</h3>
+<ul>
+<li><strong>Terraform State &amp; Runner CLI</strong>:</li>
+<li><a href="https://developer.hashicorp.com/terraform/language/backend/s3" target="_blank" rel="noopener">Backend Type: s3 | Terraform | HashiCorp Developer</a> — S3 conditional writes (<code>If-None-Match</code>), <code>&lt;key&gt;.tflock</code>, and <code>dynamodb_table</code> deprecation. (<code>~10 min</code>)</li>
+<li><a href="https://github.com/hashicorp/terraform/releases/tag/v1.11.0" target="_blank" rel="noopener">Release v1.11.0 · hashicorp/terraform · GitHub</a> — GA release notes for S3 native state locking and mixed-version upgrade constraints. (<code>~5 min</code>)</li>
+<li><a href="https://developer.hashicorp.com/terraform/language/files/override" target="_blank" rel="noopener">Override Files - Configuration Language | Terraform</a> — Lexicographical second-pass file loading and wholesale <code>backend</code> replacement rules. (<code>~7 min</code>)</li>
+<li><a href="https://github.com/hashicorp/setup-terraform/releases" target="_blank" rel="noopener">hashicorp/setup-terraform Releases</a> — <code>v3.0.0</code>+ wrapper stdout/stderr behavior and why <code>terraform_wrapper: false</code> is required for clean JSON/raw output pipes. (<code>~5 min</code>)</li>
+<li><strong>GitHub Actions OIDC, Environments &amp; Hosting</strong>:</li>
+<li><a href="https://docs.github.com/en/actions/concepts/security/openid-connect" target="_blank" rel="noopener">OpenID Connect (OIDC) security hardening in GitHub Actions</a> — Core trust handshake and subject customization rules. (<code>~8 min</code>)</li>
+<li><a href="https://docs.github.com/en/actions/reference/security/oidc" target="_blank" rel="noopener">OpenID Connect reference</a> — Full JWT claim schema (<code>job_workflow_ref</code>, <code>environment</code>, <code>repository_owner</code>, <code>repo_property_*</code>). (<code>~6 min</code>)</li>
+<li><a href="https://docs.github.com/en/rest/actions/oidc" target="_blank" rel="noopener">REST API endpoints for GitHub Actions OIDC</a> — <code>GET</code>/<code>PUT /repos/{owner}/{repo}/actions/oidc/customization/sub</code> for inspecting <code>sub_claim_prefix</code> and <code>use_immutable_subject</code>. (<code>~5 min</code>)</li>
+<li><a href="https://blog.github.com/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/" target="_blank" rel="noopener">Immutable subject claims for GitHub Actions OIDC tokens</a> — July 15, 2026 rollout scope on github.com. (<code>~4 min</code>)</li>
+<li><a href="https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment" target="_blank" rel="noopener">Managing environments for deployment</a> — Required reviewers (up to 6), <code>Prevent self-review</code>, and environment secret isolation. (<code>~8 min</code>)</li>
+<li><a href="https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners" target="_blank" rel="noopener">GitHub-hosted runners — GitHub Docs</a> — Ephemeral VM lifecycle and US Microsoft Azure data center hosting. (<code>~8 min</code>)</li>
+<li><strong>4-Cloud IAM Boundaries, Federation &amp; Non-Destructive Orphan Audits</strong>:</li>
+<li><a href="https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html" target="_blank" rel="noopener">Standardized credential providers - AWS SDKs and Tools Reference Guide</a> — Official credential precedence order explaining why failed local <code>.env</code> files silently fall back to <code>~/.aws/credentials</code> or ambient workstation profiles. (<code>~5 min</code>)</li>
+<li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html" target="_blank" rel="noopener">Permissions boundaries for IAM entities</a> — Effective permission intersection ceiling for AWS OIDC roles. (<code>~8 min</code>)</li>
+<li><a href="https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/Welcome.html" target="_blank" rel="noopener">AWS Resource Groups Tagging API Reference</a> — Multi-region <code>GetResources</code> orphan sweep semantics and tag coverage caveats. (<code>~6 min</code>)</li>
+<li><a href="https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-github-immutable-subjects" target="_blank" rel="noopener">Migrate GitHub Actions federated credentials to immutable subjects - Microsoft Entra Workload ID</a> — Updating Entra federated credentials to <code>repo:&lt;owner&gt;@&lt;owner_id&gt;/&lt;repo&gt;@&lt;repo_id&gt;</code>. (<code>~7 min</code>)</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/conditions-overview" target="_blank" rel="noopener">What is Azure attribute-based access control (Azure ABAC)?</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/conditions-format" target="_blank" rel="noopener">Azure role assignment condition format and syntax</a> — <code>conditionVersion: &quot;2.0&quot;</code> and <code>ActionMatches</code> negation-OR syntax. (<code>~10 min</code>)</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/governance/resource-graph/" target="_blank" rel="noopener">Azure Resource Graph Documentation</a> — KQL resource queries across subscriptions for post-destroy orphan verification. (<code>~6 min</code>)</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines" target="_blank" rel="noopener">Configure Workload Identity Federation with deployment pipelines</a> &amp; <a href="https://cloud.google.com/iam/docs/workload-identity-federation" target="_blank" rel="noopener">Workload Identity Federation Overview</a> — Pool providers, attribute mappings, and mandatory CEL <code>attribute_condition</code> expressions. (<code>~10 min</code>)</li>
+<li><a href="https://cloud.google.com/asset-inventory/docs/overview" target="_blank" rel="noopener">Google Cloud Asset Inventory Overview</a> — <code>searchAllResources</code> cross-project orphan auditing. (<code>~6 min</code>)</li>
+</ul>
+<h3>Tier 2 — Empirical Benchmarks &amp; Academic Papers</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.39463" target="_blank" rel="noopener">How Safe Is Your Terraform Pipeline? A Study of CI/CD Gating Practices in Public GitHub Workflows</a> — <em>Malireddy &amp; Karthik (2026)</em>: 127 Terraform/OpenTofu GitHub Actions workflows audited across 21 variables (40.9% static creds, 40.9% OIDC, 40.9% ungated, 7.0% security scans, 14.2% HIGH risk). <em>Note: public repos only; small sample size.</em></li>
+<li><a href="https://www.ndss-symposium.org/ndss-paper/action-required-a-mixed-methods-study-of-security-practices-in-github-actions/" target="_blank" rel="noopener">Action Required: A Mixed-Methods Study of Security Practices in GitHub Actions</a> — <em>Kubo et al. (NDSS 2026)</em>: 338,812 repositories + 100+ developer survey explaining why IAM friction stalls OIDC adoption.</li>
+<li><a href="https://doi.org/10.1109/SP63933.2026.00067" target="_blank" rel="noopener">COSSETER: GitHub Actions Permission Reduction Using Demand-Driven Static Analysis</a> — <em>Tystahl et al. (IEEE S&amp;P 2026)</em>: Least-privilege <code>GITHUB_TOKEN</code> scoping downgrades 76% of 1,274 high-severity code injection vulnerabilities across 1,842 workflows.</li>
+<li><a href="https://arxiv.org/abs/2512.11602" target="_blank" rel="noopener">Granite: Granular Runtime Enforcement for GitHub Actions Permissions</a> — <em>Moazen et al. (2025)</em>: 46.3% of 12,915 jobs are overprivileged; step-level runtime scoping cuts per-job attack surface by ~83.3%.</li>
+<li><a href="https://arxiv.org/abs/2504.14760" target="_blank" rel="noopener">Establishing Workload Identity for Zero Trust CI/CD: From Secrets to SPIFFE-Based Authentication</a> — <em>Avirneni (2025)</em>: Conceptual architecture contrasting static CI secrets against federated OIDC and SPIFFE runtime attestation.</li>
+<li><a href="https://arxiv.org/abs/2608.02672" target="_blank" rel="noopener">Security-First Evaluation of Text-to-Terraform: Benchmarking LLMs and SLMs for Secure IaC Generation</a> — <em>Vargas et al. (2026)</em>: Proves <code>terraform validate</code> syntax correctness is orthogonal to Checkov/Trivy security compliance, justifying mandatory offline CI gates.</li>
+<li><a href="https://arxiv.org/abs/2607.20478" target="_blank" rel="noopener">Verifier-First Evaluation of Agentic LLMs for Infrastructure-as-Code Generation</a> — <em>Jouini (2026)</em>: Staged <code>validate -&gt; plan -&gt; opa eval</code> verifier feedback lifts IaC pass@1 sharply while exposing policy visibility gaps.</li>
+<li><a href="https://arxiv.org/abs/2510.20211" target="_blank" rel="noopener">Automated Cloud Infrastructure-as-Code Reconciliation with AI Agents (NSync)</a> — <em>Yang (ISSTA 2026)</em>: API-trace-grounded drift reconciliation (0.71 -&gt; 0.97 pass@3) illustrating why persistent state drift is harder than clean ephemeral teardown.</li>
+<li><a href="https://arxiv.org/abs/2501.14753" target="_blank" rel="noopener">ABACUS: A FinOps Service for Cloud Cost Optimization</a> — <em>Deochake (2024)</em>: Pre-deployment IaC cost estimation paired with budget enforcement thresholds.</li>
+</ul>
+<h3>Tier 3 — SDKs, Pricing Mechanics &amp; PoC Troubleshooting Docs</h3>
+<ul>
+<li><strong>Official OIDC Auth Actions &amp; Cleanup Tooling</strong>:</li>
+<li><a href="https://github.com/aws-actions/configure-aws-credentials/releases" target="_blank" rel="noopener">aws-actions/configure-aws-credentials Releases</a> — AWS OIDC STS action (<code>v6</code> / <code>v6.3.3</code>); requires <code>id-token: write</code> and <code>aud = sts.amazonaws.com</code>.</li>
+<li><a href="https://github.com/Azure/login/releases" target="_blank" rel="noopener">Azure/login Releases</a> — Azure Entra OIDC login action (<code>v3</code> / <code>v3.1.1</code>).</li>
+<li><a href="https://github.com/google-github-actions/auth/releases" target="_blank" rel="noopener">google-github-actions/auth Releases</a> — GCP WIF authentication action (<code>v3</code> / <code>v3.1.0</code>).</li>
+<li><a href="https://github.com/ekristen/aws-nuke" target="_blank" rel="noopener">GitHub - ekristen/aws-nuke</a> — Maintained destructive AWS sandbox cleaner (contrast with our non-destructive tag audit).</li>
+<li><strong>Cloudflare v5 Schema, Pricing &amp; Token Bridging</strong>:</li>
+<li><a href="https://developers.cloudflare.com/r2/pricing/" target="_blank" rel="noopener">R2 pricing - Cloudflare Developer Docs</a> — Free tier (10 GB-mo, 1M Class A, 10M Class B, <code>$0</code> egress) vs. paid <code>$0.0185/GB-month</code> Standard storage.</li>
+<li><a href="https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/r2_bucket" target="_blank" rel="noopener">cloudflare_r2_bucket | Resources | cloudflare/cloudflare - Terraform Registry</a> — Provider v5 schema including <code>force_destroy = true</code>.</li>
+<li><a href="https://github.com/cloudflare/terraform-provider-cloudflare/releases" target="_blank" rel="noopener">Cloudflare Terraform Provider GitHub Releases</a> — v5.0.0 through v5.30.0 OpenAPI rewrite and migration notes.</li>
+<li><a href="https://developers.cloudflare.com/terraform/get-started/create-api-tokens/" target="_blank" rel="noopener">Create API tokens · Cloudflare Terraform docs</a> — Scoped account tokens via <code>CLOUDFLARE_API_TOKEN</code>.</li>
+<li><a href="https://github.com/cf-contrib/cloudflare-sts" target="_blank" rel="noopener">cloudflare-sts: A Security Token Service for Cloudflare</a> — Community GitHub OIDC-to-Cloudflare short-lived token bridge.</li>
+<li><strong>Cloud Billing Budgets &amp; Lag Reference (Why Budgets Are Backstops, Not Primary PoC Guards)</strong>:</li>
+<li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-configure.html" target="_blank" rel="noopener">Configuring a budget action (AWS)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets" target="_blank" rel="noopener">Tutorial - Create and manage budgets (Azure)</a> &amp; <a href="https://learn.microsoft.com/en-us/azure/cost-management-billing/manage/cost-management-budget-scenario" target="_blank" rel="noopener">Azure automated VM shutdown scenario</a></li>
+<li><a href="https://cloud.google.com/billing/docs/how-to/budgets" target="_blank" rel="noopener">Create, edit, or delete budgets and budget alerts (GCP)</a> &amp; <a href="https://cloud.google.com/billing/docs/how-to/budgets-programmatic-notifications" target="_blank" rel="noopener">GCP programmatic notifications</a></li>
+</ul>
+<h3>Tier 4 — Practitioner Deep Dives &amp; Postmortems</h3>
+<ul>
+<li><strong>S3 Native Locking &amp; State Recovery</strong>:</li>
+<li>Melvin Respicio (<code>@mlvrespicio</code>) — <a href="https://medium.com/@mlvrespicio/the-new-standard-for-terraform-state-locking-in-aws-migrating-from-dynamodb-to-s3-native-locking-f38ba4584761" target="_blank" rel="noopener">The New Standard for Terraform State Locking in AWS</a></li>
+<li>Muhammad Salman Zahid (<code>@mdotsalman</code>) — <a href="https://medium.com/@mdotsalman/no-more-dynamodb-terraform-1-11-introduces-native-s3-lockfile-support-d668020bd88e" target="_blank" rel="noopener">No More DynamoDB: Terraform 1.10 Introduces Native S3 Lockfile Support</a></li>
+<li>Mary Abassojo (<code>@mary.abass</code>) — <a href="https://medium.com/@mary.abass/terraform-state-locking-explained-reproducing-lock-failures-and-recovering-safely-1f5e56b3404d" target="_blank" rel="noopener">Terraform State Locking Explained: Reproducing Lock Failures and Recovering Safely</a></li>
+<li>Tanseer Khan (AWS Builder Center) — <a href="https://builder.aws.com/content/3GnYu0rItuyytaiMh5Ss2UQjx4V/terraform-state-locking-without-dynamodb-s3-native-locking-explained" target="_blank" rel="noopener">Terraform State Locking Without DynamoDB: S3 Native Locking Explained</a></li>
+<li><strong>GitHub Actions OIDC, Immutable Subjects &amp; Approval Gating</strong>:</li>
+<li>George Rolston (DEV / AWS Builders) — <a href="https://dev.to/aws-builders/github-changed-its-oidc-subject-claims-and-broke-my-aws-deploys-for-new-repos-2cfp" target="_blank" rel="noopener">New GitHub OIDC Changes That Break AWS Deployments</a></li>
+<li>Maream Sefan (Capgemini Cloud) — <a href="https://capgemini.github.io/cloud/immutable-subject-claims-github-actions-oidc/" target="_blank" rel="noopener">Important Update for GitHub Actions OIDC: Immutable Subject Claims</a></li>
+<li>Carlos Biagolini (<code>@biagolini</code>) — <a href="https://aws.plainenglish.io/make-your-github-actions-aws-credentials-useless-outside-your-runner-515f10f24939" target="_blank" rel="noopener">Make Your GitHub Actions AWS Credentials Useless Outside Your Runner</a> &amp; <a href="https://blog.devops.dev/implementing-manual-approval-in-github-terraform-pipelines-7c01e6946ead" target="_blank" rel="noopener">Implementing Manual Approval in GitHub Terraform Pipelines</a></li>
+<li>JingJing (Chris) Bao (<code>@organicprogrammer</code>) — <a href="https://levelup.gitconnected.com/how-do-two-trust-domains-handshake-github-and-azure-oidc-federation-in-practice-66a7910f0cb8" target="_blank" rel="noopener">How Do Two Trust Domains Handshake — GitHub and Azure OIDC Federation in Practice</a></li>
+<li>Supraj Maripeddi (<code>@supraj.maripeddi</code>) — <a href="https://medium.com/@supraj.maripeddi/the-ultimate-guide-to-secure-terraform-deployments-google-cloud-workload-identity-federation-5d5c7a17c287" target="_blank" rel="noopener">The Ultimate Guide to Secure Terraform Deployments: Google Cloud Workload Identity Federation with GitHub Actions</a></li>
+<li>Simon Corde (<code>@simon-corde</code>) — <a href="https://pub.towardsai.net/stop-using-service-account-keys-workload-identity-federation-on-gcp-a5c49aa99c7d" target="_blank" rel="noopener">Stop Using Service Account Keys: Workload Identity Federation on GCP</a></li>
+<li>Aayush Gupta (<code>@guptaaayush8</code>) — <a href="https://blog.stackademic.com/self-hosted-github-actions-runners-on-azure-a-production-grade-setup-with-terraform-managed-fdc56646b647" target="_blank" rel="noopener">Self-Hosted GitHub Actions Runners on Azure: A Production-Grade Setup with Terraform, Managed Identity, and Zero Secrets in Code</a></li>
+<li><strong>IAM Least Privilege, FinOps Kill-Switches &amp; Cleanup</strong>:</li>
+<li>Daniel Valev (<code>@danielvalev</code>) — <a href="https://awstip.com/6-iam-mistakes-that-survive-every-security-review-b0b64b5ff1c4" target="_blank" rel="noopener">6 IAM Mistakes That Survive Every Security Review</a></li>
+<li>Cloudlabs (<code>@cloudlabs01</code>) — <a href="https://medium.com/@cloudlabs01/restrict-azure-user-access-administrator-with-abac-62fe4eff8ee9" target="_blank" rel="noopener">Restrict Azure User Access Administrator with ABAC</a></li>
+<li>Tor Ivar — <a href="https://codewithme.cloud/posts/2024/12/rbac-delegated-admin/" target="_blank" rel="noopener">Delegated RBAC administrator with Terraform</a></li>
+<li>Md Zubair (AWS Builder Center) — <a href="https://builder.aws.com/content/3NjFdqxapnk6cjykx6IW2J3nEow/automating-pre-deploy-finops-budgets-and-circuit-breakers-with-aws-budgets-actions" target="_blank" rel="noopener">Automating Pre-Deploy FinOps Budgets and Circuit Breakers With AWS Budgets Actions</a></li>
+<li>Matia Rašetina (<code>@matia.rasetina</code>) — <a href="https://aws.plainenglish.io/stop-aws-bill-shock-build-an-automated-cost-guardian-with-terraform-in-10-minutes-37a514508118" target="_blank" rel="noopener">Stop AWS Bill Shock: Build an Automated Cost Guardian with Terraform in 10 Minutes</a></li>
+<li>Alexis MP (<code>@alexismp</code>) — <a href="https://medium.com/google-cloud/the-accelerating-bill-kill-switch-google-cloud-cost-control-for-builders-9b1e681000fb" target="_blank" rel="noopener">The Accelerating Bill Kill Switch: Google Cloud Cost Control for Builders</a></li>
+<li>Dazbo (Darren Lester) — <a href="https://medium.com/google-cloud/how-to-avoid-a-massive-cloud-bill-41a76251caba" target="_blank" rel="noopener">Automated GCP Killswitch: How to Avoid an Unexpected Google Cloud Bill</a></li>
+<li>Anton Isaiev (<code>@totoshko88</code>) — <a href="https://medium.com/@totoshko88/building-a-simple-saas-service-for-clearing-cloud-accounts-using-nuke-and-aws-batch-1c9621e937c0" target="_blank" rel="noopener">Building a simple SaaS service for clearing cloud accounts using Nuke and AWS Batch</a></li>
+</ul>
+<h3>Tier 5 — Verified Technical Video Walkthroughs (YouTube, Added in <code>/article-poc</code>)</h3>
+<ul>
+<li><strong>HashiCorp, an IBM Company</strong> — <a href="https://www.youtube.com/watch?v=tNm1CNQP-Vs" target="_blank" rel="noopener">Terraform ephemeral workspaces | Manage unused resources to reduce cost</a>: Official walkthrough on ephemeral workspace destruction timers to eliminate idle cloud waste.</li>
+<li><strong>StackFixPro</strong> — <a href="https://www.youtube.com/watch?v=1Byo95Mmi_o" target="_blank" rel="noopener">Terraform State Locking Without DynamoDB (use_lockfile)</a>: Step-by-step demonstration of Terraform 1.11 S3 native locking, required IAM permissions, and lock recovery.</li>
+<li><strong>Ned in the Cloud</strong> — <a href="https://www.youtube.com/watch?v=10ljwwJ3V30" target="_blank" rel="noopener">Using OIDC with GitHub Actions and Terraform</a>: Hands-on guide to keyless GitHub Actions OIDC authentication with Azure and Terraform.</li>
+<li><strong>Integrations Ninjas</strong> — <a href="https://www.youtube.com/watch?v=zIXtfpUAQWE" target="_blank" rel="noopener">Terraform + GitHub Actions with OIDC: Provision AWS Infrastructure Without Access Keys</a>: End-to-end AWS IAM OIDC trust policy and Terraform CI/CD walkthrough without static keys.</li>
+</ul></div>
+    </section>
+  </main>
+
+  <script>
+    const DECK = {"slug": "ephemeral-multicloud-terraform-github-actions-runner", "title": "GitHub Actions OIDC vs. Always-On Sandbox: Cut Terraform Costs 87.5%", "public_reader": true, "flashcards": [{"term": "S3 Native State Locking (`use_lockfile = true`)", "category": "Core Domain & Protocol Terms", "intuition": "Instead of paying for and maintaining a separate DynamoDB database just to prevent two Terraform runs from colliding, Terraform places a temporary `.tflock` file right next to `.tfstate` inside the S3 bucket using an atomic \"create only if it does not already exist\" write.", "definition": "Promoted to GA in Terraform `v1.11.0` (deprecating `dynamodb_table`), `use_lockfile = true` in the `s3` backend uses S3 conditional `PutObject` requests (`If-None-Match`) to create `<state-key>.tflock` on lock acquisition and `s3:DeleteObject` to release it.", "relevance": "Enables `$0.00`-DynamoDB remote locking for ephemeral CI runs injected dynamically via `override.tf`, while requiring scoped `s3:DeleteObject` on `*.tflock` and an S3 Lifecycle rule to expire non-current `.tflock` object versions.", "contrast": "S3 Object Lock (WORM immutability compliance), which prevents deletion and would break `.tflock` release.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Terraform Override File (`override.tf` / `*_override.tf`)", "category": "Core Domain & Protocol Terms", "intuition": "A temporary drop-in `.tf` file that Terraform reads last so CI can swap a repo's default local state for an S3 backend without modifying any committed Terraform source code.", "definition": "Files named `override.tf` or ending in `_override.tf` are loaded by Terraform in a second lexicographical pass after standard `.tf` files; matching top-level `backend` blocks replace the original block wholesale rather than merging attributes.", "relevance": "Resolves the local-vs-CI state paradox: readers clone a `$0.00` local-state PoC with zero bootstrap prerequisites, while `.github/scripts/run_cloud_poc.py` synthesizes a gitignored `override.tf` pointing to `articles/<slug>/<provider>/terraform.tfstate` and removes it in `finally:`.", "contrast": "`terraform init -backend-config=...` (partial configuration), which still requires declaring an `s3` backend block in tracked source files and breaks zero-prerequisite local runs.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "OpenID Connect (OIDC) Workload Identity Federation", "category": "Core Domain & Protocol Terms", "intuition": "Instead of pasting permanent cloud passwords into GitHub Secrets, the GitHub runner asks GitHub for a cryptographically signed 5-minute ID badge (JWT) proving which repo, branch, and workflow is running, and trades that badge directly with AWS, Azure, or GCP for short-lived credentials.", "definition": "When a GitHub Actions job declares `permissions: { id-token: write }`, GitHub's OIDC provider issues a signed JSON Web Token (JWT) containing claims (`iss`, `sub`, `aud`, `repository`, `job_workflow_ref`, `environment`) exchanged via AWS STS `AssumeRoleWithWebIdentity`, Microsoft Entra Workload Identity Federation, or Google Cloud Security Token Service (STS).", "relevance": "Eliminates long-lived AWS, Azure, and GCP keys from GitHub Secrets across 3 of the 4 clouds, directly addressing the 40.9% static-key reliance identified by Malireddy & Karthik (2026).", "contrast": "`GITHUB_TOKEN`, which authenticates calls back to GitHub's own REST/GraphQL API rather than external cloud providers.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Immutable OIDC Subject Claim (`sub_claim_prefix` / `use_immutable_subject`)", "category": "Core Domain & Protocol Terms", "intuition": "A permanent numeric ID tag baked into GitHub's OIDC ID badge (`repo:owner@12345/repo@67890:...`) so that even if someone deletes or renames a repo, an attacker cannot register the old name and hijack your cloud IAM trust policy.", "definition": "Rolled out by default on July 15, 2026 for new, renamed, and transferred github.com repositories, immutable subjects embed numeric owner and repository IDs into the JWT `sub` claim, inspectable via `GET /repos/{owner}/{repo}/actions/oidc/customization/sub`.", "relevance": "Copy-pasting 2024–2025 `repo:org/repo:*` trust policies fails authentication immediately on new repos; our PoC validates both mutable and immutable claim fixtures offline and documents lockstep migration across AWS, Entra, and GCP.", "contrast": "Standard mutable `repo:owner/repo:ref:refs/heads/main` subject strings retained by pre-July 2026 repositories unless opted in.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Terraform CLI Wrapper (`terraform_wrapper: false`)", "category": "Core Domain & Protocol Terms", "intuition": "A hidden shim installed by `hashicorp/setup-terraform` that intercepts every `terraform` command's terminal output so GitHub Actions can store it as step outputs—which accidentally corrupts scripts that parse clean JSON or raw output strings.", "definition": "Boolean input on `hashicorp/setup-terraform` (default `true`; breaking output changes from `v3.0.0`) that wraps the real `terraform` binary with a Node.js script capturing `stdout`, `stderr`, and exit codes.", "relevance": "Setting `terraform_wrapper: false` prevents silent parsing corruption in `terraform output -json`, output sanitization (`<REDACTED_SENSITIVE>`), and `jq` pipelines inside `run_cloud_poc.py`.", "contrast": "`TF_IN_AUTOMATION=1`, a native Terraform environment variable that merely simplifies human-oriented CLI hints without wrapping `stdout`.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Job-Level Secret Isolation & `concurrency.cancel-in-progress: false`", "category": "Core Domain & Protocol Terms", "intuition": "Keeping each cloud's credentials locked inside only the exact job or step that needs them—and forbidding GitHub Actions from killing a mid-flight Terraform job if someone clicks Run twice.", "definition": "Workflow architecture separating `id-token: write` cloud jobs from `contents: read` LLM/benchmark jobs, restricting `CLOUDFLARE_API_TOKEN` exclusively to the Cloudflare step, and setting `concurrency: { group: cloud-poc-<slug>, cancel-in-progress: false }` so concurrent runs queue rather than aborting mid-apply and stranding state locks.", "relevance": "Shrinks credential blast radius (echoing Granite and COSSETER research) and eliminates half-applied orphaned resources caused by cancelled CI runners.", "contrast": "`cancel-in-progress: true`, which is safe for stateless linters/unit tests but dangerous for stateful `terraform apply`/`destroy` runs.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "AWS IAM Permissions Boundary", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A hard security ceiling bolted onto an IAM role—even if someone attaches `AdministratorAccess` to the role, it can never perform an action outside the boundary.", "definition": "An AWS managed policy attached to an IAM entity that defines its maximum effective permissions via the logical intersection of its identity-based policy and the permissions boundary policy (still bounded above by AWS Organizations SCPs).", "relevance": "Constrains the AWS OIDC runner role so an accidental Terraform change cannot spin up expensive GPU clusters or escalate IAM privileges, while explicitly permitting teardown actions to prevent self-lockout.", "contrast": "Resource-based policies (like S3 bucket policies) or AWS Organizations Service Control Policies (SCPs).", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Azure ABAC `conditionVersion = \"2.0\"`", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Fine-grained \"if-then\" guardrails attached to an Azure RBAC role assignment—for example, allowing a CI runner to assign roles only within a small allowlist of safe role GUIDs so it can never grant itself Owner.", "definition": "Azure Attribute-Based Access Control (ABAC) boolean expressions evaluated at runtime against principal, resource, and request attributes (`ActionMatches`, `GuidEquals`), requiring `condition_version = \"2.0\"` and strict negation-OR syntax (`((!(ActionMatches{...})) OR (...))`) so unrelated actions are not inadvertently blocked.", "relevance": "Closes the coarse Contributor/RBAC gap common in Azure Terraform tutorials and provides parity with AWS Permissions Boundaries and GCP WIF CEL filters.", "contrast": "Azure Policy (governance over resource properties at ARM creation time rather than RBAC authorization evaluation).", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "GCP Workload Identity Federation (WIF) CEL `attribute_condition`", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "A bouncer rule written in Common Expression Language (CEL) on Google Cloud's OIDC front door verifying that the incoming GitHub token belongs strictly to your repository—not any of the millions of other public GitHub repos sharing the same issuer.", "definition": "A CEL filter expression evaluated on the GCP Workload Identity Pool Provider against mapped OIDC JWT claims (such as `assertion.repository_owner` and `assertion.repository`) before issuing a federated STS token; any custom claim referenced in CEL must first be defined in `attribute_mapping`.", "relevance": "Mandatory security seam because GitHub's OIDC issuer URI is global across all GitHub users; omitting `attribute_condition` opens the pool to unauthorized token exchange.", "contrast": "GCP IAM Conditions on resource bindings, which evaluate *after* identity authentication during resource authorization.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Cloudflare R2 Free Tier, Provider v5 `force_destroy`, & `cf-contrib/cloudflare-sts`", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Cloudflare's zero-egress S3-compatible object store—which stays `$0.00` for small PoCs under 10 GB-month, deletes cleanly in Terraform Provider v5 with `force_destroy = true`, and currently uses scoped static Account API tokens (or a community OIDC bridge) because Cloudflare lacks first-party OIDC federation.", "definition": "Cloudflare R2 offers 10 GB-month Standard storage, 1M Class A ops, 10M Class B ops, and `$0` egress free per month (paid Standard storage transitions from `$0.015` to `$0.0185/GB-month`); Cloudflare Terraform Provider v5 (`v5.0.0`–`v5.30.0`) is an OpenAPI-generated rewrite adding `force_destroy = true` on `cloudflare_r2_bucket` (permanently wiping objects on destroy).", "relevance": "Explains why Cloudflare is isolated in its own step with `CLOUDFLARE_API_TOKEN` instead of native OIDC, why Provider v5 syntax differs from v4 tutorials, and how R2 stays `$0.00` for PoC verification.", "contrast": "AWS S3 Terraform remote state backend (our runner stores Terraform state in AWS S3 with `use_lockfile = true`, while Cloudflare R2 is an ephemeral target stack).", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Cloud Billing Telemetry Lag & Kill-Switch Self-Lockout", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Cloud bills update hours behind real time—like a speedometer that only updates once a day—and if an automated budget alarm responds by locking all IAM permissions, you accidentally lock out `terraform destroy` from deleting the runaway resources.", "definition": "Asynchronous billing pipelines across AWS Cost Allocation Tags (up to 24h key appearance + 24h post-activation, non-retroactive), Azure Cost Management (8–24h usage latency + 24h budget evaluation), and GCP Cloud Billing (hours of lag + 1-label filter cap per budget), compounded by blanket-deny IAM/SCP or billing-unlink remediation actions lacking `NotAction`/`PrincipalTag` teardown carve-outs.", "relevance": "Justifies why Part 1 treats pre-apply CI gates (`confirm_live_apply`), least-privilege boundaries, and guaranteed `finally:` destroy + 3-cloud orphan audits as the primary `$0`-idle control plane (with budgets as secondary backstops in Part 3).", "contrast": "Real-time API rate limiting or synchronous pre-flight quota checks (like local `budget_guard.py` ledgers).", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "3-Cloud Non-Destructive Zero-Orphan Audit", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "After `terraform destroy` finishes, asking each cloud's native inventory search engine—\"show me every resource still carrying tag `article=<slug>`\"—and failing the CI run if the count is anything other than `0`.", "definition": "Post-teardown read-only verification querying AWS Resource Groups Tagging API (`GetResources` across enabled regions), Azure Resource Graph (KQL / `az group list --tag`), and GCP Cloud Asset Inventory (`searchAllResources`) filtered by standardized ephemeral tags/labels.", "relevance": "Catches silent orphans (untracked child resources, failed partial destroys, or eventual-consistency stragglers) without risking the collateral damage of destructive account-wide wipers like `aws-nuke`.", "contrast": "`terraform state list`, which only checks what Terraform *remembers* tracking—not out-of-band or leaked cloud resources.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Azure-Hosted GitHub Runner Vantage-Point Skew", "category": "Cloud Runtime, Systems & FinOps Billing Terms", "intuition": "Standard GitHub-hosted `ubuntu-latest` runners live inside US Microsoft Azure data centers, so timing AWS, Azure, GCP, and Cloudflare from GitHub Actions gives Azure a hidden home-field latency advantage unless you disclose it.", "definition": "Network round-trip time (RTT) measurement bias introduced by GitHub-hosted runners executing on ephemeral Microsoft Azure VMs in predominantly US regions with dynamic shared Azure IP pools (`GET /meta` `.actions`), without region pinning on standard plans.", "relevance": "Enforces benchmark rigor: our runner appends a mandatory **Runner Vantage-Point Disclosure** to every `$GITHUB_STEP_SUMMARY` and JSON output artifact so readers never misinterpret Azure co-location as an inherent cloud performance win.", "contrast": "Cold-start compute latency or cloud API control-plane throttling.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "High-Risk Terraform CI/CD Pipeline Rate", "category": "Evaluation, Security & Statistical Metrics", "intuition": "The share of public Terraform GitHub Actions pipelines that combine the three worst habits at once: no human approval gate, triggered automatically on `git push`, and holding permanent static cloud keys.", "definition": "Composite risk classification from [Malireddy & Karthik (2026)](https://arxiv.org/abs/2612.39463) across 127 public Terraform/OpenTofu workflows finding `14.2%` HIGH risk (`ungated + push-triggered + static credentials`), alongside `40.9%` static credentials, `40.9%` lacking human gates, and only `7.0%` running security scans.", "relevance": "Establishes the concrete, citable baseline that our architecture eliminates (`workflow_dispatch`-only + `confirm_live_apply` gate + OIDC + offline policy scanner).", "contrast": "Individual CVE counts inside Terraform provider binaries.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Syntactic Validity vs. Security Compliance Orthogonality", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Passing `terraform validate` only proves your Terraform code is grammatically valid—not that it is safe to deploy.", "definition": "Empirical finding from [Vargas et al. (2026)](https://arxiv.org/abs/2608.02672) demonstrating low correlation between `terraform validate` success and Checkov/Trivy security pass rates in LLM-generated IaC (e.g., WizardCoder-33B achieved `77.8%` `terraform validate` with `0%` Checkov compliance; Claude Opus 4 hit `23.1%` Checkov and `92.5%` Trivy).", "relevance": "Proves why our studio-wide offline gate (`validate_all_infra.py`) enforces security and FinOps policy checks (6 mandatory lowercase tags, IMDSv2, S3 public-access blocks, ECR `force_delete`, no `0.0.0.0/0` default ingress, no unguarded `aws_nat_gateway`) alongside `terraform validate`.", "contrast": "Runtime drift reconciliation accuracy (e.g., NSync `pass@3` in persistent environments).", "reach": "ai-specialist", "series_cluster": "ephemeral-multicloud-poc-infra"}, {"term": "Zero-Orphan Verification Pass Rate & Teardown Wall-Clock Time", "category": "Evaluation, Security & Statistical Metrics", "intuition": "Whether a live multi-cloud PoC run leaves exactly zero tagged resources behind across AWS, Azure, and GCP—and how many seconds the full `apply -> verify -> destroy -> audit` cycle takes.", "definition": "Binary post-destroy invariant (`orphan_count == 0` across AWS Tagging API, Azure Resource Graph, and GCP Cloud Asset Inventory) paired with per-stage wall-clock timing (`init`, `apply`, `verify`, `destroy`, `orphan_audit`) recorded in `poc/outputs/*.json`.", "relevance": "Serves as the core Heilmeier pass/fail receipt proving that ephemeral 4-cloud infrastructure genuinely returns to `$0.00` idle spend on every run, even when the benchmark step fails mid-flight.", "contrast": "Terraform exit code `0` alone, which cannot detect out-of-band resources or silently leaked state objects.", "reach": "broad-swe", "series_cluster": "ephemeral-multicloud-poc-infra"}], "defense_qa": [{"question": "Why inject `override.tf` dynamically instead of just using `terraform init -backend-config` or Terraform Cloud / HCP?", "answer_html": "<code>-backend-config</code> still requires a <code>backend &quot;s3&quot; {}</code> block inside committed <code>.tf</code> files, which forces every reader cloning the repo for a <code>$0.00</code> local run to pass <code>-backend=false</code> or edit source files—and HCP Terraform adds external SaaS account/billing coupling. Dynamic gitignored <code>override.tf</code> keeps local authoring 100% self-contained while giving CI DynamoDB-free S3 locking (<code>use_lockfile = true</code>, Terraform <code>v1.11.0+</code>) and failing closed if <code>TF_STATE_BUCKET</code> is unset. <em>(Will add exact PoC receipt in <code>/article-poc</code>.)</em>"}, {"question": "Doesn't Cloudflare break your \"zero-secret\" claim since it still uses `CLOUDFLARE_API_TOKEN`?", "answer_html": "Yes—and we disclose that explicitly rather than hand-waving it. AWS, Azure, and GCP use 100% keyless OIDC federation, while Cloudflare does not yet ship first-party OIDC federation. We mitigate that gap by using a narrow, expiring, account-scoped <code>CLOUDFLARE_API_TOKEN</code> isolated strictly to the Cloudflare step (zero exposure to AWS/Azure/GCP/LLM steps) and documenting the community <a href=\"https://github.com/cf-contrib/cloudflare-sts\" target=\"_blank\" rel=\"noopener\"><code>cf-contrib/cloudflare-sts</code></a> OIDC-to-token exchange option for teams willing to run a self-hosted STS bridge."}, {"question": "Why rely on `confirm_live_apply = APPLY` instead of just GitHub Environments with Required Reviewers?", "answer_html": "GitHub Deployment Environment Required Reviewers return HTTP 422 on GitHub Free private repositories. A pre-OIDC <code>discover</code> check requiring <code>workflow_dispatch</code> + <code>refs/heads/main</code> + exact string <code>confirm_live_apply == &quot;APPLY&quot;</code> enforces a hard human mutation gate across <em>every</em> GitHub plan tier—and stacks cleanly underneath GitHub Environments with Required Reviewers on public or paid repositories."}], "readings": [{"title": "Backend Type: s3 | Terraform | HashiCorp Developer", "url": "https://developer.hashicorp.com/terraform/language/backend/s3", "meta": "HashiCorp* (`~10 min`)"}, {"title": "Override Files - Configuration Language | Terraform", "url": "https://developer.hashicorp.com/terraform/language/files/override", "meta": "HashiCorp* (`~7 min`)"}, {"title": "OpenID Connect (OIDC) security hardening in GitHub Actions", "url": "https://docs.github.com/en/actions/concepts/security/openid-connect", "meta": "+ **[Immutable subject claims changelog](https://blog.github.com/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/)** — *GitHub* (`~10 min`)"}, {"title": "How Safe Is Your Terraform Pipeline? A Study of CI/CD Gating Practices in Public GitHub Workflows", "url": "https://arxiv.org/abs/2612.39463", "meta": "Nithin Malireddy, Ram Karthik* (`~10 min`)"}, {"title": "GitHub-hosted runners — GitHub Docs", "url": "https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners", "meta": "GitHub* (`~8 min`)"}], "labs_count": 3, "wt_count": 5, "calculators": [{"title": "Monthly Ephemeral 4-Cloud PoC Runner TCO vs. Always-On Sandbox", "description": "Drag monthly ephemeral PoC runs and idle sandbox floor to compare S3 Native Lockfile (use_lockfile = true) + GitHub Actions OIDC against Legacy DynamoDB Locking and an Always-On 4-Cloud Sandbox.", "sliders": [{"id": "runs", "label": "Monthly 4-Cloud Ephemeral PoC Runs", "min": 1, "max": 1000, "step": 10, "default": 50, "unit": " runs/mo"}, {"id": "smoke_usd", "label": "Ephemeral Cloud Compute per 4-Cloud Run", "min": 0.05, "max": 2.0, "step": 0.05, "default": 0.15, "unit": " USD"}, {"id": "sandbox_floor", "label": "Always-On 4-Cloud Sandbox Idle Floor (NAT + min=1)", "min": 40, "max": 250, "step": 5, "default": 115, "unit": " USD/mo"}], "series": [{"label": "Ephemeral GHA + S3 Native Lockfile ($0 DynamoDB)", "color": "#10b981", "format": "usd", "expr": "0.01 + runs * (smoke_usd + 0.0003) + Math.max(0, runs * 6 - 2000) * 0.008"}, {"label": "Legacy GHA + S3 + DynamoDB Lock Table", "color": "#38bdf8", "format": "usd", "expr": "1.26 + runs * (smoke_usd + 0.0015) + Math.max(0, runs * 6 - 2000) * 0.008"}, {"label": "Always-On 4-Cloud Dev Sandbox (Idle Floor)", "color": "#f43f5e", "format": "usd", "expr": "sandbox_floor + runs * 0.05"}], "insight_expr": "'At ' + runs + ' runs/mo, Ephemeral GHA + S3 Native Lockfile stays $' + (Math.max(0, (sandbox_floor + runs * 0.05) - (0.01 + runs * (smoke_usd + 0.0003) + Math.max(0, runs * 6 - 2000) * 0.008))).toFixed(2) + '/mo cheaper than an always-on 4-cloud sandbox (and $0.00 locally!).'"}]};
+    const STORAGE_KEY = "medium_studio_study_" + DECK.slug;
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}}');
+    if (!state.wtDone) state.wtDone = {};
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function resetProgress() {
+      if (!confirm("Reset local study mastery checkboxes for " + DECK.slug + "?")) return;
+      state = {"mastered":{},"qaDone":{},"labsDone":{},"wtDone":{},"qaDrafts":{}};
+      saveState();
+      renderFlashcard();
+      renderDefenseQA();
+      syncLabChecks();
+      syncWtChecks();
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function copyCode(btn) {
+      const code = btn.parentElement.querySelector("code").innerText;
+      navigator.clipboard.writeText(code);
+      const old = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => btn.innerText = old, 1400);
+    }
+
+    function activeCards() {
+      const onlyUnmastered = document.getElementById("fc-unmastered-only")?.checked;
+      const all = DECK.flashcards.map((c, idx) => ({...c, idx}));
+      return onlyUnmastered ? all.filter(c => !state.mastered[c.idx]) : all;
+    }
+
+    function renderFlashcard() {
+      const box = document.getElementById("flashcard-box");
+      const counter = document.getElementById("fc-counter");
+      const list = activeCards();
+      if (!list.length) {
+        box.innerHTML = '<div><div class="fc-cat">All Clear!</div><div class="fc-term">Every glossary card is marked Mastered.</div><div class="fc-hint">Uncheck "Show unmastered only" to review all cards.</div></div>';
+        counter.innerText = "0 / 0";
+        return;
+      }
+      if (fcIndex >= list.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = list.length - 1;
+      const card = list[fcIndex];
+      const badge = state.mastered[card.idx] ? " &bull; <span style=\"color:var(--accent-2)\">Mastered &check;</span>" : "";
+      const reachTag = card.reach ? ` &bull; <span class="pill" style="font-size:0.72rem;text-transform:none;">reach: ${card.reach}</span>` : "";
+      const clusterTag = card.series_cluster ? ` <span class="pill" style="font-size:0.72rem;text-transform:none;">cluster: ${card.series_cluster}</span>` : "";
+      if (!fcFlipped) {
+        box.innerHTML = `
+          <div><span class="fc-cat">${card.category}${badge}${reachTag}${clusterTag}</span></div>
+          <div class="fc-term">${card.term}</div>
+          <div class="fc-hint">Recall the plain-english intuition &amp; our PoC numbers, then click to flip &rarr;</div>
+        `;
+      } else {
+        const contrastHtml = card.contrast ? `<div class="fc-back-block"><span class="fc-label">Not to Be Confused With:</span> ${card.contrast}</div>` : "";
+        box.innerHTML = `
+          <div>
+            <div class="fc-cat">${card.term}${badge}${reachTag}${clusterTag}</div>
+            <div class="fc-back-block"><span class="fc-label">Plain-English Intuition:</span> ${card.intuition}</div>
+            <div class="fc-back-block"><span class="fc-label">Formal Definition:</span> ${card.definition}</div>
+            <div class="fc-back-block"><span class="fc-label">PoC &amp; Article Receipt:</span> ${card.relevance}</div>
+            ${contrastHtml}
+          </div>
+          <div class="fc-hint">Click to flip back</div>
+        `;
+      }
+      counter.innerText = `Card ${fcIndex + 1} of ${list.length}`;
+    }
+
+    function flipCard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function stepCard(delta) { fcIndex += delta; fcFlipped = false; renderFlashcard(); }
+    function markCard(ok) {
+      const list = activeCards();
+      if (!list.length) return;
+      const card = list[fcIndex];
+      if (ok) state.mastered[card.idx] = true; else delete state.mastered[card.idx];
+      fcFlipped = false;
+      fcIndex++;
+      saveState();
+      renderFlashcard();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (!document.getElementById("tab-flashcards").classList.contains("active")) return;
+      if (e.code === "Space") { e.preventDefault(); flipCard(); }
+      if (e.code === "ArrowRight") stepCard(1);
+      if (e.code === "ArrowLeft") stepCard(-1);
+    });
+
+    function renderDefenseQA() {
+      const wrap = document.getElementById("qa-container");
+      if (!DECK.defense_qa.length) {
+        wrap.innerHTML = "<p>No defense questions parsed yet.</p>";
+        return;
+      }
+      wrap.innerHTML = DECK.defense_qa.map((item, i) => `
+        <div class="qa-card">
+          <div class="qa-q">Q${i + 1}. ${item.question}</div>
+          <textarea class="qa-draft" placeholder="Draft your concise 1-2 sentence response before revealing..." oninput="saveDraft(${i}, this.value)">${state.qaDrafts[i] || ""}</textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <button class="primary" onclick="revealQA(${i})">Reveal Grounded PoC Receipt</button>
+            <label style="font-size:0.85rem;"><input type="checkbox" ${state.qaDone[i] ? "checked" : ""} onchange="markQA(${i}, this.checked)"/> Ready to defend live</label>
+          </div>
+          <div class="qa-ans" id="qa-ans-${i}"><strong>Grounded Answer:</strong> ${item.answer_html}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveDraft(i, val) { state.qaDrafts[i] = val; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function revealQA(i) {
+      const el = document.getElementById("qa-ans-" + i);
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    }
+    function markQA(i, checked) {
+      if (checked) state.qaDone[i] = true; else delete state.qaDone[i];
+      saveState();
+    }
+
+    function toggleLab(i, checked) {
+      if (checked) state.labsDone[i] = true; else delete state.labsDone[i];
+      saveState();
+    }
+    function syncLabChecks() {
+      document.querySelectorAll(".lab-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.labsDone[idx];
+      });
+    }
+    function toggleWalkthrough(i, checked) {
+      if (checked) state.wtDone[i] = true; else delete state.wtDone[i];
+      saveState();
+    }
+    function syncWtChecks() {
+      document.querySelectorAll(".wt-check").forEach(ch => {
+        const idx = ch.dataset.idx;
+        ch.checked = !!state.wtDone[idx];
+      });
+    }
+
+    function renderCalculators() {
+      const wrap = document.getElementById("calc-container");
+      if (!DECK.calculators || !DECK.calculators.length) {
+        wrap.innerHTML = '<div class="panel"><p>Add <code>self-study/calculators.json</code> to enable interactive parameter sliders.</p></div>';
+        return;
+      }
+      wrap.innerHTML = DECK.calculators.map((calc, cIdx) => {
+        const slidersHtml = calc.sliders.map(s => `
+          <div class="slider-row">
+            <div class="slider-head">
+              <label for="sl-${cIdx}-${s.id}">${s.label}</label>
+              <strong><span id="val-${cIdx}-${s.id}">${s.default}</span>${s.unit || ""}</strong>
+            </div>
+            <input type="range" id="sl-${cIdx}-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}" oninput="updateCalc(${cIdx})"/>
+          </div>
+        `).join("");
+        return `
+          <div class="panel">
+            <h2>${calc.title}</h2>
+            <p>${calc.description}</p>
+            <div class="calc-grid">
+              <div>${slidersHtml}</div>
+              <div>
+                <div id="bars-${cIdx}"></div>
+                <div class="callout-insight" id="insight-${cIdx}"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      DECK.calculators.forEach((_, cIdx) => updateCalc(cIdx));
+    }
+
+    function evalFormula(expr, vars) {
+      const keys = Object.keys(vars);
+      const vals = Object.values(vars);
+      return Function(...keys, "return (" + expr + ");")(...vals);
+    }
+
+    function updateCalc(cIdx) {
+      const calc = DECK.calculators[cIdx];
+      const vars = {};
+      calc.sliders.forEach(s => {
+        const v = parseFloat(document.getElementById(`sl-${cIdx}-${s.id}`).value);
+        vars[s.id] = v;
+        document.getElementById(`val-${cIdx}-${s.id}`).innerText = Number.isInteger(s.step) ? v : v.toFixed(2).replace(/\.00$/, "");
+      });
+      const evaluated = calc.series.map(ser => ({
+        label: ser.label,
+        color: ser.color || "#38bdf8",
+        val: Math.max(0, evalFormula(ser.expr, vars)),
+        fmt: ser.format || "usd",
+      }));
+      const maxVal = Math.max(...evaluated.map(e => e.val), 0.0001);
+      document.getElementById(`bars-${cIdx}`).innerHTML = evaluated.map(e => {
+        const pct = Math.min(100, (e.val / maxVal) * 100).toFixed(1);
+        const disp = e.fmt === "pct" ? e.val.toFixed(1) + "%" : e.fmt === "num" ? e.val.toFixed(1) : "$" + (e.val >= 10 ? e.val.toFixed(2) : e.val.toFixed(4));
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${e.label}</span><strong>${disp}</strong></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${e.color}"></div></div>
+          </div>
+        `;
+      }).join("");
+      if (calc.insight_expr) {
+        document.getElementById(`insight-${cIdx}`).innerHTML = evalFormula(calc.insight_expr, vars);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("stat-wt").innerText = `${Object.keys(state.wtDone || {}).length} / ${DECK.wt_count}`;
+      document.getElementById("stat-fc").innerText = `${Object.keys(state.mastered).length} / ${DECK.flashcards.length}`;
+      document.getElementById("stat-qa").innerText = `${Object.keys(state.qaDone).length} / ${DECK.defense_qa.length}`;
+      document.getElementById("stat-labs").innerText = `${Object.keys(state.labsDone).length} / ${DECK.labs_count}`;
+    }
+
+    renderFlashcard();
+    renderDefenseQA();
+    renderCalculators();
+    syncLabChecks();
+    syncWtChecks();
+    updateStats();
+  </script>
+</body>
+</html>

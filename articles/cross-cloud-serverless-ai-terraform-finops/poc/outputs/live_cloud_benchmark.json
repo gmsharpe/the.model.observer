@@ -1,0 +1,388 @@
+{
+  "schema_version": "1.1.0",
+  "article_slug": "cross-cloud-serverless-ai-terraform-finops",
+  "article_title": "Azure vs. AWS vs. Cloudflare Serverless AI Cost: Terraform Benchmark",
+  "mode": "live",
+  "captured_utc": "2026-12-30T00:52:07Z",
+  "budget_cap_usd": 2.0,
+  "estimated_live_smoke_cost_usd": 0.85,
+  "actual_run_cost_usd": 0.85,
+  "budget_guard": {
+    "policy": {
+      "global_monthly_budget_usd": 100.0,
+      "warn_close_pct": 70.0,
+      "warn_closer_pct": 90.0,
+      "hard_stop_pct": 100.0,
+      "auto_destroy_on_exceed": false
+    },
+    "experiment_cap_usd": 2.0,
+    "experiment_spent_usd": 0.85,
+    "global_monthly_spent_usd": 3.1712,
+    "global_monthly_remaining_usd": 96.8288,
+    "alerts": []
+  },
+  "concurrency": 8,
+  "warm_requests_per_provider": 20,
+  "preflight": [
+    {
+      "provider": "aws",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "aws",
+      "auth_env_vars_set": [
+        "AWS_ACCESS_KEY_ID"
+      ],
+      "provisioned_outputs_found": true,
+      "missing_expected_outputs": [],
+      "est_smoke_cost_usd": 0.2125,
+      "login_cmd": "Stage 0 once (admin): .\\shared\\infra_templates\\poc-bootstrap.ps1 -Provider aws -Action up | Stage 1 (PoCs): pass -UseRunnerRole to poc-infra.ps1 (1-hr STS AssumeRole)",
+      "orphan_check_cmd": "aws resourcegroupstaggingapi get-resources --tag-filters Key=article,Values=cross-cloud-serverless-ai-terraform-finops"
+    },
+    {
+      "provider": "azure",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "az",
+      "auth_env_vars_set": [],
+      "provisioned_outputs_found": true,
+      "missing_expected_outputs": [],
+      "est_smoke_cost_usd": 0.2125,
+      "login_cmd": "Stage 0 once (Owner): .\\shared\\infra_templates\\poc-bootstrap.ps1 -Provider azure -Action up -CreateAzureSp | Stage 1 (PoCs): az login --service-principal ... && pass -UseRunnerRole",
+      "orphan_check_cmd": "az group list --tag article=cross-cloud-serverless-ai-terraform-finops -o table"
+    },
+    {
+      "provider": "cloudflare",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": true,
+      "cli_name": "npx",
+      "auth_env_vars_set": [],
+      "provisioned_outputs_found": true,
+      "missing_expected_outputs": [],
+      "est_smoke_cost_usd": 0.2125,
+      "login_cmd": "Stage 0 once (Admin token): .\\shared\\infra_templates\\poc-bootstrap.ps1 -Provider cloudflare -Action up | Stage 1 (PoCs): pass -UseRunnerRole (loads account-scoped runner token from local state)",
+      "orphan_check_cmd": "npx wrangler deployments list  # verify poc-cross-cloud-serverless-ai-terraform-finops deleted"
+    },
+    {
+      "provider": "gcp",
+      "infra_dir_exists": true,
+      "main_tf_exists": true,
+      "tfvars_example_exists": true,
+      "cli_available": false,
+      "cli_name": "gcloud",
+      "auth_env_vars_set": [],
+      "provisioned_outputs_found": true,
+      "missing_expected_outputs": [],
+      "est_smoke_cost_usd": 0.2125,
+      "login_cmd": "Stage 0 once (Owner): .\\shared\\infra_templates\\poc-bootstrap.ps1 -Provider gcp -Action up | Stage 1 (PoCs): pass -UseRunnerRole (sets GOOGLE_IMPERSONATE_SERVICE_ACCOUNT, zero JSON keys)",
+      "orphan_check_cmd": "gcloud asset search-all-resources --query='labels.article:cross-cloud-serverless-ai-terraform-finops'"
+    }
+  ],
+  "providers": {
+    "aws": {
+      "workload": "Deploy and verify all 4 zero-secret serverless AI stacks (AWS Lambda/Fargate, Azure ACA/FC1/AI Search, GCP Cloud Run/WIF, Cloudflare R2/Queues) head-to-head.",
+      "infra_path": "poc/infra/aws/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 514.499,
+        "warm_p50_ms": 245.811,
+        "warm_p95_ms": 345.699,
+        "warm_p99_ms": 353.309,
+        "warm_mean_ms": 265.157,
+        "ttfb_p95_ms": 355.211
+      },
+      "finops": {
+        "profile_name": "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)",
+        "est_smoke_cost_usd": 0.2125,
+        "measured_wall_ms": 265.157,
+        "estimated_active_cpu_ms": 15.0,
+        "idle_wait_ratio_pct": 94.34,
+        "monthly_extrapolation_usd": {
+          "10k": 32.8,
+          "100k": 32.8,
+          "1m": 32.8
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 1.29,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 4.62,
+          "Google Cloud Run (CPU Allocated During Request)": 1.28,
+          "Cloudflare Workers (Standard Paid)": 5.6,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.68,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.23,
+          "Vercel Sandbox (Firecracker MicroVM)": 2.09,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 12.19
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "aws",
+          "probe_name": "cold_start_health",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 514.499,
+          "ttfb_ms": 514.497,
+          "bytes_received": 133,
+          "error": "",
+          "metadata": {}
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_8",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 282.678,
+          "ttfb_ms": 282.676,
+          "bytes_received": 133,
+          "error": "",
+          "metadata": {}
+        },
+        {
+          "provider": "aws",
+          "probe_name": "warm_2",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 297.246,
+          "ttfb_ms": 297.245,
+          "bytes_received": 133,
+          "error": "",
+          "metadata": {}
+        }
+      ]
+    },
+    "azure": {
+      "workload": "Deploy and verify all 4 zero-secret serverless AI stacks (AWS Lambda/Fargate, Azure ACA/FC1/AI Search, GCP Cloud Run/WIF, Cloudflare R2/Queues) head-to-head.",
+      "infra_path": "poc/infra/azure/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 16241.676,
+        "warm_p50_ms": 219.454,
+        "warm_p95_ms": 235.946,
+        "warm_p99_ms": 237.483,
+        "warm_mean_ms": 221.764,
+        "ttfb_p95_ms": 237.42
+      },
+      "finops": {
+        "profile_name": "Azure Container Apps (Consumption)",
+        "est_smoke_cost_usd": 0.2125,
+        "measured_wall_ms": 221.764,
+        "estimated_active_cpu_ms": 14.0,
+        "idle_wait_ratio_pct": 93.69,
+        "monthly_extrapolation_usd": {
+          "10k": 0.01,
+          "100k": 0.11,
+          "1m": 1.15
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 1.15,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 3.9,
+          "Google Cloud Run (CPU Allocated During Request)": 1.13,
+          "Cloudflare Workers (Standard Paid)": 5.58,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.65,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.18,
+          "Vercel Sandbox (Firecracker MicroVM)": 1.8,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 10.19
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "azure",
+          "probe_name": "cold_start_health",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 16241.676,
+          "ttfb_ms": 16241.317,
+          "bytes_received": 4331,
+          "error": "",
+          "metadata": {}
+        },
+        {
+          "provider": "azure",
+          "probe_name": "warm_7",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 215.064,
+          "ttfb_ms": 214.712,
+          "bytes_received": 4331,
+          "error": "",
+          "metadata": {}
+        },
+        {
+          "provider": "azure",
+          "probe_name": "warm_1",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 219.062,
+          "ttfb_ms": 218.702,
+          "bytes_received": 4331,
+          "error": "",
+          "metadata": {}
+        }
+      ]
+    },
+    "cloudflare": {
+      "workload": "Deploy and verify all 4 zero-secret serverless AI stacks (AWS Lambda/Fargate, Azure ACA/FC1/AI Search, GCP Cloud Run/WIF, Cloudflare R2/Queues) head-to-head.",
+      "infra_path": "poc/infra/cloudflare/main.tf",
+      "metrics": {
+        "total_requests": 1,
+        "success_count": 1,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 0.0,
+        "warm_p50_ms": 1.0,
+        "warm_p95_ms": 1.0,
+        "warm_p99_ms": 1.0,
+        "warm_mean_ms": 1.0,
+        "ttfb_p95_ms": 0.0
+      },
+      "finops": {
+        "profile_name": "Cloudflare Containers (Active CPU + Wall Memory)",
+        "est_smoke_cost_usd": 0.2125,
+        "measured_wall_ms": 1.0,
+        "estimated_active_cpu_ms": 1.0,
+        "idle_wait_ratio_pct": 0.0,
+        "monthly_extrapolation_usd": {
+          "10k": 5.0,
+          "100k": 5.03,
+          "1m": 5.32
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.4,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 0.22,
+          "Google Cloud Run (CPU Allocated During Request)": 0.4,
+          "Cloudflare Workers (Standard Paid)": 5.32,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.32,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 0.64,
+          "Vercel Sandbox (Firecracker MicroVM)": 0.04,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 0.05
+        }
+      },
+      "sample_count": 1,
+      "samples_preview": [
+        {
+          "provider": "cloudflare",
+          "probe_name": "terraform_outputs_verification",
+          "phase": "finops_check",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 1.0,
+          "ttfb_ms": null,
+          "bytes_received": 0,
+          "error": "",
+          "metadata": {
+            "verified_outputs": [
+              "finops_tags",
+              "queue_name",
+              "r2_bucket_name"
+            ]
+          }
+        }
+      ]
+    },
+    "gcp": {
+      "workload": "Deploy and verify all 4 zero-secret serverless AI stacks (AWS Lambda/Fargate, Azure ACA/FC1/AI Search, GCP Cloud Run/WIF, Cloudflare R2/Queues) head-to-head.",
+      "infra_path": "poc/infra/gcp/main.tf",
+      "metrics": {
+        "total_requests": 21,
+        "success_count": 21,
+        "error_count": 0,
+        "error_rate_pct": 0.0,
+        "cold_start_ms": 181.021,
+        "warm_p50_ms": 115.605,
+        "warm_p95_ms": 156.113,
+        "warm_p99_ms": 166.371,
+        "warm_mean_ms": 118.842,
+        "ttfb_p95_ms": 168.79
+      },
+      "finops": {
+        "profile_name": "Google Cloud Run (CPU Allocated During Request)",
+        "est_smoke_cost_usd": 0.2125,
+        "measured_wall_ms": 118.842,
+        "estimated_active_cpu_ms": 14.0,
+        "idle_wait_ratio_pct": 88.22,
+        "monthly_extrapolation_usd": {
+          "10k": 0.01,
+          "100k": 0.08,
+          "1m": 0.79
+        },
+        "all_architectures_1m_usd": {
+          "Azure Container Apps (Consumption)": 0.8,
+          "AWS Fargate Spot / On-Demand (Always-Warm 1 Task)": 32.8,
+          "AWS Lambda (x86 / ARM64 Equivalent)": 2.18,
+          "Google Cloud Run (CPU Allocated During Request)": 0.79,
+          "Cloudflare Workers (Standard Paid)": 5.58,
+          "Cloudflare Containers (Active CPU + Wall Memory)": 5.62,
+          "Vercel Fluid Compute (Active CPU + Provisioned Memory)": 1.14,
+          "Vercel Sandbox (Firecracker MicroVM)": 1.2,
+          "Modal Sandbox (gVisor Compute \u2014 3x Sandbox Rate)": 5.46
+        }
+      },
+      "sample_count": 21,
+      "samples_preview": [
+        {
+          "provider": "gcp",
+          "probe_name": "cold_start_health",
+          "phase": "cold_start",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 181.021,
+          "ttfb_ms": 180.545,
+          "bytes_received": 4922,
+          "error": "",
+          "metadata": {}
+        },
+        {
+          "provider": "gcp",
+          "probe_name": "warm_3",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 102.724,
+          "ttfb_ms": 102.254,
+          "bytes_received": 4922,
+          "error": "",
+          "metadata": {}
+        },
+        {
+          "provider": "gcp",
+          "probe_name": "warm_7",
+          "phase": "warm",
+          "ok": true,
+          "status_code": 200,
+          "latency_ms": 101.359,
+          "ttfb_ms": 98.192,
+          "bytes_received": 4922,
+          "error": "",
+          "metadata": {}
+        }
+      ]
+    }
+  },
+  "teardown_commands": [
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider aws -Action destroy -UseRunnerRole",
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider azure -Action destroy -UseRunnerRole",
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider cloudflare -Action destroy -UseRunnerRole",
+    ".\\shared\\infra_templates\\poc-infra.ps1 -Article cross-cloud-serverless-ai-terraform-finops -Provider gcp -Action destroy -UseRunnerRole"
+  ]
+}

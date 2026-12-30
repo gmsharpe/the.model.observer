@@ -1,0 +1,54 @@
+{
+  "captured_utc": "2026-12-30T00:27:15Z",
+  "execution_cost_usd": 0.0,
+  "stacks_passed": 4,
+  "stacks_total": 4,
+  "all_stacks_valid": true,
+  "stack_results": [
+    {
+      "provider": "aws",
+      "valid": true,
+      "fmt_status": "clean",
+      "cli_validated": true,
+      "finops_issues": [],
+      "duration_ms": 3582.9,
+      "error": ""
+    },
+    {
+      "provider": "azure",
+      "valid": true,
+      "fmt_status": "clean",
+      "cli_validated": true,
+      "finops_issues": [],
+      "duration_ms": 1746.9,
+      "error": ""
+    },
+    {
+      "provider": "gcp",
+      "valid": true,
+      "fmt_status": "clean",
+      "cli_validated": true,
+      "finops_issues": [],
+      "duration_ms": 1477.5,
+      "error": ""
+    },
+    {
+      "provider": "cloudflare",
+      "valid": true,
+      "fmt_status": "clean",
+      "cli_validated": true,
+      "finops_issues": [],
+      "duration_ms": 1060.0,
+      "error": ""
+    }
+  ],
+  "nat_trap_perturbation": {
+    "baseline_issue_count": 0,
+    "perturbed_issue_count": 2,
+    "caught_nat_and_cidr_trap": true,
+    "perturbed_violations": [
+      "Unguarded aws_nat_gateway.accidental_idle_trap ($32.85/mo idle floor without count toggle)",
+      "Ingress CIDR variable defaults to open \"0.0.0.0/0\" (use RFC 5737 203.0.113.1/32)"
+    ]
+  }
+}
