@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="description" content="Free Friend Links, $0 reproducible GitHub PoCs, and interactive study decks from The Model Observer." />
+  <title>The Model Observer — Free Article Links &amp; $0 PoCs</title>
+  <!-- tmo-links-build:20270101T003413Z -->
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --border: #263449;
+      --text: #f1f5f9; --muted: #94a3b8;
+      --teal: #14b8a6; --teal-light: #5eead4; --teal-soft: rgba(20,184,166,0.14);
+      --amber: #fbbf24; --amber-soft: rgba(251,191,36,0.15);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #13223b 0%, var(--bg) 42%);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 24px 16px 64px; }
+    header { text-align: center; margin-bottom: 20px; }
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: var(--teal-soft); border: 1px solid rgba(20,184,166,0.45);
+      color: var(--teal-light); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 12px 0 6px; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .sub { margin: 0 auto; max-width: 540px; color: var(--muted); font-size: 0.9rem; }
+    .social-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px;
+    }
+    .soc-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      text-decoration: none; transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .soc-btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .search-bar {
+      position: sticky; top: 10px; z-index: 20;
+      background: rgba(11,17,32,0.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 10px; margin-bottom: 18px;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .search-bar input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 0.92rem; padding: 4px 6px;
+    }
+    .search-bar input::placeholder { color: #64748b; }
+    .count-chip {
+      font-size: 0.74rem; color: var(--muted); font-weight: 700;
+      background: var(--surface-2); padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .section { margin-bottom: 24px; }
+    .sec-head {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 11px 2px;
+    }
+    .sec-head h3 {
+      margin: 0; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); font-weight: 800;
+    }
+    .dot {
+      width: 8px; height: 8px; border-radius: 999px; background: var(--teal);
+      box-shadow: 0 0 10px var(--teal);
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 15px 16px;
+      transition: border-color 0.15s ease;
+    }
+    .card:hover { border-color: rgba(20,184,166,0.55); }
+    .card-featured {
+      background: linear-gradient(155deg, rgba(20,184,166,0.10), rgba(17,24,39,0.98) 55%);
+      border-color: rgba(20,184,166,0.5);
+    }
+    .card-top {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .pill {
+      font-size: 0.69rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .pill-ig { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251,191,36,0.4); }
+    .pill-date { background: var(--surface-2); color: var(--muted); }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+    .tag {
+      font-size: 0.7rem; color: #cbd5e1; background: rgba(148,163,184,0.12);
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .mini-link { font-size: 0.74rem; color: var(--teal-light); text-decoration: none; font-weight: 700; }
+    .card h2 { margin: 0 0 6px; font-size: 1.04rem; line-height: 1.32; color: #f8fafc; }
+    .desc { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); line-height: 1.45; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cta {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 700;
+      text-decoration: none; text-align: center; transition: opacity 0.14s ease, border-color 0.14s ease;
+    }
+    .cta.primary {
+      grid-column: 1 / -1;
+      background: var(--teal); color: #042f2e; font-weight: 800;
+    }
+    .cta.primary:hover { opacity: 0.92; }
+    .cta.secondary {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      font-size: 0.8rem; padding: 9px 10px;
+    }
+    .cta.secondary:hover { border-color: var(--teal); }
+    .empty {
+      display: none; text-align: center; color: var(--muted); padding: 28px 12px;
+      border: 1px dashed var(--border); border-radius: 12px;
+    }
+    footer {
+      margin-top: 28px; text-align: center; color: #64748b; font-size: 0.76rem;
+    }
+    footer a { color: var(--teal-light); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand-pill">The Model Observer</div>
+      <h1>Free Friend Links &amp; $0 PoCs</h1>
+      <p class="sub">Every published AI, cloud FinOps, and agent-harness benchmark — free paywall-bypass Friend Links, reproducible GitHub PoCs, and interactive study decks.</p>
+      <nav class="social-row" aria-label="Publication channels">
+        <a class="soc-btn" href="https://medium.com/the-model-observer" target="_blank" rel="noopener">Medium ↗</a>
+        <a class="soc-btn" href="https://github.com/gmsharpe/the.model.observer" target="_blank" rel="noopener">GitHub PoCs ↗</a>
+        <a class="soc-btn" href="https://gmsharpe.github.io/the.model.observer/" target="_blank" rel="noopener">Study Decks ↗</a>
+        <a class="soc-btn" href="https://x.com/modelobserver" target="_blank" rel="noopener">X @modelobserver ↗</a>
+        <a class="soc-btn" href="https://bsky.app/profile/the-model-observer.bsky.social" target="_blank" rel="noopener">Bluesky ↗</a>
+      </nav>
+    </header>
+
+    <div class="search-bar">
+      <input id="q" type="search" placeholder="Filter benchmarks (e.g. CLAUDE.md, MCP, AWS, Terraform, OOM)..." aria-label="Filter articles" />
+      <span class="count-chip" id="cnt">13 articles</span>
+    </div>
+
+    <section class="section" id="igSection">
+        <div class="sec-head">
+          <span class="dot"></span>
+          <h3>Featured From Instagram (2)</h3>
+        </div>
+        <div class="stack"><article class="card card-featured" data-search="why a 610-line claude.md hurts accuracy and costs 28.5% more why lean instruction files, on-demand skills, and strict command hooks beat giant agent manuals across 120 coding runs. devops llm python claude code agents-md-claude-md-skills-hooks-benchmark" data-ig="1">
+          <div class="card-top">
+            <span class="pill pill-ig">Latest on Instagram</span>
+            <div class="tags"><span class="tag">DevOps</span><span class="tag">LLM</span><span class="tag">Python</span></div>
+            <a class="mini-link" href="https://www.instagram.com/p/DhmnPhABeyw/" target="_blank" rel="noopener">IG Carousel ↗</a>
+          </div>
+          <h2>Why a 610-Line CLAUDE.md Hurts Accuracy and Costs 28.5% More</h2>
+          <p class="desc">Why lean instruction files, on-demand skills, and strict command hooks beat giant agent manuals across 120 coding runs.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/do-agents-md-534ccd759100?sk=f5d42cb8bbe0f5e614cc226ccfa4ed28" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/agents-md-skills-hooks-benchmark/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/agents-md-claude-md-skills-hooks-benchmark/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card card-featured" data-search="3 serverless ai cost cliffs across azure, aws, gcp &amp; cloudflare how to cut a million-request ai and telemetry bill by over 90% using scale-to-zero terraform and automated policy checks. aws devops software architecture azure cross-cloud-serverless-ai-terraform-finops" data-ig="1">
+          <div class="card-top">
+            <span class="pill pill-ig">Latest on Instagram</span>
+            <div class="tags"><span class="tag">AWS</span><span class="tag">DevOps</span><span class="tag">Software Architecture</span></div>
+            <a class="mini-link" href="https://www.instagram.com/p/Dhl928KP05z/" target="_blank" rel="noopener">IG Carousel ↗</a>
+          </div>
+          <h2>3 Serverless AI Cost Cliffs Across Azure, AWS, GCP &amp; Cloudflare</h2>
+          <p class="desc">How to cut a million-request AI and telemetry bill by over 90% using scale-to-zero Terraform and automated policy checks.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/3-serverless-ai-cost-cliffs-across-azure-aws-gcp-cloudflare-29c5f672b7a4?sk=c005d3cc7dfa3effff9b3f70eecd770b" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/cross-cloud-serverless-ai-terraform-finops/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/cross-cloud-serverless-ai-terraform-finops/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article></div>
+      </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <h3>All Published Benchmarks (13)</h3>
+      </div>
+      <div class="stack" id="allStack">
+        <article class="card " data-search="3 serverless ai cost cliffs across azure, aws, gcp &amp; cloudflare how to cut a million-request ai and telemetry bill by over 90% using scale-to-zero terraform and automated policy checks. aws devops software architecture azure cross-cloud-serverless-ai-terraform-finops" data-ig="1">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-30</span>
+            <div class="tags"><span class="tag">AWS</span><span class="tag">DevOps</span><span class="tag">Software Architecture</span></div>
+            
+          </div>
+          <h2>3 Serverless AI Cost Cliffs Across Azure, AWS, GCP &amp; Cloudflare</h2>
+          <p class="desc">How to cut a million-request AI and telemetry bill by over 90% using scale-to-zero Terraform and automated policy checks.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/3-serverless-ai-cost-cliffs-across-azure-aws-gcp-cloudflare-29c5f672b7a4?sk=c005d3cc7dfa3effff9b3f70eecd770b" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/cross-cloud-serverless-ai-terraform-finops/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/cross-cloud-serverless-ai-terraform-finops/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="playwright mcp + zero-llm ci: cutting ai pr review from $8.25 to $0.26 how combining design-token linters, playwright snapshots, and strict loop limits cuts automated pr review costs 32x. typescript devops python model context protocol one-dollar-fullstack-pr-quality-gate" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-28</span>
+            <div class="tags"><span class="tag">TypeScript</span><span class="tag">DevOps</span><span class="tag">Python</span></div>
+            
+          </div>
+          <h2>Playwright MCP + Zero-LLM CI: Cutting AI PR Review From $8.25 to $0.26</h2>
+          <p class="desc">How combining design-token linters, Playwright snapshots, and strict loop limits cuts automated PR review costs 32x.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/playwright-mcp-zero-llm-ci-cutting-ai-pr-review-from-8-25-to-0-26-456dc6d13d0a?sk=7279385d4fb447743000e7bbbe7c672a" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/one-dollar-fullstack-pr-quality-gate/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/one-dollar-fullstack-pr-quality-gate/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="aws eks cells vs. central opentelemetry: 12x cost &amp; broken isolation why a shared telemetry pipeline breaks cell isolation during traffic storms, and how a two-tier design saves $16.8k a month. devops cybersecurity aws software architecture capital-one-cell-architecture-otel-audit" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-28</span>
+            <div class="tags"><span class="tag">DevOps</span><span class="tag">Cybersecurity</span><span class="tag">AWS</span></div>
+            
+          </div>
+          <h2>AWS EKS Cells vs. Central OpenTelemetry: 12x Cost &amp; Broken Isolation</h2>
+          <p class="desc">Why a shared telemetry pipeline breaks cell isolation during traffic storms, and how a two-tier design saves $16.8K a month.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/aws-in-plain-english/16-eks-cells-central-otel-overpay-12x-at-50-rps-and-re-break-isolation-572029dc3fd3?sk=751d3a7eba31e7afae5b4326f012ae91" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/capital-one-cell-architecture-otel-audit/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/capital-one-cell-architecture-otel-audit/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="why azure ai search data contributor lets agents delete data: rbac fix how to let ai agents write to azure ai search without letting them delete your indexes, using one custom terraform role. cybersecurity devops software architecture azure azure-rbac-notdataactions-ai-search-terraform-lab" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-28</span>
+            <div class="tags"><span class="tag">Cybersecurity</span><span class="tag">DevOps</span><span class="tag">Software Architecture</span></div>
+            
+          </div>
+          <h2>Why Azure AI Search Data Contributor Lets Agents Delete Data: RBAC Fix</h2>
+          <p class="desc">How to let AI agents write to Azure AI Search without letting them delete your indexes, using one custom Terraform role.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/why-azure-ai-search-data-contributor-lets-agents-delete-data-rbac-fix-e8cb56c62d39" target="_blank" rel="noopener"><span>Read on Medium</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/netflix-vs-microsoft-agent-governance-audit/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/azure-rbac-notdataactions-ai-search-terraform-lab/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="aws nat gateways &amp; cloudflare sleepafter can 10x serverless bills how hidden networking fees, long idle timeouts, and default memory caps quietly inflate container bills across four clouds. docker aws software architecture devops aws-nat-cloudflare-sleepafter-container-traps" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-27</span>
+            <div class="tags"><span class="tag">Docker</span><span class="tag">AWS</span><span class="tag">Software Architecture</span></div>
+            
+          </div>
+          <h2>AWS NAT Gateways &amp; Cloudflare sleepAfter Can 10x Serverless Bills</h2>
+          <p class="desc">How hidden networking fees, long idle timeouts, and default memory caps quietly inflate container bills across four clouds.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://towardsaws.com/two-cloud-container-traps-that-quietly-10x-your-serverless-bill-216dcecce062?sk=1d7be8cd9f956152ceac92345178203c" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/freehand-mcpfs-vs-batched-mcp/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/aws-nat-cloudflare-sleepafter-container-traps/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="fix envoy &amp; python async sidecar ooms: byte budgets vs. stream caps how shared memory budgets and s3 payload offloading stop concurrent traffic bursts from crashing python async sidecars. devops kubernetes aws system design async-sidecar-byte-budget-vs-per-stream-oom-lab" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-25</span>
+            <div class="tags"><span class="tag">DevOps</span><span class="tag">Kubernetes</span><span class="tag">AWS</span></div>
+            
+          </div>
+          <h2>Fix Envoy &amp; Python Async Sidecar OOMs: Byte Budgets vs. Stream Caps</h2>
+          <p class="desc">How shared memory budgets and S3 payload offloading stop concurrent traffic bursts from crashing Python async sidecars.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/dev-genius/why-per-stream-memory-caps-still-oom-async-sidecars-47-crashes-vs-0-5edbef944b49?sk=1da930aa5165660508e700dca7998212" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/netflix-genai-stack-field-audit/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/async-sidecar-byte-budget-vs-per-stream-oom-lab/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="24gb local llms vs. claude on one-tool harnesses: freehand &amp; pi why minimal agent harnesses slash claude bills yet trip up local 24gb models, and how fallback routing fixes accuracy. llm software architecture aws python one-tool-harnesses-frontier-vs-local-llms" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-21</span>
+            <div class="tags"><span class="tag">LLM</span><span class="tag">Software Architecture</span><span class="tag">AWS</span></div>
+            
+          </div>
+          <h2>24GB Local LLMs vs. Claude on One-Tool Harnesses: FreeHand &amp; Pi</h2>
+          <p class="desc">Why minimal agent harnesses slash Claude bills yet trip up local 24GB models, and how fallback routing fixes accuracy.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/one-tool-harnesses-cut-frontier-ai-costs-by-70-then-break-local-models-c062e80b6ac9?sk=b1de9ef2e771dbaf67edd0e83c25a60e" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/one-tool-harnesses-frontier-vs-local-llms/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/one-tool-harnesses-frontier-vs-local-llms/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="why 90% claude prompt caching still costs $1+ per mcp agent run how giant tool schemas and frequent cache busts inflate multi-turn agent bills, plus three fixes that cut spend up to 92.9%. llm system design python model context protocol quadratic-turn-tax-prompt-caching-mcp" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-19</span>
+            <div class="tags"><span class="tag">LLM</span><span class="tag">System Design</span><span class="tag">Python</span></div>
+            
+          </div>
+          <h2>Why 90% Claude Prompt Caching Still Costs $1+ Per MCP Agent Run</h2>
+          <p class="desc">How giant tool schemas and frequent cache busts inflate multi-turn agent bills, plus three fixes that cut spend up to 92.9%.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/dev-genius/the-quadratic-turn-tax-why-90-cache-discounts-still-cost-1-per-run-939d2b24ce07?sk=6ef4e4f28f385fb98c0a54e2fc8d184a" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/freehand-mcpfs-vs-batched-mcp/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/quadratic-turn-tax-prompt-caching-mcp/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="netflix genai stack audit: 5.1x higher startup cost, except on gpus where copying netflix&#x27;s ai platform overbuilds for startups, and the exact gpu scale where shared serving saves 67.9%. cybersecurity software architecture aws system design netflix-genai-stack-field-audit" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-18</span>
+            <div class="tags"><span class="tag">Cybersecurity</span><span class="tag">Software Architecture</span><span class="tag">AWS</span></div>
+            
+          </div>
+          <h2>Netflix GenAI Stack Audit: 5.1x Higher Startup Cost, Except on GPUs</h2>
+          <p class="desc">Where copying Netflix&#x27;s AI platform overbuilds for startups, and the exact GPU scale where shared serving saves 67.9%.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/copying-netflixs-genai-stack-costs-startups-5-1x-more-except-on-gpus-4c21849cdd91?sk=8edf451db88e7bfc45c0bc0cc41329eb" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/netflix-genai-stack-field-audit/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/netflix-genai-stack-field-audit/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="freehand mcpfs vs. batched mcp: 92.9% lower cost, yet fuse fails why mounting mcp as a filesystem slashes token costs, where fuse fails security checks, and when simple batching wins. docker cybersecurity devops model context protocol freehand-mcpfs-vs-batched-mcp" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-17</span>
+            <div class="tags"><span class="tag">Docker</span><span class="tag">Cybersecurity</span><span class="tag">DevOps</span></div>
+            
+          </div>
+          <h2>FreeHand mcpfs vs. Batched MCP: 92.9% Lower Cost, Yet FUSE Fails</h2>
+          <p class="desc">Why mounting MCP as a filesystem slashes token costs, where FUSE fails security checks, and when simple batching wins.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/mounting-mcp-as-bash-cuts-llm-costs-92-9-but-read-only-fuse-isnt-enough-a51c41f13eab?sk=491ff408fd27e8a45320209457cf7d45" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/freehand-mcpfs-vs-batched-mcp/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/freehand-mcpfs-vs-batched-mcp/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="fastmcp code mode vs. standard mcp: why caching breaks even at 43 tools why 90% prompt caching keeps standard tool calls cheaper for small lookups, while multi-row joins make code mode 25x leaner. llm software architecture python machine learning fastmcp-code-mode-prompt-caching-benchmark" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-15</span>
+            <div class="tags"><span class="tag">LLM</span><span class="tag">Software Architecture</span><span class="tag">Python</span></div>
+            
+          </div>
+          <h2>FastMCP Code Mode vs. Standard MCP: Why Caching Breaks Even at 43 Tools</h2>
+          <p class="desc">Why 90% prompt caching keeps standard tool calls cheaper for small lookups, while multi-row joins make code mode 25x leaner.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/the-mcp-token-cliff-prompt-caching-raises-code-modes-break-even-to-43-tools-dbc818274469?sk=eb79ed4e7bf5ea388bf9373b351325d6" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/fastmcp-code-mode-token-cliff/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/fastmcp-code-mode-prompt-caching-benchmark/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="why a 610-line claude.md hurts accuracy and costs 28.5% more why lean instruction files, on-demand skills, and strict command hooks beat giant agent manuals across 120 coding runs. devops llm python claude code agents-md-claude-md-skills-hooks-benchmark" data-ig="1">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-15</span>
+            <div class="tags"><span class="tag">DevOps</span><span class="tag">LLM</span><span class="tag">Python</span></div>
+            
+          </div>
+          <h2>Why a 610-Line CLAUDE.md Hurts Accuracy and Costs 28.5% More</h2>
+          <p class="desc">Why lean instruction files, on-demand skills, and strict command hooks beat giant agent manuals across 120 coding runs.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/do-agents-md-534ccd759100?sk=f5d42cb8bbe0f5e614cc226ccfa4ed28" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/agents-md-skills-hooks-benchmark/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/agents-md-claude-md-skills-hooks-benchmark/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+<article class="card " data-search="cloudflare vs. aws coding agent sandbox: why it sits idle 77% how splitting agent execution into two zones stops tampering and cuts sandbox compute costs from $650 to $145 a month. cybersecurity aws docker llm coding-agent-sandbox-idle-wait-costs" data-ig="0">
+          <div class="card-top">
+            <span class="pill pill-date">2026-12-11</span>
+            <div class="tags"><span class="tag">Cybersecurity</span><span class="tag">AWS</span><span class="tag">Docker</span></div>
+            
+          </div>
+          <h2>Cloudflare vs. AWS Coding Agent Sandbox: Why It Sits Idle 77%</h2>
+          <p class="desc">How splitting agent execution into two zones stops tampering and cuts sandbox compute costs from $650 to $145 a month.</p>
+          <div class="actions">
+            <a class="cta primary" href="https://medium.com/the-model-observer/the-76-7-llm-idle-wait-cost-cliff-building-and-benchmarking-a-privilege-separated-coding-agent-7924426beaa5?sk=20168d287f7c41229fb0b60767754188" target="_blank" rel="noopener"><span>Read Free (Friend Link)</span><span aria-hidden="true">↗</span></a>
+            <a class="cta secondary" href="https://github.com/gmsharpe/the.model.observer/tree/main/articles/coding-agent-sandbox-cost-cliff/poc" target="_blank" rel="noopener">$0 GitHub PoC ↗</a>
+            <a class="cta secondary" href="https://gmsharpe.github.io/the.model.observer/coding-agent-sandbox-idle-wait-costs/" target="_blank" rel="noopener">Study Deck ↗</a>
+          </div>
+        </article>
+      </div>
+      <div class="empty" id="emptyState">No articles matched your filter.</div>
+    </section>
+
+    <footer>
+      Updated 2027-01-01 00:34 UTC · Hosted free on <a href="https://github.com/gmsharpe/the.model.observer">GitHub Pages</a> · <code>@the.model.observer</code>
+    </footer>
+  </div>
+
+  <script>
+    const q = document.getElementById("q");
+    const cnt = document.getElementById("cnt");
+    const igSection = document.getElementById("igSection");
+    const allCards = Array.from(document.querySelectorAll("#allStack .card"));
+    const emptyState = document.getElementById("emptyState");
+    q.addEventListener("input", () => {
+      const term = q.value.trim().toLowerCase();
+      if (igSection) igSection.style.display = term ? "none" : "";
+      let shown = 0;
+      for (const c of allCards) {
+        const match = !term || (c.dataset.search || "").includes(term);
+        c.style.display = match ? "" : "none";
+        if (match) shown++;
+      }
+      cnt.textContent = `${shown} article${shown === 1 ? "" : "s"}`;
+      emptyState.style.display = shown === 0 ? "block" : "none";
+    });
+  </script>
+</body>
+</html>
